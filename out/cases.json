@@ -1,0 +1,78 @@
+{
+ "desk-before": {
+  "errs": [
+   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "page": {
+    "y": 138,
+    "h": 1391
+   }
+  }
+ },
+ "desk-after": {
+  "errs": [
+   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "top": {
+    "y": 138,
+    "h": 529
+   },
+   "real": {
+    "y": 667,
+    "h": 1014
+   },
+   "learn": {
+    "y": 1681,
+    "h": 1464
+   },
+   "end": {
+    "y": 3145,
+    "h": 278
+   }
+  }
+ },
+ "mob-before": {
+  "errs": [
+   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "page": {
+    "y": 70,
+    "h": 3120
+   }
+  }
+ },
+ "mob-after": {
+  "errs": [
+   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "top": {
+    "y": 70,
+    "h": 673
+   },
+   "real": {
+    "y": 743,
+    "h": 1949
+   },
+   "learn": {
+    "y": 2692,
+    "h": 3589
+   },
+   "end": {
+    "y": 6281,
+    "h": 388
+   }
+  }
+ }
+}
