@@ -33,7 +33,7 @@ for (const [dev, opts] of [['desk', { viewport: { width: 1440, height: 900 } }],
       if (!r) { got[s.name] = null; continue; }
       await p.waitForTimeout(1200);
       // floating buttons of the site (call, chat, accessibility, rating badge) would cover the sketch: hide them for the picture
-      await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if ((cs.position === 'fixed' || cs.position === 'sticky') && !e.closest('#dvxm')) e.style.setProperty('visibility', 'hidden', 'important'); } });
+      await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if ((cs.position === 'fixed' || cs.position === 'sticky') && !e.closest('#dvxm,#content section,#content .e-con')) e.style.setProperty('visibility', 'hidden', 'important'); } });
       await p.waitForTimeout(400);
       const vw = p.viewportSize().width;
       await p.screenshot({ path: `out/${name}-${s.name}-${dev}-${tag}.png`, fullPage: true, clip: { x: 0, y: Math.max(0, r.y - (s.pad || 0)), width: vw, height: Math.min(r.h + 2 * (s.pad || 0), 6000) } });
