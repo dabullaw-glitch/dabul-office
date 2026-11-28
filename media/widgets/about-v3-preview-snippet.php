@@ -2,7 +2,7 @@
    nobody else sees it. Real estate focus first, the intro video, a slot for his personal story, education and recognition,
    simpler "who I accompany" and office, the debt section hidden. Nothing in Elementor is changed.
    Source: media/widgets/about-v3-preview-snippet.php. To remove: deactivate this snippet. */
-function dabul_abv3_block($html, $cls) {
+if (!function_exists('dabul_abv3_block')) { function dabul_abv3_block($html, $cls) {
 	$start = strpos($html, '<div class="elementor-element elementor-element-' . $cls . ' ');
 	if ($start === false) return null;
 	$depth = 0; $pos = $start; $len = strlen($html);
@@ -12,8 +12,8 @@ function dabul_abv3_block($html, $cls) {
 		if ($depth === 0) return array($start, $pos);
 	}
 	return null;
-}
-function dabul_abv3_html() {
+} }
+if (!function_exists('dabul_abv3_html')) { function dabul_abv3_html() {
 	return <<<'DBLABV3'
 <style>
   .abx{direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:80px 30px}
@@ -132,7 +132,7 @@ function dabul_abv3_html() {
       <figure><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/office-signing-day-20261126.jpg" alt=""><figcaption>יום חתימה במשרד</figcaption></figure>
       <figure><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/netanya-court-opposite-office.jpg" alt=""><figcaption>בית המשפט, מול המשרד</figcaption></figure></div></div></div></section><div id="ab-prevbar">תצוגה מקדימה בלבד: רק מי שיש לו את הקישור הזה רואה את הגרסה הזו. העמוד באתר לא השתנה.</div><script>(function(){var v=document.getElementById('ab-vid');if(!v)return;function op(){var m=document.createElement('div');m.id='ab-vm';m.innerHTML='<video src="https://dabullaw.co.il/wp-content/uploads/2026/11/yakir-dabul-intro-video.mp4" poster="https://dabullaw.co.il/wp-content/uploads/2026/11/yakir-dabul-intro-video-poster.webp" controls autoplay playsinline></video><button type="button" aria-label="סגירה">×</button>';document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m||e.target.tagName==='BUTTON'){m.remove();}});}v.addEventListener('click',op);v.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();op();}});})();</script>
 DBLABV3;
-}
+} }
 add_action('template_redirect', function () {
 	if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || !is_page(992)) return;
 	$q = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
