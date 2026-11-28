@@ -84,6 +84,7 @@
     #dbl-cases .bar{display:flex;justify-content:center;gap:8px;margin-top:6px}#dbl-cases .bar i{width:8px;height:8px;border-radius:8px;background:#ddd6c4}#dbl-cases .bar i.on{width:24px;background:#d6b25e}
     #dbl-cases .ft{padding:0 20px;margin-top:24px}#dbl-cases .btn{width:100%;justify-content:center}#dbl-cases .nt{padding:0 20px}}
   `;
+  const oldW = (() => { const o = document.querySelector('.elementor-element-f8327e0'); return o ? o.getBoundingClientRect().width : 0; })();
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // 1) video on the about photo
@@ -104,7 +105,7 @@
     ['ניהול העסקה עד להשלמתה', 'ליווי שוטף וזמינות מלאה מול הלקוח וגורמים נלווים (יועצי משכנתאות). הגשת כל האישורים הנדרשים (מסים, עירייה) ללשכת רישום המקרקעין. הבטחת רישום הזכויות על שם הלקוח. סגירת תיק ומשלוח נסח טאבו עדכני.', I('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>')],
   ];
   if (old) {
-    const w = old.getBoundingClientRect().width;
+    const w = oldW;
     const box = document.createElement('div'); box.id = 'dbl-stp';
     if (innerWidth > 767) box.style.cssText = `flex:0 0 ${Math.round(w)}px;width:${Math.round(w)}px`;
     box.innerHTML = '<ol>' + steps.map((s, i) => `<li class="${i === 3 ? 'fin' : ''}"><div class="nb">${i + 1}</div><div class="cd"><span class="ic">${s[2]}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></div></li>`).join('') + '</ol>';
