@@ -1,53 +1,59 @@
 {
  "desk-before": {
   "errs": [
-   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
    "e.target.closest is not a function",
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "page": {
+   "whole": {
     "y": 138,
-    "h": 1391
-   }
+    "h": 7527
+   },
+   "new": null
   }
  },
  "desk-after": {
   "errs": [
-   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
    "e.target.closest is not a function",
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "page": {
+   "whole": {
     "y": 138,
-    "h": 3627
+    "h": 7751
+   },
+   "new": {
+    "y": 2402,
+    "h": 739
    }
   }
  },
  "mob-before": {
   "errs": [
-   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
    "e.target.closest is not a function",
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "page": {
+   "whole": {
     "y": 70,
-    "h": 3120
-   }
+    "h": 12932
+   },
+   "new": null
   }
  },
  "mob-after": {
   "errs": [
-   "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.",
    "e.target.closest is not a function",
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "page": {
+   "whole": {
     "y": 70,
-    "h": 7710
+    "h": 13098
+   },
+   "new": {
+    "y": 3776,
+    "h": 1418
    }
   }
  }
