@@ -96,6 +96,9 @@ Every number / date / tool price is checked against an official source the same 
    {path:'lessons/<ascii-name>', src:'https://raw.githubusercontent.com/dabullaw-glitch/dabul-office/<sha>/tmp/too-enc/<name>.bin'}.
 5. Check net._http_response = 200 ok, then git rm tmp/too-enc and push.
 6. Lesson attachments: [{"title":"<Hebrew name> (וורד|אקסל)","path":"lessons/<ascii-name>"}].
+7. Lesson screenshots (28.11.2026): same flow, but path assets/lib/<group>/<name>.webp and a fresh one-time key per batch
+   sent as body.key (never committed, never stored). In body_md: ![caption](too:assets/lib/<group>/<name>.webp) on its own line;
+   the lesson page signs it for members. First set: assets/lib/basics/01..09 (library items 72-74).
 
 ## Next (in order)
 - Members library items 38-50: DONE 25.11.2026 (see Done).
