@@ -15,7 +15,7 @@
     { c: 'רכישה מקבלן', k: ['חוזה קבלן', 'הבטחות בעל פה'], t: 'קניית דירה מקבלן ללא עו"ד – הטעות שכמעט עלתה 240,000 ש"ח',
       p: 'קניית דירה מקבלן היא תהליך מורכב, ורבים מתפתים לסמוך על הבטחות בעל פה של נציגי המכירות כדי לחסוך בעלויות ייעוץ משפטי. סיפור המקרה הבא ממחיש איך ניסיון לחסוך שכר טרחת עורך דין כמעט עלה לזוג רוכשים ברבע מיליון שקלים, ואיך התערבות משפטית מדויקת שלנו הפכה את הקערה על פיה.',
       l: U + '%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f-%d7%9c%d7%9c%d7%90-%d7%a2%d7%95%d7%b4%d7%93/', s: 'buy' },
-    { c: 'מכירת דירה', k: ['עיקולים', 'הערות אזהרה', 'נסח טאבו'], t: 'חובות הקבלן איימו לבטל את מכירת הדירה: כך חילצנו את הלקוחות והצלנו את העסקה',
+    { c: 'מכירת דירה', k: ['עיקולים', 'הערת אזהרה', 'נסח טאבו'], t: 'חובות הקבלן איימו לבטל את מכירת הדירה: כך חילצנו את הלקוחות והצלנו את העסקה',
       p: 'זוג לקוחות הגיע למשרדנו עם כוונה פשוטה למכור את הדירה שלהם ולהמשיך הלאה. אבל בדיקה שגרתית של נסח הטאבו חשפה סיוט: עיקולים והערות אזהרה בגין חובות עתק של החברה הקבלנית שמכרה להם את הדירה לפני שנים.',
       l: U + '%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%94%d7%a7%d7%91%d7%9c%d7%9f-%d7%90%d7%99%d7%99%d7%9e%d7%95-%d7%9c%d7%91%d7%98%d7%9c-%d7%9e%d7%9b%d7%99%d7%a8%d7%94/', s: 'sell' },
     { c: 'מיסוי מקרקעין', k: ['מס רכישה', 'תכנון מס'], t: 'איך חסכנו ללקוחות כ-50,000 ש"ח במס הרכישה? סיפור מקרה על רכישת פנטהאוז ומיצוי זכויות',
@@ -72,7 +72,7 @@
   #dcsp .fl button{background:none;border:0;padding:12px 2px;font-size:17px;font-weight:600;color:#54595f;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
   #dcsp .fl button[aria-pressed=true]{color:#141414;border-bottom-color:#d6b25e}
   #dcsp .kwl{max-width:1000px;margin:18px auto 0;text-align:center;font-size:15px;line-height:2.1;color:#6a6f76}
-  #dcsp .kwl b{color:#141414;margin-left:8px}#dcsp .kwl a{color:#a88a4c!important;text-decoration:none!important;margin:0 9px;font-weight:600}
+  #dcsp .kwl b{color:#141414;margin-left:8px}#dcsp .kwl a{display:inline-block;white-space:nowrap;color:#a88a4c!important;text-decoration:none!important;margin:0 9px;font-weight:600}
   #dcsp .kwl a.on{text-decoration:underline!important;text-underline-offset:5px}
   #dcsp .note{max-width:760px;margin:18px auto 0;text-align:center;font-size:16px;line-height:1.8;color:#54595f}
   #dcsp .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}#dcsp .s2 .gr{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -94,7 +94,7 @@
   #dcsp .nt{max-width:760px;margin:22px auto 0;font-size:13.5px;line-height:1.7;color:#8a8d93}
   @media (max-width:767px){#dcsp section{padding:52px 20px}#dcsp h1{font-size:34px}#dcsp h2{font-size:28px}#dcsp .sub{font-size:17px}#dcsp .lead{font-size:16.5px}
     #dcsp .fl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:22px;margin-top:28px;scrollbar-width:none}#dcsp .fl button{white-space:nowrap;font-size:16px}
-    #dcsp .kwl{text-align:right;font-size:14.5px}#dcsp .gr,#dcsp .s2 .gr{grid-template-columns:1fr;gap:18px;margin-top:30px}.dcs{padding:22px 20px 20px}.dcs h3{font-size:20px}
+    #dcsp .kwl{text-align:right;font-size:14.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;line-height:1.6;padding-bottom:6px}#dcsp .gr,#dcsp .s2 .gr{grid-template-columns:1fr;gap:18px;margin-top:30px}.dcs{padding:22px 20px 20px}.dcs h3{font-size:20px}
     #dcsp .acts a{width:100%;justify-content:center}}
   </style>`;
   const html = css + `<div id="dcsp">
