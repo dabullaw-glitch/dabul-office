@@ -55,7 +55,7 @@
   #dbl-cases{direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:84px 30px 90px;background:radial-gradient(90% 70% at 85% 10%,#ffffff 0,#f6f6fb 60%,#f1f1f7 100%)}
   #dbl-cases *{box-sizing:border-box;font-family:inherit}
   #dbl-cases .hd{text-align:center;margin-bottom:50px}
-  #dbl-cases h2{font-size:46px;font-weight:400;margin:0;line-height:1.15;color:#141414}
+  #dbl-cases h2{font-size:46px;font-weight:700;margin:0;line-height:1.15;color:#141414}
   #dbl-cases .sub{font-size:20px;color:#a88a4c;margin-top:10px;letter-spacing:.02em}
   #dbl-cases .dv{position:relative;width:200px;height:1px;background:#a8a8a8;margin:24px auto 0}
   #dbl-cases .dv:after{content:"";position:absolute;left:50%;top:-1px;width:44px;height:3px;margin-left:-22px;background:#d6b25e}
