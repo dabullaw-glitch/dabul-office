@@ -1,0 +1,314 @@
+{
+ "desk-before": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "rects": {
+   "#dbl-dsk2": {
+    "x": 677,
+    "y": 198,
+    "w": 640,
+    "h": 507,
+    "disp": "flex",
+    "bg": "none"
+   },
+   ".elementor-element-9056c3a": {
+    "x": 0,
+    "y": 138,
+    "w": 1440,
+    "h": 947,
+    "disp": "flex",
+    "bg": "url(\"https://dabullaw.co.il/wp-content/uploads/2026/05/bgmain.webp\")"
+   },
+   ".dbl-ph": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "none"
+   },
+   "#dbl-ph2": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "none"
+   },
+   "#dbl-ph2 .ph": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-ph2 .s": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .b": {
+    "x": 873,
+    "y": 459,
+    "w": 444,
+    "h": 58,
+    "disp": "flex",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .s": {
+    "x": 677,
+    "y": 574,
+    "w": 640,
+    "h": 65,
+    "disp": "flex",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .loc": {
+    "x": 1137,
+    "y": 682,
+    "w": 180,
+    "h": 23,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-vid": null,
+   "header": {
+    "x": 0,
+    "y": 48,
+    "w": 1440,
+    "h": 90,
+    "disp": "block",
+    "bg": "none"
+   },
+   ".elementor-element-94c4b61": {
+    "x": 24,
+    "y": 775,
+    "w": 1392,
+    "h": 276,
+    "disp": "flex",
+    "bg": "linear-gradient(rgb(248, 248, 253) 67%, rgb(255, 255, 255) 100%)"
+   },
+   ".elementor-element-6bb6c07": {
+    "x": 1062,
+    "y": 137,
+    "w": 344,
+    "h": 1,
+    "disp": "block",
+    "bg": "none"
+   }
+  }
+ },
+ "laptop-before": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "rects": {
+   "#dbl-dsk2": {
+    "x": 602,
+    "y": 198,
+    "w": 640,
+    "h": 507,
+    "disp": "flex",
+    "bg": "none"
+   },
+   ".elementor-element-9056c3a": {
+    "x": 0,
+    "y": 138,
+    "w": 1280,
+    "h": 947,
+    "disp": "flex",
+    "bg": "url(\"https://dabullaw.co.il/wp-content/uploads/2026/05/bgmain.webp\")"
+   },
+   ".dbl-ph": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "none"
+   },
+   "#dbl-ph2": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "none"
+   },
+   "#dbl-ph2 .ph": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-ph2 .s": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .b": {
+    "x": 798,
+    "y": 459,
+    "w": 444,
+    "h": 58,
+    "disp": "flex",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .s": {
+    "x": 602,
+    "y": 574,
+    "w": 640,
+    "h": 65,
+    "disp": "flex",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .loc": {
+    "x": 1062,
+    "y": 682,
+    "w": 180,
+    "h": 23,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-vid": null,
+   "header": {
+    "x": 0,
+    "y": 48,
+    "w": 1280,
+    "h": 90,
+    "disp": "block",
+    "bg": "none"
+   },
+   ".elementor-element-94c4b61": {
+    "x": 24,
+    "y": 775,
+    "w": 1232,
+    "h": 276,
+    "disp": "flex",
+    "bg": "linear-gradient(rgb(248, 248, 253) 67%, rgb(255, 255, 255) 100%)"
+   },
+   ".elementor-element-6bb6c07": {
+    "x": 902,
+    "y": 137,
+    "w": 344,
+    "h": 1,
+    "disp": "block",
+    "bg": "none"
+   }
+  }
+ },
+ "mob-before": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "rects": {
+   "#dbl-dsk2": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "none"
+   },
+   ".elementor-element-9056c3a": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "none"
+   },
+   ".dbl-ph": {
+    "x": 0,
+    "y": 70,
+    "w": 390,
+    "h": 992,
+    "disp": "block",
+    "bg": "url(\"https://dabullaw.co.il/wp-content/uploads/2026/10/netanya-city-night-mobile-bright.webp\")"
+   },
+   "#dbl-ph2": {
+    "x": 20,
+    "y": 98,
+    "w": 350,
+    "h": 892,
+    "disp": "flex",
+    "bg": "none"
+   },
+   "#dbl-ph2 .ph": {
+    "x": 0,
+    "y": 302,
+    "w": 390,
+    "h": 338,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-ph2 .s": {
+    "x": 22,
+    "y": 829,
+    "w": 346,
+    "h": 73,
+    "disp": "grid",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .b": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .s": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-dsk2 .loc": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   },
+   "#dbl-vid": null,
+   "header": {
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 70,
+    "disp": "block",
+    "bg": "none"
+   },
+   ".elementor-element-94c4b61": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "none",
+    "bg": "linear-gradient(rgb(248, 248, 253) 67%, rgb(255, 255, 255) 100%)"
+   },
+   ".elementor-element-6bb6c07": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "disp": "block",
+    "bg": "none"
+   }
+  }
+ }
+}
