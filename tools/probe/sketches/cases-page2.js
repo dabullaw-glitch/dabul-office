@@ -61,9 +61,9 @@
     ${x.les ? `<div class="ls"><b>הלקח:</b> ${x.les}</div>` : ''}
     <div class="lk">${x.r ? `<a class="go" href="${x.l}">לסיפור המלא ←</a>` : ''}<a class="sv" href="${P[x.s][0]}">${x.r ? 'לעמוד' : 'להרחבה'}: ${P[x.s][1]} ←</a></div></div></article>`;
   const css = `<style>
-  #dcs2{direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:0 24px 80px}#dcs2 *{box-sizing:border-box;font-family:inherit}
+  #dcs2{width:100%;max-width:100%;min-width:0;flex:1 1 100%;direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:0 24px 80px}#dcs2 *{box-sizing:border-box;font-family:inherit}
   #dcs2 .wrap{max-width:1240px;margin:0 auto}
-  #dcs2 .bar{position:relative;z-index:2;margin-top:-34px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(20,20,40,.08);padding:22px 30px 18px}
+  #dcs2 .bar{min-width:0;position:relative;z-index:2;margin-top:-34px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(20,20,40,.08);padding:22px 30px 18px}
   #dcs2 .intro{text-align:center;font-size:17.5px;line-height:1.8;color:#54595f;margin:0 auto 14px;max-width:820px}
   #dcs2 .fl{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;border-bottom:1px solid #ece7da}
   #dcs2 .fl button{background:none;border:0;padding:12px 2px;font-size:16.5px;font-weight:600;color:#54595f;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -73,7 +73,7 @@
   #dcs2 .kwl b{color:#141414;margin-left:6px}#dcs2 .kwl a{display:inline-block;white-space:nowrap;color:#a88a4c!important;text-decoration:none!important;margin:0 8px;font-weight:600}
   #dcs2 .kwl a.on{text-decoration:underline!important;text-underline-offset:5px}
   #dcs2 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
-  #dcs2 .cc{background:#fff;border-radius:12px;padding:12px;box-shadow:0 4px 18px rgba(20,20,40,.06);display:flex;flex-direction:column}
+  #dcs2 .cc{min-width:0;background:#fff;border-radius:12px;padding:12px;box-shadow:0 4px 18px rgba(20,20,40,.06);display:flex;flex-direction:column}
   #dcs2 .cc .im{display:block;border-radius:8px;overflow:hidden;aspect-ratio:16/9;background:#eee}#dcs2 .cc .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
   #dcs2 .cc:hover .im img{transform:scale(1.04)}
   #dcs2 .bd{padding:16px 10px 8px;display:flex;flex-direction:column;flex:1}
@@ -97,7 +97,7 @@
   @media (max-width:767px){#dcs2{padding:0 16px 56px}#dcs2 .bar{margin-top:-24px;padding:16px 14px 12px}#dcs2 .intro{font-size:15.5px}
     #dcs2 .fl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:20px;scrollbar-width:none}#dcs2 .fl button{white-space:nowrap;font-size:15.5px}
     #dcs2 .kwl{text-align:right;white-space:nowrap;overflow-x:auto;scrollbar-width:none;line-height:1.6;padding-bottom:4px}
-    #dcs2 .grid{grid-template-columns:1fr;gap:20px;margin-top:26px}#dcs2 .cc.big{flex-direction:column}#dcs2 .cc.big .im{aspect-ratio:16/9;min-height:0}
+    #dcs2 .grid{grid-template-columns:minmax(0,1fr);gap:20px;margin-top:26px}#dcs2 .cc.big{flex-direction:column}#dcs2 .cc.big .im{flex:none;aspect-ratio:16/9;min-height:0}
     #dcs2 .cc.big .bd{padding:16px 10px 8px}#dcs2 .cc.big h3,#dcs2 h3{font-size:19.5px}#dcs2 .cc.big p{font-size:15.5px}
     #dcs2 .cta2{flex-direction:column;align-items:stretch;text-align:center;padding:26px 20px}#dcs2 .cta2 a{text-align:center}}
   </style>`;
