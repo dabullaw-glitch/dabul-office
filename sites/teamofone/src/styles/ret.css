@@ -99,6 +99,7 @@
 .rt-cert .rt-for{font-size:clamp(20px,2.6vw,26px);font-weight:700;margin:6px 0 0;overflow-wrap:anywhere}
 .rt-cert .rt-foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:44px;font-size:15px}
 .rt-cert .rt-foot div{border-top:1.5px solid var(--ink);padding-top:8px;min-width:180px}
+.rt-cert .rt-verify{margin:22px 0 0;font-size:12.5px;color:var(--mutD);overflow-wrap:anywhere}
 @media print{
   @page{size:A4 landscape;margin:12mm}
   body.appb{background:#fff}

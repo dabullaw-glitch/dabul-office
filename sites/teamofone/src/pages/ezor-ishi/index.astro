@@ -100,6 +100,8 @@ import '../../styles/ret.css';
             <div class="card"><h3>הסקילים והתבניות</h3><p class="muted" style="font-size:14px;margin:0 0 12px">המתנה שמגיעה עם הקורס.</p>
               ${(assets || []).length ? '<div style="display:grid;gap:8px">' + assets.map((a) => `<div class="spread" style="background:var(--paper);border-radius:12px;padding:10px 12px"><span><b style="font-size:15px">${esc(a.title)}</b><br><span class="muted" style="font-size:13px">${a.kind === 'skill' ? 'סקיל' : 'תבנית'}</span></span>${a.path && me.access ? `<button class="btn btn-k sm" data-dl="${esc(a.path)}">הורדה</button>` : `<span class="pill">${me.access ? 'בהכנה' : '🔒'}</span>`}</div>`).join('') + '</div>' : '<div class="empty">הקבצים יעלו כאן.</div>'}
             </div>
+            ${me.access ? '<div class="card" id="refc"><h3>הזמינו חבר, קבלו חודש במתנה</h3><p class="muted" style="font-size:14px;margin:0">טוען...</p></div>' : ''}
+            <div class="card" id="certc" hidden></div>
             <div class="card"><h3>אתגר 5 ימים</h3><p class="muted" style="font-size:14px;margin:0 0 10px">העובד הדיגיטלי הראשון שלכם, 20 דקות ביום.</p><a class="btn btn-w sm" href="${BASE}ezor-ishi/etgar/">לאתגר</a></div>
             <div class="card"><h3>הקבוצה הסגורה</h3>${me.access ? (me.wa ? `<a class="btn btn-k wide" href="${esc(me.wa)}" target="_blank" rel="noopener">כניסה לקבוצת הוואטסאפ</a>` : '<p class="muted" style="margin:0">הקישור לקבוצה יופיע כאן עם הפתיחה.</p>') : '<p class="muted" style="margin:0">נפתחת אחרי הצטרפות.</p>'}</div>
             <div class="card"><h3>המנוי שלי</h3><p style="margin:0 0 12px">${esc(subTxt)}</p>
@@ -115,6 +117,35 @@ import '../../styles/ret.css';
           </aside>
         </div>`;
       mountStrip(document.getElementById('ret-strip'));
+      // Invite a friend: a link saved from ?ref=CODE on the first visit is claimed once, right after signing in.
+      try {
+        const saved = JSON.parse(localStorage.getItem('too-ref') || 'null');
+        if (saved && saved.c && Date.now() - saved.t < 30 * 864e5) await sb.rpc('too_ref_claim', { p_code: saved.c });
+        localStorage.removeItem('too-ref');
+      } catch (e) { /* storage blocked or not signed in: nothing to claim */ }
+      const refc = document.getElementById('refc');
+      if (refc) sb.rpc('too_ref_me').then(({ data: rf, error: e1 }) => {
+        if (e1 || !rf) { refc.hidden = true; return; }
+        const link = location.origin + BASE + '?ref=' + rf.code;
+        refc.innerHTML = `<h3>הזמינו חבר, קבלו חודש במתנה</h3>
+          <p class="muted" style="font-size:14px;margin:0 0 10px">שלחו לחבר את הקישור האישי שלכם. כשהוא מצטרף וממשיך למנוי בתשלום מלא, אתם מקבלים חודש מנוי במתנה.</p>
+          <div class="f" style="margin:0 0 8px"><label for="reflink">הקישור שלכם</label><input id="reflink" dir="ltr" readonly value="${esc(link)}"></div>
+          <div class="row" style="gap:8px"><button class="btn btn-k sm" type="button" id="refcopy">העתקת הקישור</button><a class="btn btn-w sm" id="refwa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('אני לומד/ת לבנות צוות של עובדים דיגיטליים לעסק ב-Team of One. החודש הראשון ב-1 ₪: ' + link)}">שליחה בוואטסאפ</a></div>
+          <p class="muted" style="font-size:13px;margin:10px 0 0">הצטרפו דרככם: <b>${rf.joined}</b> · חודשים שקיבלתם: <b>${rf.rewarded}</b></p>`;
+        document.getElementById('refcopy').onclick = async (ev) => {
+          const inp = document.getElementById('reflink');
+          try { await navigator.clipboard.writeText(inp.value); ev.target.textContent = 'הועתק ✓'; } catch { inp.select(); ev.target.textContent = 'סומן, העתיקו'; }
+          setTimeout(() => (ev.target.textContent = 'העתקת הקישור'), 1800);
+        };
+      });
+      // Certificates the member already earned, right on the main page.
+      const certc = document.getElementById('certc');
+      import('../../lib/retention.js').then(({ retMe }) => retMe()).then((x) => {
+        const cs = (x && x.certs) || []; if (!cs.length) return;
+        const main = cs.filter((c) => c.n >= 1 && c.n <= 10).length === 10;
+        certc.innerHTML = `<h3>🏆 התעודות שלי</h3><div style="display:grid;gap:6px">${main ? `<a href="${BASE}ezor-ishi/teuda/?c=course"><b>הקורס המלא</b></a>` : ''}${cs.map((c) => `<a href="${BASE}ezor-ishi/teuda/?m=${c.module_id}">${esc(String(c.title).replace(/^קורס:\s*/, ''))}</a>`).join('')}</div>`;
+        certc.hidden = false;
+      }).catch(() => {});
       const want = location.hash.match(/^#c-(\w+)$/);
       if (want) { const d = document.querySelector('#c-' + want[1] + ' details'); if (d) { d.open = true; d.parentElement.scrollIntoView(); } }
       const lf = document.getElementById('libf');
