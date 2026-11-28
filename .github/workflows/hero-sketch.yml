@@ -1,0 +1,29 @@
+# hero-sketch (28.11.2026): pictures of the top of a live page as it is and with a sketch added only in the test browser.
+# Nothing on the site changes. Results go to the branch probe-out (folder out/). Manual run only.
+name: hero sketch
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'page url', required: true }
+      name: { description: 'short name', required: true }
+      sketch: { description: 'sketch script path in the repo (optional)', required: false, default: '' }
+permissions:
+  contents: write
+concurrency: { group: probe-out, cancel-in-progress: false }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/p && cp tools/probe/hero-sketch.mjs /tmp/p/ && SK="${{ inputs.sketch }}"; if [ -n "$SK" ]; then cp "$SK" /tmp/p/sketch.js; fi
+          cd /tmp/p && npm init -y >/dev/null && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          node hero-sketch.mjs "${{ inputs.url }}" "${{ inputs.name }}" ${SK:+sketch.js} || true
+          ls -la out
+      - run: |
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          git fetch origin probe-out || true
+          git checkout -B probe-out origin/probe-out 2>/dev/null || git checkout --orphan probe-out
+          git rm -rfq . >/dev/null 2>&1 || true
+          mkdir -p out && cp /tmp/p/out/* out/ && git add out && git commit -qm "hero sketch ${{ inputs.name }}" && git push -f origin probe-out
