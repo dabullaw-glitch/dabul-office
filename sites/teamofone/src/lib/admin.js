@@ -440,7 +440,7 @@ const RACT = { cancel: 'ביטול', pause: 'עצירה לחודש', resume: 'ח
 const MAILK = { inactive7: 'שבוע בלי כניסה', recap25: 'סיכום החודש', renew_value: 'לפני חידוש', weekly_digest: 'מה חדש השבוע', pause_resume: 'סוף העצירה' };
 const MAILS = { logged: ['נרשם, לא נשלח', 'warn'], queued: ['ממתין לשליחה', 'k'], sent: ['נשלח', 'ok'], failed: ['נכשל', 'no'], skipped: ['דולג', ''] };
 async function retention() {
-  const r = await rpc('too_ret_admin');
+  const [r, g] = await Promise.all([rpc('too_ret_admin'), rpc('too_growth_admin')]);
   const days = (d) => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
   pane().innerHTML = `
     <div class="spread" style="margin-bottom:16px"><div><h2 class="t">שימור מנויים</h2><p class="muted" style="margin:0">מי פעיל, מי בסיכון לעזוב, ולמה אנשים מבטלים. "בסיכון": יש גישה, ולא עשו כלום 7 ימים או יותר.</p></div><button class="btn btn-w sm" id="rrun">הרצת הבדיקה היומית עכשיו</button></div>
@@ -454,6 +454,12 @@ async function retention() {
       <div class="kp"><b>${r.paused}</b><span>בהפסקה של חודש</span></div>
       <div class="kp"><b>${r.onboarded}</b><span>מילאו את שאלון 30 הימים · ${r.hours_total} שעות נחסכו בסך הכל</span></div>
     </div>
+    <div class="grid4" style="margin-bottom:14px">
+      <div class="kp dk"><b>${g.first_rate === null ? '-' : g.first_rate + '%'}</b><span>ממשיכים אחרי החודש הראשון (${g.first_conv} מתוך ${g.first_base})</span></div>
+      <div class="kp"><b>${g.ref_joined}</b><span>הצטרפו דרך "הזמינו חבר" · ${g.ref_rewarded} קיבלו חודש במתנה</span></div>
+      <div class="kp"><b>${g.leads}</b><span>השאירו מייל בערכת ההתחלה · ${g.leads_7} השבוע</span></div>
+      <div class="kp"><b>${g.leads_consent}</b><span>הסכימו לקבל מיילים</span></div>
+    </div>
     <div class="grid2" style="margin-bottom:14px">
       <div class="card"><h3>למה מבטלים ועוצרים (90 יום)</h3>${r.reasons.length ? '<div style="display:grid;gap:6px;margin-top:8px">' + r.reasons.map((x) => `<div class="spread" style="font-size:14.5px"><span>${RACT[x.action] || x.action} · ${esc(REASONS[x.reason] || (x.reason === 'none' ? 'בלי סיבה' : x.reason))}</span><b>${x.n}</b></div>`).join('') + '</div>' : '<p class="muted" style="margin:0">עוד אין ביטולים.</p>'}</div>
       <div class="card"><h3>מה כתבו בביטול</h3>${r.notes.length ? '<div style="display:grid;gap:8px;margin-top:8px;max-height:260px;overflow:auto">' + r.notes.map((n) => `<div style="background:var(--paper);border-radius:10px;padding:8px 10px;font-size:14px"><span class="muted">${fmtDate(n.at)} · ${RACT[n.action] || ''}${n.reason ? ' · ' + esc(REASONS[n.reason] || n.reason) : ''}</span><br>${esc(n.note)}</div>`).join('') + '</div>' : '<p class="muted" style="margin:0">עוד אין הערות.</p>'}</div>
@@ -461,7 +467,11 @@ async function retention() {
     <div class="card" style="margin-bottom:14px"><div class="spread"><h3>מיילים אוטומטיים ב־30 הימים האחרונים</h3>${r.mail_ready ? pill('השליחה פעילה', 'ok') : pill('השליחה כבויה: רק נרשם מה היה נשלח', 'warn')}</div>
       ${r.mail.length ? '<div class="row" style="margin-top:8px">' + r.mail.map((m) => pill(`${MAILK[m.kind] || m.kind}: ${m.n} (${(MAILS[m.status] || [m.status])[0]})`, (MAILS[m.status] || [])[1])).join(' ') + '</div>' : '<p class="muted" style="margin:6px 0 0">עוד לא נרשם אף מייל.</p>'}</div>
     <div class="row" style="margin-bottom:12px" id="rf">${[['risk', 'בסיכון'], ['all', 'כולם'], ['paused', 'בהפסקה'], ['ending', 'לא יתחדשו'], ['new', 'לא מילאו שאלון']].map(([k, t], i) => `<button class="btn ${i ? 'btn-w' : 'btn-k'} sm" data-f="${k}">${t}</button>`).join('')}</div>
-    <div id="rt"></div>`;
+    <div id="rt"></div>
+    <div class="card" style="margin-top:14px"><div class="spread"><h3>מי השאיר מייל בערכת ההתחלה</h3><button class="btn btn-w sm" type="button" id="lcsv">העתקת רשימת המסכימים</button></div>
+      ${g.leads_list.length ? '<div class="tbl2" tabindex="0" role="region" aria-label="רשימת הלידים"><table><thead><tr><th>שם</th><th>מייל</th><th>הסכמה למיילים</th><th>תאריך</th></tr></thead><tbody>' + g.leads_list.map((l) => `<tr><td>${esc(l.name || '')}</td><td dir="ltr" style="text-align:right">${esc(l.email)}</td><td>${l.consent ? pill('כן', 'ok') : pill('לא', '')}</td><td>${fmtDate(l.at)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="empty">עוד אין.</div>'}
+      ${g.ref_top.length ? '<h3 style="margin-top:14px">מי מזמין הכי הרבה חברים</h3>' + g.ref_top.map((t) => `<div class="spread" style="font-size:14.5px"><span>${esc(t.name || t.email || '')}</span><b>${t.n}</b></div>`).join('') : ''}
+    </div>`;
   let f = 'risk';
   const draw = () => {
     const rows = r.members.filter((m) => f === 'all' || (f === 'risk' && m.access && (days(m.last_act) === null || days(m.last_act) >= 7)) || (f === 'paused' && m.paused) || (f === 'ending' && m.sub_ends && !m.sub_renew) || (f === 'new' && m.access && !m.onboarded));
@@ -472,6 +482,11 @@ async function retention() {
       <td>${m.lessons}</td><td>${m.onboarded ? m.path + '/30' : '-'}</td><td>${Math.round(m.minutes / 6) / 10}</td><td>${m.streak}</td><td>${m.badges}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="empty">אין חברים ברשימה הזאת.</div>';
   };
   $('rf').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; f = b.dataset.f; $('rf').querySelectorAll('button').forEach((x) => (x.className = 'btn sm ' + (x === b ? 'btn-k' : 'btn-w'))); draw(); };
+  $('lcsv').onclick = async (e) => {
+    const rows = g.leads_list.filter((l) => l.consent).map((l) => [l.name || '', l.email].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+    const txt = 'name,email\n' + rows.join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('הועתקו ' + rows.length + ' כתובות.'); } catch { toast('ההעתקה לא עבדה בדפדפן הזה.', true); }
+  };
   $('rrun').onclick = async () => { const x = await rpc('too_ret_admin_run'); toast(`הבדיקה רצה: ${x.mails} מיילים נרשמו, ${x.threads} שרשורי אתגר נפתחו.`); retention(); };
   draw();
 }

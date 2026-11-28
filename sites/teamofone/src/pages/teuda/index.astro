@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/ret.css';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="אימות תעודת סיום | Team of One" description="בדיקה של תעודת סיום של Team of One לפי מספר התעודה." app noindex>
+  <main class="wrap page" id="main">
+    <h1 style="font-weight:900;font-size:clamp(28px,4vw,44px);margin:0 0 8px">אימות תעודת סיום</h1>
+    <p class="muted" style="margin:0 0 16px">כתבו את מספר התעודה, כמו שהוא מופיע עליה.</p>
+    <form id="f" class="card" style="max-width:520px;margin-bottom:18px" novalidate>
+      <div class="f"><label for="k">מספר התעודה</label><input id="k" dir="ltr" autocomplete="off" placeholder="TO-XXXXXXXX" maxlength="11" required></div>
+      <button class="btn btn-k" type="submit">בדיקה</button>
+    </form>
+    <div id="out" aria-live="polite"></div>
+    <p class="muted" style="margin-top:22px">רוצים תעודה משלכם? <a href={base + 'etgar/'}>מתחילים באתגר החינמי</a>.</p>
+  </main>
+  <script>
+    import { sb, esc } from '../../lib/sb.js';
+    const out = document.getElementById('out'), k = document.getElementById('k');
+    const heDate = (d) => new Date(d).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' });
+    async function check(code) {
+      code = String(code || '').trim().toUpperCase();
+      if (!/^TO-[A-Z2-9]{8}$/.test(code)) { out.innerHTML = '<div class="card">מספר התעודה לא נראה תקין. הוא מתחיל ב-TO ואחריו 8 תווים.</div>'; return; }
+      out.innerHTML = '<div class="card">בודקים...</div>';
+      const { data, error } = await sb.rpc('too_cert_verify', { p_code: code });
+      if (error) { out.innerHTML = '<div class="card">לא הצלחנו לבדוק כרגע. נסו שוב בעוד דקה.</div>'; return; }
+      out.innerHTML = data && data.ok
+        ? `<div class="card dk"><span class="pill l">✓ תעודה תקינה</span><h2 style="color:#fff;margin:12px 0 4px">${esc(data.name)}</h2><p style="color:#CFCCC4;margin:0">השלים/ה את כל השיעורים ב<b style="color:#fff">${esc(data.title)}</b></p><p style="color:#9b9890;margin:10px 0 0;font-size:14px">תאריך: ${heDate(data.done_at)} · מספר: <span dir="ltr">${esc(data.code)}</span></p></div>`
+        : '<div class="card">לא מצאנו תעודה עם המספר הזה.</div>';
+    }
+    document.getElementById('f').onsubmit = (e) => { e.preventDefault(); check(k.value); };
+    const fromLink = new URLSearchParams(location.search).get('k');
+    if (fromLink) { k.value = fromLink; check(fromLink); }
+  </script>
+</Base>

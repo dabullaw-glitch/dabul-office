@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PROMPTS } from '../../data/prompts.js';
+const base = import.meta.env.BASE_URL;
+// The starter kit: the business card template + five ready work instructions (one from each main role).
+const pick = ['טיוטת תשובה לפנייה חדשה', 'מייל מעקב ללקוח שלא חזר', 'סיכום שיחה עם לקוח', 'רעיון אחד, גרסה לכל רשת', 'רעיונות לנושאים לחודש'];
+const kit = pick.map((t) => PROMPTS.find((p) => p.t === t)).filter(Boolean);
+const CARD = `כרטיס העסק שלי
+
+1. מה אני מוכר/ת, ולמי:
+___
+
+2. איך אני מדבר/ת עם לקוחות (רשמי, חם, קצר, מפורט):
+___
+
+3. חמש שאלות שלקוחות שואלים אותי שוב ושוב, ומה אני עונה:
+- ___ : ___
+- ___ : ___
+- ___ : ___
+- ___ : ___
+- ___ : ___
+
+4. שלושה דברים שאני אף פעם לא אומר/ת או מבטיח/ה ללקוח:
+- ___
+- ___
+- ___
+
+5. מה לא מכניסים לכלי (פרטיות):
+- פרטים מזהים של לקוחות: שם מלא, תעודת זהות, טלפון, כתובת
+- מידע רגיש: בריאות, כסף, מסמכים משפטיים, סיסמאות
+- כל דבר שהבטחתי ללקוח לשמור בסוד`;
+---
+<Base title="ערכת התחלה בחינם: העובד הדיגיטלי הראשון שלכם | Team of One" description="כרטיס העסק וחמש הוראות עבודה מוכנות להעתקה, בחינם. מה שכל עובד דיגיטלי צריך לפני שהוא מתחיל לעבוד בשבילכם." app>
+  <main class="wrap page" id="main">
+    <section class="card dk" style="padding:clamp(22px,4vw,44px);margin-bottom:22px">
+      <span class="pill l">חינם · בלי הרשמה לאתר</span>
+      <h1 style="font-weight:900;font-size:clamp(30px,5vw,50px);line-height:1.1;margin:14px 0 10px;color:#fff">ערכת התחלה: העובד הדיגיטלי הראשון שלכם</h1>
+      <p style="font-size:clamp(17px,2vw,20px);max-width:60ch;color:#CFCCC4;margin:0">כרטיס העסק, הדף שכל עובד דיגיטלי קורא קודם, וחמש הוראות עבודה מוכנות להעתקה: תשובה לפנייה, מעקב, סיכום שיחה, פוסטים ורעיונות לתוכן.</p>
+    </section>
+    <div class="memw">
+      <form id="f" class="card" novalidate style="align-self:start">
+        <h2 style="margin-top:0">לאן לשלוח?</h2>
+        <div class="f"><label for="nm">שם</label><input id="nm" autocomplete="given-name" maxlength="80"></div>
+        <div class="f"><label for="em">מייל <span aria-hidden="true">*</span></label><input id="em" type="email" dir="ltr" autocomplete="email" required maxlength="160"></div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 14px"><input id="ok" type="checkbox" style="margin-top:4px"> <span>אני רוצה לקבל מ-Team of One מיילים עם טיפים ועדכונים. אפשר להסיר את עצמי בכל רגע. (לא חובה)</span></label>
+        <button class="btn btn-k wide" type="submit" id="go">לקבלת הערכה</button>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">המייל נשמר רק אצלנו. <a href={base + 'pratiut/'}>מדיניות הפרטיות</a>.</p>
+        <p id="msg" role="alert" style="margin:8px 0 0"></p>
+      </form>
+      <aside class="vstack">
+        <div class="card"><h3>מה בערכה</h3><ul style="margin:0;padding-inline-start:18px;line-height:1.9"><li>כרטיס העסק למילוי</li>{kit.map((k) => <li>{k.t}</li>)}<li>איך מתחילים: שלושה צעדים לשבוע הראשון</li></ul></div>
+      </aside>
+    </div>
+    <section id="kit" hidden style="margin-top:26px">
+      <div class="card dk" style="margin-bottom:16px"><h2 style="color:var(--lime);margin-top:0">הערכה שלכם</h2><p style="color:#CFCCC4;margin:0">מעתיקים, ממלאים במקום כל ___, ומדביקים בכלי השיחה שלכם. את כרטיס העסק מדביקים בתחילת כל הוראה.</p></div>
+      <article class="card" style="margin-bottom:12px"><div class="spread"><h3 style="margin:0">כרטיס העסק</h3><button class="btn btn-k sm" type="button" data-copy>העתקה</button></div><p style="margin:10px 0 0;white-space:pre-wrap;line-height:1.75">{CARD}</p></article>
+      {kit.map((k) => (
+        <article class="card" style="margin-bottom:12px"><div class="spread"><div><span class="pill">{k.cat}</span><h3 style="margin:8px 0 0">{k.t}</h3></div><button class="btn btn-k sm" type="button" data-copy>העתקה</button></div><p style="margin:10px 0 0;white-space:pre-wrap;line-height:1.75">{k.p}</p></article>))}
+      <article class="card" style="margin-bottom:12px"><h3 style="margin-top:0">שלושה צעדים לשבוע הראשון</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li><b>יום 1:</b> ממלאים את כרטיס העסק, 20 דקות.</li><li><b>יום 2:</b> בוחרים הוראה אחת ומריצים אותה על משהו אמיתי מהעבודה.</li><li><b>ימים 3 עד 7:</b> משפרים את ההוראה פעם ביום, עד שהתוצאה נשמעת כמוכם.</li></ol></article>
+      <section class="card dk"><h2 style="color:var(--lime);margin-top:0">רוצים שזה ירוץ כל שבוע?</h2><p>באתגר החינמי של 5 ימים הופכים הוראה אחת לעובד שעובד בשבילכם קבוע.</p><div class="row"><a class="btn btn-l" href={base + 'etgar/'}>לאתגר החינמי</a><a class="btn btn-o" href={base + 'kniya/?plan=monthly'}>להצטרפות לצוות</a></div></section>
+    </section>
+  </main>
+  <script>
+    import { sb } from '../../lib/sb.js';
+    const f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go'), kit = document.getElementById('kit');
+    const show = () => { kit.hidden = false; kit.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    try { if (localStorage.getItem('too-kit') === '1') { kit.hidden = false; } } catch (e) {}
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const em = document.getElementById('em').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { msg.textContent = 'כתובת המייל לא נראית תקינה.'; return; }
+      let ref = null; try { const s = JSON.parse(localStorage.getItem('too-ref') || 'null'); ref = s && s.c; } catch (er) {}
+      go.disabled = true; msg.textContent = '';
+      const { error } = await sb.rpc('too_lead_add', { p_name: document.getElementById('nm').value.trim() || null, p_email: em, p_consent: document.getElementById('ok').checked, p_source: 'matana', p_ref: ref });
+      go.disabled = false;
+      if (error) { msg.textContent = /rate/.test(error.message) ? 'יש עומס רגעי. נסו שוב בעוד כמה דקות.' : /email/.test(error.message) ? 'כתובת המייל לא נראית תקינה.' : 'לא הצלחנו לשמור. נסו שוב.'; return; }
+      try { localStorage.setItem('too-kit', '1'); } catch (er) {}
+      msg.textContent = 'תודה! הערכה פתוחה למטה.'; show();
+    };
+    kit.onclick = async (e) => {
+      const b = e.target.closest('[data-copy]'); if (!b) return;
+      const p = b.closest('article').querySelector('p');
+      try { await navigator.clipboard.writeText(p.textContent); b.textContent = 'הועתק ✓'; }
+      catch { const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'סומן, העתיקו'; }
+      setTimeout(() => (b.textContent = 'העתקה'), 1800);
+    };
+  </script>
+</Base>

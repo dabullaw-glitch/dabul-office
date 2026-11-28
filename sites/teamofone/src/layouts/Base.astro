@@ -28,6 +28,7 @@ const og = new URL(ogImage || base + 'img/podyt.webp', Astro.site).href;
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Rubik:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap">
 {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>}
+<script is:inline>try{var rf=new URLSearchParams(location.search).get('ref');if(rf&&/^[A-Za-z2-9]{6}$/.test(rf))localStorage.setItem('too-ref',JSON.stringify({c:rf.toUpperCase(),t:Date.now()}))}catch(e){}</script>
 <script is:inline>try{var a=JSON.parse(localStorage.getItem('too-a11y')||'null'),h=document.documentElement;if(a){if(a.size===1)h.classList.add('a11y-t1');if(a.size===2)h.classList.add('a11y-t2');['hc','ul','rf','nm'].forEach(function(k){if(a[k])h.classList.add('a11y-'+k)})}}catch(e){}</script>
 </head>
 <body class={app ? 'appb' : ''}>
