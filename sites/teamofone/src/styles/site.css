@@ -505,6 +505,15 @@ body.appb{background:var(--paper);color:var(--ink)}
 .prose table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff;border-radius:12px;overflow:hidden}
 .prose th,.prose td{padding:10px 12px;border-bottom:1px solid var(--lineD);text-align:right}
 .prose th{background:var(--ink);color:var(--fg);font-weight:700}
+.prose code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#fff;border:1px solid var(--lineD);border-radius:6px;padding:1px 6px;unicode-bidi:isolate}
+.prose pre.code{position:relative;margin:1em 0 1.3em;background:var(--ink);color:#F4F1EA;border-radius:12px;padding:14px 16px;overflow-x:auto;text-align:left;font-size:15px;line-height:1.6}
+.prose pre.code code{background:none;border:0;padding:0;color:inherit;font-size:inherit;white-space:pre}
+.prose pre.code .cp{position:absolute;top:8px;left:8px;font:700 12px/1 var(--body,inherit);background:var(--lime);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.prose pre.code:has(.cp) code{display:block;padding-left:64px}
+.prose figure.shot{margin:1.2em 0 1.5em}
+.prose figure.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--lineD);border-radius:12px;background:#fff;box-shadow:0 6px 20px rgba(11,11,12,.08)}
+.prose figure.shot img:not([src]){min-height:120px;width:100%}
+.prose figure.shot figcaption{font-size:14.5px;color:#555;margin-top:8px;line-height:1.5}
 .lock{text-align:center;padding:50px 20px}
 .lock .disp{font-size:clamp(54px,6vw,80px)}
 .tbl2{overflow-x:auto;border-radius:16px;border:1px solid var(--lineD);background:#fff}

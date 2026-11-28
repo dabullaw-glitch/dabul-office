@@ -55,6 +55,21 @@ import Base from '../../../layouts/Base.astro';
           </section>
         </div>`;
       if (vid && priv) keepSigned(app, content.video_url);
+      // lesson screenshots live in the private bucket: sign them for this member (1 hour), all in one call
+      const shots = [...app.querySelectorAll('img[data-too]')];
+      if (shots.length) {
+        const { data: su } = await sb.storage.from('too').createSignedUrls([...new Set(shots.map((im) => im.dataset.too))], 3600);
+        const by = Object.fromEntries((su || []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+        shots.forEach((im) => { if (by[im.dataset.too]) im.src = by[im.dataset.too]; else im.closest('figure')?.remove(); });
+      }
+      // a copy button on every command box
+      app.querySelectorAll('pre.code').forEach((pre) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'cp'; b.textContent = 'העתקה';
+        b.onclick = async () => { const t = pre.querySelector('code').textContent;
+          try { await navigator.clipboard.writeText(t); b.textContent = 'הועתק ✓'; } catch { const r = document.createRange(); r.selectNodeContents(pre.querySelector('code')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'סמנתי, העתיקו'; }
+          setTimeout(() => (b.textContent = 'העתקה'), 1800); };
+        pre.prepend(b);
+      });
       const mk = document.getElementById('mark');
       if (mk) mk.onclick = async () => {
         const { data: u } = await sb.auth.getUser();
