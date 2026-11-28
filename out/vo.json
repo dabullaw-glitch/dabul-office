@@ -4,11 +4,12 @@
    "t.composedPath(...)[0].getRootNode is not a function"
   ],
   "got": {
-   "about-who": {
-    "y": 5734,
-    "h": 36
+   "A": {
+    "y": 1773,
+    "h": 1293
    },
-   "about-office": null
+   "B": null,
+   "C": null
   }
  },
  "desk-after": {
@@ -16,13 +17,17 @@
    "t.composedPath(...)[0].getRootNode is not a function"
   ],
   "got": {
-   "about-who": {
-    "y": 568,
-    "h": 1193
+   "A": {
+    "y": 1773,
+    "h": 1328
    },
-   "about-office": {
-    "y": 7944,
-    "h": 735
+   "B": {
+    "y": 3101,
+    "h": 1328
+   },
+   "C": {
+    "y": 4429,
+    "h": 1328
    }
   }
  },
@@ -31,11 +36,12 @@
    "t.composedPath(...)[0].getRootNode is not a function"
   ],
   "got": {
-   "about-who": {
-    "y": 8902,
-    "h": 48
+   "A": {
+    "y": 2577,
+    "h": 2177
    },
-   "about-office": null
+   "B": null,
+   "C": null
   }
  },
  "mob-after": {
@@ -43,13 +49,17 @@
    "t.composedPath(...)[0].getRootNode is not a function"
   ],
   "got": {
-   "about-who": {
-    "y": 754,
-    "h": 2237
+   "A": {
+    "y": 2577,
+    "h": 2212
    },
-   "about-office": {
-    "y": 12660,
-    "h": 1009
+   "B": {
+    "y": 4790,
+    "h": 2212
+   },
+   "C": {
+    "y": 7002,
+    "h": 2212
    }
   }
  }
