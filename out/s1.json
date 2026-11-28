@@ -1,0 +1,72 @@
+{
+ "desk-before": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "got": {
+   "about": {
+    "y": 1773,
+    "h": 1293
+   },
+   "process": {
+    "y": 6654,
+    "h": 1080
+   },
+   "cases": null
+  }
+ },
+ "desk-after": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "got": {
+   "about": {
+    "y": 1773,
+    "h": 1293
+   },
+   "process": {
+    "y": 6654,
+    "h": 1257
+   },
+   "cases": {
+    "y": 7911,
+    "h": 1324
+   }
+  }
+ },
+ "mob-before": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "got": {
+   "about": {
+    "y": 2577,
+    "h": 2177
+   },
+   "process": {
+    "y": 8561,
+    "h": 1785
+   },
+   "cases": null
+  }
+ },
+ "mob-after": {
+  "errs": [
+   "t.composedPath(...)[0].getRootNode is not a function"
+  ],
+  "got": {
+   "about": {
+    "y": 2577,
+    "h": 2177
+   },
+   "process": {
+    "y": 8561,
+    "h": 1937
+   },
+   "cases": {
+    "y": 10499,
+    "h": 1052
+   }
+  }
+ }
+}
