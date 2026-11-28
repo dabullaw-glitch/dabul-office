@@ -19,21 +19,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "top": {
+   "page": {
     "y": 138,
-    "h": 498
-   },
-   "real": {
-    "y": 636,
-    "h": 1014
-   },
-   "learn": {
-    "y": 1650,
-    "h": 1464
-   },
-   "end": {
-    "y": 3114,
-    "h": 278
+    "h": 3627
    }
   }
  },
@@ -57,21 +45,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "top": {
+   "page": {
     "y": 70,
-    "h": 489
-   },
-   "real": {
-    "y": 559,
-    "h": 1949
-   },
-   "learn": {
-    "y": 2508,
-    "h": 3589
-   },
-   "end": {
-    "y": 6097,
-    "h": 388
+    "h": 10698
    }
   }
  }
