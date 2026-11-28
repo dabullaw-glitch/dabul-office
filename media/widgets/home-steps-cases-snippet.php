@@ -3,8 +3,8 @@
    The case stories section comes right after the process section (050e911). Three real estate stories from the
    category סיפורי מקרה, each linked to its full story. Nothing in Elementor is changed.
    Preview before going live: add ?dblprev=hv3 to the address. To undo: deactivate this snippet.
-   Source: media/widgets/home-steps-cases-snippet.php */
-define('DABUL_HV3_LIVE', 0);
+   Live since 28.11.2026 (snippet 125). Source: media/widgets/home-steps-cases-snippet.php */
+define('DABUL_HV3_LIVE', 1);
 function dabul_hv3_on() {
 	if (DABUL_HV3_LIVE) return true;
 	$q = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
