@@ -71,7 +71,7 @@
     el.innerHTML = `<span class="c">${play}</span><b>צפו בסרטון ההיכרות</b><small>דקה אחת</small>`;
     document.body.appendChild(el);
     const r = el.getBoundingClientRect();
-    el.style.left = Math.round(2 * cx - mx - r.width / 2) + 'px'; el.style.top = Math.round(my - 52) + 'px';
+    el.style.left = Math.round(2 * cx - mx - r.width / 2) + 'px'; el.style.top = Math.round(my - 150) + 'px';
   }
   const ph2 = document.querySelector('#dbl-ph2 .ph');
   if (ph2) ph2.insertAdjacentHTML('beforeend', `<div class="dbl-vplay"><span class="c">${play}</span><b>סרטון היכרות</b></div>`);
