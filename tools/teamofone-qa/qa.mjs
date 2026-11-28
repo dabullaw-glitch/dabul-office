@@ -209,6 +209,8 @@ async function lessonPage(S, id) {
     prose: !!document.querySelector('.prose'), box: (document.querySelector('.prose') || { innerText: '' }).innerText.includes('מה תצאו איתו'),
     files: document.querySelectorAll('[data-dl]').length, video: !!document.querySelector('.vid2 video'), locked: document.body.innerText.includes('השיעור נעול'),
     joinMsg: document.body.innerText.includes('הסרטון של השיעור פתוח לחברי הקהילה'), mark: !!document.querySelector('#mark'),
+    shots: document.querySelectorAll('.prose figure.shot img').length, shotsOk: [...document.querySelectorAll('.prose figure.shot img')].filter((i) => i.complete && i.naturalWidth > 100).length,
+    codes: document.querySelectorAll('.prose pre.code').length, copyBtns: document.querySelectorAll('.prose pre.code .cp').length,
     bad: '', text: document.body.innerText,
   })).then((x) => { const b = badWords(x.text); delete x.text; x.bad = b; return x; });
 }
@@ -228,7 +230,7 @@ const N = await newStudent('none');
   check('member', 'no-access: too_me access false', m && m.access === false && (m.modules || []).length === 0, { access: m && m.access, modules: m && m.modules });
   const v = await N.page.evaluate(() => ({ mods: document.querySelectorAll('.mods2 .m2').length, lib: document.querySelectorAll('#lib li').length, none: document.body.innerText.includes('אין עדיין גישה') }));
   check('member', 'no-access: 14 modules listed', v.mods === 14, v.mods);
-  check('member', 'no-access: library 13 items listed', v.lib === 13, v.lib);
+  check('member', 'no-access: library 19 items listed', v.lib === 19, v.lib);
   check('member', 'no-access: shows "no access yet"', v.none);
   const tok = await N.tok();
   const c = await api('/rest/v1/too_lesson_content?select=lesson_id&limit=200', { token: tok });
@@ -238,6 +240,8 @@ const N = await newStudent('none');
   check('access', 'no-access: cannot sign lesson 1 file', !s.url, s.status);
   const sv = await sign('videos/l01/lesson.mp4', tok);
   check('access', 'no-access: cannot sign lesson 1 video', !sv.url, sv.status);
+  const sb1 = await sign('assets/lib/basics/01-home.webp', await N.tok());
+  check('access', 'no-access: cannot sign a library screenshot', !sb1.url, sb1.status);
   const l1 = await lessonPage(N, 1);
   check('member', 'no-access: free lesson 1 text opens', l1.prose && l1.box, l1);
   check('member', 'no-access: free lesson 1 shows join message, no video', !l1.video && l1.joinMsg, l1);
@@ -356,11 +360,11 @@ const C = await newStudent('course');
   await C.page.waitForSelector('.mods2', { timeout: 20000 }).catch(() => {}); await settle(C.page);
   const v = await C.page.evaluate(() => ({ mods: [...document.querySelectorAll('.mods2 .m2 .nn')].map((e) => +e.innerText), lib: document.querySelectorAll('#lib li').length, full: document.body.innerText.includes('הקורס המלא'), locks: (document.querySelector('.mods2') || { innerText: '' }).innerText.split('🔒').length - 1, dl: document.querySelectorAll('[data-dl]').length }));
   check('member', 'member: modules 1-14 listed in order', JSON.stringify(v.mods) === JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]), v.mods);
-  check('member', 'member: library 13 items, nothing locked', v.lib === 13 && v.locks === 0, v);
+  check('member', 'member: library 19 items, nothing locked', v.lib === 19 && v.locks === 0, v);
   check('member', 'member: 12 skill/template downloads offered', v.dl === 12, v.dl);
   const c = await api('/rest/v1/too_lesson_content?select=lesson_id,attachments,video_url&limit=200', { token: tok });
   allContent = Array.isArray(c.j) ? c.j : [];
-  check('access', 'member reads all 71 lesson texts', allContent.length === 71, allContent.length);
+  check('access', 'member reads all 77 lesson texts', allContent.length === 77, allContent.length);
   const les = await api('/rest/v1/too_lessons?select=id,module_id,n,kind&order=n', { token: tok });
   for (const l of les.j || []) (lessonsByMod[l.module_id ?? 'lib'] ||= []).push(l.id);
   // several lessons in every module (first, middle, last) + every library item
@@ -371,6 +375,12 @@ const C = await newStudent('course');
     const L = await lessonPage(C, id);
     const errs = [...C.errs];
     check('member', `lesson ${id}: text, "מה תצאו איתו", ${exp} file button(s), no errors`, L.prose && L.box && L.files === exp && L.mark && !L.locked && errs.length === 0 && L.bad.length === 0, { ...L, errs });
+  }
+  // the basics short courses (28.11.2026): screenshots from the private bucket load, command boxes have a copy button
+  for (const [id, sh, cd] of [[72, 3, 0], [73, 2, 4], [74, 4, 2]]) {
+    const L = await lessonPage(C, id); await settle(C.page, 2500);
+    const v2 = await C.page.evaluate(() => ({ ok: [...document.querySelectorAll('.prose figure.shot img')].filter((i) => i.complete && i.naturalWidth > 100).length, cp: document.querySelectorAll('.prose pre.code .cp').length }));
+    check('member', `library ${id}: ${sh} screenshots load, ${cd} command boxes with copy`, L.shots === sh && v2.ok === sh && L.codes === cd && v2.cp === cd, { ...L, ...v2 });
   }
   // every attachment signs and downloads (range 206)
   let nf = 0; const badF = [];
