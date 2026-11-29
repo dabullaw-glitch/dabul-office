@@ -5,9 +5,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "cards": {
-    "y": 30214,
-    "h": 2911
+   "faq": {
+    "y": 12200,
+    "h": 855
    }
   }
  },
@@ -17,9 +17,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "cards": {
-    "y": 30214,
-    "h": 2911
+   "faq": {
+    "y": 12200,
+    "h": 855
    }
   }
  },
@@ -29,9 +29,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "cards": {
-    "y": 54070,
-    "h": 5081
+   "faq": {
+    "y": 15673,
+    "h": 750
    }
   }
  },
@@ -41,9 +41,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "cards": {
-    "y": 54070,
-    "h": 5081
+   "faq": {
+    "y": 15673,
+    "h": 911
    }
   }
  }
