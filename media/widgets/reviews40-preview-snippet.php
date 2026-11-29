@@ -44,10 +44,10 @@ add_action('template_redirect', function () {
 		$me = $ms === false ? false : strpos($html, '</div>', $ms);
 		if ($gs === false || $ms === false || $me === false) return $html;
 		$left = count($items) - 9;
-		$grid = '<div class="dbw-grid">' . dabul_rev40_grid($items) . '</div>'
+		$grid = '<div class="dbw-grid" id="dbw-grid40">' . dabul_rev40_grid($items) . '</div>'
 			. '<div class="dbw-more" id="dbw-more40"><button type="button" class="dbw-more40">עוד ביקורות <span>(' . $left . ')</span></button></div>'
 			. '<style>.dbw-more40{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;padding:0 30px;border-radius:999px;font-weight:800;font-size:16px;background:#fff;color:#101a33;border:1px solid #d9cba6;cursor:pointer;font-family:inherit}.dbw-more40:hover{border-color:#101a33}.dbw-more40 span{color:#a88a4c;font-weight:700}#dbw-more40[hidden]{display:none}</style>'
-			. '<script>(function(){var b=document.querySelector(".dbw-more40");if(!b)return;b.addEventListener("click",function(){var h=document.querySelectorAll(".dbw-grid .dbw-rc.dbw-x6");for(var i=0;i<h.length&&i<9;i++)h[i].classList.remove("dbw-x6");var r=document.querySelectorAll(".dbw-grid .dbw-rc.dbw-x6").length;if(!r){document.getElementById("dbw-more40").hidden=true;}else{b.querySelector("span").textContent="("+r+")";}});})();</script>'
+			. '<script>(function(){var b=document.querySelector(".dbw-more40");if(!b)return;b.addEventListener("click",function(){var h=document.querySelectorAll("#dbw-grid40 .dbw-rc.dbw-x6");for(var i=0;i<h.length&&i<9;i++)h[i].classList.remove("dbw-x6");var r=document.querySelectorAll("#dbw-grid40 .dbw-rc.dbw-x6").length;if(!r){document.getElementById("dbw-more40").hidden=true;}else{b.querySelector("span").textContent="("+r+")";}});})();</script>'
 			. '<div id="dbw-prev" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#141414;color:#e7cd96;text-align:center;font:600 15px/1.4 \'Noto Local\',sans-serif;padding:10px 14px;direction:rtl">תצוגה מקדימה בלבד. העמוד הרגיל באתר לא השתנה.</div>';
 		$html = substr($html, 0, $gs) . $grid . substr($html, $me + 6);
 		// the old "show all" checkbox is not needed any more
