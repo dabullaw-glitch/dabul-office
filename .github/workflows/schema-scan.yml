@@ -1,0 +1,22 @@
+name: schema scan
+# Reads every page in the site map and checks its structured data. Read only. Output goes to the probe-out branch.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: probe-out, cancel-in-progress: false }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: mkdir -p /tmp/s && cp tools/schema-scan/scan.mjs /tmp/s/ && cd /tmp/s && node scan.mjs || true; ls -la /tmp/s/out || true
+      - run: |
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          git fetch origin probe-out || true
+          git checkout -B probe-out origin/probe-out 2>/dev/null || git checkout --orphan probe-out
+          git rm -rfq . >/dev/null 2>&1 || true
+          mkdir -p out && cp /tmp/s/out/* out/ && git add out && git commit -qm "schema scan" && git push -f origin probe-out
