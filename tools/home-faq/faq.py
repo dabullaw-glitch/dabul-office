@@ -83,7 +83,7 @@ css = """<style>
 js = """<script>(function(){var r=document.getElementById("hfq");if(!r)return;var b=r.querySelectorAll(".tl button");for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){var k=this.getAttribute("data-k");for(var j=0;j<b.length;j++){var on=b[j].getAttribute("data-k")===k;b[j].setAttribute("aria-selected",on?"true":"false");var p=document.getElementById("hfq-p-"+b[j].getAttribute("data-k"));if(p)p.hidden=!on;}});}})();</script>"""
 sec = css + f'<section id="hfq" aria-labelledby="hfq-h"><div class="in"><h2 id="hfq-h">שאלות ששואלים אותנו לפני שמתחילים</h2><p class="sub">תשובות קצרות לשאלות שלקוחות שואלים בפגישה הראשונה במשרד</p><div class="g"><div class="tl" role="tablist" aria-label="נושאים">{tabs}</div><div class="pw">{panels}</div></div><p class="more">יש לכם שאלה אחרת? <a href="{CONTACT}">צרו קשר</a> או התקשרו 09-8613413.</p></div></section>' + js
 ld = {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he-IL","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for _,_,qs in T for q,a in qs]}
-ldtag = '<script type="application/ld+json" id="dabul-faq-schema">' + json.dumps(ld, ensure_ascii=False).replace("</","<\\/") + '</script>'
+ldtag = '<script type="application/ld+json" id="dabul-faq-schema">' + json.dumps(ld, ensure_ascii=False, separators=(",",":")).replace("</","<\\/") + '</script>'
 assert "DBLHFQ" not in sec+ldtag
 php = """/*
  * dabul: home page questions by topic, PREVIEW (29.11.2026)
@@ -121,7 +121,7 @@ add_action('template_redirect', function () {
 		if (!$b) return $html;
 		$P = dabul_hfq_parts();
 		$html = substr($html, 0, $b[0]) . $P[0] . substr($html, $b[1]);
-		$html = preg_replace('#<script type="application/ld\\\\+json" id="dabul-faq-schema">.*?</script>#s', '', $html);
+		$html = preg_replace('#<script type="application/ld\\\\+json" (?:id|class)="dabul-faq-schema">.*?</script>#s', '', $html);
 		$html = str_replace('</head>', $P[1] . '</head>', $html);
 		$html = str_replace('</body>', '<div style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#141414;color:#e7cd96;text-align:center;font:600 15px/1.4 sans-serif;padding:10px 14px;direction:rtl">תצוגה מקדימה בלבד. העמוד הרגיל באתר לא השתנה.</div></body>', $html);
 		return preg_replace('#<head([^>]*)>#i', '<head$1><meta name="robots" content="noindex,nofollow">', $html, 1);
