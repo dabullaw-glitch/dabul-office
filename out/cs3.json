@@ -5,11 +5,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "hub": null,
-   "related": null,
    "whole": {
     "y": 138,
-    "h": 55118
+    "h": 18408
    }
   }
  },
@@ -19,17 +17,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "hub": {
-    "y": 52743,
-    "h": 911
-   },
-   "related": {
-    "y": 55152,
-    "h": 418
-   },
    "whole": {
     "y": 138,
-    "h": 56011
+    "h": 18408
    }
   }
  },
@@ -39,11 +29,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "hub": null,
-   "related": null,
    "whole": {
     "y": 70,
-    "h": 78390
+    "h": 39033
    }
   }
  },
@@ -53,17 +41,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "hub": {
-    "y": 73960,
-    "h": 1519
-   },
-   "related": {
-    "y": 77530,
-    "h": 1076
-   },
    "whole": {
     "y": 70,
-    "h": 79040
+    "h": 39033
    }
   }
  }
