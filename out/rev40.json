@@ -5,9 +5,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "whole": {
-    "y": 138,
-    "h": 33294
+   "wall": {
+    "y": 618,
+    "h": 1723
    }
   }
  },
@@ -17,9 +17,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "whole": {
-    "y": 138,
-    "h": 33294
+   "wall": {
+    "y": 618,
+    "h": 3010
    }
   }
  },
@@ -29,9 +29,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "whole": {
-    "y": 70,
-    "h": 63897
+   "wall": {
+    "y": 414,
+    "h": 3956
    }
   }
  },
@@ -41,9 +41,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "whole": {
-    "y": 70,
-    "h": 63897
+   "wall": {
+    "y": 414,
+    "h": 7587
    }
   }
  }
