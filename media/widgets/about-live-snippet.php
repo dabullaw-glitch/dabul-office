@@ -263,8 +263,9 @@ add_action('template_redirect', function () {
 					$n['memberOf'] = $mem;
 					$cred = isset($n['hasCredential']) ? (array) $n['hasCredential'] : array();
 					if (isset($cred['@type'])) $cred = array($cred);
-					foreach (array(array('רישיון עריכת דין', 'לשכת עורכי הדין בישראל'), array('מורשה לעריכת ייפוי כוח מתמשך', 'משרד המשפטים, האפוטרופוס הכללי'), array('קורס התחדשות עירונית, 48 שעות אקדמיות', 'הקריה האקדמית אונו'), array('השתלמות במיסוי מקרקעין', 'המדרשה, האקדמיה הארצית לעורכי דין')) as $c2)
-						$cred[] = array('@type' => 'EducationalOccupationalCredential', 'name' => $c2[0], 'recognizedBy' => array('@type' => 'Organization', 'name' => $c2[1]));
+					$have = strtolower(wp_json_encode($cred, JSON_UNESCAPED_UNICODE));
+					foreach (array(array('רישיון', 'רישיון עריכת דין', 'לשכת עורכי הדין בישראל'), array('ייפוי כוח מתמשך', 'מורשה לעריכת ייפוי כוח מתמשך', 'משרד המשפטים, האפוטרופוס הכללי'), array('התחדשות עירונית', 'קורס התחדשות עירונית, 48 שעות אקדמיות', 'הקריה האקדמית אונו'), array('מיסוי מקרקעין', 'השתלמות במיסוי מקרקעין', 'המדרשה, האקדמיה הארצית לעורכי דין')) as $c2)
+						if (strpos($have, $c2[0]) === false) $cred[] = array('@type' => 'EducationalOccupationalCredential', 'name' => $c2[1], 'recognizedBy' => array('@type' => 'Organization', 'name' => $c2[2]));
 					$n['hasCredential'] = $cred;
 					$n['knowsAbout'] = array_values(array_unique(array_merge(isset($n['knowsAbout']) ? (array) $n['knowsAbout'] : array(), array('קנייה ומכירה של דירות', 'רכישת דירה מקבלן', 'נדל״ן מסחרי', 'ליווי משקיעי נדל״ן', 'ליקויי בנייה', 'פירוק שיתוף במקרקעין', 'עסקאות קומבינציה', 'פינוי מושכר', 'העברה ללא תמורה'))));
 					$n['subjectOf'] = array('@type' => 'VideoObject', 'name' => 'נעים להכיר, עו״ד יקיר דבול', 'description' => 'סרטון היכרות קצר עם עו״ד יקיר דבול, עורך דין מקרקעין בנתניה.', 'thumbnailUrl' => 'https://dabullaw.co.il/wp-content/uploads/2026/11/yakir-dabul-intro-video-poster.webp', 'contentUrl' => 'https://dabullaw.co.il/wp-content/uploads/2026/11/yakir-dabul-intro-video.mp4', 'uploadDate' => '2026-11-08', 'duration' => 'PT59S', 'inLanguage' => 'he');
@@ -287,7 +288,7 @@ add_action('template_redirect', function () {
 }, 9);
 // one time: clear the cached copy of the About page so every visitor gets the new version
 add_action('init', function () {
-	if (get_option('dabul_about_purged') === '20261129a') return;
-	update_option('dabul_about_purged', '20261129a', false);
+	if (get_option('dabul_about_purged') === '20261129b') return;
+	update_option('dabul_about_purged', '20261129b', false);
 	if (function_exists('rocket_clean_post')) rocket_clean_post(992);
 }, 99);
