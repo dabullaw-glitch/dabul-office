@@ -1,0 +1,172 @@
+/*
+ * dabul: About v5 preview (29.11.2026)
+ * Preview only. Changes nothing unless the address has ?dblprev=about5 on the About page (992).
+ * Keeps the existing page and adds: "נעים להכיר" (text, intro video, numbers, education and recognition),
+ * "למה אני עושה את זה", "כך נראה ליווי אצלי" (6 steps), "התחומים שאני מלווה", and "איפה נפגשים" (the office).
+ * Hides the debts section (347ff4b6) and evens out the spacing between the page's sections. noindex, not cached.
+ */
+if (!function_exists('dabul_ab5_block')) { function dabul_ab5_block($html, $cls) {
+	$start = strpos($html, '<div class="elementor-element elementor-element-' . $cls . ' ');
+	if ($start === false) return null;
+	$depth = 0; $pos = $start; $len = strlen($html);
+	while ($pos < $len && preg_match('#<(/?)div\b[^>]*>#i', $html, $m, PREG_OFFSET_CAPTURE, $pos)) {
+		$depth += $m[1][0] === '/' ? -1 : 1;
+		$pos = $m[0][1] + strlen($m[0][0]);
+		if ($depth === 0) return array($start, $pos);
+	}
+	return null;
+} }
+if (!function_exists('dabul_ab5_parts')) { function dabul_ab5_parts() {
+	$U = 'https://dabullaw.co.il/';
+	$W = $U . 'wp-content/uploads/';
+	$css = <<<'DBLAB5CSS'
+<style>
+.elementor-element-347ff4b6{display:none!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent:not(.elementor-element-6f7001b9){padding-top:56px!important;padding-bottom:56px!important;margin-top:0!important;margin-bottom:0!important}
+[data-elementor-type="wp-page"] .elementor-widget-spacer{display:none!important}
+.a5{direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:72px 30px}.a5 *{box-sizing:border-box;font-family:inherit}
+.a5 .in{max-width:1180px;margin:0 auto}
+.a5 .hd{display:flex;align-items:center;justify-content:center;gap:34px;margin-bottom:44px}.a5 .hd:before,.a5 .hd:after{content:"";width:90px;height:1px;background:#d6b25e}
+.a5 h2{margin:0;font-size:36px;font-weight:700;line-height:1.25;text-align:center}
+.a5 .ey{display:block;text-align:center;font-size:16px;font-weight:700;color:#a88a4c;margin-bottom:8px}
+.a5 p{margin:0 0 16px;font-size:17.5px;line-height:1.9;color:#54595f}
+.a5 b{color:#141414}
+.a5 .btn{display:inline-flex;align-items:center;justify-content:center;background:#e7cd96;color:#141414!important;border-radius:6px;padding:14px 28px;font-size:16.5px;font-weight:600;text-decoration:none!important}
+.a5 .btn2{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #d6b25e;color:#141414!important;border-radius:6px;padding:13px 26px;font-size:16.5px;font-weight:600;text-decoration:none!important}
+/* meet */
+#a5-meet{background:#fff}
+#a5-meet .g{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:start}
+#a5-meet .ld{font-size:21px;line-height:1.75;color:#141414;font-weight:600}
+#a5-meet .sig{margin-top:4px;font-size:20px;font-weight:700;color:#a88a4c}#a5-meet .sig span{display:block;font-size:15px;font-weight:400;color:#6a6f76}
+#a5-meet .facts{display:flex;margin-top:28px;border-top:1px solid #ece7da;border-bottom:1px solid #ece7da}
+#a5-meet .facts div{flex:1;padding:18px 12px;text-align:center}#a5-meet .facts div+div{border-right:1px solid #ece7da}
+#a5-meet .facts b{display:block;font-size:26px;line-height:1.2}#a5-meet .facts span{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:#6a6f76}
+#a5-meet .vid{position:sticky;top:110px}
+#a5-meet video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#141414;box-shadow:0 18px 40px rgba(20,20,40,.14)}
+#a5-meet .vid small{display:block;text-align:center;margin-top:10px;font-size:14.5px;color:#6a6f76}
+#a5-meet .cred{margin-top:34px}
+#a5-meet .cred h3{margin:0 0 6px;font-size:20px;font-weight:700}
+#a5-meet ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+#a5-meet li{position:relative;padding:11px 24px 11px 0;border-bottom:1px solid #eee8da;font-size:16px;line-height:1.6}
+#a5-meet li:before{content:"";position:absolute;right:2px;top:19px;width:10px;height:6px;border-left:2px solid #c9a24f;border-bottom:2px solid #c9a24f;transform:rotate(-45deg)}
+#a5-meet li span{display:block;font-size:14px;color:#6a6f76}
+#a5-meet .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+/* why */
+#a5-why{background:#f8f8fd}
+#a5-why .in{max-width:860px}
+#a5-why .box{margin-top:22px;background:#fff;border-right:4px solid #d6b25e;padding:22px 26px;font-size:19px;line-height:1.75;font-weight:700;color:#141414;border-radius:4px}
+/* how */
+#a5-how{background:#f8f8fd}
+#a5-how .sub{text-align:center;margin:-30px 0 40px;font-size:17px;color:#6a6f76}
+#a5-how .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#a5-how .st{background:#fff;border-top:4px solid #d6b25e;border-radius:12px;padding:26px 26px 24px;box-shadow:0 4px 18px rgba(20,20,40,.05)}
+#a5-how .st i{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#141414;color:#e7cd96;font-style:normal;font-weight:700;font-size:18px}
+#a5-how .st h3{margin:16px 0 8px;font-size:20px;font-weight:700}
+#a5-how .st p{margin:0;font-size:16px;line-height:1.8}
+/* areas */
+#a5-areas{background:#fff}
+#a5-areas .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;max-width:1000px;margin:0 auto}
+#a5-areas .gr div{border:1px solid #e8e2d4;border-radius:8px;padding:14px 18px;font-size:16.5px;font-weight:600;line-height:1.45}
+/* office */
+#a5-office{background:#141414;color:#fff}
+#a5-office .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center}
+#a5-office .ey{text-align:right;color:#d6b25e}
+#a5-office h2{text-align:right;color:#e7cd96;font-size:40px}
+#a5-office dl{margin:26px 0 0}
+#a5-office dl div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12);align-items:center}
+#a5-office dt{width:52px;height:52px;border-radius:50%;border:1.5px solid #d6b25e;display:flex;align-items:center;justify-content:center;color:#d6b25e}
+#a5-office dt svg{width:24px;height:24px}
+#a5-office dd{margin:0;font-size:15.5px;line-height:1.6;color:#cfccc6}#a5-office dd b{display:block;color:#fff;font-size:17px}
+#a5-office .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+#a5-office .btn2{color:#fff!important}
+#a5-office .ph{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#a5-office figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:#222}
+#a5-office figure img{width:100%;height:100%;object-fit:cover;display:block}
+#a5-office figcaption{position:absolute;bottom:0;left:0;right:0;padding:40px 14px 12px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));font-size:15px;font-weight:700;font-style:italic}
+@media (max-width:1024px){#a5-meet .g{grid-template-columns:minmax(0,1fr) 320px;gap:40px}#a5-how .gr,#a5-areas .gr{grid-template-columns:repeat(2,minmax(0,1fr))}#a5-office .g{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.a5{padding:52px 18px}.a5 .hd{gap:14px;margin-bottom:30px}.a5 .hd:before,.a5 .hd:after{width:34px}.a5 h2{font-size:26px}.a5 p{font-size:16.5px}
+ #a5-meet .g{grid-template-columns:minmax(0,1fr);gap:30px}#a5-meet .vid{position:static;order:-1;max-width:330px;margin:0 auto;width:100%}
+ #a5-meet .facts{flex-wrap:wrap}#a5-meet .facts div{flex:1 1 50%}#a5-meet .facts div:nth-child(3){border-right:0}#a5-meet .facts div:nth-child(n+3){border-top:1px solid #ece7da}
+ #a5-meet ul{grid-template-columns:minmax(0,1fr)}#a5-meet .acts a,#a5-office .acts a{width:100%}
+ #a5-how .gr,#a5-areas .gr{grid-template-columns:minmax(0,1fr)}#a5-how .sub{margin-top:-14px}
+ #a5-office h2{font-size:30px}#a5-office .ph{gap:10px}}
+</style>
+DBLAB5CSS;
+	$meet = '<section class="a5" id="a5-meet"><div class="in"><div class="hd"><h2>נעים להכיר, עו״ד יקיר דבול</h2></div><div class="g"><div>'
+		. '<p class="ld">אני עורך דין משנת 2021, ומלווה אנשים בעסקאות נדל״ן ובהליכים שקשורים לבית שלהם.</p>'
+		. '<p>המשרד שלי נמצא ברחוב רזיאל 1 בנתניה, מול בית המשפט. אני עוסק בעיקר בדיני מקרקעין: <b>קנייה ומכירה של דירות, קנייה מקבלן, התחדשות עירונית, מיסוי מקרקעין, ירושות ורישום זכויות</b>. בכל שנה אני מלווה יותר ממאה עסקאות נדל״ן ברחבי השרון.</p>'
+		. '<p>מי שעובד איתי מדבר איתי ישירות, מהפגישה הראשונה ועד הרישום בטאבו. אפשר להיפגש במשרד, בבית או בזום, ובדרך כלל אני חוזר לפניות באותו יום.</p>'
+		. '<p>מעבר לעבודה במשרד, אני ממונה מטעם בית המשפט לרישום בתים משותפים, חבר בחמש ועדות של לשכת עורכי הדין במחוז מרכז, ומרצה על נדל״ן והתחדשות עירונית בפורומים שונים.</p>'
+		. '<div class="sig">עו״ד יקיר דבול<span>יקיר דבול, משרד עורכי דין</span></div>'
+		. '<div class="facts"><div><b>2021</b><span>שנת קבלת רישיון עריכת הדין</span></div><div><b>100+</b><span>עסקאות נדל״ן בשנה</span></div><div><b>5</b><span>ועדות בלשכת עורכי הדין</span></div><div><b>LB10</b><span>דירוג 2026 של המשרדים המובילים במקרקעין</span></div></div>'
+		. '<div class="cred"><h3>השכלה, הסמכות והכרה</h3><ul>'
+		. '<li>תואר ראשון במשפטים<span>המכללה האקדמית נתניה</span></li>'
+		. '<li>רישיון עריכת דין<span>לשכת עורכי הדין, משנת 2021</span></li>'
+		. '<li>מורשה לעריכת ייפוי כוח מתמשך<span>מטעם משרד המשפטים</span></li>'
+		. '<li>קורס התחדשות עירונית, 48 שעות אקדמיות<span>הקריה האקדמית אונו</span></li>'
+		. '<li>השתלמות במיסוי מקרקעין<span>המדרשה, האקדמיה הארצית לעורכי דין</span></li>'
+		. '<li>חבר בפורום קניין ומקרקעין ובפורום התחדשות עירונית<span>לשכת עורכי הדין</span></li>'
+		. '<li>ממונה מטעם בית המשפט<span>לרישום בתים משותפים</span></li>'
+		. '<li>נבחר לדירוג LB10 2026<span>בין המשרדים המובילים בישראל במקרקעין, ובליקויי בנייה ונזקי רכוש</span></li>'
+		. '<li>מרצה על נדל״ן והתחדשות עירונית<span>בפורומים שונים</span></li>'
+		. '<li>הופעות בתקשורת<span>ערוץ 13, ישראל היום, וואלה נדל״ן, ביזפורטל</span></li>'
+		. '</ul></div>'
+		. '<div class="acts"><a class="btn" href="' . $U . '%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">לתיאום שיחה ←</a><a class="btn2" href="' . $U . '%d7%aa%d7%a2%d7%95%d7%93%d7%95%d7%aa-%d7%95%d7%94%d7%a1%d7%9e%d7%9b%d7%95%d7%aa-%d7%a2%d7%95%d7%b4%d7%93-%d7%99%d7%a7%d7%99%d7%a8-%d7%93%d7%91%d7%95%d7%9c/">לתעודות ולהסמכות ←</a></div>'
+		. '</div><div class="vid"><video controls preload="none" playsinline poster="' . $W . '2026/11/yakir-dabul-intro-video-poster.webp"><source src="' . $W . '2026/11/yakir-dabul-intro-video.mp4" type="video/mp4"></video><small>סרטון היכרות קצר</small></div></div></div></section>'
+		. '<section class="a5" id="a5-why"><div class="in"><div class="hd"><h2>למה אני עושה את זה</h2></div>'
+		. '<p>עסקת נדל״ן היא בדרך כלל ההחלטה הכלכלית הגדולה ביותר שאנשים מקבלים, ולא פעם גם הרגשית ביותר. ראיתי מה קורה כשבודקים מאוחר מדי: חניה שבכלל רשומה על דירה אחרת, חריגת בנייה שהמוכר קרא לה "עניין קטן", יזם שמדווח שמתקדמים ולא מגיש כלום.</p>'
+		. '<p>את רוב הבעיות האלה אפשר לגלות מראש, כשיודעים איפה לחפש. זה מה שאני עושה.</p>'
+		. '<div class="box">המטרה שלי פשוטה: שתחתמו כשאתם יודעים בדיוק מה אתם קונים, ממי ובאילו תנאים, ושתהיו רגועים עד שהזכויות רשומות על שמכם.</div></div></section>';
+	$steps = array(
+		array('שיחה ראשונה, בגובה העיניים', 'מספרים לי מה העסקה או מה הבעיה. אני אומר לכם מה צריך לבדוק, איפה הסיכונים ומה כדאי לעשות עכשיו. לפעמים העצה היא לא לחתום.'),
+		array('בודקים לפני שמתחייבים', 'בקניית דירה אני עובד לפי רשימת בדיקות קבועה: נסח טאבו מול התשריט, תיק הבניין בעירייה, חובות, שעבודים, היטלים ומס. בעיה שמתגלה לפני החתימה היא נושא למשא ומתן. אחרי החתימה היא כבר שלכם.'),
+		array('משא ומתן וחוזה שמגן עליכם', 'אני מנהל את המשא ומתן מול הצד השני ומנסח חוזה עם לוח תשלומים, בטוחות, מועדים, ומה קורה אם משהו משתבש.'),
+		array('אנשי מקצוע לצידי', 'כשצריך, אני מצרף שמאי מקרקעין, מהנדס, אדריכל או בודק בית שאני עובד איתם. כך ההחלטה מתקבלת על סמך תמונה מלאה.'),
+		array('פשוט ונגיש', 'חתימה מרחוק בקישור, פגישה בזום כשזה חוסך לכם נסיעה, וזמינות בטלפון ובוואטסאפ. אני מחפש איך כן אפשר לעשות את זה, לא למה אי אפשר.'),
+		array('עד הרישום בטאבו', 'אני מלווה את התיק אישית, מהבדיקות המקדימות דרך החתימה והדיווח לרשות המסים ועד שהזכויות רשומות בטאבו.'),
+	);
+	$how = '<section class="a5" id="a5-how"><div class="in"><span class="ey">איך אני עובד</span><div class="hd"><h2>כך נראה ליווי אצלי</h2></div><p class="sub">שישה דברים שתקבלו בכל תיק, קטן או גדול</p><div class="gr">';
+	foreach ($steps as $i => $s) $how .= '<div class="st"><i>' . ($i + 1) . '</i><h3>' . $s[0] . '</h3><p>' . $s[1] . '</p></div>';
+	$how .= '</div></div></section>';
+	$areas = array('קנייה ומכירה של דירות ובתים פרטיים', 'קנייה ומכירה של נדל״ן מסחרי ומשרדים', 'רכישת דירה מקבלן', 'ייצוג דיירים בהתחדשות עירונית', 'ליווי משקיעי נדל״ן', 'ליקויי בנייה', 'איחור במסירת דירה מקבלן', 'ליווי ברכישת קרקע', 'פירוק שיתוף במקרקעין', 'פרויקטים של פינוי בינוי ותמ״א 38', 'עסקאות קומבינציה', 'תביעות לפינוי מושכר', 'עסקאות מתנה והעברה ללא תמורה', 'העברה אגב גירושין', 'ליווי בארגון קבוצות רכישה');
+	$ar = '<section class="a5" id="a5-areas"><div class="in"><div class="hd"><h2>התחומים שאני מלווה</h2></div><div class="gr">';
+	foreach ($areas as $a) $ar .= '<div>' . $a . '</div>';
+	$ar .= '</div></div></section>';
+	$ic = array(
+		'pin' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+		'vid' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',
+		'park' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>',
+		'clock' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+	);
+	$office = '<section class="a5" id="a5-office"><div class="in"><div class="g"><div><span class="ey">איפה נפגשים</span><h2>המשרד בנתניה</h2><dl>'
+		. '<div><dt>' . $ic['pin'] . '</dt><dd><b>רזיאל 1, נתניה, קומת הכניסה</b>מול בית המשפט ומול סניף הדואר המרכזי. כניסה נגישה, בלי מדרגות.</dd></div>'
+		. '<div><dt>' . $ic['vid'] . '</dt><dd><b>במשרד, אצלכם בבית או בזום</b>וחלק מהמסמכים נחתמים מרחוק.</dd></div>'
+		. '<div><dt>' . $ic['park'] . '</dt><dd><b>חניה</b>חניה בשפע באזור.</dd></div>'
+		. '<div><dt>' . $ic['clock'] . '</dt><dd><b>ראשון עד חמישי, 9:00-18:00</b>שישי ושבת סגור.</dd></div>'
+		. '</dl><div class="acts"><a class="btn" href="tel:098613413">התקשרו: 09-8613413</a><a class="btn2" href="' . $U . '%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">השאירו פרטים</a></div></div>'
+		. '<div class="ph"><figure><img src="' . $W . '2026/11/office-signing-day-20261126.jpg" alt="יום חתימה במשרד" loading="lazy"><figcaption>יום חתימה במשרד</figcaption></figure>'
+		. '<figure><img src="' . $W . '2026/11/dabul-office-entrance-raziel1.webp" alt="הכניסה למשרד, רזיאל 1 נתניה" loading="lazy"><figcaption>הכניסה למשרד, רזיאל 1</figcaption></figure>'
+		. '<figure><img src="' . $W . '2026/10/netanya-court-opposite-office.jpg" alt="בית המשפט בנתניה, מול המשרד" loading="lazy"><figcaption>בית המשפט, מול המשרד</figcaption></figure>'
+		. '<figure><img src="' . $W . '2026/10/yakir-dabul-about.webp" alt="עו״ד יקיר דבול" loading="lazy" style="object-position:50% 15%"><figcaption>עו״ד יקיר דבול</figcaption></figure></div></div></div></section>';
+	$bar = '<div id="a5-prev" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#141414;color:#e7cd96;text-align:center;font:600 15px/1.4 \'Noto Local\',sans-serif;padding:10px 14px;direction:rtl">תצוגה מקדימה בלבד. העמוד הרגיל באתר לא השתנה.</div>';
+	return array('top' => $css . $meet, 'how' => $how, 'areas' => $ar, 'office' => $office, 'bar' => $bar);
+} }
+add_action('template_redirect', function () {
+	if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || !is_page(992)) return;
+	$q = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
+	if (strpos($q, 'dblprev=about5') === false) return;
+	if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+	ob_start(function ($html) {
+		if (!is_string($html) || stripos($html, '<html') === false || strpos($html, 'id="a5-meet"') !== false) return $html;
+		$P = dabul_ab5_parts();
+		// insert from the bottom of the page up, so earlier positions stay valid
+		foreach (array(array('67d89495', 'office', 'before'), array('3e66540c', 'areas', 'after'), array('5a1f0f6c', 'how', 'after'), array('6f7001b9', 'top', 'after')) as $x) {
+			$b = dabul_ab5_block($html, $x[0]);
+			if (!$b) continue;
+			$at = $x[2] === 'after' ? $b[1] : $b[0];
+			$html = substr($html, 0, $at) . $P[$x[1]] . substr($html, $at);
+		}
+		$html = str_replace('</body>', $P['bar'] . '</body>', $html);
+		return preg_replace('#<head([^>]*)>#i', '<head$1><meta name="robots" content="noindex,nofollow">', $html, 1);
+	});
+}, 9);
