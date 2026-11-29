@@ -59,10 +59,10 @@ if (!function_exists('dabul_csl_html')) { function dabul_csl_html() {
 #dcs3 .end .b1{background:#e7cd96;color:#141414!important;border-radius:6px;padding:14px 26px;font-size:16.5px;font-weight:600;text-decoration:none!important;text-align:center}
 #dcs3 .end .b2{border:1.5px solid #d6b25e;color:#141414!important;border-radius:6px;padding:12px 26px;font-size:16.5px;font-weight:600;text-decoration:none!important;text-align:center;direction:ltr}
 #dcs3 .nt{text-align:center;font-size:13.5px;line-height:1.7;color:#8a8d93;margin:30px auto 0;max-width:900px}
-@media (max-width:767px){#dcs3{padding:0 16px 20px}#dcs3 .bar{margin-top:-24px;padding:18px 14px 0}#dcs3 .intro{font-size:15.5px}
+@media (max-width:767px){#dcs3{padding:0 4px 20px}#dcs3 .bar{margin-top:-24px;padding:18px 14px 0}#dcs3 .intro{font-size:15.5px}
  #dcs3 .fl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:22px;scrollbar-width:none}#dcs3 .fl::-webkit-scrollbar{display:none}#dcs3 .fl a{display:inline-block;text-decoration:none!important;font-size:15.5px}
  #dcs3 .sec{padding-top:46px}#dcs3 h2{font-size:28px}#dcs3 .sub{font-size:15.5px}
- #dcs3 .gr{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:26px}#dcs3 .cc{padding:22px 18px 18px}#dcs3 .im{margin:-22px -18px 16px}#dcs3 h3{font-size:20px}#dcs3 .cc p{font-size:15.5px}
+ #dcs3 .gr{grid-template-columns:minmax(0,1fr);gap:18px;margin:26px -6px 0}#dcs3 .cc{padding:20px 16px 16px}#dcs3 .im{margin:-20px -16px 14px}#dcs3 h3{font-size:20px}#dcs3 .cc p{font-size:15.5px}
  #dcs3 .band{flex-direction:column;align-items:stretch;text-align:center;padding:26px 20px;margin-top:46px}#dcs3 .band a{text-align:center}
  #dcs3 .end{grid-template-columns:minmax(0,1fr);padding:28px 20px;margin-top:50px;text-align:center}#dcs3 .end h2{font-size:26px}#dcs3 .end .acts{min-width:0}}
 </style><div id="dcs3"><div class="wrap" id="cases">
