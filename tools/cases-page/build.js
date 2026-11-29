@@ -77,7 +77,7 @@ const css = `<style>
  #dcs3 .end{grid-template-columns:minmax(0,1fr);padding:28px 20px;margin-top:50px;text-align:center}#dcs3 .end h2{font-size:26px}#dcs3 .end .acts{min-width:0}}
 </style>`;
 const PAGE = U + 'category/%d7%a1%d7%99%d7%a4%d7%95%d7%a8%d7%99-%d7%9e%d7%a7%d7%a8%d7%94/';
-const ld = { '@context': 'https://schema.org', '@type': 'ItemList', '@id': PAGE + '#cases', name: 'סיפורי מקרה בנדל״ן: מצבים נפוצים בעסקאות מקרקעין', description: 'מקרים שמסבירים מצבים שחוזרים בעסקאות נדל״ן, מסודרים לפי נושאים: קניית דירה, מכירת דירה, קנייה מקבלן, מיסוי מקרקעין, ירושה ופירוק שיתוף, התחדשות עירונית ושכירות.', numberOfItems: C.length,
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', '@id': PAGE + '#cases', name: 'סיפורי מקרה בנדל״ן: מצבים נפוצים בעסקאות מקרקעין', description: 'מקרים שמסבירים מצבים שחוזרים בעסקאות נדל״ן, מסודרים לפי נושאים: קניית דירה, מכירת דירה, קנייה מקבלן, מיסוי מקרקעין, ירושה ופירוק שיתוף, התחדשות עירונית, שכירות, וחובות והוצאה לפועל.', numberOfItems: C.length,
   itemListElement: C.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: x.r ? U + x.full : PAGE + '#case-' + (i + 1), name: x.t, item: { '@type': 'Article', headline: x.t, about: S.find((z) => z[0] === x.s)[1], keywords: x.tag, inLanguage: 'he', author: { '@type': 'Person', name: 'עו״ד יקיר דבול', url: U + '%d7%90%d7%95%d7%93%d7%95%d7%aa-%d7%94%d7%9e%d7%a9%d7%a8%d7%93/' }, image: IMG(x), url: x.r ? U + x.full : PAGE + '#case-' + (i + 1) } })) };
 const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
 const html = ldTag + css + `<div id="dcs3"><div class="wrap" id="cases">
@@ -132,4 +132,41 @@ add_action('template_redirect', function () {
 }, 9);
 `;
 fs.writeFileSync(path.join(__dirname, '../../media/widgets/cases-v3-preview-snippet.php'), php);
+
+// LIVE version (approved by Yakir 29.11.2026): same page, for every visitor of the category's first page. No preview bar, no noindex.
+const live = html + js;
+const phpLive = `/*
+ * dabul: Case stories page, live (approved 29.11.2026)
+ * On the case stories category (id 119), first page only: replaces the posts grid (Elementor loop widget aaa0b77)
+ * with the cases page sorted by topic, plus ItemList structured data. Everything else on the page stays as is.
+ * Built by tools/cases-page/build.js. To undo: deactivate this snippet.
+ */
+if (!function_exists('dabul_csl_block')) { function dabul_csl_block($html, $cls) {
+	$start = strpos($html, '<div class="elementor-element elementor-element-' . $cls . ' ');
+	if ($start === false) return null;
+	$depth = 0; $pos = $start; $len = strlen($html);
+	while ($pos < $len && preg_match('#<(/?)div\\b[^>]*>#i', $html, $m, PREG_OFFSET_CAPTURE, $pos)) {
+		$depth += $m[1][0] === '/' ? -1 : 1;
+		$pos = $m[0][1] + strlen($m[0][0]);
+		if ($depth === 0) return array($start, $pos);
+	}
+	return null;
+} }
+if (!function_exists('dabul_csl_html')) { function dabul_csl_html() {
+	return <<<'DBLCSL'
+${live}
+DBLCSL;
+} }
+add_action('template_redirect', function () {
+	if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || !is_category(119) || is_paged()) return;
+	ob_start(function ($html) {
+		if (!is_string($html) || stripos($html, '<html') === false || strpos($html, 'id="dcs3"') !== false) return $html;
+		$b = dabul_csl_block($html, 'aaa0b77');
+		if (!$b) return $html;
+		return substr($html, 0, $b[0]) . dabul_csl_html() . substr($html, $b[1]);
+	});
+}, 8);
+`;
+if (live.includes('DBLCSL')) throw new Error('marker clash');
+fs.writeFileSync(path.join(__dirname, '../../media/widgets/cases-live-snippet.php'), phpLive);
 console.log('cards', C.length, 'html bytes', Buffer.byteLength(page));
