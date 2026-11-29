@@ -22,9 +22,15 @@ if (!function_exists('dabul_ab5_parts')) { function dabul_ab5_parts() {
 	$css = <<<'DBLAB5CSS'
 <style>
 .elementor-element-347ff4b6{display:none!important}
-[data-elementor-type="wp-page"] > .e-con.e-parent:not(.elementor-element-6f7001b9){padding-top:56px!important;padding-bottom:56px!important;margin-top:0!important;margin-bottom:0!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent:where(:not(.elementor-element-6f7001b9):not(.elementor-element-67d89495):not(.elementor-element-1799e852)){--padding-top:0px!important;--padding-bottom:0px!important;--margin-top:0px!important;--margin-bottom:0px!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-15d85bf2,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-4aa61d2f,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-319019a,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-bf2b359,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-7e0ef26f,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-348c8a7{padding-top:64px!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-74a40ff4,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-6c8b5669,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-4469bb7f,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-4a4e49ac,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-ad37eae{padding-top:14px!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-5a1f0f6c,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-68bb7cdc{padding-top:22px!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-630de9da,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-3e66540c{padding-top:56px!important}
+[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-ad37eae{padding-bottom:64px!important}
+@media (max-width:767px){[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-15d85bf2,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-4aa61d2f,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-319019a,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-bf2b359,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-7e0ef26f,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-348c8a7{padding-top:44px!important}[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-630de9da,[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-3e66540c{padding-top:40px!important}[data-elementor-type="wp-page"] > .e-con.e-parent.elementor-element-ad37eae{padding-bottom:44px!important}}
 [data-elementor-type="wp-page"] .elementor-widget-spacer{display:none!important}
-.a5{direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:72px 30px}.a5 *{box-sizing:border-box;font-family:inherit}
+.a5{direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:64px 30px}.a5 *{box-sizing:border-box;font-family:inherit}
 .a5 .in{max-width:1180px;margin:0 auto}
 .a5 .hd{display:flex;align-items:center;justify-content:center;gap:34px;margin-bottom:44px}.a5 .hd:before,.a5 .hd:after{content:"";width:90px;height:1px;background:#d6b25e}
 .a5 h2{margin:0;font-size:36px;font-weight:700;line-height:1.25;text-align:center}
@@ -42,7 +48,13 @@ if (!function_exists('dabul_ab5_parts')) { function dabul_ab5_parts() {
 #a5-meet .facts div{flex:1;padding:18px 12px;text-align:center}#a5-meet .facts div+div{border-right:1px solid #ece7da}
 #a5-meet .facts b{display:block;font-size:26px;line-height:1.2}#a5-meet .facts span{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:#6a6f76}
 #a5-meet .vid{position:sticky;top:110px}
-#a5-meet video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#141414;box-shadow:0 18px 40px rgba(20,20,40,.14)}
+#a5-meet .vbox{position:relative;width:100%;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#141414;box-shadow:0 18px 40px rgba(20,20,40,.14)}
+#a5-meet .vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#a5-meet .a5v{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;cursor:pointer;background:#000}
+#a5-meet .a5v img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}#a5-meet .a5v:hover img{transform:scale(1.03)}
+#a5-meet .a5v span{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:rgba(20,20,20,.78);transition:background .2s}
+#a5-meet .a5v:hover span,#a5-meet .a5v:focus span{background:#e00}
+#a5-meet .a5v span:before{content:"";position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
 #a5-meet .vid small{display:block;text-align:center;margin-top:10px;font-size:14.5px;color:#6a6f76}
 #a5-meet .cred{margin-top:34px}
 #a5-meet .cred h3{margin:0 0 6px;font-size:20px;font-weight:700}
@@ -66,7 +78,9 @@ if (!function_exists('dabul_ab5_parts')) { function dabul_ab5_parts() {
 /* areas */
 #a5-areas{background:#fff}
 #a5-areas .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;max-width:1000px;margin:0 auto}
-#a5-areas .gr div{border:1px solid #e8e2d4;border-radius:8px;padding:14px 18px;font-size:16.5px;font-weight:600;line-height:1.45}
+#a5-areas .gr a{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e8e2d4;border-radius:8px;padding:14px 18px;font-size:16.5px;font-weight:600;line-height:1.45;color:#141414!important;text-decoration:none!important;background:#fff;transition:border-color .2s,box-shadow .2s}
+#a5-areas .gr a i{font-style:normal;color:#c9a24f;font-weight:700;transition:transform .2s}
+#a5-areas .gr a:hover{border-color:#d6b25e;box-shadow:0 6px 18px rgba(20,20,40,.07)}#a5-areas .gr a:hover i{transform:translateX(-4px)}
 /* office */
 #a5-office{background:#141414;color:#fff}
 #a5-office .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center}
@@ -84,7 +98,7 @@ if (!function_exists('dabul_ab5_parts')) { function dabul_ab5_parts() {
 #a5-office figure img{width:100%;height:100%;object-fit:cover;display:block}
 #a5-office figcaption{position:absolute;bottom:0;left:0;right:0;padding:40px 14px 12px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));font-size:15px;font-weight:700;font-style:italic}
 @media (max-width:1024px){#a5-meet .g{grid-template-columns:minmax(0,1fr) 320px;gap:40px}#a5-how .gr,#a5-areas .gr{grid-template-columns:repeat(2,minmax(0,1fr))}#a5-office .g{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:767px){.a5{padding:52px 18px}.a5 .hd{gap:14px;margin-bottom:30px}.a5 .hd:before,.a5 .hd:after{width:34px}.a5 h2{font-size:26px}.a5 p{font-size:16.5px}
+@media (max-width:767px){.a5{padding:44px 18px}.a5 .hd{gap:14px;margin-bottom:30px}.a5 .hd:before,.a5 .hd:after{width:34px}.a5 h2{font-size:26px}.a5 p{font-size:16.5px}
  #a5-meet .g{grid-template-columns:minmax(0,1fr);gap:30px}#a5-meet .vid{position:static;order:-1;max-width:330px;margin:0 auto;width:100%}
  #a5-meet .facts{flex-wrap:wrap}#a5-meet .facts div{flex:1 1 50%}#a5-meet .facts div:nth-child(3){border-right:0}#a5-meet .facts div:nth-child(n+3){border-top:1px solid #ece7da}
  #a5-meet ul{grid-template-columns:minmax(0,1fr)}#a5-meet .acts a,#a5-office .acts a{width:100%}
@@ -112,7 +126,7 @@ DBLAB5CSS;
 		. '<li>הופעות בתקשורת<span>ערוץ 13, ישראל היום, וואלה נדל״ן, ביזפורטל</span></li>'
 		. '</ul></div>'
 		. '<div class="acts"><a class="btn" href="' . $U . '%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">לתיאום שיחה ←</a><a class="btn2" href="' . $U . '%d7%aa%d7%a2%d7%95%d7%93%d7%95%d7%aa-%d7%95%d7%94%d7%a1%d7%9e%d7%9b%d7%95%d7%aa-%d7%a2%d7%95%d7%b4%d7%93-%d7%99%d7%a7%d7%99%d7%a8-%d7%93%d7%91%d7%95%d7%9c/">לתעודות ולהסמכות ←</a></div>'
-		. '</div><div class="vid"><video controls preload="none" playsinline poster="' . $W . '2026/11/yakir-dabul-intro-video-poster.webp"><source src="' . $W . '2026/11/yakir-dabul-intro-video.mp4" type="video/mp4"></video><small>סרטון היכרות קצר</small></div></div></div></section>'
+		. '</div><div class="vid"><div class="vbox"><button type="button" class="a5v" data-src="' . $W . '2026/11/yakir-dabul-intro-video.mp4" aria-label="צפייה בסרטון ההיכרות"><img src="' . $W . '2026/11/yakir-dabul-intro-video-poster.webp" alt="עו״ד יקיר דבול, סרטון היכרות" loading="lazy" width="720" height="1280"><span aria-hidden="true"></span></button></div><small>סרטון היכרות קצר</small></div></div></div></section>'
 		. '<section class="a5" id="a5-why"><div class="in"><div class="hd"><h2>למה אני עושה את זה</h2></div>'
 		. '<p>עסקת נדל״ן היא בדרך כלל ההחלטה הכלכלית הגדולה ביותר שאנשים מקבלים, ולא פעם גם הרגשית ביותר. ראיתי מה קורה כשבודקים מאוחר מדי: חניה שבכלל רשומה על דירה אחרת, חריגת בנייה שהמוכר קרא לה "עניין קטן", יזם שמדווח שמתקדמים ולא מגיש כלום.</p>'
 		. '<p>את רוב הבעיות האלה אפשר לגלות מראש, כשיודעים איפה לחפש. זה מה שאני עושה.</p>'
@@ -128,9 +142,25 @@ DBLAB5CSS;
 	$how = '<section class="a5" id="a5-how"><div class="in"><span class="ey">איך אני עובד</span><div class="hd"><h2>כך נראה ליווי אצלי</h2></div><p class="sub">שישה דברים שתקבלו בכל תיק, קטן או גדול</p><div class="gr">';
 	foreach ($steps as $i => $s) $how .= '<div class="st"><i>' . ($i + 1) . '</i><h3>' . $s[0] . '</h3><p>' . $s[1] . '</p></div>';
 	$how .= '</div></div></section>';
-	$areas = array('קנייה ומכירה של דירות ובתים פרטיים', 'קנייה ומכירה של נדל״ן מסחרי ומשרדים', 'רכישת דירה מקבלן', 'ייצוג דיירים בהתחדשות עירונית', 'ליווי משקיעי נדל״ן', 'ליקויי בנייה', 'איחור במסירת דירה מקבלן', 'ליווי ברכישת קרקע', 'פירוק שיתוף במקרקעין', 'פרויקטים של פינוי בינוי ותמ״א 38', 'עסקאות קומבינציה', 'תביעות לפינוי מושכר', 'עסקאות מתנה והעברה ללא תמורה', 'העברה אגב גירושין', 'ליווי בארגון קבוצות רכישה');
+	$areas = array(
+		array('קנייה ומכירה של דירות ובתים פרטיים', '%d7%a2%d7%95%d7%a8%d7%9a-%d7%93%d7%99%d7%9f-%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f-%d7%91%d7%a0%d7%aa%d7%a0%d7%99%d7%94/'),
+		array('קנייה ומכירה של נדל״ן מסחרי ומשרדים', 'commercial-vs-residential-real-estate-investment-guide/'),
+		array('רכישת דירה מקבלן', '%d7%a7%d7%a0%d7%99%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/'),
+		array('ייצוג דיירים בהתחדשות עירונית', '%d7%94%d7%aa%d7%97%d7%93%d7%a9%d7%95%d7%aa-%d7%a2%d7%99%d7%a8%d7%95%d7%a0%d7%99%d7%aa/'),
+		array('ליווי משקיעי נדל״ן', '%d7%90%d7%99%d7%aa%d7%95%d7%a8-%d7%94%d7%96%d7%93%d7%9e%d7%a0%d7%95%d7%99%d7%95%d7%aa-%d7%a0%d7%93%d7%9c%d7%9f-%d7%9c%d7%9e%d7%a9%d7%a7%d7%99%d7%a2%d7%99%d7%9d/'),
+		array('ליקויי בנייה', '%d7%9c%d7%99%d7%a7%d7%95%d7%99%d7%99-%d7%91%d7%a0%d7%99%d7%99%d7%94-%d7%91%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/'),
+		array('איחור במסירת דירה מקבלן', '%d7%90%d7%99%d7%97%d7%95%d7%a8-%d7%91%d7%9e%d7%a1%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/'),
+		array('ליווי ברכישת קרקע', 'calculators/land-purchase-checklist/'),
+		array('פירוק שיתוף במקרקעין', '%d7%9e%d7%9b%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%91%d7%9b%d7%99%d7%a0%d7%95%d7%a1-%d7%a0%d7%9b%d7%a1%d7%99%d7%9d-%d7%a4%d7%99%d7%a8%d7%95%d7%a7-%d7%a9%d7%99%d7%aa%d7%95%d7%a3/'),
+		array('פרויקטים של פינוי בינוי ותמ״א 38', '%d7%99%d7%99%d7%a6%d7%95%d7%92-%d7%93%d7%99%d7%99%d7%a8%d7%99%d7%9d-%d7%91%d7%a4%d7%a8%d7%95%d7%99%d7%a7%d7%98-%d7%aa%d7%9e%d7%b4%d7%90-38/'),
+		array('עסקאות קומבינציה', '%d7%a2%d7%a1%d7%a7%d7%aa-%d7%a7%d7%95%d7%9e%d7%91%d7%99%d7%a0%d7%a6%d7%99%d7%94-%d7%90%d7%99%d7%9a-%d7%9c%d7%94%d7%a4%d7%95%d7%9a-%d7%9e%d7%92%d7%a8%d7%a9-%d7%99%d7%a9%d7%9f-%d7%9c%d7%91%d7%a0%d7%99/'),
+		array('תביעות לפינוי מושכר', '%d7%aa%d7%91%d7%99%d7%a2%d7%94-%d7%9c%d7%a4%d7%99%d7%a0%d7%95%d7%99-%d7%9e%d7%95%d7%a9%d7%9b%d7%a8/'),
+		array('עסקאות מתנה והעברה ללא תמורה', '%D7%94%D7%A2%D7%91%D7%A8%D7%94-%D7%9C%D7%9C%D7%90-%D7%AA%D7%9E%D7%95%D7%A8%D7%94-%D7%A2%D7%A1%D7%A7%D7%AA-%D7%9E%D7%AA%D7%A0%D7%94-%D7%91%D7%9E%D7%A9%D7%A4%D7%97%D7%94-%D7%94%D7%9E%D7%93%D7%A8/'),
+		array('העברה אגב גירושין', 'misui-mekarkein-giroshin-dira/'),
+		array('ליווי בארגון קבוצות רכישה', 'misui-kvutzot-rechisha/'),
+	);
 	$ar = '<section class="a5" id="a5-areas"><div class="in"><div class="hd"><h2>התחומים שאני מלווה</h2></div><div class="gr">';
-	foreach ($areas as $a) $ar .= '<div>' . $a . '</div>';
+	foreach ($areas as $a) $ar .= '<a href="' . $U . $a[1] . '">' . $a[0] . '<i aria-hidden="true">←</i></a>';
 	$ar .= '</div></div></section>';
 	$ic = array(
 		'pin' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
@@ -148,7 +178,8 @@ DBLAB5CSS;
 		. '<figure><img src="' . $W . '2026/11/dabul-office-entrance-raziel1.webp" alt="הכניסה למשרד, רזיאל 1 נתניה" loading="lazy"><figcaption>הכניסה למשרד, רזיאל 1</figcaption></figure>'
 		. '<figure><img src="' . $W . '2026/10/netanya-court-opposite-office.jpg" alt="בית המשפט בנתניה, מול המשרד" loading="lazy"><figcaption>בית המשפט, מול המשרד</figcaption></figure>'
 		. '<figure><img src="' . $W . '2026/10/yakir-dabul-about.webp" alt="עו״ד יקיר דבול" loading="lazy" style="object-position:50% 15%"><figcaption>עו״ד יקיר דבול</figcaption></figure></div></div></div></section>';
-	$bar = '<div id="a5-prev" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#141414;color:#e7cd96;text-align:center;font:600 15px/1.4 \'Noto Local\',sans-serif;padding:10px 14px;direction:rtl">תצוגה מקדימה בלבד. העמוד הרגיל באתר לא השתנה.</div>';
+	$vjs = '<script>(function(){var b=document.querySelector("#a5-meet .a5v");if(!b)return;b.addEventListener("click",function(){var v=document.createElement("video");v.src=b.getAttribute("data-src");v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");b.parentNode.replaceChild(v,b);var p=v.play();if(p&&p.catch)p.catch(function(){});});})();</script>';
+	$bar = $vjs . '<div id="a5-prev" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#141414;color:#e7cd96;text-align:center;font:600 15px/1.4 \'Noto Local\',sans-serif;padding:10px 14px;direction:rtl">תצוגה מקדימה בלבד. העמוד הרגיל באתר לא השתנה.</div>';
 	return array('top' => $css . $meet, 'how' => $how, 'areas' => $ar, 'office' => $office, 'bar' => $bar);
 } }
 add_action('template_redirect', function () {
