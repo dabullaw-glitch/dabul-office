@@ -1,0 +1,50 @@
+{
+ "desk-before": {
+  "errs": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "box": {
+    "y": 52735,
+    "h": 221
+   }
+  }
+ },
+ "desk-after": {
+  "errs": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "box": {
+    "y": 52735,
+    "h": 221
+   }
+  }
+ },
+ "mob-before": {
+  "errs": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "box": {
+    "y": 73952,
+    "h": 229
+   }
+  }
+ },
+ "mob-after": {
+  "errs": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "got": {
+   "box": {
+    "y": 73952,
+    "h": 229
+   }
+  }
+ }
+}
