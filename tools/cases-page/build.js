@@ -4,10 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const { U, L, S, C } = require('./cases-data.js');
 const X = require('./extra.js');
+const IMG = require('./images.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const CONTACT = U + '%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/';
 const link = (k) => `<a class="sv" href="${U}${L[k][0]}">${esc(L[k][1])} ←</a>`;
-const card = (x) => `<article class="cc${x.r ? ' real' : ''}">
+const cid = (x) => 'case-' + (C.indexOf(x) + 1);
+const card = (x) => `<article class="cc${x.r ? ' real' : ''}" id="${cid(x)}">
+  <a class="im" href="${x.r ? U + x.full : U + L[x.link][0]}" tabindex="-1" aria-hidden="true"><img src="${IMG(x)}" alt="" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">${esc(x.tag)}</span><span class="kd">${x.r ? 'מקרה מהמשרד' : 'מקרה להמחשה, לצורך למידה והבנה'}</span></div>
   <h3>${x.r ? `<a href="${U}${x.full}">${esc(x.t)}</a>` : esc(x.t)}</h3>
   ${x.p.map((t) => `<p>${esc(t)}</p>`).join('')}
@@ -19,11 +22,11 @@ const card = (x) => `<article class="cc${x.r ? ' real' : ''}">
 const band = `<div class="band"><div><b>נתקלתם במצב דומה?</b><span>ספרו לנו מה קרה, ונבדוק איתכם מה האפשרויות. אפשר להיפגש במשרד בנתניה, בבית או בזום.</span></div><a href="${CONTACT}">לתיאום שיחת ייעוץ ←</a></div>`;
 const secs = S.map(([k, name, sub], i) => {
   const list = C.filter((x) => x.s === k);
-  return `<section class="sec" id="cs-${k}" data-s="${k}"><div class="hd"><h2>${esc(name)}</h2><div class="sub">${esc(sub)} · ${list.length} מקרים</div><div class="dv"></div></div>
+  return `<section class="sec" id="${k}" data-s="${k}"><div class="hd"><h2>${esc(name)}</h2><div class="sub">${esc(sub)} · ${list.length} מקרים</div><div class="dv"></div></div>
   <div class="gr">${list.map(card).join('')}</div></section>${i === 2 ? band : ''}`;
 }).join('');
 const tabs = [['all', 'הכל', C.length], ...S.map(([k, n]) => [k, n, C.filter((x) => x.s === k).length])]
-  .map(([k, n, c], i) => `<button type="button" data-f="${k}" aria-pressed="${i === 0}">${esc(n)}<i>${c}</i></button>`).join('');
+  .map(([k, n, c], i) => `<a href="#${k === 'all' ? 'cases' : k}" data-f="${k}" aria-current="${i === 0}">${esc(n)}<i>${c}</i></a>`).join('');
 const css = `<style>
 .e-con:has(#dcs3){padding-top:0!important}
 #dcs3{width:100%;max-width:100%;min-width:0;flex:1 1 100%;direction:rtl;font-family:"Noto Local",sans-serif;color:#141414;padding:0 24px 30px}#dcs3 *{box-sizing:border-box;font-family:inherit}
@@ -32,17 +35,18 @@ const css = `<style>
 #dcs3 .intro{text-align:center;font-size:17.5px;line-height:1.8;color:#54595f;margin:0 auto 18px;max-width:860px}
 #dcs3 .intro b{color:#141414}
 #dcs3 .fl{display:flex;justify-content:center;flex-wrap:wrap;gap:0 30px;border-top:1px solid #efe9dc}
-#dcs3 .fl button{background:none;border:0;padding:16px 2px 14px;font-size:16.5px;font-weight:600;color:#54595f;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-#dcs3 .fl button i{font-style:normal;font-size:13px;color:#a88a4c;margin-right:6px}
-#dcs3 .fl button:hover{color:#141414}
-#dcs3 .fl button[aria-pressed=true]{color:#141414;border-bottom-color:#d6b25e}
-#dcs3 .sec{padding-top:64px}
+#dcs3 .fl a{display:inline-block;text-decoration:none!important;background:none;border:0;padding:16px 2px 14px;font-size:16.5px;font-weight:600;color:#54595f;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+#dcs3 .fl a i{font-style:normal;font-size:13px;color:#a88a4c;margin-right:6px}
+#dcs3 .fl a:hover{color:#141414}
+#dcs3 .fl a[aria-current=true]{color:#141414;border-bottom-color:#d6b25e}
+#dcs3 .sec{padding-top:64px;scroll-margin-top:90px}
 #dcs3 .hd{text-align:center}
 #dcs3 h2{margin:0;font-size:38px;font-weight:700;line-height:1.2}
 #dcs3 .sub{margin-top:8px;font-size:17px;color:#a88a4c}
 #dcs3 .dv{position:relative;width:200px;height:1px;background:#a8a8a8;margin:20px auto 0}#dcs3 .dv:after{content:"";position:absolute;left:50%;top:-1px;width:44px;height:3px;margin-left:-22px;background:#d6b25e}
 #dcs3 .gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:38px}
-#dcs3 .cc{min-width:0;display:flex;flex-direction:column;background:#fff;border-top:4px solid #d6b25e;border-radius:14px;padding:28px 30px 22px;box-shadow:0 4px 20px rgba(20,20,40,.06)}
+#dcs3 .cc{min-width:0;display:flex;flex-direction:column;background:#fff;border-top:4px solid #d6b25e;border-radius:14px;padding:28px 30px 22px;overflow:hidden;box-shadow:0 4px 20px rgba(20,20,40,.06)}
+#dcs3 .im{display:block;margin:-28px -30px 20px;border-radius:12px 12px 0 0;overflow:hidden;aspect-ratio:16/8.4;background:#efe9dc}#dcs3 .im img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}#dcs3 .cc:hover .im img{transform:scale(1.03)}
 #dcs3 .tp{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #dcs3 .tg{background:#f3ecdb;color:#6b5420;border-radius:20px;padding:5px 14px;font-size:14px;font-weight:700}
 #dcs3 .kd{font-size:13px;color:#8a8d93}
@@ -66,31 +70,35 @@ const css = `<style>
 #dcs3 .end .b2{border:1.5px solid #d6b25e;color:#141414!important;border-radius:6px;padding:12px 26px;font-size:16.5px;font-weight:600;text-decoration:none!important;text-align:center;direction:ltr}
 #dcs3 .nt{text-align:center;font-size:13.5px;line-height:1.7;color:#8a8d93;margin:30px auto 0;max-width:900px}
 @media (max-width:767px){#dcs3{padding:0 16px 20px}#dcs3 .bar{margin-top:-24px;padding:18px 14px 0}#dcs3 .intro{font-size:15.5px}
- #dcs3 .fl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:22px;scrollbar-width:none}#dcs3 .fl::-webkit-scrollbar{display:none}#dcs3 .fl button{font-size:15.5px}
+ #dcs3 .fl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:22px;scrollbar-width:none}#dcs3 .fl::-webkit-scrollbar{display:none}#dcs3 .fl a{display:inline-block;text-decoration:none!important;font-size:15.5px}
  #dcs3 .sec{padding-top:46px}#dcs3 h2{font-size:28px}#dcs3 .sub{font-size:15.5px}
- #dcs3 .gr{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:26px}#dcs3 .cc{padding:22px 18px 18px}#dcs3 h3{font-size:20px}#dcs3 .cc p{font-size:15.5px}
+ #dcs3 .gr{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:26px}#dcs3 .cc{padding:22px 18px 18px}#dcs3 .im{margin:-22px -18px 16px}#dcs3 h3{font-size:20px}#dcs3 .cc p{font-size:15.5px}
  #dcs3 .band{flex-direction:column;align-items:stretch;text-align:center;padding:26px 20px;margin-top:46px}#dcs3 .band a{text-align:center}
  #dcs3 .end{grid-template-columns:minmax(0,1fr);padding:28px 20px;margin-top:50px;text-align:center}#dcs3 .end h2{font-size:26px}#dcs3 .end .acts{min-width:0}}
 </style>`;
-const html = css + `<div id="dcs3"><div class="wrap">
-<div class="bar"><p class="intro">כאן תמצאו <b>מקרים מהמשרד</b>, לצד <b>מקרים להמחשה</b> שמסבירים מצבים שחוזרים בעסקאות נדל״ן: מה קרה, מה בודקים, ומה כדאי לדעת לפני שחותמים. המקרים מסודרים לפי נושאים.</p>
-<div class="fl" role="group" aria-label="בחירת נושא">${tabs}</div></div>
+const PAGE = U + 'category/%d7%a1%d7%99%d7%a4%d7%95%d7%a8%d7%99-%d7%9e%d7%a7%d7%a8%d7%94/';
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', '@id': PAGE + '#cases', name: 'סיפורי מקרה בנדל״ן: מצבים נפוצים בעסקאות מקרקעין', description: 'מקרים שמסבירים מצבים שחוזרים בעסקאות נדל״ן, מסודרים לפי נושאים: קניית דירה, מכירת דירה, קנייה מקבלן, מיסוי מקרקעין, ירושה ופירוק שיתוף, התחדשות עירונית ושכירות.', numberOfItems: C.length,
+  itemListElement: C.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: x.r ? U + x.full : PAGE + '#case-' + (i + 1), name: x.t, item: { '@type': 'Article', headline: x.t, about: S.find((z) => z[0] === x.s)[1], keywords: x.tag, inLanguage: 'he', author: { '@type': 'Person', name: 'עו״ד יקיר דבול', url: U + '%d7%90%d7%95%d7%93%d7%95%d7%aa-%d7%94%d7%9e%d7%a9%d7%a8%d7%93/' }, image: IMG(x), url: x.r ? U + x.full : PAGE + '#case-' + (i + 1) } })) };
+const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
+const html = ldTag + css + `<div id="dcs3"><div class="wrap" id="cases">
+<div class="bar"><p class="intro">כאן תמצאו מקרים שמסבירים מצבים שחוזרים בעסקאות נדל״ן: מה קרה, מה בודקים, ומה כדאי לדעת לפני שחותמים. המקרים מסודרים לפי נושאים.</p>
+<nav class="fl" aria-label="נושאים">${tabs}</nav></div>
 ${secs}
 <div class="end"><div><h2>רוצים שנבדוק את המקרה שלכם?</h2><p>ספרו לנו בכמה מילים מה קורה. עו״ד יקיר דבול חוזר לפניות בדרך כלל באותו יום, ואפשר להיפגש במשרד ברחוב רזיאל 1 בנתניה, בבית או בזום.</p></div>
 <div class="acts"><a class="b1" href="${CONTACT}">לתיאום שיחת ייעוץ ←</a><a class="b2" href="tel:098613413">09-8613413</a></div></div>
-<p class="nt">כל מקרה נבחן לפי העובדות שלו, ותוצאה בתיק אחד אינה מבטיחה תוצאה בתיק אחר. מקרים שמסומנים "להמחשה" אינם תיקים אמיתיים, ונכתבו כדי להסביר מצבים נפוצים. המידע בעמוד כללי ואינו ייעוץ משפטי.</p>
 </div></div>`;
-const js = `<script>(function(){var B=document.querySelectorAll('#dcs3 .fl button'),S=document.querySelectorAll('#dcs3 .sec'),N=document.querySelector('#dcs3 .band');
-for(var i=0;i<B.length;i++){B[i].addEventListener('click',function(){var f=this.getAttribute('data-f');for(var j=0;j<B.length;j++)B[j].setAttribute('aria-pressed',B[j]===this?'true':'false');
-for(var k=0;k<S.length;k++)S[k].hidden=f!=='all'&&S[k].getAttribute('data-s')!==f;if(N)N.hidden=f!=='all';});}})();</script>`;
+const js = `<script>(function(){var B=document.querySelectorAll('#dcs3 .fl a'),S=document.querySelectorAll('#dcs3 .sec'),N=document.querySelector('#dcs3 .band');
+function show(f){for(var j=0;j<B.length;j++)B[j].setAttribute('aria-current',B[j].getAttribute('data-f')===f?'true':'false');for(var k=0;k<S.length;k++)S[k].hidden=f!=='all'&&S[k].getAttribute('data-s')!==f;if(N)N.hidden=f!=='all';}
+for(var i=0;i<B.length;i++){B[i].addEventListener('click',function(e){e.preventDefault();var f=this.getAttribute('data-f');show(f);try{history.replaceState(null,'',f==='all'?location.pathname+location.search:'#'+f);}catch(x){}var t=document.getElementById(f==='all'?'cases':f);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});}
+var h=(location.hash||'').slice(1);if(h&&document.getElementById(h)&&document.querySelector('#dcs3 .sec#'+h)){show(h);}else if(/^case-\d+$/.test(h)){show('all');}})();</script>`;
 const prevbar = '<div id="dcs3-prev" style="position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#141414;color:#e7cd96;text-align:center;font:600 15px/1.4 \'Noto Local\',sans-serif;padding:10px 14px;direction:rtl">תצוגה מקדימה בלבד. העמוד הרגיל באתר לא השתנה.</div>';
 const page = html + prevbar + js;
 if (page.includes('DBLCS3')) throw new Error('marker clash');
 fs.writeFileSync(path.join(__dirname, 'cases3.html'), page);
 const php = `/*
- * dabul: Case stories v3 preview (29.11.2026)
+ * dabul: Case stories v4 preview (29.11.2026)
  * Preview only. Changes nothing unless the address has ?dblprev=cases3 on the case stories category (id 119).
- * Replaces the posts grid (Elementor loop widget aaa0b77) with the v3 page: cases by topic. noindex, not cached.
+ * Replaces the posts grid (Elementor loop widget aaa0b77) with the v4 page: cases by topic. noindex, not cached.
  * Built by tools/cases-page/build.js from cases-data.js and extra.js.
  */
 if (!function_exists('dabul_cs3_block')) { function dabul_cs3_block($html, $cls) {
