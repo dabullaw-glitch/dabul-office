@@ -144,4 +144,26 @@ add_action('template_redirect', function () {
 }, 9);
 """
 open(os.path.join(os.path.dirname(__file__), '../../media/widgets/home-faq-preview-snippet.php'),'w').write(php)
+
+# LIVE version (approved by Yakir 29.11.2026): same section for every visitor of the home page.
+live = php.replace(""" * dabul: home page questions by topic, PREVIEW (29.11.2026)
+ * Preview only. Changes nothing unless the address has ?dblprev=faq on the home page.""", """ * dabul: home page questions by topic, LIVE (approved by Yakir 29.11.2026)
+ * On the home page, for every visitor. To undo: deactivate this snippet (the old questions come back).""")
+live = live.replace(" noindex, not cached. Built by", " Built by")
+live = live.replace("""	if (strpos($q, 'dblprev=faq') === false) return;
+	if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+""", "")
+i = live.index("		$html = str_replace('</body>', '<div style=\"position:fixed")
+j = live.index("\n", i)
+live = live[:i] + live[j+1:]
+live = live.replace("""		return preg_replace('#<head([^>]*)>#i', '<head$1><meta name="robots" content="noindex,nofollow">', $html, 1);""", "		return $html;")
+live += """// one time: clear the cached home page so every visitor gets the new questions
+add_action('init', function () {
+	if (get_option('dabul_hfq_purged') === '20261129a') return;
+	update_option('dabul_hfq_purged', '20261129a', false);
+	if (function_exists('rocket_clean_home')) rocket_clean_home();
+}, 99);
+"""
+assert 'dblprev' not in live and 'noindex' not in live and 'תצוגה מקדימה' not in live
+open(os.path.join(os.path.dirname(__file__), '../../media/widgets/home-faq-live-snippet.php'),'w').write(live)
 print(sum(len(qs) for _,_,qs in T), 'questions')
