@@ -5,17 +5,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "why": {
-    "y": 1899,
-    "h": 766
-   },
-   "rev": {
-    "y": 4663,
-    "h": 946
-   },
-   "prof": {
-    "y": 10212,
-    "h": 883
+   "cards": {
+    "y": 30214,
+    "h": 2911
    }
   }
  },
@@ -25,17 +17,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "why": {
-    "y": 1899,
-    "h": 766
-   },
-   "rev": {
-    "y": 4663,
-    "h": 946
-   },
-   "prof": {
-    "y": 10212,
-    "h": 883
+   "cards": {
+    "y": 30214,
+    "h": 2911
    }
   }
  },
@@ -45,17 +29,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "why": {
-    "y": 3477,
-    "h": 1686
-   },
-   "rev": {
-    "y": 8923,
-    "h": 941
-   },
-   "prof": {
-    "y": 17450,
-    "h": 1164
+   "cards": {
+    "y": 54070,
+    "h": 5081
    }
   }
  },
@@ -65,17 +41,9 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "why": {
-    "y": 3477,
-    "h": 1686
-   },
-   "rev": {
-    "y": 8923,
-    "h": 941
-   },
-   "prof": {
-    "y": 17450,
-    "h": 1164
+   "cards": {
+    "y": 54070,
+    "h": 5081
    }
   }
  }
