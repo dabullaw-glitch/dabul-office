@@ -5,13 +5,17 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "disputes": {
-    "y": 6106,
-    "h": 100
+   "why": {
+    "y": 1899,
+    "h": 766
    },
-   "picture": {
-    "y": 7585,
-    "h": 100
+   "rev": {
+    "y": 4663,
+    "h": 946
+   },
+   "prof": {
+    "y": 10212,
+    "h": 883
    }
   }
  },
@@ -21,13 +25,17 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "disputes": {
-    "y": 6106,
-    "h": 100
+   "why": {
+    "y": 1899,
+    "h": 766
    },
-   "picture": {
-    "y": 7585,
-    "h": 100
+   "rev": {
+    "y": 4663,
+    "h": 946
+   },
+   "prof": {
+    "y": 10212,
+    "h": 883
    }
   }
  },
@@ -37,13 +45,17 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "disputes": {
-    "y": 10972,
-    "h": 92
+   "why": {
+    "y": 3477,
+    "h": 1686
    },
-   "picture": {
-    "y": 13129,
-    "h": 92
+   "rev": {
+    "y": 8923,
+    "h": 941
+   },
+   "prof": {
+    "y": 17450,
+    "h": 1164
    }
   }
  },
@@ -53,13 +65,17 @@
    "Cannot read properties of undefined (reading '0')"
   ],
   "got": {
-   "disputes": {
-    "y": 10972,
-    "h": 92
+   "why": {
+    "y": 3477,
+    "h": 1686
    },
-   "picture": {
-    "y": 13129,
-    "h": 92
+   "rev": {
+    "y": 8923,
+    "h": 941
+   },
+   "prof": {
+    "y": 17450,
+    "h": 1164
    }
   }
  }
