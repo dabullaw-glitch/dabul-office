@@ -23,7 +23,7 @@ const nameOf = (a) => (Array.isArray(a) ? a[0] : a) && ((Array.isArray(a) ? a[0]
 const report = [];
 const issuesTxt = [];
 async function scan(u) {
-  const r = await get(u);
+  const r = await get(u + (u.includes('?') ? '&' : '?') + 'dblscan=' + Date.now());
   const res = { url: u, status: r.status, issues: [], types: {} };
   if (r.status !== 200) { res.issues.push(`status ${r.status}${r.loc ? ' -> ' + r.loc : ''}`); return res; }
   const h = r.text;
