@@ -1,0 +1,143 @@
+{
+ "id": "vr-book-launch",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/05063f18680811b1d5f55b4c188dadae.mp4?Expires=1796732509&Signature=JzhPL8lfd~B6GiAsBgcy8WHD1a5w42QNbw4k3udiBQEmhcILaS6OY0ybR7qVLchHlLtv4ha~IJY3qpaDbKJPU4MwKg76zr3n55I~9~JEqmXZ60sGPiCsyA7GdW9tmbUhRTnY4~09GPQZz56LcYWuM83XO~4uvM5gFP0mjyS-tiamgx-1r5xvfrrdjHwtCkQBKBttIeHay4dI02i8~ibskkaCYk1AVCPQISdosm1G1ICM9DtWvmZIWuPlJE8-rH2xaqx1jWGb5DDVHaWYJ3Vt2GzeILVSZSPfFafRu~HC4uoUa-T8001G4fNhfzeWd8Yj9mF1KMbuJQBTuO3zxQQTiA__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "שלום, אני יקיר דבול, עורך דין,\nואני מלווה קונים בעסקאות דירה.\nבשבועות האחרונים כתבתי ספר:\nמה שאף אחד לא מספר לכם לפני שקונים דירה.\nרוב האנשים קונים דירה פעם אחת או פעמיים בחיים.\nומולם עומדים מוכר, מתווך, בנק וקבלן,\nשעושים את זה כל יום.\nבעסקאות שאני מלווה אני רואה שוב ושוב את אותן טעויות.\nואלה לא טעויות של אנשים לא חכמים.\nאלה טעויות של אנשים שלא ידעו מה לשאול.\nבספר אני עובר איתכם על כל שלבי העסקה:\nכמה באמת עולה הדירה מעבר למחיר,\nמה בודקים לפני שמציעים מחיר,\nמה חשוב לדעת על זכרון דברים,\nואיך שומרים על הכסף עד הרישום בטאבו.\nיש בו אינפוגרפיקות שמסבירות בציור,\nורשימת בדיקה בסוף כל פרק.\nרוצים את הספר?\nכתבו לי בתגובות, ואשלח לכם קישור.",
+ "history": "boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,cinematic-gold,mono",
+ "plan": {
+  "title": "כתבתי ספר לקוני דירה",
+  "topic": "מקרקעין",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "style": "cinematic",
+  "goldWords": [
+   "ספר:",
+   "טעויות.",
+   "לשאול.",
+   "זכרון",
+   "בטאבו.",
+   "בתגובות,"
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "ספר חדש",
+    "l1": "כתבתי ספר",
+    "l2": "לקוני דירה"
+   },
+   {
+    "id": "cover",
+    "kind": "news",
+    "say": "בשבועות האחרונים כתבתי ספר:",
+    "until": "לפני שקונים דירה.",
+    "img": "media/hgv/assets/vr-book-launch/1-cover.jpg",
+    "h": 800,
+    "pan": 520,
+    "tag": "125 עמודים"
+   },
+   {
+    "id": "them",
+    "kind": "stack",
+    "say": "ומולם עומדים מוכר, מתווך,",
+    "until": "שעושים את זה כל יום.",
+    "items": [
+     {
+      "say": "מוכר,",
+      "text": "מוכר"
+     },
+     {
+      "say": "מתווך,",
+      "text": "מתווך"
+     },
+     {
+      "say": "בנק",
+      "text": "בנק"
+     },
+     {
+      "say": "וקבלן,",
+      "text": "קבלן"
+     }
+    ],
+    "summary": "עושים את זה כל יום",
+    "summarySay": "שעושים את זה כל"
+   },
+   {
+    "id": "ask",
+    "kind": "stamp",
+    "say": "אלה טעויות של אנשים",
+    "until": "שלא ידעו מה לשאול.",
+    "text": "לא ידעו מה לשאול",
+    "stampSay": "שלא ידעו מה לשאול."
+   },
+   {
+    "id": "costs",
+    "kind": "news",
+    "say": "כמה באמת עולה הדירה",
+    "until": "מעבר למחיר,",
+    "img": "media/hgv/assets/vr-book-launch/2-costs.jpg",
+    "h": 700,
+    "pan": 80,
+    "tag": "מה שלא כתוב במודעה"
+   },
+   {
+    "id": "tabu",
+    "kind": "news",
+    "say": "מה בודקים לפני שמציעים",
+    "until": "לפני שמציעים מחיר,",
+    "img": "media/hgv/assets/vr-book-launch/3-tabu.jpg",
+    "h": 720,
+    "pan": 100,
+    "tag": "מה בודקים בנסח טאבו"
+   },
+   {
+    "id": "zichron",
+    "kind": "news",
+    "say": "מה חשוב לדעת על",
+    "until": "על זכרון דברים,",
+    "img": "media/hgv/assets/vr-book-launch/4-zichron.jpg",
+    "h": 720,
+    "pan": 110,
+    "tag": "פרק שלם על זכרון דברים"
+   },
+   {
+    "id": "money",
+    "kind": "news",
+    "say": "ואיך שומרים על הכסף",
+    "until": "עד הרישום בטאבו.",
+    "img": "media/hgv/assets/vr-book-launch/5-money.jpg",
+    "h": 612,
+    "pan": 0,
+    "tag": "איך הכסף שלכם מוגן"
+   },
+   {
+    "id": "info",
+    "kind": "news",
+    "say": "יש בו אינפוגרפיקות שמסבירות",
+    "until": "שמסבירות בציור,",
+    "img": "media/hgv/assets/vr-book-launch/6-info.jpg",
+    "h": 780,
+    "pan": 460,
+    "tag": "15 אינפוגרפיקות"
+   },
+   {
+    "id": "check",
+    "kind": "news",
+    "say": "ורשימת בדיקה בסוף כל",
+    "until": "בסוף כל פרק.",
+    "img": "media/hgv/assets/vr-book-launch/7-check.jpg",
+    "h": 327,
+    "pan": 0,
+    "tag": "רשימת בדיקה בכל פרק"
+   },
+   {
+    "id": "cta",
+    "kind": "cta",
+    "say": "כתבו לי בתגובות, ואשלח",
+    "text": "כתבו לי בתגובות"
+   }
+  ]
+ }
+}
