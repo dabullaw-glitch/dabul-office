@@ -1,0 +1,13 @@
+{
+ "id": "vr-fh-l01",
+ "file": "fh-l01-40c99f-v2",
+ "course": "first-home",
+ "n": 1,
+ "deckUrl": "https://mgjmnvpnovkewvqevjmz.supabase.co/functions/v1/reels?a=deck&t=40c99f5cf8094d5edc0c9a8b3b2c57dcce9a9183",
+ "open": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/310b0790ce3e66408be8df077329b7d3.mp4?Expires=1796716062&Signature=SZoQvoI9TokPhIEx3yV3U-G-TZMlFuLhcMdB863NWGvElkCyEPhqZtYLrX6zII4jIyZeMvjqm~faviQipug4w818gebdKeOvkO7HjO~IiU4FzEExCJx8tTcFHBYYrnMZe1lqS2qHuJ7FsfOSEckONkHzDanCVxyBbxQdVOTCgLtUxQMUnN5mYnXJKvrTg1mhv5nFAgxY4sslQLG-aRdwRoN85dIeDmIK9YTLKxFs0JV9--Sr4lJ~s9ZKXI2K-HfXSFJUYnMtZEfDE-7wU6AgVIOGMWUnYi0WnvAYb2wVmrmeJLTWmGvNd2oAcWfi~VczXEaJXPGYLxHdtqngXUwETQ__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "close": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/3cb94d313502d41ebd57e40d7656a4b1.mp4?Expires=1796716067&Signature=cLqwxyTthfNZSY03EdCErRotXapt1immqWJI5e8PbGi5EmpDK2g5JoVYeLhOpMktu~OZFtQumjB0MZ2LRNMJnqfskp2rx4JYCUbULQB2~AddvORMkS5POkopdFg4K2-ZtJx8flP5cSDe37qm3Ja7C11t9JJMvKQ-Ygx~jpHJGupaZcVavZRHNBbBL7sP7Bkc6Z5ANnQedPxw6yVdBAiZquPU4iQr43npBGpguGeob~argq36iQ6MPO071NsLTa401FRWyVX8D7W5BYZsV~iom~cgAy8K3TwVJ9dNW9gN4jtHIfv-dIz~~cBciCnJoVh79~A~vZjZaOtv4YKyqKFUJQ__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "narration": {
+  "mode": "eleven"
+ },
+ "note": "lesson 1 (free) re-done 1.12.2026: new avatar opening/closing in Yakir's ElevenLabs voice, slides as in the approved voice pilot"
+}
