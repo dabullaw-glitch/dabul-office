@@ -6,7 +6,7 @@
    - חיבור והגדרות: the DataForSEO connection (exact positions), how deep and how often to check, balance and spend.
    Data: docs coll "rankkw" + settings/rank, written only by the edge function "rank". This screen calls the function. */
 (function (s) {
-  if (!s || s.RANK) return; s.RANK = '20261116b';
+  if (!s || s.RANK) return; s.RANK = '20261201a';
   const n = v => s.esc(v == null ? '' : String(v));
   const C = 'rankkw';
   s.S.data[C] = s.S.data[C] || {};
@@ -46,15 +46,15 @@
   const featTxt = f => FEAT[f] || '';
   const dev = () => s.ui('rank', 'dev', 'm');
   const exact = k => !!(k.last && (k.last.m !== undefined || k.last.d !== undefined));
-  const posNow = (k, d) => exact(k) ? k.last[d] : (k.g7 ? k.g7[d] : null);
-  const posPrev = (k, d) => exact(k) ? (k.prev ? k.prev[d] : null) : (k.gprev ? k.gprev[d] : null);
+  // Yakir 1.12.2026: only the exact position from the check; the Google average is not shown any more
+  const posNow = (k, d) => exact(k) ? k.last[d] : null;
+  const posPrev = (k, d) => exact(k) ? (k.prev ? k.prev[d] : null) : null;
   const posFirst = (k, d) => exact(k) ? (k.first ? k.first[d] : null) : null;
   const posBest = (k, d) => exact(k) ? (k.best ? k.best[d] : null) : null;
   // was there an exact check of this device on an earlier day?
   const hasPrevCheck = (k, d) => { const t = (k.last && k.last.at || '').slice(0, 10); return Array.isArray(k.hist) && k.hist.some(h => h && h.day && h.day < t && d in h); };
   const depthOf = k => (k.last && k.last.depth) || 50;
-  const fp = (v, ex, k) => v == null || v === '' ? (ex ? `<span class="rk-nf" title="האתר לא הופיע ב-${k ? depthOf(k) : 50} התוצאות הראשונות בבדיקה">אחרי ${k ? depthOf(k) : 50}</span>` : '<span class="rk-mut">אין נתון</span>') : `<b>${ex ? v : Math.round(v * 10) / 10}</b>`;
-  const gAvg = (k, d) => k.g7 && k.g7[d] ? `<div class="rk-mut small" title="מיקום ממוצע של השבוע האחרון מכלי הניהול של גוגל. כולל גם הופעה בסיכום הבינה המלאכותית ובמפה">ממוצע בגוגל ${Math.round(k.g7[d] * 10) / 10}</div>` : '';
+  const fp = (v, ex, k) => v == null || v === '' ? (ex ? `<span class="rk-nf" title="האתר לא הופיע ב-${k ? depthOf(k) : 50} התוצאות הראשונות בבדיקה">אחרי ${k ? depthOf(k) : 50}</span>` : '<span class="rk-mut">ממתין לבדיקה</span>') : `<b>${ex ? v : Math.round(v * 10) / 10}</b>`;
   const delta = (k, d) => {
     const a = posPrev(k, d), b = posNow(k, d);
     if (exact(k) && !(k.prev && k.prev[d] !== undefined && k.prev[d] !== null) && !hasPrevCheck(k, d)) return '<span class="rk-mut">בדיקה ראשונה</span>';
@@ -137,7 +137,7 @@
   /* ---------- history chart + detail ---------- */
   function chart(k) {
     const ex = exact(k);
-    const rows = (ex ? (k.hist || []) : (k.gh || [])).filter(h => h && h.day).map(h => [h.day, h.m, h.d]);
+    const rows = (ex ? (k.hist || []) : []).filter(h => h && h.day).map(h => [h.day, h.m, h.d]);
     if (!rows.length) return '<p class="small muted">עוד אין היסטוריה. היא תתמלא אחרי הבדיקה הבאה.</p>';
     const W = 640, H = 220, P = 30;
     const vals = rows.flatMap(r => [r[1], r[2]]).filter(v => v != null);
@@ -159,7 +159,7 @@
     s.modal({ title: k.kw, wide: true, body: `<div class="rk-hist">${chart(k)}</div>
       <div class="rk-two" style="margin-top:12px">
         <div class="rk-box"><h4>העמוד שלך שמופיע</h4>${L.mu || L.du || k.page ? `<a href="${n(L.mu || L.du || k.page)}" target="_blank" rel="noopener">${n(pathOf(L.mu || L.du || k.page))}</a>` : '<span class="small muted">לא נמצא בתוצאות</span>'}
-          <div class="small muted" style="margin-top:6px">בדיקה אחרונה: ${ex ? fdt(L.at) : (k.g7 ? 'ממוצע 7 ימים עד ' + n(k.g7.at) : 'עוד לא')}</div></div>
+          <div class="small muted" style="margin-top:6px">בדיקה אחרונה: ${ex ? fdt(L.at) : 'עוד לא'}</div></div>
         <div class="rk-box"><h4>נפח חיפוש ועלות</h4><div>חיפושים בחודש: <b>${num(k.vol)}</b> · מחיר לקליק במודעות: <b>${money(k.cpc)}</b> · תחרות: <b>${k.comp ? n({ LOW: 'נמוכה', MEDIUM: 'בינונית', HIGH: 'גבוהה' }[k.comp] || k.comp) : '-'}</b></div><div style="margin-top:6px">${trend}</div></div>
         <div class="rk-box"><h4>מעליך בנייד</h4>${comp('m')}</div>
         <div class="rk-box"><h4>מעליך במחשב</h4>${comp('d')}</div>
@@ -194,8 +194,8 @@
       const url = L2[d + 'u'] || k.page || '';
       return `<tr>
         <td class="kw"><b data-a="rk-open" data-id="${n(k.id)}">${n(k.kw)}</b>${url ? `<small>${n(pathOf(url))}</small>` : ''}</td>
-        <td>${ex ? (hasPrevCheck(k, d) ? fp(posPrev(k, d), true, k) : '<span class="rk-mut" title="זו הבדיקה המדויקת הראשונה. בבדיקה הבאה יופיע כאן המיקום הקודם">אין עדיין</span>') : (posPrev(k, d) ? fp(posPrev(k, d), false) : '<span class="rk-mut">-</span>')}</td>
-        <td>${fp(posNow(k, d), ex, k)}${!ex && posNow(k, d) ? ' <span class="rk-mut small">ממוצע</span>' : ''}${ex ? gAvg(k, d) : ''}</td>
+        <td>${fp(posNow(k, d), ex, k)}</td>
+        <td>${ex ? (hasPrevCheck(k, d) ? fp(posPrev(k, d), true, k) : '<span class="rk-mut" title="זו הבדיקה הראשונה. בבדיקה הבאה יופיע כאן המיקום הקודם">אין עדיין</span>') : '<span class="rk-mut">-</span>'}</td>
         <td>${delta(k, d)}</td>
         <td>${ex ? fp(posFirst(k, d), true, k) : '<span class="rk-mut">-</span>'}</td>
         <td>${ex && posBest(k, d) ? `<b>${posBest(k, d)}</b>` : '<span class="rk-mut">-</span>'}</td>
@@ -225,12 +225,11 @@
           <input type="search" data-rk="q" placeholder="חיפוש מילה" value="${n(q)}"><span class="grow"></span>
           <button class="rk-btn pri" data-a="rk-check">🔄 בדיקה עכשיו לכל המילים</button>
           <button class="rk-btn" data-a="rk-gpt">🤖 בדיקת צ׳אט ג׳י פי טי</button>
-          <button class="rk-btn" data-a="rk-kwdata">📊 עדכון נפח ומחיר</button>
-          <button class="rk-btn" data-a="rk-gsc">עדכון ממוצע מגוגל</button></div>
-        ${anyExact ? `<div class="rk-note">איך לקרוא את הטבלה: <b>עכשיו</b> הוא המיקום המדויק בבדיקה של היום, בגוגל בישראל, בלי היסטוריה אישית (מתוך ${n(String(S.depth || 50))} התוצאות הראשונות). מתחתיו <b>ממוצע בגוגל</b> מכלי הניהול של גוגל לשבוע האחרון. הממוצע לפעמים טוב יותר, כי גוגל סופר בו גם הופעה בסיכום הבינה המלאכותית, במפה ובחיפושים של אנשים באזור שלך. <b>קודם</b> יתמלא אחרי הבדיקה המדויקת הבאה.</div>` : ''}
-        <div class="small muted">בדיקה מדויקת אחרונה: ${fdt(S.runAt)} · עדכון ממוצע מגוגל: ${all.find(k => k.g7) ? n(all.find(k => k.g7).g7.at) : 'עוד לא'} · הבדיקה האוטומטית: ${S.freq === 'daily' ? 'כל יום' : 'כל יום ראשון'} בבוקר, וסיכום בטלגרם</div>
+          <button class="rk-btn" data-a="rk-kwdata">📊 עדכון נפח ומחיר</button></div>
+        ${anyExact ? `<div class="rk-note">איך לקרוא את הטבלה: <b>עכשיו</b> הוא המיקום המדויק בבדיקה של היום, בחיפוש מנתניה, בלי היסטוריה אישית (מתוך ${n(String(S.depth || 50))} התוצאות הראשונות). <b>קודם</b> הוא המיקום בבדיקה השבועית הקודמת.</div>` : ''}
+        <div class="small muted">בדיקה מדויקת אחרונה: ${fdt(S.runAt)} · הבדיקה האוטומטית: ${S.freq === 'daily' ? 'כל יום' : 'כל יום ראשון'} בבוקר, וסיכום בטלגרם</div>
         ${!s.S.loaded[C] ? '<p class="small muted">טוען...</p>' : !all.length ? `<div class="card">${s.empty('עוד אין מילים במעקב', 'בלשונית "מילות מפתח" סורקים את האתר, בוחרים מילים מהרשימה או מוסיפים מילים משלך.')}<p style="text-align:center"><button class="rk-btn pri" data-a="rk-go" data-v="rankkw">לבחירת מילים ←</button></p></div>` : `
-        <div class="rk-tbl-w"><table class="rk-tbl"><thead><tr>${th('kw', 'מילת מפתח')}<th>קודם</th>${th('now', 'עכשיו')}${th('mv', 'שינוי')}<th>בבדיקה הראשונה</th><th>שיא</th>${th('vol', 'חיפושים בחודש')}${th('cpc', 'מחיר לקליק')}<th>כוונת חיפוש</th><th>בעמוד התוצאות</th><th>בינה מלאכותית של גוגל</th><th>צ׳אט ג׳י פי טי</th><th></th></tr></thead>
+        <div class="rk-tbl-w"><table class="rk-tbl"><thead><tr>${th('kw', 'מילת מפתח')}${th('now', 'עכשיו')}<th>קודם</th>${th('mv', 'שינוי')}<th>בבדיקה הראשונה</th><th>שיא</th>${th('vol', 'חיפושים בחודש')}${th('cpc', 'מחיר לקליק')}<th>כוונת חיפוש</th><th>בעמוד התוצאות</th><th>בינה מלאכותית של גוגל</th><th>צ׳אט ג׳י פי טי</th><th></th></tr></thead>
         <tbody>${L.map(row).join('') || '<tr><td colspan="13" class="small muted">אין מילים בסינון הזה</td></tr>'}</tbody></table></div>`}
       </div></div>`;
   } };
