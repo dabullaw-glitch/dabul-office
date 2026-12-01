@@ -1,0 +1,92 @@
+{
+ "ok": true,
+ "duration": 52.2,
+ "bytes": 52647917,
+ "style": "v3",
+ "theme": "glass",
+ "build": {
+  "fix": {
+   "r": 0.0,
+   "dx": 0.0,
+   "dy": 0.0,
+   "s": 1.0,
+   "b": 1.0,
+   "why": "none needed"
+  },
+  "style": "v3",
+  "theme": "glass",
+  "clips": 1,
+  "body": 49.32,
+  "total": 52.12,
+  "captions": 50,
+  "sfx": 16,
+  "layout": {
+   "hook": [
+    "band",
+    1.0,
+    0
+   ],
+   "name": [
+    "low",
+    null,
+    null
+   ],
+   "rate": [
+    "band",
+    1.0,
+    0
+   ],
+   "costs": [
+    "push",
+    1.0,
+    260
+   ],
+   "quarter": [
+    "band",
+    1.0,
+    0
+   ],
+   "proof": [
+    "band",
+    0.926,
+    0
+   ],
+   "folder": [
+    "band",
+    0.928,
+    0
+   ],
+   "report": [
+    "band",
+    1.0,
+    0
+   ],
+   "pod": [
+    "band",
+    1.0,
+    0
+   ]
+  }
+ },
+ "align": {
+  "words": 124,
+  "mode": "aligned 110 of 124",
+  "start": 0.0,
+  "end": 48.98
+ },
+ "resolve": {
+  "beats": 9,
+  "missed": [],
+  "keep": [
+   [
+    0.0,
+    49.43
+   ]
+  ]
+ },
+ "warnings": "",
+ "whisper": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\nmodel ivrit-ai/whisper-large-v3-turbo-ct2\n18 segments",
+ "at": "2026-12-01T12:29:27Z",
+ "cover": "vr-pod-ep05-clip.cover.jpg",
+ "coverSec": 1.0
+}
