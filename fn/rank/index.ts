@@ -13,7 +13,11 @@
 //   now {id} -> live check of one keyword (both devices), for the "בדיקה עכשיו" button
 //   kwdata   -> monthly search volume, CPC and competition (Google Ads data via DataForSEO) + search intent (Claude)
 //   gpt      -> ChatGPT search: does the answer for the keyword cite dabullaw.co.il (DataForSEO LLM scraper)
-//   weekly   -> scan + check + gpt (cron, Sunday morning); collect sends the Telegram summary when the run is done
+//   weekly   -> check first, then scan + monthly gpt in the background (cron, Sunday morning)
+//   postback -> DataForSEO sends each finished task here (1.12.2026); it is only queued (docs rankq) and stored by
+//               collect one at a time, so two answers for the same keyword never overwrite each other
+//   collect also re-checks words that are still missing 6 hours after a run, and tells Yakir in Telegram what is missing
+//   and when the balance is low (1.12.2026: the free credit ran out on 22.11 and nobody noticed)
 // Calls: from the office app (signed-in office user) or with x-cron-secret.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -22,7 +26,8 @@ type Any = any;
 const SITE = 'https://dabullaw.co.il';
 const HOST = 'dabullaw.co.il';
 const D4S = 'https://api.dataforseo.com/v3';
-const LOC = { location_name: 'Israel', language_name: 'Hebrew' };
+// Yakir 1.12.2026: check as if searching from Netanya (local searches like "עורך דין מקרקעין בנתניה" depend on the place)
+const LOC = { location_code: 1007986, language_name: 'Hebrew' }; // Netanya,Center District,Israel
 // Google Ads data (volume, CPC) does not accept language_name Hebrew: it wants the codes (Israel 2376, Hebrew 'iw')
 const KLOC = { location_code: 2376, language_code: 'iw' };
 // deno-lint-ignore no-explicit-any
@@ -249,10 +254,13 @@ async function check(ids?: string[]) {
   const st = (await getDoc('settings', 'rank')) || {};
   const depth = Math.min(100, Math.max(10, +st.depth || 50));
   const kws = (await allDocs('rankkw')).filter(k => k.tracked && !k.hidden && (!ids || ids.includes(k.id)));
+  if (!kws.length) return { posted: 0 };
+  if (!(await balanceOk(kws.length * 2, depth))) return { skipped: 'balance' };
   const tasks: Any[] = [];
+  const pb = pbUrl();
   // every run has its own id in the task tag: results of an older run are never mixed into a newer one
   const runId = 'r' + Date.now().toString(36);
-  for (const k of kws) for (const dev of ['mobile', 'desktop']) tasks.push(Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true, tag: `${k.id}|${dev === 'mobile' ? 'm' : 'd'}|${runId}` }, LOC));
+  for (const k of kws) for (const dev of ['mobile', 'desktop']) tasks.push(Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true, tag: `${k.id}|${dev === 'mobile' ? 'm' : 'd'}|${runId}` }, LOC, pb));
   let posted = 0, cost = 0; const pending: string[] = [];
   for (let i = 0; i < tasks.length; i += 100) {
     const j = await d4s('/serp/google/organic/task_post', tasks.slice(i, i + 100));
@@ -265,39 +273,86 @@ async function check(ids?: string[]) {
   await merge('settings', 'rank', { pending: [...new Set([...keep, ...pending])], runId: ids ? (st.runId || runId) : runId, runIds: ids ? [...(st.runIds || []), runId].slice(-10) : [], runAt: new Date().toISOString(), runTasks: posted, runDone: 0, runReported: null, depth });
   return { posted, cost };
 }
+// DataForSEO sends every finished task to this function (postback). The address carries a secret, and only tasks that
+// are still waiting in settings/rank.pending are accepted.
+function pbUrl(): Any {
+  const k = env('RANK_PB_SECRET'); if (!k) return {};
+  return { postback_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/rank?pb=${encodeURIComponent(k)}&id=$id`, postback_data: 'advanced' };
+}
+async function readBody(req: Request): Promise<Any> {
+  const buf = new Uint8Array(await req.arrayBuffer());
+  const txt = (b: Uint8Array) => new TextDecoder().decode(b);
+  if (buf[0] === 0x1f && buf[1] === 0x8b) { // gzip
+    const ds = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')));
+    return JSON.parse(txt(new Uint8Array(await ds.arrayBuffer())));
+  }
+  return JSON.parse(txt(buf));
+}
+async function postback(req: Request, url: URL) {
+  const k = env('RANK_PB_SECRET');
+  if (!k || url.searchParams.get('pb') !== k) return json({ error: 'no' }, 401);
+  const body = await readBody(req).catch(() => null);
+  const t = body && body.tasks && body.tasks[0];
+  if (!t || !t.id) return json({ ok: false });
+  const st = (await getDoc('settings', 'rank')) || {};
+  if (!(st.pending || []).includes(t.id)) return json({ ok: true, ignored: true });
+  // only queue it; collect stores the queue one task at a time
+  const res = t.result && t.result[0];
+  const { error } = await db().insert({ coll: 'rankq', id: t.id, data: { at: new Date().toISOString(), tag: (t.data && t.data.tag) || '', data: t.data ? { keyword: t.data.keyword, device: t.data.device, os: t.data.os, depth: t.data.depth } : {}, cost: t.cost || 0, read: res ? readSerp(res) : null, status: t.status_code } });
+  if (error && !/duplicate/i.test(error.message)) throw new Error(error.message);
+  return json({ ok: true });
+}
+// one finished task (from the postback queue or from tasks_ready) -> store it, or ask once more when the site is missing
+async function useTask(st: Any, tag: string, data: Any, r: Any, retry: string[]): Promise<number> {
+  let cost = 0;
+  const [kwId, dev, run, again] = String(tag).split('|');
+  // results without a run id, or of an older run, are dropped
+  const okRun = run && (!st.runId || run === st.runId || (st.runIds || []).includes(run));
+  if (!r || !kwId || !okRun) return 0;
+  // Google gives different result pages from one check to the next. When the site is missing, check once more
+  // before writing "not in the results" (the second answer is kept whatever it is).
+  if (!r.pos && !again) {
+    const jj = await d4s('/serp/google/organic/task_post', [Object.assign({ keyword: data.keyword, device: data.device, os: data.os, depth: +(data.depth || 50), load_async_ai_overview: true, tag: `${kwId}|${dev}|${run}|2` }, LOC, pbUrl())]);
+    cost += jj.cost || 0; const nt = jj.tasks && jj.tasks[0]; if (nt && nt.id && nt.status_code < 40000) retry.push(nt.id);
+  } else await storeSerp(kwId, dev === 'd' ? 'd' : 'm', r, +(data.depth || 50));
+  return cost;
+}
 async function collect() {
   if (!d4sOn()) return { skipped: 'not-connected' };
   const st = (await getDoc('settings', 'rank')) || {};
-  let pend: string[] = st.pending || []; if (!pend.length) return { done: 0 };
+  const pend: string[] = st.pending || [];
+  if (!pend.length) return await verify(st);
   // one collector at a time (the 15 minute cron and a button press must not write the same keyword together)
   if (st.collectBusy && Date.now() - Date.parse(st.collectBusy) < 4 * 60e3) return { busy: true, left: pend.length };
   await merge('settings', 'rank', { collectBusy: new Date().toISOString() });
-  try { return await collectRun(st, pend); } finally { await merge('settings', 'rank', { collectBusy: null }); }
+  try { const out = await collectRun(st, pend); const st2 = (await getDoc('settings', 'rank')) || {}; return Object.assign(out, await verify(st2)); }
+  finally { await merge('settings', 'rank', { collectBusy: null }); }
 }
-async function collectRun(st: Any, pend: string[]) {
-  const ready = await d4s('/serp/google/organic/tasks_ready');
-  const ids = new Set<string>(); (ready.tasks || []).forEach((t: Any) => (t.result || []).forEach((r: Any) => ids.add(r.id)));
-  let done = 0, cost = 0; const retry: string[] = [];
-  for (const id of pend.filter(x => ids.has(x)).slice(0, 120)) {
+async function collectRun(st: Any, pendIn: string[]) {
+  let pend = pendIn.slice(); let done = 0, cost = 0; const retry: string[] = [];
+  // 1. answers that DataForSEO already sent here (postback queue)
+  const { data: q } = await db().select('id,data').eq('coll', 'rankq').in('id', pend.slice(0, 1000));
+  for (const row of (q || []).filter((x: Any) => !x.data.done).slice(0, 150)) {
     try {
-      const j = await d4s(`/serp/google/organic/task_get/advanced/${id}`);
-      cost += j.cost || 0;
-      const t = (j.tasks || [])[0]; const res = t && t.result && t.result[0]; const tag = t && t.data && t.data.tag || '';
-      const [kwId, dev, run, again] = String(tag).split('|');
-      // results without a run id, or of an older run, are dropped
-      const okRun = run && (!st.runId || run === st.runId || (st.runIds || []).includes(run));
-      if (res && kwId && okRun) {
-        const r = readSerp(res);
-        // Google gives different result pages from one check to the next. When the site is missing, check once more
-        // before writing "not in the results" (the second answer is kept whatever it is).
-        if (!r.pos && !again) {
-          const d2 = t.data || {};
-          const jj = await d4s('/serp/google/organic/task_post', [Object.assign({ keyword: d2.keyword, device: d2.device, os: d2.os, depth: +(d2.depth || 50), load_async_ai_overview: true, tag: `${kwId}|${dev}|${run}|2` }, LOC)]);
-          cost += jj.cost || 0; const nt = jj.tasks && jj.tasks[0]; if (nt && nt.id && nt.status_code < 40000) retry.push(nt.id);
-        } else await storeSerp(kwId, dev === 'd' ? 'd' : 'm', r, +(t.data.depth || 50));
-      }
-      pend = pend.filter(x => x !== id); done++;
-    } catch (e) { console.error('collect', id, e); }
+      const d = row.data;
+      cost += (d.cost || 0) + await useTask(st, d.tag, d.data || {}, d.read, retry);
+      await merge('rankq', row.id, { done: true });
+      pend = pend.filter(x => x !== row.id); done++;
+    } catch (e) { console.error('collect q', row.id, e); }
+  }
+  // 2. anything not sent to us: ask DataForSEO directly (safety net)
+  if (pend.length) {
+    const ready = await d4s('/serp/google/organic/tasks_ready');
+    const ids = new Set<string>(); (ready.tasks || []).forEach((t: Any) => (t.result || []).forEach((r: Any) => ids.add(r.id)));
+    for (const id of pend.filter(x => ids.has(x)).slice(0, 80)) {
+      try {
+        const j = await d4s(`/serp/google/organic/task_get/advanced/${id}`);
+        cost += j.cost || 0;
+        const t = (j.tasks || [])[0]; const res = t && t.result && t.result[0];
+        cost += await useTask(st, t && t.data && t.data.tag || '', t && t.data || {}, res ? readSerp(res) : null, retry);
+        pend = pend.filter(x => x !== id); done++;
+      } catch (e) { console.error('collect', id, e); }
+    }
   }
   // tasks older than 3 days are dropped
   if (st.runAt && Date.now() - Date.parse(st.runAt) > 3 * 864e5) pend = [];
@@ -307,6 +362,40 @@ async function collectRun(st: Any, pend: string[]) {
   await merge('settings', 'rank', { pending: pend, runDone, collectAt: new Date().toISOString() });
   if (!pend.length && st.runTasks && !st.runReported) { await merge('settings', 'rank', { runReported: st.runAt }); await report(); }
   return { done, left: pend.length };
+}
+// 6 hours after a full run: every tracked word must have today's position on both devices. Missing ones get one live
+// check; whatever is still missing (or a failed run) is reported to Yakir once, in Telegram.
+async function verify(st: Any) {
+  if (!st.runAt || st.runIds && st.runIds.length || st.verifiedRun === st.runAt) return {};
+  if (Date.now() - Date.parse(st.runAt) < 6 * 3600e3) return {};
+  await merge('settings', 'rank', { verifiedRun: st.runAt });
+  const day = new Date(Date.parse(st.runAt) + 2 * 3600e3).toISOString().slice(0, 10);
+  const kws = (await allDocs('rankkw')).filter(k => k.tracked && !k.hidden);
+  const has = (k: Any, dev: string) => (k.hist || []).some((h: Any) => h.day >= day && dev in h);
+  let miss = kws.filter(k => !has(k, 'm') || !has(k, 'd'));
+  for (const k of miss.slice(0, 15)) { try { await liveOne(k.id); } catch (e) { console.error('verify', k.id, e); } }
+  const again = (await allDocs('rankkw')).filter(k => k.tracked && !k.hidden && (!has(k, 'm') || !has(k, 'd')));
+  miss = again;
+  if (miss.length) await tg(`⚠️ בדיקת המיקומים השבועית לא הושלמה: ${miss.length} מתוך ${kws.length} מילים לא קיבלו מיקום עדכני.\n${miss.slice(0, 10).map(k => '• ' + k.kw).join('\n')}${miss.length > 10 ? '\n...' : ''}\nאני בודק מה קרה.`);
+  await merge('settings', 'rank', { verified: { at: new Date().toISOString(), run: st.runAt, total: kws.length, missing: miss.length } });
+  return { verified: kws.length, missing: miss.length };
+}
+// balance check before a run (1.12.2026): never start a run the balance cannot pay for, and warn Yakir in time
+async function balanceOk(nTasks: number, depth: number) {
+  const j = await d4s('/appendix/user_data');
+  const bal = j.tasks && j.tasks[0] && j.tasks[0].result && j.tasks[0].result[0] && j.tasks[0].result[0].money ? +j.tasks[0].result[0].money.balance : 0;
+  // DataForSEO standard queue: $0.0006 for the first 10 results + $0.00045 for every further 10; x2 for the AI Overview
+  const need = nTasks * (0.0006 + (Math.ceil(depth / 10) - 1) * 0.00045) * 2;
+  const st = (await getDoc('settings', 'rank')) || {};
+  const warned = st.balanceWarnedAt && Date.now() - Date.parse(st.balanceWarnedAt) < 6 * 864e5;
+  if (bal < need) {
+    if (!warned) { await tg(`⚠️ בדיקת המיקומים השבועית לא רצה: נשארו ${bal.toFixed(2)} דולר בחשבון בשירות הנתונים, והבדיקה צריכה בערך ${need.toFixed(2)}. צריך להטעין את החשבון.`); await merge('settings', 'rank', { balanceWarnedAt: new Date().toISOString() }); }
+    await merge('settings', 'rank', { balance: bal, balanceAt: new Date().toISOString(), lastError: 'יתרה לא מספיקה' });
+    return false;
+  }
+  if (bal < 5 && !warned) { await tg(`ℹ️ נשארו ${bal.toFixed(2)} דולר בחשבון בשירות הנתונים של מעקב המיקומים. זה מספיק לעוד כמה שבועות.`); await merge('settings', 'rank', { balanceWarnedAt: new Date().toISOString() }); }
+  await merge('settings', 'rank', { balance: bal, balanceAt: new Date().toISOString(), lastError: '' });
+  return true;
 }
 async function liveOne(id: string) {
   if (!d4sOn()) throw new Error('השירות עוד לא מחובר');
@@ -413,6 +502,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     await secrets();
+    const url = new URL(req.url);
+    if (url.searchParams.get('pb') !== null) return await postback(req, url);
     const who = await allowed(req); if (!who) return json({ error: 'אין הרשאה' }, 401);
     const b = await req.json().catch(() => ({}));
     const a = String(b.action || '');
@@ -466,12 +557,20 @@ Deno.serve(async (req) => {
       const daily = st.freq === 'daily', sunday = new Date(Date.now() + 2 * 3600e3).getUTCDay() === 0;
       if (!daily && !sunday && !b.force) return json({ skipped: 'not today' });
       await merge('settings', 'rank', { runReported: '' });
-      const out: Any = { scan: await scan().catch(e => String(e)) };
+      const out: Any = {};
       if (d4sOn()) {
+        // 1.12.2026: the exact check goes first (the long site scan made the call time out before it on 29.11)
         out.check = await check().catch(e => String(e));
-        if (sunday || b.force) out.gpt = await gpt().catch(e => String(e));
-        if (!st.kwdataAt || Date.now() - Date.parse(st.kwdataAt) > 28 * 864e5) out.kwdata = await kwdata().catch(e => String(e));
+        await merge('settings', 'rank', { lastWeekly: { at: new Date().toISOString(), check: out.check } });
+        // ChatGPT citations once a month (it is the expensive part), the rest in the background
+        const gptDue = !st.gptAt || Date.now() - Date.parse(st.gptAt) > 27 * 864e5;
+        EdgeRuntime.waitUntil((async () => {
+          try { await scan(); } catch (e) { console.error('scan', e); }
+          try { if (gptDue || b.force) await gpt(); } catch (e) { console.error('gpt', e); }
+          try { if (!st.kwdataAt || Date.now() - Date.parse(st.kwdataAt) > 28 * 864e5) await kwdata(); } catch (e) { console.error('kwdata', e); }
+        })());
       } else {
+        out.scan = await scan().catch(e => String(e));
         out.kwdata = await kwdata().catch(e => String(e));
         if (sunday) await report().catch(() => null);
       }
