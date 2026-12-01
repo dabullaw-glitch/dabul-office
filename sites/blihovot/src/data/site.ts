@@ -16,11 +16,11 @@ export const SITE = {
 
 // Numbers quoted on the site, each with its source and the date it was checked
 export const FACTS = {
-  threshold: { value: 176923.12, label: '176,923 ₪', asOf: '2026', src: 'https://www.kolzchut.org.il/he/צו_לפתיחת_הליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
-  interimMonths: { value: 12, label: 'כשנה', src: 'https://www.kolzchut.org.il/he/תקופת_הביניים_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
+  threshold: { value: 176923.12, label: '176,923 ₪', asOf: '2026', src: 'https://www.kolzchut.org.il/he/צו_לפתיחת_הליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-12-01' },
+  interimMonths: { value: 12, label: 'כשנה', src: 'https://www.kolzchut.org.il/he/תקופת_הביניים_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-12-01' },
   rehabYears: { value: 3, label: 'כ-3 שנים', src: 'https://www.kolzchut.org.il/he/צו_לשיקום_כלכלי_(תוכנית_לפירעון_חובות)_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
   trainingHours: { min: 12, max: 20, src: 'https://www.kolzchut.org.il/he/צו_לשיקום_כלכלי_(תוכנית_לפירעון_חובות)_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
-  consolidation: { tiers: [{ upTo: 20000, years: 2 }, { upTo: 100000, years: 3 }, { upTo: Infinity, years: 4 }], extraYears: 3, src: 'https://www.kolzchut.org.il/he/בקשה_לאיחוד_תיקים_של_חייב_בהוצאה_לפועל', checked: '2026-10-08' },
+  consolidation: { tiers: [{ upTo: 20000, years: 2 }, { upTo: 100000, years: 3 }, { upTo: Infinity, years: 4 }], extraYears: 3, src: 'https://www.kolzchut.org.il/he/בקשה_לאיחוד_תיקים_של_חייב_בהוצאה_לפועל', checked: '2026-12-01' },
   reformDate: '15.09.2019',
   phones: { receiver: '*5067', enforcement: '*35592' },
 };
