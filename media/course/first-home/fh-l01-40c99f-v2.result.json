@@ -1,0 +1,181 @@
+{
+ "id": "vr-fh-l01",
+ "file": "fh-l01-40c99f-v2",
+ "course": "first-home",
+ "at": "2026-12-01T08:28:53Z",
+ "warnings": [],
+ "n": 1,
+ "title": "מפת הדרכים של עסקת דירה",
+ "scenes": 26,
+ "narration": {
+  "mode": "eleven",
+  "pieces": []
+ },
+ "duration": 666.36,
+ "parts": {
+  "open": 39.36,
+  "slides": 582.38,
+  "close": 44.56
+ },
+ "bytes": 27276648,
+ "crf": 24,
+ "slides": [
+  {
+   "slide": 1,
+   "kind": "big",
+   "start": 39.36,
+   "speech": 21.04
+  },
+  {
+   "slide": 2,
+   "kind": "cards",
+   "start": 61.3,
+   "speech": 16.63
+  },
+  {
+   "slide": 3,
+   "kind": "svg",
+   "start": 78.84,
+   "speech": 27.59
+  },
+  {
+   "slide": 4,
+   "kind": "flow",
+   "start": 107.33,
+   "speech": 25.17
+  },
+  {
+   "slide": 5,
+   "kind": "cards",
+   "start": 133.4,
+   "speech": 24.16
+  },
+  {
+   "slide": 6,
+   "kind": "doc",
+   "start": 158.45,
+   "speech": 25.59
+  },
+  {
+   "slide": 7,
+   "kind": "cards",
+   "start": 184.95,
+   "speech": 22.96
+  },
+  {
+   "slide": 8,
+   "kind": "split",
+   "start": 208.8,
+   "speech": 26.83
+  },
+  {
+   "slide": 9,
+   "kind": "key",
+   "start": 236.53,
+   "speech": 26.74
+  },
+  {
+   "slide": 10,
+   "kind": "flow",
+   "start": 264.18,
+   "speech": 20.94
+  },
+  {
+   "slide": 11,
+   "kind": "flow",
+   "start": 286.01,
+   "speech": 24.86
+  },
+  {
+   "slide": 12,
+   "kind": "cards",
+   "start": 311.78,
+   "speech": 23.6
+  },
+  {
+   "slide": 13,
+   "kind": "flow",
+   "start": 336.28,
+   "speech": 22.32
+  },
+  {
+   "slide": 14,
+   "kind": "quote",
+   "start": 359.5,
+   "speech": 8.03
+  },
+  {
+   "slide": 15,
+   "kind": "key",
+   "start": 368.43,
+   "speech": 18.34
+  },
+  {
+   "slide": 16,
+   "kind": "cards",
+   "start": 387.67,
+   "speech": 22.0
+  },
+  {
+   "slide": 17,
+   "kind": "split",
+   "start": 410.57,
+   "speech": 23.92
+  },
+  {
+   "slide": 18,
+   "kind": "compare",
+   "start": 435.39,
+   "speech": 25.19
+  },
+  {
+   "slide": 19,
+   "kind": "big",
+   "start": 461.48,
+   "speech": 13.72
+  },
+  {
+   "slide": 20,
+   "kind": "example",
+   "start": 476.1,
+   "speech": 22.61
+  },
+  {
+   "slide": 21,
+   "kind": "flow",
+   "start": 499.61,
+   "speech": 17.79
+  },
+  {
+   "slide": 22,
+   "kind": "bullets",
+   "start": 518.29,
+   "speech": 20.27
+  },
+  {
+   "slide": 23,
+   "kind": "tip",
+   "start": 539.46,
+   "speech": 16.35
+  },
+  {
+   "slide": 24,
+   "kind": "flow",
+   "start": 556.71,
+   "speech": 22.11
+  },
+  {
+   "slide": 25,
+   "kind": "checklist",
+   "start": 579.72,
+   "speech": 29.0
+  },
+  {
+   "slide": 26,
+   "kind": "summary",
+   "start": 609.62,
+   "speech": 11.22
+  }
+ ],
+ "url": "https://dabullaw-glitch.github.io/dabul-office/media/course/first-home/fh-l01-40c99f-v2.mp4"
+}
