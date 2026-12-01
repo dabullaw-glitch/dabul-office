@@ -1,0 +1,119 @@
+{
+ "id": "vr-pod-ep05-clip",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/efd6bd0d9180f20d5b141019b4bd12fc.mp4?Expires=1796721661&Signature=QBptRHliKFjJZNokwztFGRPzyK3zKfbEo0Rxc-TfYzjkblL7IryqI8GYSe3vl~3AU171Tk6sbXGOTu8~Vh9G1YgvOsaQv6miLe3ts0kgKWwCZN1rneG~fBJW4ywCBS-U2h4SXEUs-qXs~B4PFreAv83LpTyy9Py~vO9PyQP~webrh1DoZiuuSDWCGtBNnyizd~HWPKJvg7aIt0mIwz1oIjHDXjCgWkpV2g7fdAPu0S-f1SsA-rlfYZZoFzCpE89cllBP1T3W2HkNohpfKyRTJ0HrqI7m6NswGU2Ch8oupPXulHRfQ9Np7Exco9IMNaRp0zhs6qlk~k7cz-ZQpzD~Qw__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "מוכרים דירה? יכול להיות שיש לכם בארון קבלות ששוות כסף.\nמס שבח הוא מס על הרווח מהדירה.\nוהשיעור הבסיסי שלו הוא עשרים וחמישה אחוז מהרווח האמיתי.\n\nאבל לפני שמחשבים, מהרווח מורידים הוצאות.\nשכר הטרחה של עורך הדין כשקניתם. דמי התיווך. מס הרכישה ששילמתם.\nושיפוץ שהשביח את הדירה.\n\nועכשיו החשבון: כל שקל שיורד מהרווח, חוסך רבע שקל של מס.\nנניח, וזו רק דוגמה, ששיפצתם מטבח בארבעים אלף שקל.\nאם רשות המסים מכירה בהוצאה, זה יכול לחסוך עשרת אלפים שקל.\nאבל בלי קבלה, קשה מאוד להוכיח את ההוצאה.\n\nאז תפתחו תיקייה כבר היום, ותשמרו שם כל קבלה.\nועוד דבר: גם כשמגיע לכם פטור, צריך לדווח לרשות המסים בתוך שלושים יום מהעסקה.\n\nאת הפרק המלא, עם כל התנאים לפטור על דירה יחידה,\nתמצאו בפודקאסט נדל״ן בגובה העיניים.",
+ "history": "boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,cinematic-gold,mono",
+ "plan": {
+  "title": "מוכרים דירה? הקבלות שמקטינות את מס השבח",
+  "topic": "מיסוי",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "קבלות",
+   "הוצאות.",
+   "רבע",
+   "קבלה,",
+   "תיקייה",
+   "פטור,"
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "מס שבח",
+    "l1": "מוכרים דירה?",
+    "l2": "שמרו קבלות"
+   },
+   {
+    "id": "name",
+    "kind": "name",
+    "say": "מס שבח הוא מס",
+    "dur": 3,
+    "name": "עו״ד יקיר דבול",
+    "role": "מקרקעין · נתניה"
+   },
+   {
+    "id": "rate",
+    "kind": "term",
+    "say": "והשיעור הבסיסי שלו הוא",
+    "until": "מהרווח האמיתי.",
+    "kicker": "מס שבח",
+    "text": "25% מהרווח",
+    "sub": "השיעור הבסיסי",
+    "subSay": "עשרים וחמישה אחוז מהרווח"
+   },
+   {
+    "id": "costs",
+    "kind": "stack",
+    "say": "אבל לפני שמחשבים, מהרווח",
+    "until": "ושיפוץ שהשביח את הדירה.",
+    "items": [
+     {
+      "say": "שכר הטרחה של עורך",
+      "text": "שכר טרחת עורך דין"
+     },
+     {
+      "say": "דמי התיווך.",
+      "text": "דמי תיווך"
+     },
+     {
+      "say": "מס הרכישה ששילמתם.",
+      "text": "מס רכישה"
+     },
+     {
+      "say": "ושיפוץ שהשביח את הדירה.",
+      "text": "שיפוץ שהשביח"
+     }
+    ],
+    "summary": "מורידים מהרווח",
+    "summarySay": "ושיפוץ שהשביח את הדירה."
+   },
+   {
+    "id": "quarter",
+    "kind": "boom",
+    "say": "חוסך רבע שקל של",
+    "dur": 2,
+    "text": "רבע שקל"
+   },
+   {
+    "id": "proof",
+    "kind": "stamp",
+    "say": "אבל בלי קבלה, קשה",
+    "until": "להוכיח את ההוצאה.",
+    "text": "בלי קבלה, קשה להוכיח",
+    "stampSay": "קשה מאוד להוכיח את ההוצאה."
+   },
+   {
+    "id": "folder",
+    "kind": "stamp",
+    "say": "אז תפתחו תיקייה כבר",
+    "until": "ותשמרו שם כל קבלה.",
+    "text": "תיקייה לכל הקבלות",
+    "stampSay": "ותשמרו שם כל קבלה."
+   },
+   {
+    "id": "report",
+    "kind": "term",
+    "say": "ועוד דבר: גם כשמגיע",
+    "until": "בתוך שלושים יום מהעסקה.",
+    "kicker": "גם עם פטור",
+    "text": "דיווח תוך 30 יום",
+    "sub": "לרשות המסים",
+    "subSay": "בתוך שלושים יום מהעסקה."
+   },
+   {
+    "id": "pod",
+    "kind": "term",
+    "say": "את הפרק המלא, עם",
+    "until": "בפודקאסט נדל״ן בגובה העיניים.",
+    "kicker": "פודקאסט",
+    "text": "נדל״ן בגובה העיניים",
+    "sub": "הפרק המלא",
+    "subSay": "תמצאו בפודקאסט נדל״ן בגובה"
+   }
+  ]
+ }
+}
