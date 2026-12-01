@@ -3,6 +3,12 @@
 Read by the scheduled task "פודקאסט שבועי: תסריט לאישור" (every Thursday morning) and by the HeyGen task when Yakir asks
 for a fix (status 'script-fix', tools/heygen-edit/TASK.md section 6b).
 
+DECEMBER 2026 EXCEPTION (Yakir 1.12.2026 11:23, docs podcast/show.decemberPlan): the ElevenLabs characters are almost used
+up until the plan renews on 25.12.2026. ep06 (releaseDate 2026-12-16) is a SHORT episode: about 7 minutes, the script at
+most about 5,000 characters (about 750 to 800 words), same structure and rules otherwise. Its 1-minute clip is made only if
+characters remain after the episode voice. No episode on 2026-12-23 (do not write ep07 for that date). From 25.12.2026 the
+show moves to two episodes a week, Monday and Wednesday (podcast/show.cadencePlan); the main session updates this file then.
+
 PAUSE LIFTED 25.11.2026 by Yakir ("אחרי שנאשר את הקול אז נעשה את הפודקאסט באופן קבוע"): his own ElevenLabs voice
 clone was approved that day, docs podcast/show.paused is false again and the weekly cycle runs as usual (ep04 goes out
 2.12.2026, so this task's next run writes ep05 for the next free Wednesday). History: paused 22.11.2026 ("תשהה את
