@@ -495,7 +495,10 @@ async function report() {
   const top10 = kws.filter(k => cur(k) && cur(k) <= 10).length, top3 = kws.filter(k => cur(k) && cur(k) <= 3).length;
   const aio = kws.filter(k => k.last && k.last.aio && k.last.aio.cited).length, gp = kws.filter(k => k.gpt && (k.gpt.cited || k.gpt.named)).length;
   const line = (k: Any) => `• ${k.kw}: ${fmt(prv(k))} ← ${fmt(cur(k))}`;
-  await tg([`📈 מיקומים בגוגל (נייד), סיכום שבועי${exact ? '' : ' (מיקום ממוצע מכלי המעקב של גוגל)'}`, `במעקב: ${kws.length} מילים · בעמוד הראשון: ${top10} · בשלושת הראשונים: ${top3}`,
+  const st = (await getDoc('settings', 'rank')) || {};
+  const runDay = st.runAt ? new Date(Date.parse(st.runAt) + 2 * 3600e3).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).map(Number).join('.') : '';
+  // Yakir 1.12.2026: when the check is finished and the results are in, tell him it is updated for this week
+  await tg([`✅ המיקומים בגוגל עודכנו לשבוע הזה${runDay ? ` (בדיקה מ־${runDay}, מנתניה)` : ''}.`, `📈 סיכום (נייד): במעקב ${kws.length} מילים · בעמוד הראשון: ${top10} · בשלושת הראשונים: ${top3}`,
     exact ? `מצוטט בתשובת הבינה המלאכותית של גוגל: ${aio} · מופיע בחיפוש של צ׳אט ג׳י פי טי: ${gp}` : '',
     up.length ? `\nעלו:\n${up.slice(0, 8).map(line).join('\n')}` : '', down.length ? `\nירדו:\n${down.slice(0, 8).map(line).join('\n')}` : '',
     `\nהטבלה המלאה: מערכת המשרד ← קידום בגוגל`].filter(Boolean).join('\n'));
