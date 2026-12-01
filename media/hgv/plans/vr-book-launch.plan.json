@@ -1,0 +1,135 @@
+{
+ "title": "כתבתי ספר לקוני דירה",
+ "topic": "מקרקעין",
+ "endLine": "מקרקעין ונדל״ן · נתניה",
+ "style": "cinematic",
+ "goldWords": [
+  "ספר:",
+  "טעויות.",
+  "לשאול.",
+  "זכרון",
+  "בטאבו.",
+  "בתגובות,"
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "kind": "hook",
+   "t": 0.05,
+   "dur": 4,
+   "kicker": "ספר חדש",
+   "l1": "כתבתי ספר",
+   "l2": "לקוני דירה"
+  },
+  {
+   "id": "cover",
+   "kind": "news",
+   "say": "בשבועות האחרונים כתבתי ספר:",
+   "until": "לפני שקונים דירה.",
+   "img": "media/hgv/assets/vr-book-launch/1-cover.jpg",
+   "h": 800,
+   "pan": 520,
+   "tag": "125 עמודים"
+  },
+  {
+   "id": "them",
+   "kind": "stack",
+   "say": "ומולם עומדים מוכר, מתווך,",
+   "until": "שעושים את זה כל יום.",
+   "items": [
+    {
+     "say": "מוכר,",
+     "text": "מוכר"
+    },
+    {
+     "say": "מתווך,",
+     "text": "מתווך"
+    },
+    {
+     "say": "בנק",
+     "text": "בנק"
+    },
+    {
+     "say": "וקבלן,",
+     "text": "קבלן"
+    }
+   ],
+   "summary": "עושים את זה כל יום",
+   "summarySay": "שעושים את זה כל"
+  },
+  {
+   "id": "ask",
+   "kind": "stamp",
+   "say": "אלה טעויות של אנשים",
+   "until": "שלא ידעו מה לשאול.",
+   "text": "לא ידעו מה לשאול",
+   "stampSay": "שלא ידעו מה לשאול."
+  },
+  {
+   "id": "costs",
+   "kind": "news",
+   "say": "כמה באמת עולה הדירה",
+   "until": "מעבר למחיר,",
+   "img": "media/hgv/assets/vr-book-launch/2-costs.jpg",
+   "h": 700,
+   "pan": 80,
+   "tag": "מה שלא כתוב במודעה"
+  },
+  {
+   "id": "tabu",
+   "kind": "news",
+   "say": "מה בודקים לפני שמציעים",
+   "until": "לפני שמציעים מחיר,",
+   "img": "media/hgv/assets/vr-book-launch/3-tabu.jpg",
+   "h": 720,
+   "pan": 100,
+   "tag": "מה בודקים בנסח טאבו"
+  },
+  {
+   "id": "zichron",
+   "kind": "news",
+   "say": "מה חשוב לדעת על",
+   "until": "על זכרון דברים,",
+   "img": "media/hgv/assets/vr-book-launch/4-zichron.jpg",
+   "h": 720,
+   "pan": 110,
+   "tag": "פרק שלם על זכרון דברים"
+  },
+  {
+   "id": "money",
+   "kind": "news",
+   "say": "ואיך שומרים על הכסף",
+   "until": "עד הרישום בטאבו.",
+   "img": "media/hgv/assets/vr-book-launch/5-money.jpg",
+   "h": 612,
+   "pan": 0,
+   "tag": "איך הכסף שלכם מוגן"
+  },
+  {
+   "id": "info",
+   "kind": "news",
+   "say": "יש בו אינפוגרפיקות שמסבירות",
+   "until": "שמסבירות בציור,",
+   "img": "media/hgv/assets/vr-book-launch/6-info.jpg",
+   "h": 780,
+   "pan": 460,
+   "tag": "15 אינפוגרפיקות"
+  },
+  {
+   "id": "check",
+   "kind": "news",
+   "say": "ורשימת בדיקה בסוף כל",
+   "until": "בסוף כל פרק.",
+   "img": "media/hgv/assets/vr-book-launch/7-check.jpg",
+   "h": 327,
+   "pan": 0,
+   "tag": "רשימת בדיקה בכל פרק"
+  },
+  {
+   "id": "cta",
+   "kind": "cta",
+   "say": "כתבו לי בתגובות, ואשלח",
+   "text": "כתבו לי בתגובות"
+  }
+ ]
+}
