@@ -28,6 +28,8 @@ const HOST = 'dabullaw.co.il';
 const D4S = 'https://api.dataforseo.com/v3';
 // Yakir 1.12.2026: check as if searching from Netanya (local searches like "עורך דין מקרקעין בנתניה" depend on the place)
 const LOC = { location_code: 1007986, language_name: 'Hebrew' }; // Netanya,Center District,Israel
+// resolve_poisoned_results (every SERP call, 1.12.2026): without it about half of the pages came back "poisoned"
+// (Google swaps the real results for unrelated ones), and the site looked missing where it is really in the top 10
 // Google Ads data (volume, CPC) does not accept language_name Hebrew: it wants the codes (Israel 2376, Hebrew 'iw')
 const KLOC = { location_code: 2376, language_code: 'iw' };
 // deno-lint-ignore no-explicit-any
@@ -260,7 +262,7 @@ async function check(ids?: string[]) {
   const pb = pbUrl();
   // every run has its own id in the task tag: results of an older run are never mixed into a newer one
   const runId = 'r' + Date.now().toString(36);
-  for (const k of kws) for (const dev of ['mobile', 'desktop']) tasks.push(Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true, tag: `${k.id}|${dev === 'mobile' ? 'm' : 'd'}|${runId}` }, LOC, pb));
+  for (const k of kws) for (const dev of ['mobile', 'desktop']) tasks.push(Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true, resolve_poisoned_results: true, tag: `${k.id}|${dev === 'mobile' ? 'm' : 'd'}|${runId}` }, LOC, pb));
   let posted = 0, cost = 0; const pending: string[] = [];
   for (let i = 0; i < tasks.length; i += 100) {
     const j = await d4s('/serp/google/organic/task_post', tasks.slice(i, i + 100));
@@ -312,7 +314,7 @@ async function useTask(st: Any, tag: string, data: Any, r: Any, retry: string[])
   // Google gives different result pages from one check to the next. When the site is missing, check once more
   // before writing "not in the results" (the second answer is kept whatever it is).
   if (!r.pos && !again) {
-    const jj = await d4s('/serp/google/organic/task_post', [Object.assign({ keyword: data.keyword, device: data.device, os: data.os, depth: +(data.depth || 50), load_async_ai_overview: true, tag: `${kwId}|${dev}|${run}|2` }, LOC, pbUrl())]);
+    const jj = await d4s('/serp/google/organic/task_post', [Object.assign({ keyword: data.keyword, device: data.device, os: data.os, depth: +(data.depth || 50), load_async_ai_overview: true, resolve_poisoned_results: true, tag: `${kwId}|${dev}|${run}|2` }, LOC, pbUrl())]);
     cost += jj.cost || 0; const nt = jj.tasks && jj.tasks[0]; if (nt && nt.id && nt.status_code < 40000) retry.push(nt.id);
   } else await storeSerp(kwId, dev === 'd' ? 'd' : 'm', r, +(data.depth || 50));
   return cost;
@@ -384,8 +386,9 @@ async function verify(st: Any) {
 async function balanceOk(nTasks: number, depth: number) {
   const j = await d4s('/appendix/user_data');
   const bal = j.tasks && j.tasks[0] && j.tasks[0].result && j.tasks[0].result[0] && j.tasks[0].result[0].money ? +j.tasks[0].result[0].money.balance : 0;
-  // DataForSEO standard queue: $0.0006 for the first 10 results + $0.00045 for every further 10; x2 for the AI Overview
-  const need = nTasks * (0.0006 + (Math.ceil(depth / 10) - 1) * 0.00045) * 2;
+  // DataForSEO standard queue: $0.0006 for the first 10 results + $0.00045 for every further 10; the AI Overview and the
+  // poisoned-results check (1.12.2026: Google sends fake result pages to automated searches) add about as much again
+  const need = nTasks * (0.0006 + (Math.ceil(depth / 10) - 1) * 0.00045) * 3;
   const st = (await getDoc('settings', 'rank')) || {};
   const warned = st.balanceWarnedAt && Date.now() - Date.parse(st.balanceWarnedAt) < 6 * 864e5;
   if (bal < need) {
@@ -403,11 +406,11 @@ async function liveOne(id: string) {
   const st = (await getDoc('settings', 'rank')) || {}; const depth = Math.min(100, Math.max(10, +st.depth || 50));
   let cost = 0;
   for (const dev of ['mobile', 'desktop']) {
-    const j = await d4s('/serp/google/organic/live/advanced', [Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true }, LOC)]);
+    const j = await d4s('/serp/google/organic/live/advanced', [Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true, resolve_poisoned_results: true }, LOC)]);
     cost += j.cost || 0;
     let res = j.tasks && j.tasks[0] && j.tasks[0].result && j.tasks[0].result[0];
     if (res && !readSerp(res).pos) { // one more look before "not in the results" (Google varies between checks)
-      const j2 = await d4s('/serp/google/organic/live/advanced', [Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true }, LOC)]);
+      const j2 = await d4s('/serp/google/organic/live/advanced', [Object.assign({ keyword: k.kw, device: dev, os: dev === 'mobile' ? 'android' : 'windows', depth, load_async_ai_overview: true, resolve_poisoned_results: true }, LOC)]);
       cost += j2.cost || 0; const r2 = j2.tasks && j2.tasks[0] && j2.tasks[0].result && j2.tasks[0].result[0]; if (r2) res = r2;
     }
     if (res) await storeSerp(id, dev === 'mobile' ? 'm' : 'd', readSerp(res), depth);
@@ -545,7 +548,7 @@ Deno.serve(async (req) => {
     if (a === 'collect') return json(await collect());
     if (a === 'now') return json(await liveOne(String(b.id || '')));
     if (a === 'serp') { // diagnostics: one live result read the same way as the checks, nothing is stored
-      const j = await d4s('/serp/google/organic/live/advanced', [Object.assign({ keyword: String(b.kw || ''), device: b.dev === 'd' ? 'desktop' : 'mobile', os: b.dev === 'd' ? 'windows' : 'android', depth: 50, load_async_ai_overview: true }, LOC)]);
+      const j = await d4s('/serp/google/organic/live/advanced', [Object.assign({ keyword: String(b.kw || ''), device: b.dev === 'd' ? 'desktop' : 'mobile', os: b.dev === 'd' ? 'windows' : 'android', depth: 50, load_async_ai_overview: true, resolve_poisoned_results: true }, LOC)]);
       const res = j.tasks && j.tasks[0] && j.tasks[0].result && j.tasks[0].result[0];
       return json({ read: res ? readSerp(res) : null, sample: ((res && res.items) || []).filter((i: Any) => i.type === 'organic').slice(0, 4).map((i: Any) => ({ u: String(i.url || '').slice(0, 60), bc: i.breadcrumb, rg: i.rank_group })) });
     }
