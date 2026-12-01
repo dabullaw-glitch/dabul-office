@@ -1,0 +1,145 @@
+{
+ "title": "כתבתי ספר לקוני דירה",
+ "topic": "מקרקעין",
+ "endLine": "מקרקעין ונדל״ן · נתניה",
+ "style": "cinematic",
+ "goldWords": [
+  "ספר:",
+  "טעויות.",
+  "לשאול.",
+  "זכרון",
+  "בטאבו.",
+  "בתגובות,"
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "kind": "hook",
+   "t": 0.05,
+   "dur": 4,
+   "kicker": "ספר חדש",
+   "l1": "כתבתי ספר",
+   "l2": "לקוני דירה"
+  },
+  {
+   "id": "cover",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/1-cover.jpg",
+   "h": 440,
+   "pan": 880,
+   "tag": "125 עמודים",
+   "at": 4.4,
+   "to": 9.77
+  },
+  {
+   "id": "them",
+   "kind": "stack",
+   "items": [
+    {
+     "text": "מוכר",
+     "at": 13.69
+    },
+    {
+     "text": "מתווך",
+     "at": 14.27
+    },
+    {
+     "text": "בנק",
+     "at": 15.05
+    },
+    {
+     "text": "קבלן",
+     "at": 15.37
+    }
+   ],
+   "summary": "עושים את זה כל יום",
+   "at": 12.64,
+   "to": 17.35,
+   "summaryAt": 16.0
+  },
+  {
+   "id": "ask",
+   "kind": "stamp",
+   "text": "לא ידעו מה לשאול",
+   "at": 23.06,
+   "to": 25.75,
+   "stampAt": 24.22
+  },
+  {
+   "id": "costs",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/2-costs.jpg",
+   "h": 440,
+   "pan": 340,
+   "tag": "מה שלא כתוב במודעה",
+   "at": 28.28,
+   "to": 31.05
+  },
+  {
+   "id": "tabu",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/3-tabu.jpg",
+   "h": 440,
+   "pan": 380,
+   "tag": "מה בודקים בנסח טאבו",
+   "at": 30.84,
+   "to": 33.17
+  },
+  {
+   "id": "zichron",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/4-zichron.jpg",
+   "h": 440,
+   "pan": 390,
+   "tag": "פרק שלם על זכרון דברים",
+   "at": 32.94,
+   "to": 35.09
+  },
+  {
+   "id": "money",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/5-money.jpg",
+   "h": 440,
+   "pan": 172,
+   "tag": "איך הכסף שלכם מוגן",
+   "at": 34.76,
+   "to": 37.71
+  },
+  {
+   "id": "info",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/6-info.jpg",
+   "h": 440,
+   "pan": 800,
+   "tag": "15 אינפוגרפיקות",
+   "at": 37.46,
+   "to": 40.11
+  },
+  {
+   "id": "check",
+   "kind": "news",
+   "img": "media/hgv/assets/vr-book-launch/7-check.jpg",
+   "h": 327,
+   "pan": 0,
+   "tag": "רשימת בדיקה בכל פרק",
+   "at": 39.78,
+   "to": 42.13
+  },
+  {
+   "id": "cta",
+   "kind": "cta",
+   "text": "כתבו לי בתגובות",
+   "at": 43.08,
+   "dur": 2.6
+  }
+ ],
+ "note": "-2: image windows lowered to 440 px so the cinematic full-screen cards end above the spoken captions (first cut had captions over the book pages)",
+ "keep": [
+  [
+   0.0,
+   45.71
+  ]
+ ],
+ "gap": 0.55,
+ "pad": 0.12
+}
