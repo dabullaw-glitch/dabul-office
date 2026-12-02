@@ -1,0 +1,102 @@
+{
+ "ok": true,
+ "duration": 48.3,
+ "bytes": 38707144,
+ "style": "cinematic",
+ "theme": "cinematic-gold",
+ "build": {
+  "fix": {
+   "r": -1.11,
+   "dx": 0.0,
+   "dy": 0.0,
+   "s": 1.0343,
+   "b": 1.0,
+   "why": "level -1.1 deg"
+  },
+  "style": "cinematic",
+  "theme": "cinematic-gold",
+  "clips": 1,
+  "body": 45.46,
+  "total": 48.26,
+  "captions": 42,
+  "sfx": 16,
+  "layout": {
+   "hook": [
+    "band",
+    0.9615384615384616,
+    0
+   ],
+   "cover": [
+    "full",
+    0.96,
+    null
+   ],
+   "them": [
+    "full",
+    1.0,
+    null
+   ],
+   "ask": [
+    "full",
+    1.0,
+    null
+   ],
+   "costs": [
+    "full",
+    0.96,
+    null
+   ],
+   "tabu": [
+    "full",
+    0.96,
+    null
+   ],
+   "zichron": [
+    "full",
+    0.96,
+    null
+   ],
+   "money": [
+    "full",
+    0.96,
+    null
+   ],
+   "info": [
+    "full",
+    0.96,
+    null
+   ],
+   "check": [
+    "full",
+    0.96,
+    null
+   ],
+   "cta": [
+    "low",
+    null,
+    null
+   ]
+  }
+ },
+ "align": {
+  "words": 120,
+  "mode": "aligned 118 of 120",
+  "start": 0.0,
+  "end": 45.12
+ },
+ "resolve": {
+  "beats": 11,
+  "missed": [],
+  "keep": [
+   [
+    0.0,
+    45.57
+   ]
+  ]
+ },
+ "warnings": "",
+ "whisper": "model ivrit-ai/whisper-large-v3-turbo-ct2\n19 segments",
+ "at": "2026-12-02T10:49:21Z",
+ "cover": "vr-book-launch-3.cover.jpg",
+ "coverSec": 1.0
+}
