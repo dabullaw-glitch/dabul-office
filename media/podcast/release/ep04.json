@@ -19,5 +19,6 @@
    "commit": "5389e90ec0f26003c943dd5fd0a25e8ffeb2ed2e"
   }
  ],
- "note": "held off GitHub Pages until release (tools/podcast/release.py); restored by .github/workflows/podcast-release.yml"
+ "note": "held off GitHub Pages until release (tools/podcast/release.py); restored by .github/workflows/podcast-release.yml",
+ "released": "2026-12-02T17:19:34+00:00"
 }
