@@ -5,6 +5,7 @@ description: "קיבלתם אזהרה מההוצאה לפועל? יש לכם 20,
 hub: hotzaa-lapoal
 published: 2026-10-11
 updated: 2026-10-11
+video: azhara-ma-osim
 order: 7
 tool: bakasha-tzav
 summary:
