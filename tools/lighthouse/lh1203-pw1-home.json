@@ -1,0 +1,391 @@
+{
+ "url": "https://dabullaw.co.il/?dbltest=pw1b",
+ "preset": "mobile",
+ "at": "2026-12-03T08:22:53.163Z",
+ "runs": [
+  {
+   "score": 57,
+   "fcp": 2415.7375,
+   "lcp": 3436.7685,
+   "si": 5648.968858780215,
+   "tbt": 1652,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     1919
+    ],
+    [
+     "resourceLoadDelay",
+     133
+    ],
+    [
+     "resourceLoadDuration",
+     126
+    ],
+    [
+     "elementRenderDelay",
+     326
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     163
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/reset.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-menu-anchor-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-box-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-off-canvas-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/header-footer.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-loop-common-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-form-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/conditionals/apple-webkit.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-icon-list-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/modules/sticky.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-nested-accordion-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/theme.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-heading-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-carousel-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-divider-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-icon-box-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-social-icons-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-nav-menu-rtl.min.css?ver=4.1.2",
+     163
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-loop-carousel-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/conditionals/popup.min.css?ver=4.1.2",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 1462249,
+   "docBytes": 124150
+  },
+  {
+   "score": 79,
+   "fcp": 1920.8430000000003,
+   "lcp": 3146.434000000001,
+   "si": 2432.708585924178,
+   "tbt": 505.00000000000045,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     44
+    ],
+    [
+     "resourceLoadDelay",
+     31
+    ],
+    [
+     "resourceLoadDuration",
+     48
+    ],
+    [
+     "elementRenderDelay",
+     105
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-form-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-loop-common-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/modules/sticky.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-off-canvas-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-menu-anchor-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-box-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/conditionals/apple-webkit.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-divider-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-icon-list-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-carousel-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-nav-menu-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-nested-accordion-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-icon-box-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-loop-carousel-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/header-footer.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/conditionals/popup.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-heading-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/theme.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-social-icons-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/reset.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-rtl.min.css?ver=4.2.1",
+     157
+    ]
+   ],
+   "shifts": [],
+   "bytes": 1462259,
+   "docBytes": 123710
+  },
+  {
+   "score": 74,
+   "fcp": 1882.3865,
+   "lcp": 3773.6465000000003,
+   "si": 2535.3979126898275,
+   "tbt": 517.685,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     37
+    ],
+    [
+     "resourceLoadDelay",
+     44
+    ],
+    [
+     "resourceLoadDuration",
+     49
+    ],
+    [
+     "elementRenderDelay",
+     160
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-menu-anchor-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-carousel-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/modules/sticky.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-nested-accordion-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/conditionals/popup.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-box-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-off-canvas-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-divider-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-icon-list-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-heading-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-form-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-nav-menu-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-loop-carousel-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-icon-box-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor-pro/assets/css/widget-loop-common-rtl.min.css?ver=4.1.2",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-image-rtl.min.css?ver=4.2.1",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/conditionals/apple-webkit.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/widget-social-icons-rtl.min.css?ver=4.2.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/header-footer.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/theme.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/themes/hello-elementor/assets/css/reset.css?ver=3.4.7",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.2.1",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 1462523,
+   "docBytes": 124032
+  }
+ ]
+}
