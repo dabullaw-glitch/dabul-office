@@ -1,0 +1,47 @@
+{
+ "ep": "ep06",
+ "n": 6,
+ "title": "פרק 6: ירושה של דירה",
+ "album": "נדל״ן בגובה העיניים",
+ "artist": "עו״ד יקיר דבול",
+ "gap": 0.7,
+ "voice": "Yakir's own ElevenLabs voice clone via functions/v1/voice, 3.12.2026 (private storage paths; the runner signs them with OIDC)",
+ "parts": [
+  {
+   "h": "פתיח",
+   "path": "podcast/ep06/s01.mp3"
+  },
+  {
+   "h": "הצגת התוכנית",
+   "path": "podcast/ep06/s02.mp3"
+  },
+  {
+   "h": "חלק 1: מי יורש",
+   "path": "podcast/ep06/s03.mp3"
+  },
+  {
+   "h": "חלק 2: הצו",
+   "path": "podcast/ep06/s04.mp3"
+  },
+  {
+   "h": "תזכורת באמצע הפרק",
+   "path": "podcast/ep06/s05.mp3"
+  },
+  {
+   "h": "חלק 3: הטאבו",
+   "path": "podcast/ep06/s06.mp3"
+  },
+  {
+   "h": "חלק 4: מוכרים את הדירה",
+   "path": "podcast/ep06/s07.mp3"
+  },
+  {
+   "h": "מה עושים השבוע",
+   "path": "podcast/ep06/s08.mp3"
+  },
+  {
+   "h": "סיום",
+   "path": "podcast/ep06/s09.mp3"
+  }
+ ]
+}
