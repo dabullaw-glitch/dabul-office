@@ -99,7 +99,27 @@ async function mediaOf(row: any, cfg: any) {
   if (row.kind === 'video' || row.kind === 'own-video') throw new Error('no video attached to this slot yet');
   return { kind: 'none', urls: [] };
 }
-function postBody(row: any, ch: string, acc: number, pst: any) {
+// 3.12.2026: the host (nginx) answers 403 to some fetchers (Go-http-client, python-requests, a bare "Mozilla/5.0"). Postoria's
+// link preview fetcher got that 403 on pages Cloudflare did not hold yet, so LinkedIn link cards showed "403 Forbidden".
+// A page already in the Cloudflare cache is served to every fetcher, so before a link post we load the page until Cloudflare
+// holds it, then fetch it the way those fetchers do and check for 200 with og:title. Nothing on the host is opened up.
+async function linkReady(u: string): Promise<boolean> {
+  try {
+    for (let i = 0; i < 3; i++) {
+      const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' } });
+      await r.arrayBuffer();
+      if (r.status === 200 && /HIT/i.test(r.headers.get('cf-cache-status') || '')) break;
+      await new Promise(s => setTimeout(s, 1500));
+    }
+    for (const ua of ['Go-http-client/1.1', 'Mozilla/5.0']) {
+      const r = await fetch(u, { headers: { 'user-agent': ua } });
+      const t = await r.text();
+      if (r.status !== 200 || !/og:title/.test(t)) return false;
+    }
+    return true;
+  } catch { return false; }
+}
+function postBody(row: any, ch: string, acc: number, pst: any, noCard = false) {
   let text = String((ch === 'tiktok' && row.textTiktok) || (ch === 'youtube' && row.ytDesc) || row.text || '').trim();
   const body: any = { publish_mode: 'publish_now', social_account_ids: [acc], is_ai_generated: false };
   if (pst.kind === 'video') {
@@ -111,7 +131,7 @@ function postBody(row: any, ch: string, acc: number, pst: any) {
     // last slide (the closing slide with the office details)
     const ids: number[] = ch === 'linkedin' && pst.media.length > 9 ? [...pst.media.slice(0, 8), pst.media[pst.media.length - 1]] : pst.media;
     body.media = ids.map((id: number) => ({ media_id: id }));
-  } else if (row.link && (ch === 'facebook' || ch === 'linkedin')) { body.content_type = 'link'; body.link_url = row.link; }
+  } else if (row.link && !noCard && (ch === 'facebook' || ch === 'linkedin')) { body.content_type = 'link'; body.link_url = row.link; }
   else body.content_type = 'text';
   // Google Business: its own weekly post in Yakir's template (text as written, article link at the end), plus a "Learn more" button
   if (ch === 'gbp') { const u = row.gbpLink || row.link || 'https://dabullaw.co.il/'; body.google_business_profile = { button_type: 'LEARN_MORE', button_url: u }; text = String(row.textGbp || text).trim(); }
@@ -181,10 +201,19 @@ async function publish() {
           if (!st || st.status !== 'ready') ready = false;
         }
         if (!ready) { if (changed) await merge('pub', r.id, { pst }); log.push(`${r.id}: media processing`); continue; }
+        let lr: boolean | null = null;
         for (const ch of todo) {
           const a = accOf(ch); if (!a) { res[ch] = { ok: false, error: 'החשבון לא מחובר ב-Postoria' }; continue; }
           if (ch === 'gbp' && pst.kind === 'video') { res[ch] = { ok: false, error: 'גוגל עסקי לא מקבל סרטונים' }; continue; }
-          const p = await pst_(`/workspaces/${ws}/posts`, 'POST', postBody(row, ch, a, pst));
+          // a link card only once the page answers every fetcher (see linkReady); until 3 hours after the post time the channel
+          // waits for the next run, after that it goes out as text with the link in it
+          let noCard = false;
+          if ((ch === 'linkedin' || ch === 'facebook') && pst.kind === 'none' && row.link) {
+            if (lr === null) lr = await linkReady(row.link);
+            if (!lr && now - t < 3 * 3600e3) { log.push(`${r.id}: ${ch} waits, the link does not answer every fetcher yet`); continue; }
+            noCard = !lr;
+          }
+          const p = await pst_(`/workspaces/${ws}/posts`, 'POST', postBody(row, ch, a, pst, noCard));
           if (p.status < 300 && p.j && p.j.id) res[ch] = { pending: p.j.id, via: 'postoria', at: new Date().toISOString() };
           else { const m = p.j && (p.j.message || p.j.error || p.j.title || p.j.errors); res[ch] = { ok: false, via: 'postoria', error: `Postoria ${p.status}: ${(m && typeof m === 'object' ? JSON.stringify(m) : String(m || JSON.stringify(p.j))).slice(0, 300)}` }; }
         }
