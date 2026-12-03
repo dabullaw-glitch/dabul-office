@@ -2,7 +2,10 @@
 
 Yakir asked on 18.11.2026: from time to time, a long explanation post like the one he sent (a private house, unused
 building rights and capital gains tax) on Facebook, LinkedIn and X. He chose: once every two weeks, in addition to the
-regular posts. Fresh session, no memory. You only prepare and ask; nothing goes out without Yakir's approval.
+regular posts. Fresh session, no memory.
+On 3.12.2026 Yakir said he does not want to approve these posts ("אני לא צריך כל פעם לאשר פוסטים", "אותו דבר לגבי זה").
+So the run writes the post, checks it against every rule below, and schedules it directly (status 'planned').
+Yakir gets one short notice in Telegram, not an approval request.
 
 ## Hard rules
 - Supabase project mgjmnvpnovkewvqevjmz (execute_sql). Table docs(coll,id,data). Write ONLY with INSERT or
@@ -33,17 +36,18 @@ regular posts. Fresh session, no memory. You only prepare and ask; nothing goes 
    "📞 09-8613413 | עו״ד יקיר דבול, רזיאל 1 נתניה", "המידע כללי ואינו ייעוץ משפטי. כל עסקה נבחנת לפי הנסיבות שלה.", and
    4 to 5 Hebrew hashtags. 1,200 to 2,000 characters. textX: at most 250 characters, one clear point, the article link (or
    dabullaw.co.il) on its own last line.
-4. INSERT docs ('pub','pub-longpost-NN', {at, kind:'text', owner:'office', status:'draft', series:'longpost', title:'פוסט הסבר: <topic>',
+4. Before saving, check the text yourself against every hard rule (forbidden words, no dashes, no English words, every
+   number verified, the closing lines present). If anything fails and cannot be fixed, save it as 'draft' instead and
+   tell Yakir in one line why it did not go up. Otherwise:
+   INSERT docs ('pub','pub-longpost-NN', {at, kind:'text', owner:'office', status:'planned', approvedAt:now(), autoApproved:true, series:'longpost', title:'פוסט הסבר: <topic>',
    text, textX, link:<article URL or ''>, media:[], channels:['facebook','linkedin','x'], sources:[urls you checked],
-   note:'פוסט הסבר ארוך כל שבועיים. ממתין לאישור של יקיר.', created:now()}). NN continues the numbering.
-5. Telegram to Yakir (sendMessage, net.http_post to 'https://api.telegram.org/bot'||(select v from app_secrets where k='TELEGRAM_BOT_TOKEN')||'/sendMessage',
-   chat_id (select v from app_secrets where k='TELEGRAM_CHAT_ID'), disable_web_page_preview true): "📝 פוסט ההסבר של
-   יום רביעי D.M (פייסבוק, לינקדאין ו-X) מחכה לאישור שלך:" then the full text, then "לאישור כתוב לי: מאשר פוסט הסבר D.M.
-   לתיקון כתוב מה לשנות." Send it only once per row (merge sentAt); on the run 1 or 2 days before the slot, if still
-   'draft', send one short reminder (merge remindedAt). If the slot passed and the row is still 'draft': merge
-   {status:'skipped', skipNote:'לא אושר בזמן'} and tell Yakir in one line; the next slot stays 14 days after it.
+   note:'פוסט הסבר ארוך כל שבועיים. עולה בלי אישור (יקיר 3.12.2026).', created:now()}). NN continues the numbering.
+5. Telegram notice to Yakir, once per row (merge sentAt) (sendMessage, net.http_post to 'https://api.telegram.org/bot'||(select v from app_secrets where k='TELEGRAM_BOT_TOKEN')||'/sendMessage',
+   chat_id (select v from app_secrets where k='TELEGRAM_CHAT_ID'), disable_web_page_preview true): one or two lines only,
+   "📝 לידיעה: פוסט הסבר ייעלה ביום רביעי D.M ב-12:30 (פייסבוק, לינקדאין ו-X). נושא: <topic>. אם תרצה לעצור או לשנות, כתוב לי."
+   No approval request, no reminders.
 6. Log: docs_merge('agents','longpost-'||current_date, {row, action, ok}). Finish with one short Hebrew line.
 
-## When Yakir approves (in any chat)
-`select docs_merge('pub','pub-longpost-NN','{"status":"planned","approvedAt":"<date>"}')`. The office publishers post it
-at its time (Postoria: Facebook and LinkedIn; bufauth: X with textX). For a fix, change text / textX and send it again.
+## Publishing
+The office publishers post a 'planned' row at its time (Postoria: Facebook and LinkedIn; bufauth: X with textX).
+If Yakir asks to stop or change a post before its time: merge {status:'skipped'} or the new text / textX.
