@@ -1,0 +1,1987 @@
+[
+{
+ "fcp": 1726,
+ "tasksOver10ms": 32,
+ "totalMs": 824,
+ "score": 75,
+ "tbt": 665.5,
+ "longTasks": [
+  [
+   "https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P",
+   9322,
+   185
+  ],
+  [
+   "https://scripts.clarity.ms/0.8.77/clarity.js",
+   3923,
+   182
+  ],
+  [
+   "/wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.bundle.min.js",
+   7608,
+   155
+  ],
+  [
+   "/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5",
+   5282,
+   146
+  ],
+  [
+   "_lighthouse-eval.js",
+   4105,
+   128
+  ],
+  [
+   "Unattributable",
+   1633,
+   112
+  ],
+  [
+   "/wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0",
+   5645,
+   102
+  ],
+  [
+   "/wp-content/plugins/fixdigital-integration/js/assembled_script.js?ver=2.39.1",
+   7785,
+   96
+  ],
+  [
+   "Unattributable",
+   1745,
+   81
+  ],
+  [
+   "/?dbltest=base1203t",
+   1919,
+   76
+  ]
+ ],
+ "tasks": [
+  {
+   "at": 1431,
+   "ms": 28,
+   "top": [],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1459,
+   "ms": 20,
+   "top": [
+    [
+     "DecodedDataDocumentParser::AppendBytes",
+     5.3
+    ],
+    [
+     "DocumentLoader::CreateParserPostCommit",
+     3.9
+    ],
+    [
+     "HTMLDocumentParser::MaybeFetchQueuedPreloads",
+     2.2
+    ],
+    [
+     "DocumentLoader::BodyDataReceivedImpl",
+     1.8
+    ],
+    [
+     "LocalWindowProxy::Initialize",
+     1.4
+    ],
+    [
+     "V8.DeserializeContext",
+     0.8
+    ],
+    [
+     "DocumentLoader::CommitNavigation",
+     0.8
+    ],
+    [
+     "DocumentLoader::RecordUseCountersForCommit",
+     0.4
+    ],
+    [
+     "CommitLoad",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1481,
+   "ms": 12,
+   "top": [
+    [
+     "ParseHTML",
+     9.6
+    ],
+    [
+     "v8.run < EvaluateScript /?dbltest=base1203t:55",
+     2
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1641,
+   "ms": 10,
+   "top": [
+    [
+     "ParseHTML",
+     7.4
+    ],
+    [
+     "RunMicrotasks < ParseHTML",
+     1.2
+    ],
+    [
+     "v8.run < EvaluateScript /?dbltest=base1203t:1026",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1652,
+   "ms": 38,
+   "top": [
+    [
+     "Layout",
+     18.7
+    ],
+    [
+     "UpdateLayoutTree",
+     12.9
+    ],
+    [
+     "Paint",
+     2.2
+    ],
+    [
+     "PrePaint",
+     1.3
+    ],
+    [
+     "IntersectionObserverController::computeIntersections",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     13,
+     452
+    ]
+   ],
+   "layouts": [
+    [
+     19,
+     553,
+     553
+    ]
+   ]
+  },
+  {
+   "at": 1691,
+   "ms": 11,
+   "top": [
+    [
+     "ParseHTML",
+     5.1
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /?dbltest=base1203t:2248",
+     1.7
+    ],
+    [
+     "Layout < EvaluateScript /?dbltest=base1203t:2248",
+     1.4
+    ],
+    [
+     "v8.run < EvaluateScript /?dbltest=base1203t:2248",
+     1.1
+    ],
+    [
+     "RunMicrotasks < ParseHTML",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     59
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 1702,
+   "ms": 10,
+   "top": [
+    [
+     "Layout",
+     4.7
+    ],
+    [
+     "UpdateLayoutTree",
+     4.1
+    ],
+    [
+     "PrePaint",
+     0.4
+    ],
+    [
+     "Paint",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     4,
+     186
+    ]
+   ],
+   "layouts": [
+    [
+     5,
+     253,
+     804
+    ]
+   ]
+  },
+  {
+   "at": 1713,
+   "ms": 10,
+   "top": [
+    [
+     "ParseHTML",
+     7.8
+    ],
+    [
+     "v8.compile /?dbltest=base1203t:3318",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1818,
+   "ms": 13,
+   "top": [
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1",
+     5.3
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1",
+     3.9
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1",
+     0.8
+    ],
+    [
+     "ParseHTML",
+     0.5
+    ],
+    [
+     "v8.run < EvaluateScript /wp-includes/js/jquery/ui/core.min.js?ver=1.13.3:1",
+     0.4
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1833,
+   "ms": 10,
+   "top": [
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/page-links-to/dist/new-tab.js?ver=3.4.1:1",
+     5.5
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:1",
+     1.5
+    ],
+    [
+     "ParseHTML",
+     0.5
+    ],
+    [
+     "v8.compile /wp-content/plugins/page-links-to/dist/new-tab.js?ver=3.4.1:1",
+     0.5
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor-pro/assets/lib/smartmenus/jquery.smartmenus.min.js:1",
+     0.4
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:1",
+     0.3
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor-pro/assets/lib/smartmenus/jquery.smartmenus.min.js:1",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1859,
+   "ms": 51,
+   "top": [
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     39.4
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     5.3
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     2.5
+    ],
+    [
+     "v8.compile /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     0.9
+    ],
+    [
+     "V8.GC_SCAVENGER_SCAVENGE_PARALLEL < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     5,
+     647
+    ]
+   ],
+   "layouts": [
+    [
+     3,
+     634,
+     1543
+    ]
+   ]
+  },
+  {
+   "at": 1931,
+   "ms": 30,
+   "top": [
+    [
+     "FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 t",
+     16.1
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 t",
+     9.5
+    ],
+    [
+     "v8.callFunction < FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 t",
+     2.4
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.5
+    ],
+    [
+     "RunMicrotasks < TimerFire 3",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     10,
+     1201
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 1965,
+   "ms": 37,
+   "top": [
+    [
+     "UpdateLayoutTree",
+     15.7
+    ],
+    [
+     "Layout",
+     11.7
+    ],
+    [
+     "PrePaint",
+     3.4
+    ],
+    [
+     "RunMicrotasks",
+     1.7
+    ],
+    [
+     "Paint",
+     1.5
+    ],
+    [
+     "Layerize",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     16,
+     2373
+    ]
+   ],
+   "layouts": [
+    [
+     12,
+     1547,
+     3123
+    ]
+   ]
+  },
+  {
+   "at": 2004,
+   "ms": 12,
+   "top": [
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1 ",
+     3.7
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     3.2
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1 ",
+     1.9
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     1
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.8
+    ],
+    [
+     "RunMicrotasks < TimerFire 13",
+     0.8
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1 ",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     3,
+     324
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 2070,
+   "ms": 45,
+   "top": [
+    [
+     "v8.run < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     40.8
+    ],
+    [
+     "v8.compile https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.9
+    ],
+    [
+     "HitTest < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.5
+    ],
+    [
+     "V8.DeserializeContext < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.4
+    ],
+    [
+     "LocalWindowProxy::Initialize < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2128,
+   "ms": 20,
+   "top": [
+    [
+     "UpdateLayoutTree < EventDispatch load",
+     9.8
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     5.8
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     2.3
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.4
+    ],
+    [
+     "Layout < EventDispatch load",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     9,
+     921
+    ],
+    [
+     6,
+     920
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 2150,
+   "ms": 24,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=4.1.2:2 ",
+     16.2
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=4.1.2:2 ",
+     5
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=4.1.2:2 ",
+     1.2
+    ],
+    [
+     "RunMicrotasks < TimerFire 509",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     16,
+     2546
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 2187,
+   "ms": 11,
+   "top": [
+    [
+     "RunMicrotasks < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/nav-menu.3afa8f5eb1fef7c22561.bundle:1",
+     4.6
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/nav-menu.3afa8f5eb1fef7c22561.bundle:1",
+     2.9
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.6
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/nav-menu.3afa8f5eb1fef7c22561.bundle:1",
+     0.6
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2197,
+   "ms": 18,
+   "top": [
+    [
+     "v8.run < EvaluateScript https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:1",
+     11.3
+    ],
+    [
+     "v8.compile https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:1",
+     5.8
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2231,
+   "ms": 46,
+   "top": [
+    [
+     "FunctionCall https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:910 $E",
+     41.6
+    ],
+    [
+     "FunctionCall https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:723 Xu",
+     1.5
+    ],
+    [
+     "RunMicrotasks < TimerFire 526",
+     0.5
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2290,
+   "ms": 34,
+   "top": [
+    [
+     "RunMicrotasks < EvaluateScript /wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bund:1",
+     16.1
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bund:1",
+     12.1
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bund:1",
+     1
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.6
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     0.6
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.4
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     50
+    ],
+    [
+     2,
+     50
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 2330,
+   "ms": 78,
+   "top": [
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.b:1",
+     47
+    ],
+    [
+     "RunMicrotasks < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.b:1",
+     20.1
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.b:1",
+     3.6
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     0.6
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     3,
+     334
+    ],
+    [
+     5,
+     390
+    ],
+    [
+     2,
+     155
+    ],
+    [
+     2,
+     234
+    ],
+    [
+     3,
+     272
+    ],
+    [
+     2,
+     110
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 2482,
+   "ms": 10,
+   "top": [
+    [
+     "RunMicrotasks",
+     10.1
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2512,
+   "ms": 11,
+   "top": [
+    [
+     "RunMicrotasks",
+     10
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2523,
+   "ms": 32,
+   "top": [
+    [
+     "RunMicrotasks",
+     30.9
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2594,
+   "ms": 12,
+   "top": [
+    [
+     "RunMicrotasks < EventDispatch load",
+     3.3
+    ],
+    [
+     "FunctionCall /?dbltest=base1203t:3693 ",
+     2.3
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /?dbltest=base1203t:3693 ",
+     1.6
+    ],
+    [
+     "Layout < FunctionCall /?dbltest=base1203t:3693 ",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     43
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 2719,
+   "ms": 17,
+   "top": [
+    [
+     "CompressionStream Deflate < TimerFire 635",
+     10.4
+    ],
+    [
+     "RunMicrotasks < TimerFire 635",
+     5
+    ],
+    [
+     "FunctionCall https://scripts.clarity.ms/0.8.77/clarity.js:2 ",
+     1.2
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2736,
+   "ms": 14,
+   "top": [
+    [
+     "RunMicrotasks",
+     4.5
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2753,
+   "ms": 73,
+   "top": [
+    [
+     "UpdateLayoutTree",
+     26.3
+    ],
+    [
+     "Layout",
+     4
+    ],
+    [
+     "PrePaint",
+     1.2
+    ],
+    [
+     "Layerize",
+     0.8
+    ],
+    [
+     "HitTest",
+     0.7
+    ],
+    [
+     "Paint",
+     0.5
+    ],
+    [
+     "IntersectionObserverController::computeIntersections",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     27,
+     1505
+    ]
+   ],
+   "layouts": [
+    [
+     4,
+     247,
+     3063
+    ]
+   ]
+  },
+  {
+   "at": 2829,
+   "ms": 48,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     30.1
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     14.3
+    ],
+    [
+     "FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 ",
+     1.5
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.5
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     30,
+     2019
+    ]
+   ],
+   "layouts": [
+    [
+     14,
+     3058,
+     3058
+    ]
+   ]
+  },
+  {
+   "at": 2878,
+   "ms": 16,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     4
+    ],
+    [
+     "PrePaint",
+     3.7
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     1.7
+    ],
+    [
+     "Paint",
+     1.3
+    ],
+    [
+     "UpdateLayoutTree",
+     0.7
+    ],
+    [
+     "RunMicrotasks < FireAnimationFrame",
+     0.7
+    ],
+    [
+     "Layerize",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 2899,
+   "ms": 21,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     5.9
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     4.1
+    ],
+    [
+     "RunMicrotasks < FireAnimationFrame",
+     2.7
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     2.2
+    ],
+    [
+     "UpdateLayoutTree",
+     2.1
+    ],
+    [
+     "PrePaint",
+     0.7
+    ],
+    [
+     "Layout",
+     0.6
+    ],
+    [
+     "Paint",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     154
+    ],
+    [
+     2,
+     109
+    ]
+   ],
+   "layouts": []
+  }
+ ]
+}
+,
+{
+ "fcp": 207,
+ "tasksOver10ms": 29,
+ "totalMs": 746,
+ "score": 81,
+ "tbt": 558.9999999999995,
+ "longTasks": [
+  [
+   "https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P",
+   9402,
+   218
+  ],
+  [
+   "https://scripts.clarity.ms/0.8.77/clarity.js",
+   4694,
+   161
+  ],
+  [
+   "/wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.bundle.min.js",
+   7576,
+   155
+  ],
+  [
+   "/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5",
+   4015,
+   123
+  ],
+  [
+   "/wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0",
+   5952,
+   101
+  ],
+  [
+   "/?dbltest=base1203t",
+   1928,
+   93
+  ],
+  [
+   "/?dbltest=base1203t",
+   1810,
+   76
+  ],
+  [
+   "https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P",
+   9330,
+   72
+  ],
+  [
+   "/wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bundle.min.js",
+   7428,
+   69
+  ],
+  [
+   "/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5",
+   5054,
+   68
+  ]
+ ],
+ "tasks": [
+  {
+   "at": 60,
+   "ms": 16,
+   "top": [
+    [
+     "DecodedDataDocumentParser::AppendBytes",
+     6
+    ],
+    [
+     "HTMLDocumentParser::MaybeFetchQueuedPreloads",
+     2
+    ],
+    [
+     "DocumentLoader::BodyDataReceivedImpl",
+     1
+    ],
+    [
+     "LocalWindowProxy::Initialize",
+     0.9
+    ],
+    [
+     "V8.DeserializeContext",
+     0.8
+    ],
+    [
+     "DocumentLoader::CreateParserPostCommit",
+     0.6
+    ],
+    [
+     "DocumentLoader::CommitNavigation",
+     0.5
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 77,
+   "ms": 11,
+   "top": [
+    [
+     "ParseHTML",
+     7.8
+    ],
+    [
+     "v8.run < EvaluateScript /?dbltest=base1203t:55",
+     2.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 124,
+   "ms": 10,
+   "top": [
+    [
+     "ParseHTML",
+     6.9
+    ],
+    [
+     "v8.run < EvaluateScript /wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1:1",
+     0.8
+    ],
+    [
+     "RunMicrotasks < ParseHTML",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 135,
+   "ms": 31,
+   "top": [
+    [
+     "Layout",
+     19.3
+    ],
+    [
+     "UpdateLayoutTree",
+     7.7
+    ],
+    [
+     "Paint",
+     1.3
+    ],
+    [
+     "PrePaint",
+     0.8
+    ],
+    [
+     "IntersectionObserverController::computeIntersections",
+     0.5
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     8,
+     454
+    ]
+   ],
+   "layouts": [
+    [
+     19,
+     555,
+     555
+    ]
+   ]
+  },
+  {
+   "at": 168,
+   "ms": 11,
+   "top": [
+    [
+     "ParseHTML",
+     5.1
+    ],
+    [
+     "Layout < EvaluateScript /?dbltest=base1203t:2248",
+     1.7
+    ],
+    [
+     "v8.run < EvaluateScript /?dbltest=base1203t:2248",
+     1.2
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /?dbltest=base1203t:2248",
+     1
+    ],
+    [
+     "RunMicrotasks < ParseHTML",
+     0.6
+    ],
+    [
+     "v8.compile /?dbltest=base1203t:2248",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": [
+    [
+     2,
+     73,
+     623
+    ]
+   ]
+  },
+  {
+   "at": 182,
+   "ms": 11,
+   "top": [
+    [
+     "Layout",
+     5.5
+    ],
+    [
+     "UpdateLayoutTree",
+     4.1
+    ],
+    [
+     "PrePaint",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     4,
+     186
+    ]
+   ],
+   "layouts": [
+    [
+     6,
+     253,
+     804
+    ]
+   ]
+  },
+  {
+   "at": 194,
+   "ms": 11,
+   "top": [
+    [
+     "ParseHTML",
+     5
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/dynamicconditions/Public/js/dynamic-conditions-public.js?ver:1",
+     0.6
+    ],
+    [
+     "v8.run < EvaluateScript /?dbltest=base1203t:3580",
+     0.5
+    ],
+    [
+     "v8.compile /?dbltest=base1203t:3318",
+     0.4
+    ],
+    [
+     "v8.compile /wp-content/plugins/accessibility-onetap/assets/js/hotkeys.js?ver=2.14.0:1",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 212,
+   "ms": 11,
+   "top": [
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1",
+     3.7
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1",
+     2.7
+    ],
+    [
+     "ParseHTML",
+     0.7
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1",
+     0.7
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1",
+     0.4
+    ],
+    [
+     "v8.run < EvaluateScript /wp-includes/js/jquery/ui/core.min.js?ver=1.13.3:1",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 226,
+   "ms": 10,
+   "top": [
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/page-links-to/dist/new-tab.js?ver=3.4.1:1",
+     3.1
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:1",
+     1.3
+    ],
+    [
+     "ParseHTML",
+     0.9
+    ],
+    [
+     "v8.compile /wp-content/plugins/page-links-to/dist/new-tab.js?ver=3.4.1:1",
+     0.4
+    ],
+    [
+     "v8.run < EvaluateScript /wp-includes/js/dist/i18n.min.js?ver=c26c3dc7bed366793375:1",
+     0.4
+    ],
+    [
+     "v8.run < EvaluateScript /wp-includes/js/dist/hooks.min.js?ver=dd5603f07f9220ed27f1:1",
+     0.4
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:1",
+     0.4
+    ],
+    [
+     "v8.compile /wp-content/plugins/elementor-pro/assets/lib/smartmenus/jquery.smartmenus.min.js:1",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 253,
+   "ms": 50,
+   "top": [
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     39.3
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     6.3
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     1.7
+    ],
+    [
+     "v8.compile /wp-content/plugins/accessibility-onetap/assets/js/script.min.js?ver=2.14.0:1",
+     1
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     6,
+     616
+    ]
+   ],
+   "layouts": [
+    [
+     2,
+     629,
+     1543
+    ]
+   ]
+  },
+  {
+   "at": 323,
+   "ms": 31,
+   "top": [
+    [
+     "FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 t",
+     18.6
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 t",
+     8.2
+    ],
+    [
+     "v8.callFunction < FunctionCall /wp-includes/js/jquery/jquery.min.js?ver=3.7.1:2 t",
+     2.2
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.7
+    ],
+    [
+     "RunMicrotasks < TimerFire 3",
+     0.6
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     8,
+     1201
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 360,
+   "ms": 38,
+   "top": [
+    [
+     "UpdateLayoutTree",
+     17.3
+    ],
+    [
+     "Layout",
+     11.9
+    ],
+    [
+     "PrePaint",
+     3.1
+    ],
+    [
+     "RunMicrotasks",
+     1.6
+    ],
+    [
+     "Paint",
+     1.2
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     17,
+     2373
+    ]
+   ],
+   "layouts": [
+    [
+     12,
+     1547,
+     3123
+    ]
+   ]
+  },
+  {
+   "at": 400,
+   "ms": 16,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1 ",
+     4.6
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.1:1 ",
+     4.4
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     3.8
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     1.2
+    ],
+    [
+     "RunMicrotasks < TimerFire 13",
+     1
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.9
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     4,
+     162
+    ],
+    [
+     4,
+     324
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 478,
+   "ms": 22,
+   "top": [
+    [
+     "UpdateLayoutTree < EventDispatch load",
+     11.5
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     5.6
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     2.4
+    ],
+    [
+     "v8.run < EvaluateScript /wp-content/plugins/elementor/assets/lib/dialog/dialog.min.js?ver=4.9.3:1",
+     0.5
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     9
+    ],
+    [
+     10,
+     921
+    ],
+    [
+     6,
+     920
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 514,
+   "ms": 11,
+   "top": [
+    [
+     "RunMicrotasks < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/nav-menu.3afa8f5eb1fef7c22561.bundle:1",
+     5
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/nav-menu.3afa8f5eb1fef7c22561.bundle:1",
+     3.4
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.6
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 531,
+   "ms": 34,
+   "top": [
+    [
+     "RunMicrotasks < EvaluateScript /wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bund:1",
+     15.6
+    ],
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bund:1",
+     12.6
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/elementor/assets/js/image-carousel.6167d20b95b33386757b.bund:1",
+     1.1
+    ],
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.7
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.6
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     0.5
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     50
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 570,
+   "ms": 77,
+   "top": [
+    [
+     "UpdateLayoutTree < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.b:1",
+     47.6
+    ],
+    [
+     "RunMicrotasks < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.b:1",
+     18.6
+    ],
+    [
+     "Layout < EvaluateScript /wp-content/plugins/elementor-pro/assets/js/loop-carousel.881847b13e8fe1f8bfc2.b:1",
+     4
+    ],
+    [
+     "RunMicrotasks < EventDispatch load",
+     0.5
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.1:1 MutationObserver.observe.childList",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     3,
+     334
+    ],
+    [
+     3,
+     390
+    ],
+    [
+     2,
+     155
+    ],
+    [
+     2,
+     234
+    ],
+    [
+     2,
+     272
+    ],
+    [
+     2,
+     110
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 658,
+   "ms": 18,
+   "top": [
+    [
+     "v8.run < EvaluateScript https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:1",
+     11.2
+    ],
+    [
+     "v8.compile https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:1",
+     5.8
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 677,
+   "ms": 23,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=4.1.2:2 ",
+     16.1
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=4.1.2:2 ",
+     4.7
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=4.1.2:2 ",
+     1.1
+    ],
+    [
+     "RunMicrotasks < TimerFire 505",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     16,
+     2647
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 725,
+   "ms": 54,
+   "top": [
+    [
+     "FunctionCall https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:910 $E",
+     46.6
+    ],
+    [
+     "V8.BytecodeBudgetInterrupt < FunctionCall https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:910 $E",
+     2.6
+    ],
+    [
+     "FunctionCall https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:723 Xu",
+     1.6
+    ],
+    [
+     "RunMicrotasks < TimerFire 516",
+     0.6
+    ],
+    [
+     "ThrottlingURLLoader::Start < FunctionCall https://www.googletagmanager.com/gtag/js?id=GT-NBJ6RF9P:910 $E",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 843,
+   "ms": 40,
+   "top": [
+    [
+     "v8.run < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     34.6
+    ],
+    [
+     "v8.compile https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     1.2
+    ],
+    [
+     "HitTest < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.9
+    ],
+    [
+     "V8.DeserializeContext < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.7
+    ],
+    [
+     "LocalWindowProxy::Initialize < EvaluateScript https://scripts.clarity.ms/0.8.77/clarity.js:1",
+     0.5
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 910,
+   "ms": 10,
+   "top": [
+    [
+     "RunMicrotasks",
+     10.1
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 953,
+   "ms": 15,
+   "top": [
+    [
+     "RunMicrotasks",
+     14.5
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 973,
+   "ms": 61,
+   "top": [
+    [
+     "UpdateLayoutTree",
+     32.7
+    ],
+    [
+     "Layout",
+     17.3
+    ],
+    [
+     "PrePaint",
+     3.9
+    ],
+    [
+     "Paint",
+     1.4
+    ],
+    [
+     "Layerize",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     33,
+     2124
+    ]
+   ],
+   "layouts": [
+    [
+     17,
+     3058,
+     3058
+    ]
+   ]
+  },
+  {
+   "at": 1037,
+   "ms": 34,
+   "top": [
+    [
+     "UpdateLayoutTree < FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     12.4
+    ],
+    [
+     "FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     6.8
+    ],
+    [
+     "RunMicrotasks < FireAnimationFrame",
+     3.5
+    ],
+    [
+     "Layout < FunctionCall /wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5:13 ",
+     2.6
+    ],
+    [
+     "UpdateLayoutTree",
+     2.2
+    ],
+    [
+     "PrePaint",
+     0.9
+    ],
+    [
+     "Layout",
+     0.7
+    ],
+    [
+     "Paint",
+     0.5
+    ],
+    [
+     "Layerize",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     32
+    ],
+    [
+     2,
+     154
+    ],
+    [
+     2,
+     109
+    ]
+   ],
+   "layouts": []
+  },
+  {
+   "at": 1073,
+   "ms": 47,
+   "top": [
+    [
+     "UpdateLayoutTree",
+     1.4
+    ],
+    [
+     "Layout",
+     1.3
+    ],
+    [
+     "Paint",
+     0.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1120,
+   "ms": 17,
+   "top": [
+    [
+     "CompressionStream Deflate < TimerFire 606",
+     10.4
+    ],
+    [
+     "RunMicrotasks < TimerFire 606",
+     5
+    ],
+    [
+     "FunctionCall https://scripts.clarity.ms/0.8.77/clarity.js:2 ",
+     1.4
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1144,
+   "ms": 13,
+   "top": [
+    [
+     "RunMicrotasks",
+     3.9
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  },
+  {
+   "at": 1858,
+   "ms": 11,
+   "top": [
+    [
+     "V8.GC_MC_EVACUATE_COPY_PARALLEL",
+     3.4
+    ],
+    [
+     "V8.GC_MARK_COMPACTOR",
+     1
+    ],
+    [
+     "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL",
+     0.9
+    ],
+    [
+     "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES",
+     0.7
+    ],
+    [
+     "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+     0.6
+    ],
+    [
+     "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+     0.6
+    ],
+    [
+     "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING",
+     0.4
+    ],
+    [
+     "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+     0.3
+    ]
+   ],
+   "styleRecalcs": [],
+   "layouts": []
+  }
+ ]
+}
+]
