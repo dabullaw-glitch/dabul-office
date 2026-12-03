@@ -1,7 +1,9 @@
-# Scheduled task "רוני הרוכש: פרק חדש לאישור" (every Wednesday 12:13 Israel time)
+# Scheduled task "רוני הרוכש: פרק חדש" (every Wednesday 12:13 Israel time)
 
-Fresh session, no memory. You prepare the next episode of the comic "רוני הרוכש" for עו"ד יקיר דבול and send it to
-him for approval. You never publish anything. Read `tools/roni/README.md` first (format, drawing, text rules).
+Fresh session, no memory. You prepare the next episode of the comic "רוני הרוכש" for עו"ד יקיר דבול and schedule it.
+On 3.12.2026 Yakir said episodes go up without his approval (he answered "כן" to: can it go up without approval).
+So an episode that passed every check below is scheduled directly (status 'planned') and he gets a short notice
+with the image. Read `tools/roni/README.md` first (format, drawing, text rules).
 
 ## Hard rules
 - Supabase project mgjmnvpnovkewvqevjmz (execute_sql). Table docs(coll,id,data). Write ONLY with INSERT or
@@ -10,7 +12,9 @@ him for approval. You never publish anything. Read `tools/roni/README.md` first 
 - Everything Yakir or the public sees: Hebrew only, simple words, no English words, never em dash or en dash.
   Israel Bar rules: no "הכי", never "מומחה", no promises, no prices, no "חינם", no testimonials, never other law firms.
   Real estate only. Every legal point must be correct and general; when in doubt, keep it simpler.
-- An episode is scheduled ONLY after Yakir approves it. Never publish the same episode twice.
+- An episode is scheduled only after it passed every check (faces, no text in the drawing, bubbles, Hebrew punctuation,
+  Israel Bar rules, a correct legal point). If a check fails and cannot be fixed, keep it 'draft' and tell Yakir in one
+  line. Never publish the same episode twice.
 - HeyGen budget: at most 12 credits per episode (about 2 per image). Check the balance first
   (mcp__heygen__get_current_user); if under 10 credits, send Yakir one line that the episode is waiting for credits and stop.
 - Telegram to Yakir: `select net.http_post(url:='https://api.telegram.org/bot'||(select v from app_secrets where k='TELEGRAM_BOT_TOKEN')||'/<method>', body:=<jsonb>, headers:='{"Content-Type":"application/json"}'::jsonb)`
@@ -22,11 +26,9 @@ him for approval. You never publish anything. Read `tools/roni/README.md` first 
 2. Read docs roni/series (`episodes`, `nextNo`, `nextAt`, `howToApprove`, `rules`).
 3. Housekeeping for every episode:
    - status 'scheduled' and its pub row (docs pub/<pub>) is 'published': set the episode to 'published'.
-   - status 'sent' (waiting for approval): if the pub row status is now 'planned' (Yakir approved in a chat), set the
-     episode to 'scheduled'. If still 'draft' and its date is less than 4 days away and `remindedAt` is empty, send ONE
-     reminder (sendPhoto again, short caption "תזכורת: רוני פרק N מחכה לאישור שלך") and set remindedAt. If its date has
-     passed without approval: move the episode and its pub row 14 days later (merge `at` on both), set nextAt to the new
-     date, and tell Yakir in one line.
+   - status 'sent' (an older episode from before 3.12.2026): if the pub row is 'planned', set the episode to
+     'scheduled'; if it is still 'draft' and passes every check, merge the pub row {status:'planned',approvedAt:now(),
+     autoApproved:true} and set the episode to 'scheduled'. No reminders.
 4. New episode only if NO episode has status 'drawing' or 'sent', and nextAt is 13 days away or less. Take episode nextNo
    from the list (status 'idea'). If the list ran out, write a new topic: a different deal mistake that was never used
    (check every title and topic in `episodes`), and append it.
@@ -52,13 +54,12 @@ him for approval. You never publish anything. Read `tools/roni/README.md` first 
    message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). Wait for the "pages build and deployment"
    run and check the image URL returns 200 with net.http_get.
 9. Caption in the approved pattern (README.md). INSERT docs ('pub','pub-roni-NN', {at:<nextAt>, kind:'image',
-   owner:'office', status:'draft', series:'roni', title:'רוני הרוכש | פרק N: <title>', media:[<public url>],
-   channels:['facebook','linkedin'], text:<caption>, note:'ממתין לאישור של יקיר', created:now()}). If that id exists, stop.
-   Status 'draft' is never published by the system; only Yakir's approval changes it to 'planned'.
-10. Telegram sendPhoto: {chat_id, photo:<public url>, caption:<"🦸 רוני הרוכש, פרק N לאישור" / the date and time it will go
-    out (יום שני D.M ב-10:00, פייסבוק ולינקדאין) / the caption text / "לאישור כתוב לי: מאשר את רוני פרק N. לתיקון כתוב מה לשנות.">}
-    (keep the caption under 1000 characters; if longer, send the post text in a second sendMessage).
-11. Merge the episode: status 'sent', pub 'pub-roni-NN', at, sentAt. Set nextNo N+1 and nextAt = at + 14 days.
+   owner:'office', status:'planned', approvedAt:now(), autoApproved:true, series:'roni', title:'רוני הרוכש | פרק N: <title>',
+   media:[<public url>], channels:['facebook','linkedin'], text:<caption>, note:'עולה בלי אישור (יקיר 3.12.2026)',
+   created:now()}). If that id exists, stop. (If a check failed, use status 'draft' instead; 'draft' is never published.)
+10. Telegram sendPhoto, a notice only: {chat_id, photo:<public url>, caption:<"🦸 לידיעה: רוני הרוכש, פרק N ייעלה ביום שני
+    D.M ב-10:00 (פייסבוק ולינקדאין)." / "אם תרצה לעצור או לתקן, כתוב לי.">}. No approval request.
+11. Merge the episode: status 'scheduled', pub 'pub-roni-NN', at, sentAt. Set nextNo N+1 and nextAt = at + 14 days.
 12. Teaser line: every episode in `episodes` has `nlText`, one short sentence for the newsletter and WhatsApp (what Roni
     did, no legal advice in it, e.g. "רוני השאיר צ׳ק של 50 אלף, ורק בבית בדק את הנסח."). Write it with the episode.
 13. WhatsApp, once a month (Yakir: inside the weekly Sunday message, never an extra message). If docs roni/series
@@ -78,7 +79,7 @@ him for approval. You never publish anything. Read `tools/roni/README.md` first 
 If anything fails before step 10, set the episode back to 'idea', log the error, and send Yakir one short line that this
 episode is late and why.
 
-## When Yakir approves (in any chat)
-`select docs_merge('pub','pub-roni-NN','{"status":"planned","approvedAt":"<date>"}')` and set the episode to 'scheduled'.
-For a fix: change the text or the bubbles, build it under a new file name (`media/roni/epNN-b.jpg`, then `-c`) so no
-cache shows the old image, push, merge the new URL into the pub row `media`, and send him the new image for approval again.
+## If Yakir asks to stop or fix an episode (in any chat)
+Stop: `select docs_merge('pub','pub-roni-NN','{"status":"skipped"}')` before its time.
+Fix: change the text or the bubbles, build it under a new file name (`media/roni/epNN-b.jpg`, then `-c`) so no
+cache shows the old image, push, merge the new URL into the pub row `media`, and send him the new image as a notice.

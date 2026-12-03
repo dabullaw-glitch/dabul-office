@@ -2,7 +2,7 @@
 
 Approved by Yakir 18.11.2026. One 4-panel comic every two weeks, Monday 10:00 (Israel), Facebook + LinkedIn.
 Comic only (the video version was rejected). No music, no image posts on Instagram (Instagram is reels only).
-Every episode goes to Yakir for approval before it is scheduled. Never publish the same episode twice.
+Since 3.12.2026 episodes go up without Yakir's approval (he gets a notice with the image). Never publish the same episode twice.
 
 ## Files
 - `compose.py` - builds the 1080x1350 page (navy header, 2x2 panels in RTL order, speech bubbles, tip box, footer).
