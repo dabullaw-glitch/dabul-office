@@ -1,0 +1,196 @@
+{
+ "url": "https://dabullaw.co.il/%D7%90%D7%99%D7%9A-%D7%9E%D7%95%D7%A6%D7%90%D7%99%D7%9D-%D7%90%D7%AA-%D7%94%D7%92%D7%95%D7%A9-%D7%95%D7%94%D7%97%D7%9C%D7%A7%D7%94-%D7%A9%D7%9C-%D7%94%D7%A0%D7%9B%D7%A1-%D7%94%D7%9E%D7%93%D7%A8%D7%99/?dblpw=1",
+ "preset": "mobile",
+ "at": "2026-12-04T15:35:56.014Z",
+ "runs": [
+  {
+   "score": 71,
+   "fcp": 1935.4660000000003,
+   "lcp": 3039.5110000000004,
+   "si": 5019.250026339358,
+   "tbt": 718.5000000000009,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     955
+    ],
+    [
+     "elementRenderDelay",
+     806
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/07cde432053f16e2.css",
+     165
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/641057cb1df78db3.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     165
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/349b94dad82cfe5e.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/24ece9d1a48da93f.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/d49671c34c3c19d9.css",
+     165
+    ]
+   ],
+   "shifts": [
+    [
+     0,
+     "<a class=\"skip-link screen-reader-text\" href=\"#content\">",
+     "body.rtl > a.skip-link",
+     "Media element lacking an explicit size"
+    ]
+   ],
+   "bytes": 1573122,
+   "docBytes": 88581
+  },
+  {
+   "score": 90,
+   "fcp": 1776.0310000000004,
+   "lcp": 1776.0310000000004,
+   "si": 3201.851231405975,
+   "tbt": 356.35199999999895,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     54
+    ],
+    [
+     "elementRenderDelay",
+     208
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     158
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/07cde432053f16e2.css",
+     158
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     158
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/24ece9d1a48da93f.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/d49671c34c3c19d9.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/641057cb1df78db3.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/349b94dad82cfe5e.css",
+     0
+    ]
+   ],
+   "shifts": [
+    [
+     0,
+     "<h1 class=\"elementor-heading-title elementor-size-default\">",
+     "div.e-con-inner > div.elementor-element > div.elementor-element > h1.elementor-heading-title",
+     "Media element lacking an explicit size"
+    ]
+   ],
+   "bytes": 1573411,
+   "docBytes": 88581
+  },
+  {
+   "score": 92,
+   "fcp": 1758.6150000000005,
+   "lcp": 1758.6150000000005,
+   "si": 3052.791834536615,
+   "tbt": 309.0000000000009,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     34
+    ],
+    [
+     "elementRenderDelay",
+     165
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/24ece9d1a48da93f.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/349b94dad82cfe5e.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/641057cb1df78db3.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/d49671c34c3c19d9.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     157
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/07cde432053f16e2.css",
+     157
+    ]
+   ],
+   "shifts": [
+    [
+     0,
+     "<span class=\"elementor-icon-list-text elementor-post-info__item elementor-post-info__it…\">",
+     "ul.elementor-inline-items > li.elementor-icon-list-item > a > span.elementor-icon-list-text",
+     "Media element lacking an explicit size"
+    ]
+   ],
+   "bytes": 1573447,
+   "docBytes": 88578
+  }
+ ]
+}
