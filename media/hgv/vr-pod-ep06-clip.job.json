@@ -1,0 +1,96 @@
+{
+ "id": "vr-pod-ep06-clip",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/372bc6e28e26fdd68d7b672edea8f4d4.mp4?Expires=1796894535&Signature=gcjPQ4nZaa3Q41xEsSk3psmmT6JBxBeLSESS6vbomEr7LqJ8eY17wswY1AZzS8HoGB4Wx6t4BC7lQE-~-GfEIi3S4aW7KZD1tDwjKFSmnWd8b1JhyIxLvHL2fC~fW0tyOc33jL5n7ytKBYuTks7B7Jx4ZmZTPVLL-UgU~h6HfhggCt6szGWq4ycDJQaYLoNZtOZIowNlQvu7vHhTA9xt8PbhhaQBRNb8u6FPm9kuz6WPVr-mYNiftk-80ygpImLQ0Mr3wjZ0QtpPTtvM0Id8o7v~5SWXKd81QBJiGqkjQ5dQBiZUIHnE3sys665RQQFU8kSjDnSqplEsSHOWh96wQQ__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "ירשתם דירה ואתם חושבים למכור? יש פטור ממס שבח שהרבה אנשים לא מכירים.\nאבל יש לו שלושה תנאים, וכולם נבדקים אצל מי שנפטר.\nאחד. מי שמוכרים הם בן הזוג, הילדים או הנכדים. אחים והורים שירשו לא נכנסים לפטור הזה.\nשתיים. לפני הפטירה, הייתה לו דירה אחת בלבד. וגם חלק קטן בדירה נוספת יכול להפיל את הפטור.\nשלוש. אילו הוא עצמו מכר את הדירה בחייו, הוא היה מקבל פטור של דירה יחידה.\nועוד משהו חשוב: גם אם יש לכם דירה משלכם, אפשר לקבל את הפטור הזה, והוא לא פוגע בפטור על הדירה שלכם.\nאז לפני שמוכרים, תבדקו אם הייתה למי שנפטר עוד דירה, אפילו חלק קטן.\nאת הפרק המלא, על ירושה של דירה מהצו ועד הטאבו,\nתמצאו בפודקאסט נדל״ן בגובה העיניים.",
+ "history": "cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "cinematic-gold,glass,boxed-navy",
+ "plan": {
+  "title": "ירשתם דירה? שלושה תנאים לפטור ממס שבח",
+  "topic": "מיסוי",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "פטור",
+   "שלושה",
+   "הנכדים.",
+   "בלבד.",
+   "יחידה.",
+   "תבדקו"
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "ירושה",
+    "l1": "ירשתם דירה?",
+    "l2": "פטור ממס שבח"
+   },
+   {
+    "id": "name",
+    "kind": "name",
+    "say": "יש פטור ממס שבח",
+    "dur": 3,
+    "name": "עו״ד יקיר דבול",
+    "role": "מקרקעין · נתניה"
+   },
+   {
+    "id": "three",
+    "kind": "term",
+    "say": "אבל יש לו שלושה",
+    "until": "נבדקים אצל מי שנפטר.",
+    "kicker": "פטור בירושה",
+    "text": "שלושה תנאים",
+    "sub": "נבדקים אצל מי שנפטר",
+    "subSay": "וכולם נבדקים אצל מי"
+   },
+   {
+    "id": "conds",
+    "kind": "stack",
+    "say": "מי שמוכרים הם בן",
+    "until": "מקבל פטור של דירה יחידה.",
+    "items": [
+     {
+      "say": "מי שמוכרים הם בן",
+      "text": "בן זוג, ילדים, נכדים"
+     },
+     {
+      "say": "לפני הפטירה, הייתה לו",
+      "text": "רק דירה אחת"
+     },
+     {
+      "say": "אילו הוא עצמו מכר",
+      "text": "היה מקבל פטור"
+     }
+    ]
+   },
+   {
+    "id": "yours",
+    "kind": "stamp",
+    "say": "ועוד משהו חשוב: גם",
+    "until": "בפטור על הדירה שלכם.",
+    "text": "לא פוגע בפטור שלכם",
+    "stampSay": "והוא לא פוגע בפטור"
+   },
+   {
+    "id": "check",
+    "kind": "stamp",
+    "say": "אז לפני שמוכרים, תבדקו",
+    "until": "עוד דירה, אפילו חלק קטן.",
+    "text": "תבדקו: הייתה עוד דירה?",
+    "stampSay": "אפילו חלק קטן."
+   },
+   {
+    "id": "pod",
+    "kind": "term",
+    "say": "את הפרק המלא, על",
+    "until": "בפודקאסט נדל״ן בגובה העיניים.",
+    "kicker": "פודקאסט",
+    "text": "נדל״ן בגובה העיניים",
+    "sub": "הפרק המלא",
+    "subSay": "תמצאו בפודקאסט נדל״ן בגובה"
+   }
+  ]
+ }
+}
