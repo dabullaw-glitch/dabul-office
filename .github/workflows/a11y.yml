@@ -1,0 +1,45 @@
+name: accessibility check
+# Read-only: runs Lighthouse accessibility (and agentic browsing, when this Lighthouse has it) on one page and saves
+# every failed check with the elements it found to tools/a11y/<name>.json. Added 4.12.2026 (Yakir: "כן תטפל בזה").
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'page address', required: true, default: 'https://dabullaw.co.il/' }
+      name: { description: 'result name', required: true, default: 'home' }
+      preset: { description: 'mobile or desktop', required: true, default: 'mobile' }
+permissions:
+  contents: write
+concurrency:
+  group: a11y
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: lighthouse
+        run: |
+          P=""; [ "${{ inputs.preset }}" = "desktop" ] && P="--preset=desktop"
+          CATS=accessibility
+          npx -y lighthouse@13.6.0 --list-all-audits >/tmp/all.txt 2>/dev/null || true
+          npx -y lighthouse@13.6.0 "${{ inputs.url }}" $P --only-categories=accessibility,agentic-browsing --output=json --output-path=/tmp/a.json --chrome-flags="--headless=new --no-sandbox" --quiet \
+            || npx -y lighthouse@13.6.0 "${{ inputs.url }}" $P --only-categories=accessibility --output=json --output-path=/tmp/a.json --chrome-flags="--headless=new --no-sandbox" --quiet
+          mkdir -p tools/a11y
+          node -e '
+            const fs=require("fs"); const j=JSON.parse(fs.readFileSync("/tmp/a.json","utf8"));
+            const cats={}; for (const [k,c] of Object.entries(j.categories)) cats[k]=c.score===null?null:Math.round(c.score*100);
+            const failed=[];
+            for (const [k,c] of Object.entries(j.categories)) for (const ref of c.auditRefs) {
+              const a=j.audits[ref.id]; if (!a || a.score===null || a.score>=1 || a.scoreDisplayMode==="notApplicable" || a.scoreDisplayMode==="informative" || a.scoreDisplayMode==="manual") continue;
+              const items=((a.details&&a.details.items)||[]).slice(0,25).map(it=>{ const n=it.node||it; return {selector:n.selector, snippet:(n.snippet||"").slice(0,400), label:n.nodeLabel, explanation:(n.explanation||"").slice(0,400), sub:(it.subItems&&it.subItems.items||[]).slice(0,5).map(s=>({selector:s.relatedNode&&s.relatedNode.selector, snippet:s.relatedNode&&(s.relatedNode.snippet||"").slice(0,200)}))}; });
+              failed.push({cat:k, id:ref.id, title:a.title, items});
+            }
+            fs.writeFileSync("tools/a11y/${{ inputs.name }}.json", JSON.stringify({url:"${{ inputs.url }}", preset:"${{ inputs.preset }}", at:new Date().toISOString(), lighthouse:j.lighthouseVersion, cats, failed}, null, 1));
+          '
+      - name: save
+        run: |
+          git config user.name "a11y-bot"; git config user.email "a11y-bot@users.noreply.github.com"
+          git add tools/a11y; git commit -m "a11y: ${{ inputs.name }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
