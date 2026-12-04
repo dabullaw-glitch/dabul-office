@@ -95,6 +95,7 @@
 - [איזה הליך מתאים לי?](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/eize-halich/): 6 שאלות קצרות, ותשובה: הסדר עם הנושים, איחוד תיקים בהוצאה לפועל או חדלות פירעון.
 - [בית משפט או הוצאה לפועל?](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/saf/): מזינים את סך החובות ורואים לאיזה גוף מגישים בקשה לחדלות פירעון, לפי הסף המעודכן.
 - [מחשבון איחוד תיקים](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/ichud-tikim/): בודק אם תשלום חודשי מסוים מספיק כדי לקבל צו איחוד תיקים, לפי תקופות הפירעון שבחוק.
+- [מחשבון עיקול משכורת](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/ikul-sachar/): כמה מהשכר נטו מוגן מעיקול בהוצאה לפועל וכמה אפשר לעקל, לפי הרכב המשפחה וכלל ה-80%, בסכומי 2026.
 - [מחשבון סגירת חוב](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/tashlumim/): כמה זמן ייקח לסגור חוב בתשלום חודשי קבוע, וכמה ריבית תשלמו בדרך.
 - [מחשבון תקציב חודשי](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/taktziv/): הכנסות מול הוצאות: כמה כסף פנוי נשאר בכל חודש, ואיפה אפשר לחסוך.
 - [מכין בקשה לחדלות פירעון](https://dabullaw-glitch.github.io/dabul-office/bli-hovot/kli/bakasha-hadlut/): עונים על 4 שלבים קצרים, ומקבלים קובץ מסודר עם כל מה שצריך כדי למלא את הבקשה הרשמית או להגיע מוכנים לפגישת ייעוץ. הכול נשאר אצלכם במכשיר.
