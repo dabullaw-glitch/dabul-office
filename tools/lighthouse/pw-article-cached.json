@@ -1,0 +1,91 @@
+{
+ "url": "https://dabullaw.co.il/%D7%90%D7%99%D7%9A-%D7%9E%D7%95%D7%A6%D7%90%D7%99%D7%9D-%D7%90%D7%AA-%D7%94%D7%92%D7%95%D7%A9-%D7%95%D7%94%D7%97%D7%9C%D7%A7%D7%94-%D7%A9%D7%9C-%D7%94%D7%A0%D7%9B%D7%A1-%D7%94%D7%9E%D7%93%D7%A8%D7%99/",
+ "preset": "mobile",
+ "at": "2026-12-04T20:40:23.562Z",
+ "runs": [
+  {
+   "score": 83,
+   "fcp": 1915.719,
+   "lcp": 2233.719,
+   "si": 2311.610052191394,
+   "tbt": 553.5,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     303
+    ],
+    [
+     "elementRenderDelay",
+     584
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     150
+    ]
+   ],
+   "shifts": [],
+   "bytes": 287878,
+   "docBytes": 135305
+  },
+  {
+   "score": 99,
+   "fcp": 1698.8840000000002,
+   "lcp": 1698.8840000000002,
+   "si": 1698.8840000000002,
+   "tbt": 5,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     136
+    ],
+    [
+     "elementRenderDelay",
+     135
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 288426,
+   "docBytes": 135422
+  },
+  {
+   "score": 99,
+   "fcp": 1630.578,
+   "lcp": 1630.578,
+   "si": 1630.578,
+   "tbt": 5,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     112
+    ],
+    [
+     "elementRenderDelay",
+     127
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 288203,
+   "docBytes": 135144
+  }
+ ]
+}
