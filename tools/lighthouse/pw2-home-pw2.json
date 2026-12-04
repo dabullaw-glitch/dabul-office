@@ -1,0 +1,211 @@
+{
+ "url": "https://dabullaw.co.il/?dblpw=1&r=52",
+ "preset": "mobile",
+ "at": "2026-12-04T17:20:15.579Z",
+ "runs": [
+  {
+   "score": 63,
+   "fcp": 2049.433,
+   "lcp": 3542.435,
+   "si": 4624.698229873069,
+   "tbt": 1129,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     1384
+    ],
+    [
+     "resourceLoadDelay",
+     62
+    ],
+    [
+     "resourceLoadDuration",
+     226
+    ],
+    [
+     "elementRenderDelay",
+     90
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/5cb9b5cdbe306203.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/95944516f7c4684c.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/elementor/css/post-1023.css?ver=1796298326",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/c2b4da608384ce0c.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     189
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/24ece9d1a48da93f.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/d49671c34c3c19d9.css",
+     189
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/349b94dad82cfe5e.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 1456568,
+   "docBytes": 120989
+  },
+  {
+   "score": 75,
+   "fcp": 2030.321,
+   "lcp": 3342.486000000001,
+   "si": 2531.105096203795,
+   "tbt": 575.4999999999991,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     105
+    ],
+    [
+     "resourceLoadDelay",
+     34
+    ],
+    [
+     "resourceLoadDuration",
+     96
+    ],
+    [
+     "elementRenderDelay",
+     74
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/349b94dad82cfe5e.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     187
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/c2b4da608384ce0c.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/d49671c34c3c19d9.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/elementor/css/post-1023.css?ver=1796298326",
+     187
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/95944516f7c4684c.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/24ece9d1a48da93f.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/5cb9b5cdbe306203.css",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 1456916,
+   "docBytes": 121303
+  },
+  {
+   "score": 81,
+   "fcp": 1884.3319999999999,
+   "lcp": 3409.372999999999,
+   "si": 2409.551270412158,
+   "tbt": 367,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     114
+    ],
+    [
+     "resourceLoadDelay",
+     11
+    ],
+    [
+     "resourceLoadDuration",
+     93
+    ],
+    [
+     "elementRenderDelay",
+     71
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/24ece9d1a48da93f.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/c2b4da608384ce0c.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/95944516f7c4684c.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     192
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/5cb9b5cdbe306203.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/d49671c34c3c19d9.css",
+     192
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/dabul-css/349b94dad82cfe5e.css",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-content/uploads/elementor/css/post-1023.css?ver=1796298326",
+     0
+    ]
+   ],
+   "shifts": [],
+   "bytes": 1456959,
+   "docBytes": 121305
+  }
+ ]
+}
