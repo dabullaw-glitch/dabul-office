@@ -1,0 +1,293 @@
+{
+ "url": "https://dabullaw.co.il/%D7%A2%D7%95%D7%A8%D7%9A-%D7%93%D7%99%D7%9F-%D7%9E%D7%A7%D7%A8%D7%A7%D7%A2%D7%99%D7%9F-%D7%91%D7%A0%D7%AA%D7%A0%D7%99%D7%94/",
+ "preset": "mobile",
+ "at": "2026-12-04T21:15:28.685Z",
+ "lighthouse": "13.6.0",
+ "cats": {
+  "accessibility": 96,
+  "agentic-browsing": 100
+ },
+ "failed": [
+  {
+   "cat": "accessibility",
+   "id": "color-contrast",
+   "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+   "items": [
+    {
+     "selector": "form#dnt-form > label.dlf-consent > span > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/privacy-policy/\" target=\"_blank\" rel=\"noopener\">",
+     "label": "מדיניות הפרטיות",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 8.6pt (11.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#dnt > div.hero > div.in > form#dnt-form",
+       "snippet": "<form class=\"dnt-f dlf\" id=\"dnt-form\" data-form=\"netanya-page\" novalidate=\"\" aria-label=\"השארת פרטים\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > div.cards > div.card > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/ליווי-רכישת-דירה-קונה/\">",
+     "label": "ליווי בקניית דירה ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section > div.in > div.cards > div.card",
+       "snippet": "<div class=\"card\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > div.cards > div.card > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-…\">",
+     "label": "ליווי במכירת דירה ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section > div.in > div.cards > div.card",
+       "snippet": "<div class=\"card\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > div.cards > div.card > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/קניה-מקבלן/\">",
+     "label": "קנייה מקבלן ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section > div.in > div.cards > div.card",
+       "snippet": "<div class=\"card\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > div.cards > div.card > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/התחדשות-עירונית/\">",
+     "label": "התחדשות עירונית ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section > div.in > div.cards > div.card",
+       "snippet": "<div class=\"card\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > div.cards > div.card > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/מיסוי-מקרקעין-המדריך-המלא/\">",
+     "label": "מיסוי מקרקעין ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section > div.in > div.cards > div.card",
+       "snippet": "<div class=\"card\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > div.cards > div.card > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/רישום-זכויות-בטאבו/\">",
+     "label": "רישום זכויות ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section > div.in > div.cards > div.card",
+       "snippet": "<div class=\"card\">"
+      }
+     ]
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-reg\">",
+     "label": "רישום הזכויות",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-check\">",
+     "label": "בדיקות לפני קנייה",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-steps\">",
+     "label": "השלבים",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-hoods\">",
+     "label": "שכונות",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-renew\">",
+     "label": "התחדשות עירונית",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-tax\">",
+     "label": "מיסוי",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-zd\">",
+     "label": "זיכרון דברים",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "section > div.in > nav.toc > a",
+     "snippet": "<a href=\"#dnt-faq\">",
+     "label": "שאלות נפוצות",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": []
+    },
+    {
+     "selector": "tbody > tr.lnk > td > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/ליווי-רכישת-דירה-קונה/\">",
+     "label": "ליווי בקניית דירה ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt",
+       "snippet": "<div data-rocket-location-hash=\"ce6070ce64360894513095345aff66c2\" class=\"dnt\" id=\"dnt\">"
+      }
+     ]
+    },
+    {
+     "selector": "tbody > tr.lnk > td > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/קניה-מקבלן/\">",
+     "label": "קנייה מקבלן ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt",
+       "snippet": "<div data-rocket-location-hash=\"ce6070ce64360894513095345aff66c2\" class=\"dnt\" id=\"dnt\">"
+      }
+     ]
+    },
+    {
+     "selector": "tbody > tr.lnk > td > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/התחדשות-עירונית/\">",
+     "label": "התחדשות עירונית ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt",
+       "snippet": "<div data-rocket-location-hash=\"ce6070ce64360894513095345aff66c2\" class=\"dnt\" id=\"dnt\">"
+      }
+     ]
+    },
+    {
+     "selector": "section.cream > div.in > p > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/%d7%97%d7%91%d7%a8%d7%94-%d7%9e%d7%a9%d7%9b%d7%a0%d…\">",
+     "label": "חברה משכנת",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt > section.cream",
+       "snippet": "<section data-rocket-location-hash=\"fa2090e030e0a86371d66f2e755be656\" class=\"cream\">"
+      }
+     ]
+    },
+    {
+     "selector": "section.cream > div.in > p > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/רישום-זכויות-בטאבו/\">",
+     "label": "רישום זכויות בטאבו",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt > section.cream",
+       "snippet": "<section data-rocket-location-hash=\"fa2090e030e0a86371d66f2e755be656\" class=\"cream\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > dl.gl > dd > a",
+     "snippet": "<a href=\"https://www.gov.il/he/service/land_registration_extract\" target=\"_blank\" rel=\"noopener\">",
+     "label": "הפקת נסח טאבו של משרד המשפטים",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 11.6pt (15.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#dnt > section.cream > div.in > dl.gl",
+       "snippet": "<dl class=\"gl\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.in > dl.gl > dd > a",
+     "snippet": "<a href=\"https://www.gov.il/he/service/rights-approval-request\" target=\"_blank\" rel=\"noopener\">",
+     "label": "אזור האישי של רשות מקרקעי ישראל",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 11.6pt (15.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#dnt > section.cream > div.in > dl.gl",
+       "snippet": "<dl class=\"gl\">"
+      }
+     ]
+    },
+    {
+     "selector": "section.cream > div.in > p > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/תשריט-ותקנון-בית-משותף-2/\">",
+     "label": "תשריט ותקנון בית משותף",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #8c7646, background color: #faf7f0, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt > section.cream",
+       "snippet": "<section data-rocket-location-hash=\"fa2090e030e0a86371d66f2e755be656\" class=\"cream\">"
+      }
+     ]
+    },
+    {
+     "selector": "section > div.in > p > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/המדריך-המלא-לביטול-עיקולים-והגבלות-בה/\">",
+     "label": "מחיקת עיקולים",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt",
+       "snippet": "<div data-rocket-location-hash=\"ce6070ce64360894513095345aff66c2\" class=\"dnt\" id=\"dnt\">"
+      }
+     ]
+    },
+    {
+     "selector": "section > div.in > p > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/הערת-אזהרה-בטאבו/\">",
+     "label": "רישום הערת אזהרה",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#dnt",
+       "snippet": "<div data-rocket-location-hash=\"ce6070ce64360894513095345aff66c2\" class=\"dnt\" id=\"dnt\">"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "accessibility",
+   "id": "landmark-one-main",
+   "title": "Document does not have a main landmark.",
+   "items": [
+    {
+     "selector": "html",
+     "snippet": "<html dir=\"rtl\" lang=\"he-IL\">",
+     "label": "html",
+     "explanation": "Fix all of the following:\n  Document does not have a main landmark",
+     "sub": []
+    }
+   ]
+  }
+ ]
+}
