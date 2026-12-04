@@ -1,0 +1,31 @@
+{
+ "url": "https://dabullaw.co.il/",
+ "preset": "mobile",
+ "at": "2026-12-04T20:55:19.613Z",
+ "lighthouse": "13.6.0",
+ "cats": {
+  "accessibility": 97,
+  "agentic-browsing": 100
+ },
+ "failed": [
+  {
+   "cat": "accessibility",
+   "id": "color-contrast",
+   "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+   "items": [
+    {
+     "selector": "div#dbl-foot > div.r2 > div.col > p.h",
+     "snippet": "<p class=\"h\">",
+     "label": "div#dbl-foot > div.r2 > div.col > p.h",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.54 (foreground color: #e7cd96, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "section#dbl-when > div.fee > div.b > a.s",
+       "snippet": "<a class=\"s\" href=\"https://dabullaw.co.il/checklist/\">"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
