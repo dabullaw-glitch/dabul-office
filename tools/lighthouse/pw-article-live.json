@@ -1,0 +1,136 @@
+{
+ "url": "https://dabullaw.co.il/%D7%90%D7%99%D7%9A-%D7%9E%D7%95%D7%A6%D7%90%D7%99%D7%9D-%D7%90%D7%AA-%D7%94%D7%92%D7%95%D7%A9-%D7%95%D7%94%D7%97%D7%9C%D7%A7%D7%94-%D7%A9%D7%9C-%D7%94%D7%A0%D7%9B%D7%A1-%D7%94%D7%9E%D7%93%D7%A8%D7%99/?v=lhbase1",
+ "preset": "mobile",
+ "at": "2026-12-04T16:48:15.237Z",
+ "runs": [
+  {
+   "score": 55,
+   "fcp": 2683.4805,
+   "lcp": 3453.1375,
+   "si": 5507.38139291589,
+   "tbt": 2192.000000000002,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     1212
+    ],
+    [
+     "elementRenderDelay",
+     714
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     193
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     0
+    ]
+   ],
+   "shifts": [
+    [
+     0,
+     "<a class=\"elementor-icon\" aria-label=\"פתיחת התפריט\" href=\"#elementor-action%3Aaction%3Doff_canvas%3Aclose%26settings%3DeyJpZCI6ImQ4N…\" aria-controls=\"off-canvas",
+     "div.elementor-element > div.elementor-element > div.elementor-icon-wrapper > a.elementor-icon",
+     "Media element lacking an explicit size"
+    ]
+   ],
+   "bytes": 1262119,
+   "docBytes": 126367
+  },
+  {
+   "score": 66,
+   "fcp": 1950.144,
+   "lcp": 3396.839000000001,
+   "si": 3852.9375852711123,
+   "tbt": 1086.5,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     229
+    ],
+    [
+     "elementRenderDelay",
+     393
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     166
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     166
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ]
+   ],
+   "shifts": [
+    [
+     0,
+     "<a class=\"elementor-icon elementor-social-icon elementor-social-icon-waze elementor-…\" href=\"https://www.waze.com/ul?ll=32.3274395%2C34.8614253&amp;navigate=yes",
+     "div.elementor-element > div.elementor-social-icons-wrapper > span.elementor-grid-item > a.elementor-icon",
+     "Media element lacking an explicit size"
+    ]
+   ],
+   "bytes": 1560485,
+   "docBytes": 126320
+  },
+  {
+   "score": 79,
+   "fcp": 1848.4669999999999,
+   "lcp": 1848.4669999999999,
+   "si": 3046.756205920885,
+   "tbt": 765.5000000000002,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     47
+    ],
+    [
+     "elementRenderDelay",
+     254
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+     163
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+     0
+    ],
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     163
+    ]
+   ],
+   "shifts": [
+    [
+     0,
+     "<img loading=\"lazy\" width=\"300\" height=\"54\" src=\"https://dabullaw.co.il/wp-content/uploads/2026/11/logo-mishpati.png.webp\" alt=\"משפטי ZAP\">",
+     "div.e-con-inner > div.elementor-element > picture.attachment-large > img",
+     "Media element lacking an explicit size"
+    ]
+   ],
+   "bytes": 1262181,
+   "docBytes": 126316
+  }
+ ]
+}
