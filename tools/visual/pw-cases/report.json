@@ -1,0 +1,90 @@
+{
+ "phone-a": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "קניית דירה"
+  },
+  "h": 63106,
+  "w": 412,
+  "invisible": [],
+  "styles": 51,
+  "links": 11
+ },
+ "phone-b": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "קניית דירה"
+  },
+  "h": 63106,
+  "w": 412,
+  "invisible": [],
+  "styles": 28,
+  "links": 15
+ },
+ "computer-a": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "קניית דירה"
+  },
+  "h": 36345,
+  "w": 1366,
+  "invisible": [],
+  "styles": 51,
+  "links": 11
+ },
+ "computer-b": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "קניית דירה"
+  },
+  "h": 36345,
+  "w": 1366,
+  "invisible": [],
+  "styles": 28,
+  "links": 15
+ }
+}
