@@ -1,0 +1,90 @@
+{
+ "phone-a": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "מקצועיות. ניסיון. תוצאות"
+  },
+  "h": 20169,
+  "w": 412,
+  "invisible": [],
+  "styles": 94,
+  "links": 14
+ },
+ "phone-b": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "מקצועיות. ניסיון. תוצאות"
+  },
+  "h": 20169,
+  "w": 412,
+  "invisible": [],
+  "styles": 69,
+  "links": 21
+ },
+ "computer-a": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "מקצועיות. ניסיון. תוצאות"
+  },
+  "h": 15334,
+  "w": 1366,
+  "invisible": [],
+  "styles": 94,
+  "links": 14
+ },
+ "computer-b": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "מקצועיות. ניסיון. תוצאות"
+  },
+  "h": 15334,
+  "w": 1366,
+  "invisible": [],
+  "styles": 69,
+  "links": 21
+ }
+}
