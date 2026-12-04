@@ -1,0 +1,100 @@
+{
+ "url": "https://dabullaw.co.il/",
+ "preset": "mobile",
+ "at": "2026-12-04T20:50:16.428Z",
+ "runs": [
+  {
+   "score": 97,
+   "fcp": 1763.0235,
+   "lcp": 2109.0235000000002,
+   "si": 1763.0235,
+   "tbt": 144.50000000000023,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\" data-rocket-lazy-bg-6bef0ee2-9da3-41e9-9640-97e5cbf233fb=\"excluded\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     244
+    ],
+    [
+     "resourceLoadDelay",
+     27
+    ],
+    [
+     "resourceLoadDuration",
+     190
+    ],
+    [
+     "elementRenderDelay",
+     66
+    ]
+   ],
+   "renderBlocking": [],
+   "shifts": [],
+   "bytes": 357381,
+   "docBytes": 156958
+  },
+  {
+   "score": 98,
+   "fcp": 1829.1095,
+   "lcp": 1992.258,
+   "si": 1829.1095,
+   "tbt": 49,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\" data-rocket-lazy-bg-6bef0ee2-9da3-41e9-9640-97e5cbf233fb=\"excluded\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     137
+    ],
+    [
+     "resourceLoadDelay",
+     18
+    ],
+    [
+     "resourceLoadDuration",
+     188
+    ],
+    [
+     "elementRenderDelay",
+     31
+    ]
+   ],
+   "renderBlocking": [],
+   "shifts": [],
+   "bytes": 357730,
+   "docBytes": 156956
+  },
+  {
+   "score": 97,
+   "fcp": 1785.3090000000002,
+   "lcp": 2181.87,
+   "si": 1785.3090000000002,
+   "tbt": 78,
+   "cls": 0,
+   "lcpEl": "<div class=\"dbl-ph\" data-rocket-lazy-bg-6bef0ee2-9da3-41e9-9640-97e5cbf233fb=\"excluded\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     117
+    ],
+    [
+     "resourceLoadDelay",
+     17
+    ],
+    [
+     "resourceLoadDuration",
+     49
+    ],
+    [
+     "elementRenderDelay",
+     118
+    ]
+   ],
+   "renderBlocking": [],
+   "shifts": [],
+   "bytes": 357830,
+   "docBytes": 156953
+  }
+ ]
+}
