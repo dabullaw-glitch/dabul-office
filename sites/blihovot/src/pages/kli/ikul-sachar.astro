@@ -1,0 +1,93 @@
+---
+import Tool from '../../layouts/Tool.astro';
+import { FACTS } from '../../data/site';
+const W = FACTS.wageProtected;
+const nf = new Intl.NumberFormat('he-IL');
+const daily = (v: number) => (v / 25).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const single = W.rows[0].value;
+---
+<Tool id="ikul-sachar" title={`מחשבון עיקול משכורת ${W.asOf}: כמה מהשכר מוגן?`} h1="מחשבון עיקול משכורת"
+  description={`כמה מהשכר נטו מוגן מעיקול בהוצאה לפועל וכמה אפשר לעקל: לפי הרכב המשפחה, כלל ה-80% וחוק הגנת השכר, בסכומי ${W.asOf}. חישוב במכשיר שלכם.`}
+  intro={`מזינים את השכר נטו ואת הרכב המשפחה, ורואים כמה מהמשכורת חייב להישאר אצלכם וכמה המעסיק רשאי להעביר להוצאה לפועל. הסכומים נכונים ל-${W.asOf}.`}
+  sources={[
+    { title: 'כל זכות: שכר עבודה שלא ניתן לעקל או לשעבד', url: W.src },
+    { title: 'חוק הגנת השכר, התשי"ח-1958, סעיף 8 (ויקיטקסט)', url: 'https://he.wikisource.org/wiki/חוק_הגנת_השכר' },
+    { title: 'ביטוח לאומי: עדכון סכומי הקצבאות לינואר 2026 (הבטחת הכנסה)', url: 'https://www.btl.gov.il/Publications/benefits_update/Documents/hozerkizba2026.pdf' },
+    { title: 'כל זכות: לא ניתן כלל לעקל משכורת של חייב שסכומה נמוך מסכום מסוים', url: 'https://www.kolzchut.org.il/he/לא_ניתן_כלל_לעקל_משכורת_של_חייב_שסכומה_נמוך_מסכום_מסוים' },
+    { title: 'gov.il: טופס 988, בקשה כללית בהוצאה לפועל', url: 'https://www.gov.il/he/service/general-request-execution' },
+  ]}
+  related={['ikul-maskoret', 'ikul-osh', 'ikulim']}
+  faq={[
+    { q: 'האם הסכום המוגן מחושב מהברוטו או מהנטו?', a: 'מהנטו. החוק מגדיר את השכר לעניין זה כשכר שנשאר אחרי הניכויים שהמעסיק חייב לנכות לפי חיקוק, כמו מס הכנסה, ביטוח לאומי ומס בריאות.' },
+    { q: 'בן הזוג שלי עובד. זה מקטין את הסכום המוגן?', a: 'לא. הסכום נקבע לפי הרכב המשפחה, וההכנסה של בן או בת הזוג לא מקטינה את הסכום שמוגן לכם.' },
+    { q: 'יש לי כמה עיקולים על אותה משכורת. הסכום המוגן נשאר אותו דבר?', a: 'כן. ההגנה היא על חלק מהשכר שלכם, לא על כל עיקול בנפרד. כמה עיקולים לא מקטינים את מה שחייב להישאר אצלכם.' },
+    { q: 'האם זה חל גם על פנסיה?', a: 'כן. לפי סעיף 8(ה) לחוק הגנת השכר, קצבה שמשולמת ממעסיק או מקופת גמל נחשבת לשכר לעניין ההגנה הזו.' },
+    { q: 'ומה עם חוב מזונות?', a: 'בעיקול לתשלום מזונות ההגנה של סעיף 8 לא חלה, ואפשר לעקל גם מעבר לסכום המוגן. את הסכום קובעים בהליך עצמו.' },
+  ]}>
+  <form id="iks" onsubmit="return false">
+    <div class="row">
+      <label for="n">השכר נטו (₪)<span class="num"><input id="n" inputmode="decimal" placeholder="למשל 7,000" autocomplete="off" /></span></label>
+      <label for="fam">הרכב המשפחה<select id="fam">{W.rows.map((r) => <option value={r.value}>{r.label}</option>)}</select></label>
+    </div>
+    <div class="q" style="margin-top:14px"><b>איך משולם השכר?</b><div class="opts"><label><input type="radio" name="per" value="m" checked /> משכורת חודשית</label><label><input type="radio" name="per" value="d" /> שכר יומי (הזינו נטו ליום)</label></div></div>
+    <div class="q"><label><input type="checkbox" id="mz" /> העיקול הוא לתשלום <b>מזונות</b></label></div>
+    <button class="btn btn-teal" type="submit" style="margin-top:12px">חישוב</button>
+  </form>
+  <div class="res" id="out" hidden aria-live="polite"></div>
+  <div slot="explain">
+    <h2>איך המחשבון עובד?</h2>
+    <p>המחשבון עושה את אותו חישוב שמחלקת השכר צריכה לעשות כשמגיע אליה צו עיקול מההוצאה לפועל. הוא מבוסס על <strong>סעיף 8 לחוק הגנת השכר</strong>: מהשכר החודשי אי אפשר לעקל סכום השווה לגמלת הבטחת הכנסה לפי הרכב המשפחה (בטור ג' של התוספת השנייה לחוק הבטחת הכנסה). אם הסכום הזה גבוה מ-80% מהשכר, הסכום המוגן יורד ל-80% מהשכר.</p>
+    <p>"השכר" לעניין זה הוא <strong>נטו</strong>: מה שנשאר אחרי הניכויים שהמעסיק חייב לנכות לפי חוק, כמו מס הכנסה, ביטוח לאומי ומס בריאות. בשכר יומי, הסכום המוגן ליום הוא חלק עשרים וחמישה מהסכום החודשי.</p>
+    <h2>הסכומים המוגנים ב-{W.asOf}</h2>
+    <table><thead><tr><th>הרכב המשפחה</th><th>מוגן בחודש</th><th>מוגן ליום (חלק 25)</th></tr></thead><tbody>{W.rows.map((r) => <tr><td>{r.label}</td><td>{nf.format(r.value)} ₪</td><td>{daily(r.value)} ₪</td></tr>)}</tbody></table>
+    <p>הסכומים נגזרים מגמלת הבטחת הכנסה, ולכן הם מתעדכנים כשהגמלה מתעדכנת (בדרך כלל בינואר). אנחנו בודקים אותם כל חודש.</p>
+    <h2>שלושת המצבים שהמחשבון מבחין ביניהם</h2>
+    <ol>
+      <li><strong>השכר גבוה:</strong> הסכום המוגן נמוך מ-80% מהנטו. נשאר לכם הסכום שבטבלה, והיתרה יכולה להיות מעוקלת.</li>
+      <li><strong>השכר קרוב לסכום המוגן:</strong> הסכום שבטבלה גבוה מ-80% מהנטו. נשארים לכם 80% מהנטו, ואפשר לעקל עד 20%.</li>
+      <li><strong>השכר כולו נמוך מהסכום המוגן:</strong> לפי לשון החוק עדיין נשארים 80% ומעקלים עד 20%. ב-2017 החליט רשם הוצאה לפועל בלשכת הקריות שמשכורת כזו לא תעוקל בכלל. ההחלטה לא מחייבת רשמים אחרים, אבל אפשר להפנות אליה בבקשה לרשם.</li>
+    </ol>
+    <h2>דוגמה מספרית (מספרים מומצאים)</h2>
+    <p>דנה, הורה יחידה עם שני ילדים, מרוויחה 6,000 ₪ נטו בחודש, ויש עליה עיקול משכורת בתיק של חברת אשראי. הסכום המוגן להרכב המשפחה שלה הוא {nf.format(W.rows[5].value)} ₪. 80% מהנטו שלה הם 4,800 ₪. הסכום שבטבלה גבוה מ-4,800, ולכן חל כלל ה-80%: נשארים לה <strong>4,800 ₪</strong>, והמעסיק רשאי להעביר להוצאה לפועל עד <strong>1,200 ₪</strong> בחודש.</p>
+    <p>יוסי, יחיד, מרוויח 9,000 ₪ נטו. 80% מהנטו שלו הם 7,200 ₪, והסכום המוגן ליחיד ({nf.format(single)} ₪) נמוך מזה. לכן נשארים לו רק <strong>{nf.format(single)} ₪</strong>, ועד <strong>{nf.format(9000 - single)} ₪</strong> יכולים להיות מעוקלים. הדוגמה הזו מראה למה עיקול משכורת פוגע במיוחד במי שמרוויח הרבה יותר מהסכום המוגן, ולמה כדאי לפעול מהר.</p>
+    <h2>מה התוצאה אומרת, ומה היא לא אומרת</h2>
+    <ul>
+      <li>הסכום "שאפשר לעקל" הוא <strong>תקרה</strong>. המעסיק מעביר עד הסכום הזה, ולא יותר מיתרת החוב בתיק.</li>
+      <li>התוצאה לא מתחשבת בניכויים רשותיים (למשל הלוואה מהמעסיק או החזר על מקדמה). אם הם מורידים את הסכום שמגיע לכם בפועל, כדאי לבדוק עם מחלקת השכר איך היא חישבה.</li>
+      <li>שכר שהופקד בחשבון הבנק מוגן מעיקול <strong>חודש</strong> מיום ההפקדה. אחרי חודש, כסף שנשאר בחשבון יכול להיתפס (ראו <a href="../../madrich/ikul-osh/">עיקול חשבון בנק</a>).</li>
+      <li>בעיקול לתשלום <strong>מזונות</strong> ההגנה הזו לא חלה בכלל.</li>
+    </ul>
+    <h2>איך בודקים את התלוש?</h2>
+    <ol>
+      <li>מוצאים בתלוש את שורת הניכויים: מס הכנסה, ביטוח לאומי ומס בריאות, וכל ניכוי חובה אחר.</li>
+      <li>מחשבים את הנטו לעניין העיקול: הברוטו פחות הניכויים שהמעסיק חייב לנכות לפי חוק. אם לא ברור לכם אם ניכוי מסוים נחשב כזה, שאלו את מחלקת השכר איך היא חישבה.</li>
+      <li>מזינים את הנטו ואת הרכב המשפחה במחשבון, ומשווים את "אפשר לעקל עד" לשורת העיקול בתלוש.</li>
+      <li>אם בתלוש מנוכה יותר, שומרים את התלוש ופונים למחלקת השכר בכתב, עם החישוב.</li>
+    </ol>
+    <p>חשוב לעדכן את המעסיק כשהרכב המשפחה משתנה, למשל לידה של ילד או נישואים, כי הסכום המוגן עולה בהתאם.</p>
+    <h2>מה עושים אם המעסיק עיקל יותר?</h2>
+    <p>קודם בודקים איתו את החישוב: נטו אחרי ניכויי חובה, מול הסכום המוגן להרכב המשפחה שלכם. אם הוא לא מתקן, מגישים להוצאה לפועל בקשה לשחרר את הסכום המוגן (טופס 988, בקשה כללית). כדי לצמצם את העיקול לגמרי, הדרך המקובלת היא <a href="../../madrich/chakirat-yecholet/">חקירת יכולת</a> וצו תשלומים, <a href="../../madrich/ichud-tikim/">איחוד תיקים</a> או הסדר עם הנושה. ההסבר המלא נמצא במדריך <a href="../../madrich/ikul-maskoret/">עיקול משכורת</a>.</p>
+  </div>
+</Tool>
+<script define:vars={{ cap: W.cap }}>
+const f = document.getElementById('iks'), out = document.getElementById('out'), n = document.getElementById('n'), fam = document.getElementById('fam'), mz = document.getElementById('mz');
+const nf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 2 });
+const num = (s) => +String(s).replace(/[^\d.]/g, '') || 0;
+n.addEventListener('blur', () => { const v = num(n.value); n.value = v ? nf.format(v) : ''; });
+f.addEventListener('submit', () => {
+  const net = num(n.value), daily = f.querySelector('input[name=per]:checked').value === 'd';
+  const unit = daily ? 'ליום' : 'בחודש', famName = fam.options[fam.selectedIndex].text;
+  out.hidden = false;
+  if (!net) { out.className = 'res bad'; out.textContent = 'הזינו את השכר נטו.'; return; }
+  if (mz.checked) { out.className = 'res warn'; out.innerHTML = '<h2>בחוב מזונות ההגנה לא חלה</h2><p>לפי סעיף 8(ב) לחוק הגנת השכר, הסכום המוגן לא חל על עיקול לתשלום מזונות, ואפשר לעקל גם מעבר לו. במצב כזה כדאי לבדוק את הפרטים של התיק עם איש מקצוע.</p><div class="next"><a class="btn btn-teal" href="../../madrich/ikul-maskoret/">המדריך לעיקול משכורת</a></div>'; return; }
+  const table = Math.round((daily ? +fam.value / 25 : +fam.value) * 100) / 100;
+  const c80 = Math.round(net * cap * 100) / 100;
+  const prot = Math.min(table, c80), seize = Math.round((net - prot) * 100) / 100;
+  const kv = `<div class="kv"><div><small>השכר נטו</small><b>${nf.format(net)} ₪</b></div><div><small>סכום מוגן לפי הטבלה (${famName})</small><b>${nf.format(table)} ₪</b></div><div><small>נשאר אצלכם לפחות</small><b>${nf.format(prot)} ₪</b></div><div><small>אפשר לעקל עד</small><b>${nf.format(seize)} ₪</b></div></div>`;
+  const bank = '<p>שכר שנכנס לחשבון הבנק מוגן מעיקול חודש מיום ההפקדה.</p>';
+  if (table <= c80) { out.className = 'res warn'; out.innerHTML = `<h2>נשארים לכם ${nf.format(prot)} ₪ ${unit}</h2><p>הסכום המוגן נמוך מ-80% מהנטו (${nf.format(c80)} ₪), ולכן נשאר לכם הסכום שבטבלה. המעסיק רשאי להעביר להוצאה לפועל עד <b>${nf.format(seize)} ₪ ${unit}</b>, ולא יותר מיתרת החוב.</p>${kv}${bank}<div class="next"><a class="btn btn-teal" href="../../madrich/ikul-maskoret/">איך מקטינים או מבטלים עיקול</a><a class="btn btn-line" href="../ichud-tikim/">מחשבון איחוד תיקים</a></div>`; return; }
+  let extra = '';
+  if (net <= table) extra = `<p><b>השכר כולו נמוך מהסכום המוגן.</b> לפי לשון החוק אפשר לעקל עד 20%. ב-2017 החליט רשם הוצאה לפועל שמשכורת כזו לא תעוקל בכלל. ההחלטה לא מחייבת רשמים אחרים, אבל אפשר להפנות אליה בבקשה לרשם לבטל את העיקול.</p>`;
+  out.className = 'res good'; out.innerHTML = `<h2>נשארים לכם 80% מהנטו: ${nf.format(prot)} ₪ ${unit}</h2><p>הסכום שבטבלה (${nf.format(table)} ₪) גבוה מ-80% מהנטו, ולכן חל כלל ה-80%: אפשר לעקל עד 20%, כלומר עד <b>${nf.format(seize)} ₪ ${unit}</b>.</p>${extra}${kv}${bank}<div class="next"><a class="btn btn-teal" href="../../madrich/ikul-maskoret/">המדריך לעיקול משכורת</a></div>`;
+});
+</script>

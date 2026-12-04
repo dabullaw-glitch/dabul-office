@@ -21,6 +21,15 @@ export const FACTS = {
   rehabYears: { value: 3, label: 'כ-3 שנים', src: 'https://www.kolzchut.org.il/he/צו_לשיקום_כלכלי_(תוכנית_לפירעון_חובות)_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
   trainingHours: { min: 12, max: 20, src: 'https://www.kolzchut.org.il/he/צו_לשיקום_כלכלי_(תוכנית_לפירעון_חובות)_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
   consolidation: { tiers: [{ upTo: 20000, years: 2 }, { upTo: 100000, years: 3 }, { upTo: Infinity, years: 4 }], extraYears: 3, src: 'https://www.kolzchut.org.il/he/בקשה_לאיחוד_תיקים_של_חייב_בהוצאה_לפועל', checked: '2026-12-01' },
+  // Protected net wage per month (Wage Protection Law s.8: income support, column C of the 2nd schedule, by family; daily = 1/25)
+  wageProtected: { asOf: '2026', rows: [
+    { id: 'single', label: 'יחיד', value: 2596 },
+    { id: 'couple', label: 'זוג', value: 3893 },
+    { id: 'couple1', label: 'זוג עם ילד', value: 4516 },
+    { id: 'couple2', label: 'זוג עם שני ילדים ומעלה', value: 5139 },
+    { id: 'parent1', label: 'הורה יחיד עם ילד', value: 4250 },
+    { id: 'parent2', label: 'הורה יחיד עם שני ילדים ומעלה', value: 5289 },
+  ], cap: 0.8, src: 'https://www.kolzchut.org.il/he/שכר_עבודה_שלא_ניתן_לעקל_או_לשעבד', checked: '2026-12-04' },
   reformDate: '15.09.2019',
   phones: { receiver: '*5067', enforcement: '*35592' },
 };
