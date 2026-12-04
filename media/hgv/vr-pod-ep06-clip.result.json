@@ -1,0 +1,77 @@
+{
+ "ok": true,
+ "duration": 47.6,
+ "bytes": 48360856,
+ "style": "boxed",
+ "theme": "boxed-navy",
+ "build": {
+  "fix": {
+   "r": 0.61,
+   "dx": 0.0,
+   "dy": 0.0,
+   "s": 1.0189,
+   "b": 1.0,
+   "why": "level +0.6 deg"
+  },
+  "style": "boxed",
+  "theme": "boxed-navy",
+  "clips": 1,
+  "body": 44.68,
+  "total": 47.48,
+  "captions": 49,
+  "sfx": 9,
+  "layout": {
+   "hook": [
+    "chin",
+    1.0,
+    0
+   ],
+   "three": [
+    "band",
+    1.0,
+    0
+   ],
+   "conds": [
+    "band",
+    0.825,
+    0
+   ],
+   "yours": [
+    "push",
+    1.0,
+    108
+   ],
+   "check": [
+    "push",
+    1.0,
+    106
+   ],
+   "pod": [
+    "band",
+    1.0,
+    0
+   ]
+  }
+ },
+ "align": {
+  "words": 120,
+  "mode": "aligned 116 of 120",
+  "start": 0.0,
+  "end": 44.34
+ },
+ "resolve": {
+  "beats": 7,
+  "missed": [],
+  "keep": [
+   [
+    0.0,
+    44.79
+   ]
+  ]
+ },
+ "warnings": "",
+ "whisper": "model ivrit-ai/whisper-large-v3-turbo-ct2\n15 segments",
+ "at": "2026-12-04T12:25:58Z",
+ "cover": "vr-pod-ep06-clip.cover.jpg",
+ "coverSec": 1.0
+}
