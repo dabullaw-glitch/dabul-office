@@ -7,7 +7,7 @@ import { TOOLS, EMBEDDABLE } from '../data/tools';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const abs = (p: string) => new URL(B + p, Astro.site).href;
 const list = (EMBEDDABLE as readonly string[]).map((id) => TOOLS.find((t) => t.id === id)!).filter(Boolean);
-const HEIGHTS: Record<string, number> = { 'eize-halich': 900, saf: 520, 'ichud-tikim': 560, tashlumim: 600, taktziv: 900 };
+const HEIGHTS: Record<string, number> = { 'eize-halich': 900, saf: 520, 'ichud-tikim': 560, 'ikul-sachar': 720, tashlumim: 600, taktziv: 900 };
 const code = (t: (typeof list)[number]) => `<iframe src="${abs(`kli/${t.id}/`)}?embed=1" title="${t.title}" data-blihovot loading="lazy" style="width:100%;max-width:760px;height:${HEIGHTS[t.id] || 640}px;border:0"></iframe>
 <p style="font-size:14px">המחשבון באדיבות <a href="${abs(`kli/${t.id}/`)}">בלי חובות: ${t.title}</a></p>
 <script src="${abs('embed.js')}" async></script>`;

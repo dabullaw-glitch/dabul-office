@@ -37,6 +37,7 @@ sources:
     url: "https://www.kolzchut.org.il/he/שכר_עבודה_שלא_ניתן_לעקל_או_לשעבד"
   - title: "gov.il: בקשה לביטול עיקול חשבון עובר ושב בהוצאה לפועל"
     url: "https://www.gov.il/he/service/foreclosure_cancellation_request"
+tool: ikul-sachar
 related: [ikulim, ikul-maskoret, chakirat-yecholet, ichud-tikim]
 ---
 
