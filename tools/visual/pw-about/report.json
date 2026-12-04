@@ -1,0 +1,90 @@
+{
+ "phone-a": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "נעים להכיר, עו״ד יקיר דבול"
+  },
+  "h": 26071,
+  "w": 412,
+  "invisible": [],
+  "styles": 54,
+  "links": 11
+ },
+ "phone-b": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "נעים להכיר, עו״ד יקיר דבול"
+  },
+  "h": 26071,
+  "w": 412,
+  "invisible": [],
+  "styles": 34,
+  "links": 17
+ },
+ "computer-a": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "נעים להכיר, עו״ד יקיר דבול"
+  },
+  "h": 14955,
+  "w": 1366,
+  "invisible": [],
+  "styles": 54,
+  "links": 11
+ },
+ "computer-b": {
+  "errors": [
+   "e.target.closest is not a function",
+   "Cannot read properties of undefined (reading '0')"
+  ],
+  "panel": {
+   "visible": true,
+   "langItems": [
+    "עברית",
+    "English",
+    "Français",
+    "العربية",
+    "Русский"
+   ],
+   "title": "נעים להכיר, עו״ד יקיר דבול"
+  },
+  "h": 14955,
+  "w": 1366,
+  "invisible": [],
+  "styles": 34,
+  "links": 17
+ }
+}
