@@ -1,0 +1,336 @@
+{
+ "url": "https://dabullaw.co.il/%D7%90%D7%99%D7%9A-%D7%9E%D7%95%D7%A6%D7%90%D7%99%D7%9D-%D7%90%D7%AA-%D7%94%D7%92%D7%95%D7%A9-%D7%95%D7%94%D7%97%D7%9C%D7%A7%D7%94-%D7%A9%D7%9C-%D7%94%D7%A0%D7%9B%D7%A1-%D7%94%D7%9E%D7%93%D7%A8%D7%99/",
+ "preset": "mobile",
+ "at": "2026-12-04T21:00:18.950Z",
+ "lighthouse": "13.6.0",
+ "cats": {
+  "accessibility": 87,
+  "agentic-browsing": 67
+ },
+ "failed": [
+  {
+   "cat": "accessibility",
+   "id": "aria-required-children",
+   "title": "Elements with an ARIA `[role]` that require children to contain a specific `[role]` are missing some or all of those required children.",
+   "items": [
+    {
+     "selector": "div.elementor-element > div.elementor-element > div.elementor-widget-container > div.elementor-loop-container",
+     "snippet": "<div class=\"elementor-loop-container elementor-grid\" role=\"list\">",
+     "label": "פירוק שיתוף בדירה מושכרת: חלוקת שכר הדירה בין השותפים ומה קורה עם השוכר כשהדירה…",
+     "explanation": "Fix any of the following:\n  Element has children which are not allowed: img, a",
+     "sub": [
+      {
+       "selector": "div.make-column-clickable-elementor > div.elementor-element > picture.attachment-large > img",
+       "snippet": "<img fetchpriority=\"high\" width=\"800\" height=\"420\" src=\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='…\" alt=\"פירוק שיתוף בדירה מושכרת: חלוקת שכר הדירה בין השותפים ומה קורה"
+      },
+      {
+       "selector": "div.elementor-element > div.elementor-element > div.elementor-heading-title > a",
+       "snippet": "<a href=\"https://dabullaw.co.il/partition-rented-apartment/\">"
+      },
+      {
+       "selector": "div.elementor-element > div.elementor-element > span.elementor-heading-title > a",
+       "snippet": "<a href=\"https://dabullaw.co.il/partition-rented-apartment/\" target=\"_blank\">"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "accessibility",
+   "id": "color-contrast",
+   "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+   "items": [
+    {
+     "selector": "div.e-con-inner > div.elementor-element > p#breadcrumbs > span",
+     "snippet": "<span>",
+     "label": "דף הבית » מידע משפטי » איתור גוש וחלקה לפי כתובת: איך מוצאים את הגוש, החלקה ותת…",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #8a8a8a, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl",
+       "snippet": "<body class=\"rtl wp-singular post-template-default single single-post postid-2607 singl…\">"
+      }
+     ]
+    },
+    {
+     "selector": "p#breadcrumbs > span > span > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/\">",
+     "label": "דף הבית",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #8a8a8a, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl",
+       "snippet": "<body class=\"rtl wp-singular post-template-default single single-post postid-2607 singl…\">"
+      }
+     ]
+    },
+    {
+     "selector": "p#breadcrumbs > span > span > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/%d7%9e%d7%99%d7%93%d7%a2-%d7%9e%d7%a9%d7%a4%d7%98%d…\">",
+     "label": "מידע משפטי",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #8a8a8a, background color: #ffffff, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl",
+       "snippet": "<body class=\"rtl wp-singular post-template-default single single-post postid-2607 singl…\">"
+      }
+     ]
+    },
+    {
+     "selector": "p#breadcrumbs > span > span.breadcrumb_last > strong",
+     "snippet": "<strong>",
+     "label": "איתור גוש וחלקה לפי כתובת: איך מוצאים את הגוש, החלקה ותת החלקה של הנכס",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.45 (foreground color: #8a8a8a, background color: #ffffff, font size: 9.4pt (12.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl",
+       "snippet": "<body class=\"rtl wp-singular post-template-default single single-post postid-2607 singl…\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.lvbl-article > div.dgt > div.dgt-card > div.dgt-src",
+     "snippet": "<div class=\"dgt-src\">",
+     "label": "מקורות המידע: אתר המפות הממשלתי, ומפה עולמית פתוחה (© OpenStreetMap contributor…",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.68 (foreground color: #9a9ea5, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-element > div.lvbl-article > div.dgt > div.dgt-card",
+       "snippet": "<div class=\"dgt-card\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.lvbl-article > div > strong > a",
+     "snippet": "<a style=\"color: rgb(139, 111, 71); font-weight: 800; text-decoration: none;\" href=\"tel:09-8613413\">",
+     "label": "09-8613413",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.03 (foreground color: #8b6f47, background color: #f5edda, font size: 12.8pt (17px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.e-con-inner > div.elementor-element > div.lvbl-article > div",
+       "snippet": "<div style=\"background-color: rgb(245, 237, 218); border: 1px solid rgb(217, 192, 138);\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.elementor-element > div.lvbl-article > div > div",
+     "snippet": "<div style=\"color: #6b5530; font-size: 17px; line-height: 1.7; margin: 0;\">",
+     "label": "אפשר לעבור יחד על הנסח, על החוזה ועל התשריט, ולבדוק שהכל תואם לפני החתימה. צרו …",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.99 (foreground color: #6b5530, background color: #d9c08a, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.e-con-inner > div.elementor-element > div.lvbl-article > div",
+       "snippet": "<div style=\"background-color: rgb(217, 192, 138); border: 1px solid rgb(201, 169, 97); border-radius: 14px;\">"
+      }
+     ]
+    },
+    {
+     "selector": "form > label.cs > span > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/privacy-policy/\" target=\"_blank\" rel=\"noopener\">",
+     "label": "מדיניות הפרטיות",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8b6f47, background color: #faf6f0, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.e-con-inner > div.elementor-element > div.lvbl-article > div#dcx3",
+       "snippet": "<div class=\"dcx3\" id=\"dcx3\" role=\"complementary\" aria-label=\"השארת פרטים\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.elementor-shortcode > div.dabul-disclaimer > p > a",
+     "snippet": "<a href=\"https://dabullaw.co.il/צרו-קשר/\">",
+     "label": "אנו ממליצים להיוועץ עם עו״ד בטרם נקיטת כל פעולה",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl",
+       "snippet": "<body class=\"rtl wp-singular post-template-default single single-post postid-2607 singl…\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.dab-in > div.dab-h > div > span.dab-k",
+     "snippet": "<span class=\"dab-k\">",
+     "label": "כתב את המאמר",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #8c7646, background color: #ffffff, font size: 9.8pt (13px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-element > div.elementor-element > div.elementor-shortcode > div.dab",
+       "snippet": "<div class=\"dab\" dir=\"rtl\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.elementor-element > div.no-toc > div > a",
+     "snippet": "<a href=\"https://www.lawreviews.co.il/provider/dabul-yakir\" target=\"_blank\" rel=\"noopener\" style=\"color:#C9A227; font-size:16px; text-decoration:underline;\">",
+     "label": "לכל חוות הדעת על עורך דין יקיר דבול באתר LawReviews.co.il",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.41 (foreground color: #c9a227, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.e-con-inner > div.elementor-element > div.e-con-inner > div.elementor-element",
+       "snippet": "<div class=\"elementor-element elementor-element-861a4a8 e-con-full e-flex e-con e-child\" data-id=\"861a4a8\" data-element_type=\"container\" data-e-type=\"container\" data-settings=\"{&quot;background_backgr"
+      }
+     ]
+    },
+    {
+     "selector": "div#dbl-foot > div.r2 > div.col > p.h",
+     "snippet": "<p class=\"h\">",
+     "label": "המשרד",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.54 (foreground color: #e7cd96, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-widget-container > div.elementor-loop-container > div.elementor > div.elementor-element",
+       "snippet": "<div class=\"elementor-element elementor-element-caa2e96 e-flex e-con-boxed e-con e-par…\" data-id=\"caa2e96\" data-element_type=\"container\" data-e-type=\"container\" data-settings=\"{&quot;background_backgr"
+      }
+     ]
+    },
+    {
+     "selector": "div#dbl-foot > div.r2 > div.col > p.h",
+     "snippet": "<p class=\"h\">",
+     "label": "קונים דירה",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.54 (foreground color: #e7cd96, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-widget-container > div.elementor-loop-container > div.elementor > div.elementor-element",
+       "snippet": "<div class=\"elementor-element elementor-element-caa2e96 e-flex e-con-boxed e-con e-par…\" data-id=\"caa2e96\" data-element_type=\"container\" data-e-type=\"container\" data-settings=\"{&quot;background_backgr"
+      }
+     ]
+    },
+    {
+     "selector": "div#dbl-foot > div.r2 > div.col > p.h",
+     "snippet": "<p class=\"h\">",
+     "label": "מוכרים דירה",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.54 (foreground color: #e7cd96, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-widget-container > div.elementor-loop-container > div.elementor > div.elementor-element",
+       "snippet": "<div class=\"elementor-element elementor-element-caa2e96 e-flex e-con-boxed e-con e-par…\" data-id=\"caa2e96\" data-element_type=\"container\" data-e-type=\"container\" data-settings=\"{&quot;background_backgr"
+      }
+     ]
+    },
+    {
+     "selector": "div#dbl-foot > div.r2 > div.col > p.h",
+     "snippet": "<p class=\"h\">",
+     "label": "מיסוי מקרקעין",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.54 (foreground color: #e7cd96, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-widget-container > div.elementor-loop-container > div.elementor > div.elementor-element",
+       "snippet": "<div class=\"elementor-element elementor-element-caa2e96 e-flex e-con-boxed e-con e-par…\" data-id=\"caa2e96\" data-element_type=\"container\" data-e-type=\"container\" data-settings=\"{&quot;background_backgr"
+      }
+     ]
+    },
+    {
+     "selector": "div#dbl-foot > div.r2 > div.col > p.h",
+     "snippet": "<p class=\"h gap\">",
+     "label": "התחדשות עירונית",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.54 (foreground color: #e7cd96, background color: #ffffff, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div.elementor-widget-container > div.elementor-loop-container > div.elementor > div.elementor-element",
+       "snippet": "<div class=\"elementor-element elementor-element-caa2e96 e-flex e-con-boxed e-con e-par…\" data-id=\"caa2e96\" data-element_type=\"container\" data-e-type=\"container\" data-settings=\"{&quot;background_backgr"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "accessibility",
+   "id": "frame-title",
+   "title": "`<frame>` or `<iframe>` elements do not have a title",
+   "items": [
+    {
+     "selector": "div.elementor-element > div.no-toc > div > iframe",
+     "snippet": "<iframe loading=\"lazy\" frameborder=\"0\" height=\"250\" width=\"100%\" allowfullscreen=\"\" src=\"about:blank\" data-rocket-lazyload=\"fitvidscompatible\" data-lazy-src=\"https://www.lawreviews.co.il/provider/dabul-yakir/reviews-widget?show-head…\">",
+     "label": "div.elementor-element > div.no-toc > div > iframe",
+     "explanation": "Fix any of the following:\n  Element has no title attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+     "sub": []
+    }
+   ]
+  },
+  {
+   "cat": "accessibility",
+   "id": "heading-order",
+   "title": "Heading elements are not in a sequentially-descending order",
+   "items": [
+    {
+     "selector": "div.elementor-element > div.elementor-element > div.elementor-toc__header > h4.elementor-toc__header-title",
+     "snippet": "<h4 class=\"elementor-toc__header-title\">",
+     "label": "תוכן עניינים",
+     "explanation": "Fix any of the following:\n  Heading order invalid",
+     "sub": []
+    }
+   ]
+  },
+  {
+   "cat": "accessibility",
+   "id": "target-size",
+   "title": "Touch targets do not have sufficient size or spacing.",
+   "items": [
+    {
+     "selector": "div.e-con-inner > div.elementor-element > div.elementor-element > div.elementor-swiper-button",
+     "snippet": "<div class=\"elementor-swiper-button elementor-swiper-button-prev\" role=\"button\" tabindex=\"0\" aria-label=\"הקודם\">",
+     "label": "הקודם",
+     "explanation": "Fix any of the following:\n  Target has insufficient size (21px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px.",
+     "sub": [
+      {
+       "selector": "form.mini > div.row > div.f > input#dhb-n",
+       "snippet": "<input id=\"dhb-n\" name=\"name\" autocomplete=\"name\" required=\"\">"
+      }
+     ]
+    },
+    {
+     "selector": "div.e-con-inner > div.elementor-element > div.elementor-element > div.elementor-swiper-button",
+     "snippet": "<div class=\"elementor-swiper-button elementor-swiper-button-next\" role=\"button\" tabindex=\"0\" aria-label=\"הבא\">",
+     "label": "הבא",
+     "explanation": "Fix any of the following:\n  Target has insufficient size (21px by 21px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px.",
+     "sub": [
+      {
+       "selector": "form.mini > div.row > div.f > input#dhb-n",
+       "snippet": "<input id=\"dhb-n\" name=\"name\" autocomplete=\"name\" required=\"\">"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "accessibility",
+   "id": "td-has-header",
+   "title": "`<td>` elements in a large `<table>` do not have table headers.",
+   "items": [
+    {
+     "selector": "div.elementor-element > div.lvbl-article > div.lvbl-table-wrap > table",
+     "snippet": "<table>",
+     "label": "\tאתר המפות\tנסח רישום\nמה הוא\tכלי עזר להתמצאות\tפלט רשמי מפנקסי המקרקעין\nמה מקבלים…",
+     "explanation": "Fix all of the following:\n  Some non-empty data cells do not have table headers",
+     "sub": [
+      {
+       "selector": "table > tbody > tr > td",
+       "snippet": "<td>"
+      },
+      {
+       "selector": "table > tbody > tr > td",
+       "snippet": "<td>"
+      },
+      {
+       "selector": "table > tbody > tr > td",
+       "snippet": "<td>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "agentic-browsing",
+   "id": "agent-accessibility-tree",
+   "title": "Accessibility tree is not well-formed",
+   "items": [
+    {
+     "snippet": "",
+     "explanation": "",
+     "sub": []
+    }
+   ]
+  }
+ ]
+}
