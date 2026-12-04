@@ -1,0 +1,115 @@
+{
+ "url": "https://dabullaw.co.il/?v=ax3",
+ "preset": "mobile",
+ "at": "2026-12-04T21:11:07.691Z",
+ "lighthouse": "13.6.0",
+ "cats": {
+  "accessibility": 97,
+  "agentic-browsing": 100
+ },
+ "failed": [
+  {
+   "cat": "accessibility",
+   "id": "color-contrast",
+   "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+   "items": [
+    {
+     "selector": "div#content > section#dbl-cases > div.hd > div.sub",
+     "snippet": "<div class=\"sub\">",
+     "label": "מהתיקים במשרד",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.09 (foreground color: #a88a4c, background color: #f8f8fd, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#content > section#dbl-cases",
+       "snippet": "<section id=\"dbl-cases\" aria-labelledby=\"dcs-h\">"
+      }
+     ]
+    },
+    {
+     "selector": "section#dbl-cases > div.gr > article.dcs > span.tg",
+     "snippet": "<span class=\"tg\">",
+     "label": "רכישה מקבלן",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.27 (foreground color: #a88a4c, background color: #ffffff, font size: 10.9pt (14.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#content > section#dbl-cases > div.gr > article.dcs",
+       "snippet": "<article class=\"dcs\">"
+      }
+     ]
+    },
+    {
+     "selector": "section#dbl-cases > div.gr > article.dcs > a.go",
+     "snippet": "<a class=\"go\" href=\"https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d…\">",
+     "label": "לסיפור המלא ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.27 (foreground color: #a88a4c, background color: #ffffff, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#content > section#dbl-cases > div.gr > article.dcs",
+       "snippet": "<article class=\"dcs\">"
+      }
+     ]
+    },
+    {
+     "selector": "section#dbl-cases > div.gr > article.dcs > span.tg",
+     "snippet": "<span class=\"tg\">",
+     "label": "מכירת דירה",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.27 (foreground color: #a88a4c, background color: #ffffff, font size: 10.9pt (14.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#content > section#dbl-cases > div.gr > article.dcs",
+       "snippet": "<article class=\"dcs\">"
+      }
+     ]
+    },
+    {
+     "selector": "section#dbl-cases > div.gr > article.dcs > a.go",
+     "snippet": "<a class=\"go\" href=\"https://dabullaw.co.il/%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%94%d7%a7%d7%91%d…\">",
+     "label": "לסיפור המלא ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.27 (foreground color: #a88a4c, background color: #ffffff, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#content > section#dbl-cases > div.gr > article.dcs",
+       "snippet": "<article class=\"dcs\">"
+      }
+     ]
+    },
+    {
+     "selector": "section#dbl-cases > div.gr > article.dcs > span.tg",
+     "snippet": "<span class=\"tg\">",
+     "label": "מיסוי מקרקעין",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.27 (foreground color: #a88a4c, background color: #ffffff, font size: 10.9pt (14.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#content > section#dbl-cases > div.gr > article.dcs",
+       "snippet": "<article class=\"dcs\">"
+      }
+     ]
+    },
+    {
+     "selector": "section#dbl-cases > div.gr > article.dcs > a.go",
+     "snippet": "<a class=\"go\" href=\"https://dabullaw.co.il/%d7%97%d7%99%d7%a1%d7%9b%d7%95%d7%9f-%d7%91%d7%9e%d…\">",
+     "label": "לסיפור המלא ←",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.27 (foreground color: #a88a4c, background color: #ffffff, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "div#content > section#dbl-cases > div.gr > article.dcs",
+       "snippet": "<article class=\"dcs\">"
+      }
+     ]
+    },
+    {
+     "selector": "div#content > section#dbl-cases > div.ft > p.nt",
+     "snippet": "<p class=\"nt\">",
+     "label": "כל מקרה נבחן לפי הנסיבות שלו, ותוצאה במקרה אחד אינה מבטיחה תוצאה דומה במקרה אחר.",
+     "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8a8d93, background color: #f8f8fd, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "sub": [
+      {
+       "selector": "body.rtl > div#content > section#dbl-cases",
+       "snippet": "<section id=\"dbl-cases\" aria-labelledby=\"dcs-h\">"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
