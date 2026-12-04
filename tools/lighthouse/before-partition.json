@@ -1,0 +1,91 @@
+{
+ "url": "https://dabullaw.co.il/partition-rented-apartment/",
+ "preset": "mobile",
+ "at": "2026-12-04T20:55:44.192Z",
+ "runs": [
+  {
+   "score": 94,
+   "fcp": 1718.0169999999998,
+   "lcp": 1718.0169999999998,
+   "si": 1784.1254939415517,
+   "tbt": 241.27600000000007,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     328
+    ],
+    [
+     "elementRenderDelay",
+     337
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     157
+    ]
+   ],
+   "shifts": [],
+   "bytes": 315367,
+   "docBytes": 131303
+  },
+  {
+   "score": 99,
+   "fcp": 1605.736,
+   "lcp": 1605.736,
+   "si": 1605.736,
+   "tbt": 19.245499999999993,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     86
+    ],
+    [
+     "elementRenderDelay",
+     189
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     163
+    ]
+   ],
+   "shifts": [],
+   "bytes": 315470,
+   "docBytes": 131310
+  },
+  {
+   "score": 99,
+   "fcp": 1585.005,
+   "lcp": 1585.005,
+   "si": 1585.005,
+   "tbt": 28,
+   "cls": 0,
+   "lcpEl": "<p class=\"lvbl-p lvbl-p-lead\">",
+   "lcpParts": [
+    [
+     "timeToFirstByte",
+     68
+    ],
+    [
+     "elementRenderDelay",
+     189
+    ]
+   ],
+   "renderBlocking": [
+    [
+     "https://dabullaw.co.il/wp-includes/css/dist/block-library/style-rtl.min.css?ver=6.9.4",
+     159
+    ]
+   ],
+   "shifts": [],
+   "bytes": 315475,
+   "docBytes": 131314
+  }
+ ]
+}
