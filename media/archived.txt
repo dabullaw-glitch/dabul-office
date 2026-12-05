@@ -1292,3 +1292,7 @@ tools/visual/live1109-after/phone-b-20.png
 tools/visual/live1109-after/phone-b-panel-en.png
 tools/visual/live1109-after/phone-b-panel-lang.png
 tools/visual/live1109-after/phone-b-panel.png
+media/hgv/vr-ai-01.cover.jpg
+media/hgv/vr-mwkc1pb7.cover.jpg
+media/hgv/vr-mwkc73g1.cover.jpg
+media/hgv/vr-mwkc7tlp.cover.jpg
