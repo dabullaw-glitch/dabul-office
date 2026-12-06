@@ -1,6 +1,7 @@
 ---
 // Page shell: head (title, description, canonical, hreflang, Open Graph, JSON-LD), preview ribbon, header, footer.
 import '../styles/global.css';
+import '../styles/layer3.css';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import { REGIONS } from '../lib/data';
@@ -18,12 +19,15 @@ const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow, max-im
 const ld = graph(organization(), website(), ...schema);
 const topCities = ['tel-aviv', 'jerusalem', 'haifa', 'netanya', 'petah-tikva', 'beer-sheva'].map((s) => cities().find((c) => c.slug === s)).filter(Boolean);
 const NAV = [
-  { k: 'tools', href: u(P.page('tools')), label: 'בדיקות וכלים' },
-  { k: 'areas', href: u(P.page('areas')), label: 'תחומים' },
-  { k: 'cities', href: u(P.page('cities')), label: 'ערים' },
+  { k: 'cities', href: u(P.page('cities')), label: 'עורכי דין לפי עיר' },
+  { k: 'forum', href: u(P.page('forum')), label: 'שאלו עורך דין' },
+  { k: 'news', href: u(P.page('news')), label: 'חדשות משפטיות' },
+  { k: 'articles', href: u(P.page('articles')), label: 'מאמרים ומדריכים' },
+  { k: 'ranking', href: u(P.page('ranking')), label: 'נבחרי השנה', gold: true },
+  { k: 'tools', href: u(P.page('tools')), label: 'מחשבונים וכלים' },
   { k: 'courts', href: u(P.page('courts')), label: 'בתי משפט' },
-  { k: 'articles', href: u(P.page('articles')), label: 'מדריכים' },
 ];
+const MNAV = [{ k: 'areas', href: u(P.page('areas')), label: 'עורכי דין לפי תחום' }, ...NAV];
 const groups = areaGroups().slice(0, 4);
 const seoAreas = ['real-estate', 'divorce', 'labor-law', 'car-accidents', 'criminal', 'inheritance-wills'].map((s) => areas().find((a) => a.slug === s)).filter(Boolean);
 const allFirms = await firms();
@@ -49,11 +53,11 @@ const year = new Date().getFullYear();
   <link rel="canonical" href={canonical} />
   <link rel="alternate" hreflang="he-IL" href={canonical} />
   <link rel="alternate" hreflang="x-default" href={canonical} />
-  <meta name="theme-color" content="#FBF9F6" />
+  <meta name="theme-color" content="#F3F4F1" />
   <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
   <link rel="apple-touch-icon" href={u('icon-512.png')} />
-  <link rel="preload" href={u('fonts/assistant-he-400.woff2')} as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href={u('fonts/bellefair-he-400.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/plex-he-400.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/plex-he-700.woff2')} as="font" type="font/woff2" crossorigin />
   <link rel="alternate" type="application/rss+xml" title={`${BRAND.name}: מדריכים ומאמרים`} href={u('rss.xml')} />
   <meta property="og:type" content={ogType} />
   <meta property="og:locale" content="he_IL" />
@@ -72,16 +76,13 @@ const year = new Date().getFullYear();
   <a class="skip" href="#main">דילוג לתוכן</a>
   <SiteTools />
   {PREVIEW && (
-    <aside class="ribbon" aria-label="הודעה על גרסת התצוגה"><div class="wrap"><b>גרסת תצוגה לאישור.</b> המשרדים, הביקורות והכותבים באתר הם דוגמה בלבד. השם {BRAND.name} זמני.</div></aside>
+    <aside class="ribbon" aria-label="הודעה על גרסת התצוגה"><div class="wrap"><b>גרסת תצוגה לפני השקה.</b> השם {BRAND.name} זמני, והאתר עדיין לא פתוח לחיפוש בגוגל.</div></aside>
   )}
   <header class="top">
     <div class="wrap top-in">
       <Logo tagline />
-      <nav class="nav show-lg" aria-label="ניווט ראשי">
-        {NAV.map((n) => <a href={n.href} aria-current={nav === n.k ? 'page' : undefined}>{n.label}</a>)}
-      </nav>
+      <form class="hsearch show-lg" action={u(P.page('search'))} method="get" role="search"><label class="sr-only" for="hdr-q2">חיפוש באתר</label><input id="hdr-q2" name="q" type="search" placeholder="חיפוש עורך דין, תחום או שאלה" autocomplete="off" /><button type="submit" aria-label="חיפוש"><Icon name="search" size={18} /></button></form>
       <div class="top-end">
-        <a class="toplink show-lg" href={u(P.page('method'))}>איך מדרגים</a>
         <a class="toplink show-lg" href={u(P.page('portal'))}>כניסה למשרדים</a>
         <a class="btn btn-o show-lg" href={u(P.page('join'))} aria-current={nav === 'join' ? 'page' : undefined}>פרסום לעורכי דין</a>
         <a class="hl hide-lg" href={u(P.page('tools'))}><Icon name="calc" size={18} /><span>כלים</span></a>
@@ -99,8 +100,7 @@ const year = new Date().getFullYear();
           <summary aria-label="תפריט"><Icon name="menu" size={22} /></summary>
           <div class="dd-panel">
             <nav aria-label="ניווט ראשי בנייד" class="stack">
-              {NAV.map((n) => <a class="mrow" href={n.href} aria-current={nav === n.k ? 'page' : undefined}><span>{n.label}</span><Icon name="chev" size={18} /></a>)}
-              <a class="mrow" href={u(P.page('method'))}><span>איך מדרגים</span><Icon name="chev" size={18} /></a>
+              {MNAV.map((n) => <a class="mrow" href={n.href} aria-current={nav === n.k ? 'page' : undefined}><span>{n.label}</span><Icon name="chev" size={18} /></a>)}
               <a class="mrow" href={u(P.page('portal'))}><span>כניסה למשרדים</span><Icon name="chev" size={18} /></a>
             </nav>
             <a class="btn btn-p btn-block mnav-cta" href={u(P.page('join'))}><Icon name="megaphone" size={18} /><span>פרסום לעורכי דין</span></a>
@@ -108,6 +108,15 @@ const year = new Date().getFullYear();
         </details>
       </div>
     </div>
+    <nav class="subnav show-lg" aria-label="ניווט ראשי">
+      <div class="wrap">
+        <details class="mega" data-dd>
+          <summary aria-current={nav === 'areas' ? 'page' : undefined}>עורכי דין לפי תחום <Icon name="chevd" size={16} /></summary>
+          <div class="mega-panel">{areaGroups().map((g) => <div><strong>{g.group}</strong>{g.items.map((a) => <a href={u(P.area(a.he))}>{a.name}</a>)}</div>)}</div>
+        </details>
+        {NAV.map((n) => <a href={n.href} class={n.gold ? 'gold' : undefined} aria-current={nav === n.k ? 'page' : undefined}>{n.label}</a>)}
+      </div>
+    </nav>
   </header>
 
   <main id="main" tabindex="-1">

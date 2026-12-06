@@ -100,3 +100,14 @@ export const collection = (name: string, path: string, description: string) => (
 
 export const graph = (...nodes: any[]) => ({ '@context': 'https://schema.org', '@graph': nodes.filter(Boolean) });
 export { SEG };
+
+// layer 3: a forum question with lawyer answers (QAPage), a legal news item (NewsArticle)
+export const qaPage = (t: { title: string; body: string; published: string; answers: { body: string; published: string; author: string; url: string; helpful: number }[] }, path: string) => ({
+  '@type': 'QAPage', '@id': abs(path) + '#qa', url: abs(path),
+  mainEntity: { '@type': 'Question', name: t.title, text: t.body, dateCreated: t.published, answerCount: t.answers.length, author: { '@type': 'Person', name: 'גולש באתר' },
+    ...(t.answers.length ? { suggestedAnswer: t.answers.map((a) => ({ '@type': 'Answer', text: a.body, dateCreated: a.published, upvoteCount: a.helpful, url: abs(path) + '#a', author: { '@type': 'Organization', name: a.author, url: abs(a.url) } })) } : {}) },
+});
+export const newsArticle = (n: { title: string; summary: string; published: string; url: string }, path: string) => ({
+  '@type': 'NewsArticle', '@id': abs(path) + '#news', headline: n.title, description: n.summary, datePublished: n.published, dateModified: n.published,
+  mainEntityOfPage: abs(path), publisher: { '@id': orgId() }, isBasedOn: n.url, inLanguage: 'he-IL',
+});

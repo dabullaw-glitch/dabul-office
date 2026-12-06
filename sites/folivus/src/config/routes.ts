@@ -27,6 +27,11 @@ export const SEG = {
   review: 'כתיבת-חוות-דעת',     // verified review form
   admin: 'ניהול-האתר',          // admin dashboard (admin role only)
   sponsored: 'תוכן-ממומן',      // sponsored articles (always labelled)
+  // layer 3 (6.12.2026): forums, legal news, the yearly ranking and its kit, mail opt-out
+  forum: 'שאלו-עורך-דין',        // /שאלו-עורך-דין/ all forums, /<area>/ one forum, /שאלה/<slug>/ one question
+  news: 'חדשות',                // /חדשות/ legal news from official sources, /חדשות/<slug>/
+  ranking: 'נבחרי-השנה',         // /נבחרי-השנה/ lists, /<year>/ערכה/ kit, /<year>/אימות/<firm>/ verification
+  optout: 'הסרה-מדיוור',         // stop ranking notices (signed link)
 } as const;
 
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
@@ -44,6 +49,12 @@ export const P = {
   author: (slug: string) => j(SEG.authors, slug),
   tool: (slug: string) => j(SEG.tools, slug),
   court: (slug: string) => j(SEG.courts, slug),
+  forum: (areaHe: string) => j(SEG.forum, areaHe),
+  topic: (slug: string) => j(SEG.forum, 'שאלה', slug),
+  newsItem: (slug: string) => j(SEG.news, slug),
+  rankYear: (year: number) => j(SEG.ranking, String(year)),
+  rankKit: (year: number) => j(SEG.ranking, String(year), 'ערכה'),
+  rankVerify: (year: number, firm: string) => j(SEG.ranking, String(year), 'אימות', firm),
 };
 
 /** link for href attributes (base + path, Hebrew kept readable; browsers encode it) */

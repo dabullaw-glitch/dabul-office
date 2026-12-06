@@ -1,7 +1,7 @@
 ---
 // Router: every page except home, 404 and feeds. Paths come from src/config/routes.ts, so sections can be renamed there.
 import { SEG, P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, courtsAll } from '../lib/data';
+import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3 } from '../lib/data';
 import AreasIndex from '../views/AreasIndex.astro';
 import CitiesIndex from '../views/CitiesIndex.astro';
 import AreaPage from '../views/AreaPage.astro';
@@ -25,6 +25,15 @@ import PortalPage from '../views/PortalPage.astro';
 import ReviewPage from '../views/ReviewPage.astro';
 import AdminPage from '../views/AdminPage.astro';
 import SponsoredPage from '../views/SponsoredPage.astro';
+import ForumsIndex from '../views/ForumsIndex.astro';
+import ForumPage from '../views/ForumPage.astro';
+import TopicPage from '../views/TopicPage.astro';
+import NewsIndex from '../views/NewsIndex.astro';
+import NewsPage from '../views/NewsPage.astro';
+import RankingPage from '../views/RankingPage.astro';
+import KitPage from '../views/KitPage.astro';
+import VerifyPage from '../views/VerifyPage.astro';
+import OptoutPage from '../views/OptoutPage.astro';
 
 export async function getStaticPaths() {
   const out: { params: { path: string }; props: any }[] = [];
@@ -54,6 +63,18 @@ export async function getStaticPaths() {
   add(P.page('contact'), 'contact');
   for (const k of ['order', 'portal', 'review', 'admin', 'sponsored'] as const) add(P.page(k), k);
   for (const k of ['editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'about'] as const) add(P.page(k), 'static', { page: k });
+  // layer 3: forums, news, ranking
+  const L = await layer3();
+  add(P.page('forum'), 'forums');
+  for (const f of L.forums) { const a = areas().find((x) => x.slug === f.area); if (a) add(P.forum(a.he.replace(/^עורך-דין-/, '')), 'forum', { forum: f.slug }); }
+  for (const t of L.topics) if (L.forums.some((f) => f.slug === t.forum)) add(P.topic(t.slug), 'topic', { topic: t.slug });
+  add(P.page('news'), 'newsIndex');
+  for (const n of L.news) add(P.newsItem(n.slug), 'news', { item: n.slug });
+  add(P.page('ranking'), 'ranking');
+  for (const c of L.cycles) { add(P.rankKit(c.year), 'kit', { year: c.year }); if (c.phase === 'published') add(P.rankYear(c.year), 'ranking', { year: c.year }); }
+  const pub = new Set(L.cycles.filter((c) => c.phase === 'published').map((c) => c.year)); const done = new Set<string>();
+  for (const e of L.entries) { if (!pub.has(e.year)) continue; const f = fs.find((x) => x.id === e.firm); if (!f || done.has(e.year + f.slug)) continue; done.add(e.year + f.slug); add(P.rankVerify(e.year, f.slug), 'verify', { year: e.year, firm: f.slug }); }
+  add(P.page('optout'), 'optout');
   return out;
 }
 const props = Astro.props as any;
@@ -62,6 +83,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage,
 };
 const View = V[props.view];
 ---

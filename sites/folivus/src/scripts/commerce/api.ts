@@ -100,3 +100,21 @@ export function linkLabels(root: ParentNode) {
   });
 }
 export function autoLink(root: HTMLElement | null) { if (!root) return; linkLabels(root); new MutationObserver(() => linkLabels(root)).observe(root, { childList: true, subtree: true }); }
+
+// layer 3 server (forums, ranking, opt-out, admin of those): the separate function fol-portal
+export const FN3 = DB.url + '/functions/v1/fol-portal';
+export async function api3(action: string, body: Record<string, unknown> = {}, auth = false): Promise<any> {
+  const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
+  if (auth) { const s = await fresh(); if (s) h.authorization = 'Bearer ' + s.access_token; }
+  try {
+    const r = await fetch(FN3, { method: 'POST', headers: h, body: JSON.stringify({ action, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    return { ...j, state: j.status, status: r.status };
+  } catch { return { status: 0, error: 'network' }; }
+}
+Object.assign(ERR, {
+  title_short: 'הכותרת קצרה מדי: לפחות 8 תווים.', body_short: 'הטקסט קצר מדי.', consent: 'נא לאשר את התנאים.', words: 'יש בטקסט ניסוח שהאתר לא מפרסם (לשון הפלגה או תואר שאסור לפי כללי הלשכה). נא לנסח מחדש.',
+  rules: 'הנוסח לא עומד בכללי הפרסום.', already_answered: 'המשרד כבר ענה על השאלה הזו.', firm_not_active: 'רק משרד שאישר בעלות על הפרופיל יכול לענות.',
+  topic: 'השאלה לא נמצאה או עדיין לא פורסמה.', forum: 'הפורום לא נמצא.', closed: 'הגשת המועמדות סגורה כרגע.', summary_short: 'התיאור קצר מדי.', link: 'הקישור לא תקין או שפג תוקפו.',
+  not_admin: 'אין לך הרשאת ניהול.', login: 'צריך להיכנס קודם.', not_owner: 'החשבון הזה לא מנהל את המשרד הזה.', phase: 'הפעולה לא אפשרית בשלב הנוכחי.',
+});

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/commerce.css';
+const { path } = Astro.props as any;
+---
+<Base title="הפסקת הודעות" description="הפסקת הודעות על הדירוג השנתי." path={path} noindex>
+  <div class="wrap stack gp16" style="padding-block:var(--sp-40) var(--sp-64);max-width:640px" id="optout">
+    <h1 class="h1">הפסקת הודעות</h1>
+    <div class="msg show info" data-top role="status">רגע...</div>
+  </div>
+  <script>
+    import { api3, $, say, errText } from '../scripts/commerce/api';
+    const top = $('[data-top]'); const h = new URLSearchParams(location.hash.slice(1));
+    (async () => { const r = await api3('optout', { e: h.get('e') || '', t: h.get('t') || '' }); say(top, r.status === 200 ? 'בוצע. לא נשלח אליכם יותר מייל על הדירוג השנתי.' : errText(r), r.status === 200 ? 'ok' : 'bad'); })();
+  </script>
+</Base>

@@ -1,0 +1,59 @@
+---
+// One forum: the questions in an area, the moderator (a paid, labelled track), and the ask form (verified by email).
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
+import { breadcrumbs, collection } from '../lib/schema';
+import '../styles/commerce.css';
+const { path, forum } = Astro.props as any;
+const L = await layer3();
+const f = L.forums.find((x) => x.slug === forum)!;
+const area = areas().find((a) => a.slug === f.area);
+const list = L.topics.filter((t) => t.forum === f.slug);
+const mod = f.moderator ? (await firms()).find((x) => x.id === f.moderator) : null;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path }];
+const title = `${f.name}: שאלות ותשובות מעורכי דין`;
+const description = `שאלות בתחום ${area?.name || ''} עם תשובות של עורכי דין רשומים. אפשר לשאול שאלה חדשה, בלי פרטים מזהים.`;
+---
+<Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">פורום · {area?.group}</p>
+    <h1 class="h1">{f.name}</h1>
+    <p class="lead" style="max-width:680px">{f.intro || `שאלות ותשובות בתחום ${area?.name}. התשובות הן מידע כללי ואינן ייעוץ משפטי אישי.`}</p>
+    {area && <p class="facts"><a class="tap" href={u(P.area(area.he))}>{area.title}: רשימת משרדים</a><span aria-hidden="true">·</span><a class="tap" href={u(P.area(area.he)) + '#guide'}>המדריך לתחום</a></p>}
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
+    <div class="stack gp16" style="min-width:0">
+      <h2 class="h2">{list.length ? `${list.length} שאלות` : 'עוד אין שאלות בפורום'}</h2>
+      <div class="qlist">{list.map((t) => (
+        <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fmtDate(t.published)}{t.city ? ' · ' + (cities().find((c) => c.slug === t.city)?.name || '') : ''}</span><strong>{t.title}</strong><span class="cap">{t.answers ? `${t.answers} תשובות` : 'ממתינה לתשובה'}</span></a>
+      ))}</div>
+    </div>
+    <aside class="stack gp16" style="min-width:0">
+      {mod && (
+        <div class="cm-panel"><span class="cm-label promo-tag">מנהל הפורום · מסלול בתשלום</span><a href={u(P.firm(mod.slug))}><strong>{mod.name}</strong></a><span class="cap">עונה בפורום הזה. ניהול פורום הוא מסלול בתשלום ומסומן כך.</span></div>
+      )}
+      <section class="cm-panel" id="ask" data-forum={f.slug} data-topic-base={u(P.topic(''))} data-terms={u(P.page('terms'))}>
+        <h2>שאלה חדשה</h2>
+        <div class="msg" data-top role="status"></div>
+        <div data-form class="stack gp12">
+          <div class="field"><label for="q-title">כותרת השאלה</label><input id="q-title" maxlength="140" placeholder="במשפט אחד" /></div>
+          <div class="field"><label for="q-body">פרטי השאלה (בלי שמות, טלפונים או מספרי תיק)</label><textarea id="q-body" rows="6" maxlength="4000"></textarea></div>
+          <div class="field"><label for="q-city">עיר (לא חובה)</label><select id="q-city"><option value="">בלי עיר</option>{cities().map((c) => <option value={c.slug}>{c.name}</option>)}</select></div>
+          <div class="field"><label for="q-mail">מייל לאימות (לא מתפרסם)</label><input id="q-mail" type="email" dir="ltr" autocomplete="email" /></div>
+          <div class="hp" aria-hidden="true"><label>אתר<input id="q-hp" tabindex="-1" autocomplete="off" /></label></div>
+          <label class="check"><input type="checkbox" id="q-notify" checked /><span>לשלוח לי הודעה אחת כשמגיעה תשובה (אחר כך הכתובת נמחקת)</span></label>
+          <label class="check"><input type="checkbox" id="q-ok" /><span>קראתי את <a data-terms-link target="_blank">תנאי השימוש</a>. ידוע לי שהתשובות הן מידע כללי ואינן ייעוץ משפטי.</span></label>
+          <button type="button" class="btn btn-p" data-send>שליחת השאלה</button>
+        </div>
+        <div data-verify class="stack gp12 cm-hidden">
+          <p>שלחנו קוד בן 6 ספרות למייל. הקלידו אותו כאן כדי שהשאלה תעלה.</p>
+          <div class="field"><label for="q-code">קוד</label><input id="q-code" inputmode="numeric" maxlength="6" dir="ltr" /></div>
+          <button type="button" class="btn btn-p" data-check>אישור</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <script>import '../scripts/forum';</script>
+</Base>

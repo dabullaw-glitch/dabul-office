@@ -6,7 +6,7 @@ name: folivus site
 #   domain set + live false -> a noindex copy for checking the domain; live true -> the open site.
 #   Served by Cloudflare Pages from the branch folivus-site (Cloudflare builds nothing).
 on:
-  schedule: [{ cron: '41 1 * * *' }]
+  schedule: [{ cron: '41 1,7,13,19 * * *' }]   # every 6 hours: new forum questions, answers and news appear the same day
   push:
     branches: [main]
     paths: ['sites/folivus/**', '.github/workflows/folivus.yml']
@@ -27,7 +27,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build preview
         working-directory: sites/folivus
-        env: { SITE_URL: 'https://dabullaw-glitch.github.io', BASE: '/dabul-office/folivus/', PREVIEW: '1' }
+        env: { SITE_URL: 'https://dabullaw-glitch.github.io', BASE: '/dabul-office/folivus/', PREVIEW: '1', FOL_DB: '1' }
         run: npm run build
       - name: Publish to folivus/
         run: |
@@ -49,6 +49,7 @@ jobs:
           SITE_URL: https://${{ steps.cfg.outputs.domain }}
           BASE: /
           PREVIEW: ${{ steps.cfg.outputs.live == 'true' && '0' || '1' }}
+          FOL_DB: '1'
         run: |
           rm -rf dist && npm run build
           if [ "$PREVIEW" != "0" ]; then printf '/*\n  X-Robots-Tag: noindex\n' >> dist/_headers; fi

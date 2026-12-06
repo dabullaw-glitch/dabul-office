@@ -1,0 +1,57 @@
+---
+// One question with lawyer answers (QAPage schema). Lawyers who manage a claimed profile answer here, after signing in.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
+import { breadcrumbs, qaPage } from '../lib/schema';
+import '../styles/commerce.css';
+const { path, topic } = Astro.props as any;
+const L = await layer3();
+const t = L.topics.find((x) => x.slug === topic)!;
+const f = L.forums.find((x) => x.slug === t.forum)!;
+const area = areas().find((a) => a.slug === f.area);
+const fh = area ? area.he.replace(/^עורך-דין-/, '') : f.slug;
+const fs = await firms();
+const ans = L.answers.filter((a) => a.topic === t.id).map((a) => ({ ...a, firmRow: fs.find((x) => x.id === a.firm) })).filter((a) => a.firmRow);
+const city = t.city ? cities().find((c) => c.slug === t.city) : null;
+const related = L.topics.filter((x) => x.forum === t.forum && x.slug !== t.slug).slice(0, 6);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path: P.forum(fh) }, { name: t.title, path }];
+const description = (t.body.length > 150 ? t.body.slice(0, 147) + '...' : t.body).replace(/\s+/g, ' ');
+const qa = qaPage({ title: t.title, body: t.body, published: t.published, answers: ans.map((a) => ({ body: a.body, published: a.published, author: a.firmRow!.name, url: P.firm(a.firmRow!.slug), helpful: a.helpful })) }, path);
+---
+<Base title={t.title} description={description} path={path} nav="forum" ogType="article" schema={[breadcrumbs(crumbs), qa]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">{f.name}{city ? ' · ' + city.name : ''}</p>
+    <h1 class="h1">{t.title}</h1>
+    <p class="facts"><span>נשאלה ב־{fmtDate(t.published)} על ידי גולש (השם לא מתפרסם)</span><span aria-hidden="true">·</span><span>{ans.length} תשובות</span></p>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)" id="topic" data-topic={t.id} data-portal={u(P.page('portal'))}>
+    <article class="stack gp20" style="min-width:0">
+      <div class="qbody">{t.body.split(/\n+/).map((p) => <p>{p}</p>)}</div>
+      <h2 class="h2">{ans.length ? `${ans.length} תשובות מעורכי דין` : 'עוד אין תשובות'}</h2>
+      <div class="stack gp16">{ans.map((a) => (
+        <section class="answer" id={'a-' + a.id}>
+          <div class="answer-h"><a href={u(P.firm(a.firmRow!.slug))}><strong>{a.firmRow!.name}</strong></a><span class="cap">{fmtDate(a.published)}</span></div>
+          <div class="answer-b">{a.body.split(/\n+/).map((p) => <p>{p}</p>)}</div>
+          <div class="answer-f"><button type="button" class="btn btn-line btn-sm" data-vote={a.id}>מועיל (<span>{a.helpful}</span>)</button><a class="tap" href={u(P.firm(a.firmRow!.slug))}>לעמוד המשרד</a></div>
+        </section>
+      ))}</div>
+      <p class="note">התשובות בפורום הן מידע כללי ואינן ייעוץ משפטי. כל מקרה תלוי בעובדות ובמסמכים שלו. לפני החלטה כדאי לפנות לעורך דין עם המסמכים.</p>
+      <section class="cm-panel cm-hidden" data-answer-box>
+        <h2>תשובה בשם המשרד</h2>
+        <div class="msg" data-top role="status"></div>
+        <div class="field"><label for="a-firm">המשרד</label><select id="a-firm"></select></div>
+        <div class="field"><label for="a-body">התשובה (בלי טלפון, מייל או קישור; בלי לשון הפלגה או הבטחות)</label><textarea id="a-body" rows="7" maxlength="5000"></textarea></div>
+        <button type="button" class="btn btn-p" data-answer>פרסום התשובה</button>
+      </section>
+      <p class="cap" data-lawyer-hint>עורכי דין שאישרו בעלות על הפרופיל יכולים לענות אחרי <a href={u(P.page('portal'))}>כניסה לאזור המשרדים</a>.</p>
+    </article>
+    <aside class="stack gp16" style="min-width:0">
+      <a class="btn btn-p btn-block" href={u(P.forum(fh)) + '#ask'}>לשאול שאלה חדשה</a>
+      {related.length > 0 && <nav class="stack gp8" aria-label="שאלות דומות"><strong>שאלות דומות</strong>{related.map((r) => <a class="qrow sm" href={u(P.topic(r.slug))}><span>{r.title}</span><span class="cap">{r.answers ? `${r.answers} תשובות` : 'ממתינה לתשובה'}</span></a>)}</nav>}
+      {area && <a class="cm-panel" href={u(P.area(area.he))}><strong>{area.title}</strong><span class="cap">רשימת משרדים עם חוות דעת מאומתות</span></a>}
+    </aside>
+  </div>
+  <script>import '../scripts/forum-topic';</script>
+</Base>

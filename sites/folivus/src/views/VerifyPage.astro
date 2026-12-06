@@ -1,0 +1,23 @@
+---
+// Verification page behind a firm's badge: proves the selection (firm, area, tier, year). Only published, selected rows exist.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, firms, layer3 } from '../lib/data';
+import { breadcrumbs } from '../lib/schema';
+const { path, year, firm } = Astro.props as any;
+const L = await layer3();
+const f = (await firms()).find((x) => x.slug === firm)!;
+const rows = L.entries.filter((e) => e.year === year && e.firm === f.id);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, { name: `אימות: ${f.name}`, path }];
+---
+<Base title={`אימות: ${f.name} בנבחרי השנה ${year}`} description={`אישור רשמי: ${f.name} נבחר לרשימת נבחרי השנה ${year}.`} path={path} nav="ranking" schema={[breadcrumbs(crumbs)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">אישור רשמי</p><h1 class="h1">{f.name} נבחר לרשימת נבחרי השנה {year}</h1>
+  </div></div></section>
+  <div class="wrap stack gp16" style="padding-block:var(--sp-24) var(--sp-56);max-width:760px">
+    <div class="cm-panel stack gp8">{rows.map((r) => <span class="row between"><strong>{areas().find((a) => a.slug === r.area)?.name}</strong><span>דרגה {r.tier === 1 ? 'ראשונה' : 'שנייה'}</span></span>)}</div>
+    <p class="muted">הבחירה נעשתה לפי <a href={u(P.page('ranking'))}>שיטת הדירוג המפורסמת</a>. תשלום לא משפיע על הבחירה ועל המיקום. חותם שמוצג באתר שאינו של {f.name} אינו תקף.</p>
+    <a class="btn btn-o" href={u(P.firm(f.slug))}>לעמוד המשרד</a>
+  </div>
+</Base>

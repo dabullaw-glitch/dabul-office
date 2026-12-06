@@ -1,0 +1,69 @@
+---
+// "נבחרי השנה": the yearly lists by area (published years), the method with the cycle's own weights, the yearly timeline.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
+import { breadcrumbs, collection, itemList } from '../lib/schema';
+const { path, year } = Astro.props as any;
+const L = await layer3();
+const fs = await firms();
+const pubYears = L.cycles.filter((c) => c.phase === 'published').map((c) => c.year);
+const cyc = (year ? L.cycles.find((c) => c.year === year) : L.cycles.find((c) => c.phase === 'published')) || L.cycles[0];
+const shownYear = year || pubYears[0] || null;
+const rows = shownYear ? L.entries.filter((e) => e.year === shownYear) : [];
+const byArea = areas().map((a) => ({ a, t1: rows.filter((e) => e.area === a.slug && e.tier === 1), t2: rows.filter((e) => e.area === a.slug && e.tier === 2) })).filter((x) => x.t1.length + x.t2.length);
+const fRow = (id: string) => fs.find((f) => f.id === id);
+const cn = (s: string) => cities().find((c) => c.slug === s)?.name || '';
+const alpha = (list: any[]) => list.map((e) => fRow(e.firm)).filter(Boolean).sort((x: any, y: any) => x.name.localeCompare(y.name, 'he'));
+const W = cyc?.weights || {};
+const PARTS: [string, string, string][] = [
+  ['reviews', 'חוות דעת מאומתות', 'ממוצע משוקלל של חוות דעת שאומתו במייל בשלוש השנים האחרונות, ומספר חוות הדעת.'],
+  ['forum', 'תשובות בפורום', 'תשובות בפורום של התחום ב־12 החודשים האחרונים, וסימוני "מועיל" של הגולשים.'],
+  ['tenure', 'ותק והתמקדות', 'שנות פעילות המשרד, ומידת ההתמקדות בתחום.'],
+  ['articles', 'מאמרים מקצועיים', 'מאמרים בתחום שנכתבו בשם המשרד ונבדקו לפני פרסום.'],
+  ['profile', 'פרופיל מאומת ומלא', 'בעלות מאושרת על הפרופיל, אתר שעונה, כתובת, שעות ותיאור.'],
+  ['application', 'תיק מועמדות', 'מועמדות שהוגשה ואושרה, עם תיאור של עד שלושה תיקים מייצגים.'],
+];
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, ...(year ? [{ name: String(year), path }] : [])];
+const title = shownYear ? `נבחרי השנה ${shownYear}: משרדי עורכי דין לפי תחום` : 'נבחרי השנה: דירוג שנתי שקוף של משרדי עורכי דין';
+const description = 'רשימות שנתיות לפי תחום, שנבנות ממידע שנאסף באתר לאורך השנה: חוות דעת מאומתות, תשובות בפורום, ותק ותיק מועמדות. תשלום לא משפיע על הבחירה.';
+---
+<Base title={title} description={description} path={path} nav="ranking" schema={[breadcrumbs(crumbs), collection(title, path, description), ...(byArea.length ? [itemList(title, byArea.flatMap((x) => alpha([...x.t1, ...x.t2]).map((f: any) => ({ name: f.name, path: P.firm(f.slug) }))))] : [])]}>
+  <section class="rank-hero on-dark"><div class="wrap stack gp16">
+    <Crumbs items={crumbs} />
+    <p class="eyebrow">דירוג שנתי · שיטה שקופה{cyc?.publishOn ? ` · פרסום ב־${fmtDate(cyc.publishOn)}` : ''}</p>
+    <h1 class="h1">{shownYear ? `נבחרי השנה ${shownYear}` : 'נבחרי השנה'}</h1>
+    <p class="lead" style="max-width:720px">רשימות לפי תחום, שנבנות כל שנה ממידע שנאסף באתר. השיטה מפורסמת במלואה, החישוב אוטומטי, וכל חריג נבדק בידי אדם לפני הפרסום. תשלום לא משפיע על הבחירה ולא על המיקום.</p>
+    <div class="row gp12 wrap-r"><a class="btn btn-gold" href={u(P.page('portal'))}>הגשת מועמדות (למשרדים)</a>{cyc && <a class="btn btn-o-light" href={u(P.rankKit(cyc.year))}>ערכת הנבחרים</a>}</div>
+  </div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-32) var(--sp-56)">
+    <div class="stack gp24" style="min-width:0">
+      {byArea.length ? byArea.map((x) => (
+        <section class="stack gp8" aria-label={x.a.name}>
+          <h2 class="h2">{x.a.name}</h2>
+          {[[1, x.t1], [2, x.t2]].map(([tier, list]: any) => list.length > 0 && (
+            <div class="stack gp4"><strong class="tier">דרגה {tier === 1 ? 'ראשונה' : 'שנייה'}</strong><span class="cap">סדר אלפביתי</span>
+              <div class="qlist">{alpha(list).map((f: any) => <a class="qrow" href={u(P.firm(f.slug))}><strong>{f.name}</strong><span class="cap">{cn(f.city)}</span></a>)}</div></div>
+          ))}
+        </section>
+      )) : (
+        <section class="cm-panel"><h2>הרשימה הראשונה בדרך</h2><p>{cyc ? `הגשת המועמדות לשנת ${cyc.year} נפתחת ב־${fmtDate(cyc.opens)} ונסגרת ב־${fmtDate(cyc.closes)}. הרשימות יתפרסמו ב־${fmtDate(cyc.publishOn)}.` : 'לוח הזמנים יפורסם בקרוב.'} בינתיים כל חוות דעת מאומתת וכל תשובה בפורום כבר נספרות.</p></section>
+      )}
+    </div>
+    <aside class="stack gp16" style="min-width:0">
+      <section class="cm-panel"><h2>איך נבחרים</h2><p class="cap">ציון מ־0 עד 100 לכל משרד בכל תחום. סף כניסה: לפחות {cyc?.minReviews || 5} חוות דעת מאומתות. דרגה ראשונה מ־{cyc?.tiers?.['1'] || 80} נקודות, שנייה מ־{cyc?.tiers?.['2'] || 65}.</p>
+        <div class="stack gp12">{PARTS.map(([k, n, d]) => (
+          <div class="stack gp4"><span class="row between"><strong>{n}</strong><span class="num">{W[k] ?? ''}</span></span><span class="bar" aria-hidden="true"><span style={`width:${Math.round(((W[k] || 0) / 40) * 100)}%`}></span></span><span class="cap">{d}</span></div>
+        ))}</div>
+        <a href={u(P.page('method'))}>לשיטה המלאה</a>
+      </section>
+      {cyc && <section class="cm-panel"><h2>לוח הזמנים</h2><div class="stack gp8">
+        <span class="row between"><span>נפתחת הגשת מועמדות</span><b class="num">{fmtDate(cyc.opens)}</b></span>
+        <span class="row between"><span>נסגרת ההגשה</span><b class="num">{fmtDate(cyc.closes)}</b></span>
+        <span class="row between"><span>סריקה ובדיקת חריגים</span><b>חודש אחרי הסגירה</b></span>
+        <span class="row between"><span>פרסום והודעה למשרדים</span><b class="num">{fmtDate(cyc.publishOn)}</b></span></div></section>}
+      {pubYears.length > 1 && <nav class="stack gp8" aria-label="שנים קודמות"><strong>שנים קודמות</strong>{pubYears.map((y) => <a href={u(P.rankYear(y))}>נבחרי השנה {y}</a>)}</nav>}
+    </aside>
+  </div>
+</Base>

@@ -295,3 +295,46 @@ export const fmtDate = (d: Date | null | string) => {
 };
 export const isoDate = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : undefined);
 export const DAYS: [string, string][] = [['sun', 'ראשון'], ['mon', 'שני'], ['tue', 'שלישי'], ['wed', 'רביעי'], ['thu', 'חמישי'], ['fri', 'שישי'], ['sat', 'שבת']];
+
+
+// ---------- layer 3: forums, news, ranking (public rows only, read with the public key; RLS hides the rest) ----------
+// Read at build time. The nightly build (and a build after each new question or answer batch) keeps pages current.
+async function pub<T = any>(q: string): Promise<T[]> {
+  if (process.env.FOL_L3_FIXTURE) { // local check of the pages without the database (never set in the real builds)
+    const fx = JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')); const t = q.split('?')[0];
+    return fx[t] || [];
+  }
+  try {
+    const r = await fetch(`${DB.url}/rest/v1/${q}`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } });
+    return r.ok ? await r.json() : [];
+  } catch { return []; }
+}
+export type Forum = { slug: string; area: string; name: string; intro: string; moderator: string | null; moderatorUntil: string | null; sort: number };
+export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null };
+export type Answer = { id: string; topic: string; firm: string; body: string; helpful: number; published: string };
+export type News = { id: string; slug: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
+export type RankCycle = { year: number; phase: string; opens: string | null; closes: string | null; publishOn: string | null; minReviews: number; weights: Record<string, number>; tiers: Record<string, number> };
+export type RankEntry = { year: number; firm: string; area: string; region: string | null; tier: number };
+let _l3: { forums: Forum[]; topics: Topic[]; answers: Answer[]; news: News[]; cycles: RankCycle[]; entries: RankEntry[] } | null = null;
+export async function layer3() {
+  if (_l3) return _l3;
+  const [fo, tp, an, nw, cy, en] = await Promise.all([
+    pub('fol_forums?select=slug,area_slug,name,intro,moderator_firm_id,moderator_until,sort&order=sort'),
+    pub('fol_forum_topics?select=id,forum_slug,slug,title,body,city_slug,answers_count,views,published_at,last_answer_at&order=published_at.desc&limit=5000'),
+    pub('fol_forum_answers?select=id,topic_id,firm_id,body,helpful,published_at&order=helpful.desc,published_at.asc&limit=20000'),
+    pub('fol_news?select=id,slug,kind,title,summary,body_md,source_name,source_url,area_slugs,published_at&order=published_at.desc&limit=2000'),
+    pub('fol_rank_cycles?select=year,phase,opens,closes,publish_on,min_reviews,weights,tiers&order=year.desc'),
+    pub('fol_rank_entries?select=year,firm_id,area_slug,region,tier,selected'),
+  ]);
+  const today = new Date().toISOString().slice(0, 10);
+  _l3 = {
+    forums: fo.map((f: any) => ({ slug: f.slug, area: f.area_slug, name: f.name, intro: f.intro || '', moderator: f.moderator_until && f.moderator_until >= today ? f.moderator_firm_id : null, moderatorUntil: f.moderator_until, sort: f.sort })),
+    topics: tp.map((t: any) => ({ id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: t.published_at, lastAnswer: t.last_answer_at })),
+    answers: an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id, body: a.body, helpful: a.helpful, published: a.published_at })),
+    news: nw.map((n: any) => ({ id: n.id, slug: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
+    cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),
+    entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier })),
+  };
+  return _l3;
+}
+export const NEWS_KIND: Record<string, string> = { news: 'עדכון', ruling: 'פסיקה', law: 'חקיקה', regulation: 'תקנות', procedure: 'נוהל' };

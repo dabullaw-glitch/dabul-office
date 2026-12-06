@@ -1,0 +1,32 @@
+---
+// Legal news from official sources only (courts, Knesset, ministries, Tax Authority). Our own summary + a link to the source.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, layer3, fmtDate, NEWS_KIND } from '../lib/data';
+import { breadcrumbs, collection, itemList } from '../lib/schema';
+const { path } = Astro.props as any;
+const L = await layer3();
+const list = L.news;
+const an = (s: string) => areas().find((a) => a.slug === s)?.name || '';
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path }];
+const title = 'חדשות משפטיות: חקיקה, פסיקה ונהלים';
+const description = 'עדכונים משפטיים ממקורות רשמיים בלבד: הרשות השופטת, הכנסת, משרד המשפטים ורשות המסים. סיכום בשפה פשוטה וקישור למקור.';
+---
+<Base title={title} description={description} path={path} nav="news" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, list.slice(0, 50).map((n) => ({ name: n.title, path: P.newsItem(n.slug) })))]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">ממקורות רשמיים בלבד · מתעדכן כל יום</p>
+    <h1 class="h1">חדשות משפטיות</h1>
+    <p class="lead" style="max-width:680px">סיכום קצר בשפה פשוטה של עדכונים מהרשות השופטת, מהכנסת, ממשרד המשפטים ומרשות המסים. בכל ידיעה יש קישור למקור הרשמי.</p>
+  </div></div></section>
+  <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56)">
+    {list.length ? <div class="newslist">{list.map((n) => (
+      <a class="newsrow" href={u(P.newsItem(n.slug))}>
+        <span class="cap"><b>{NEWS_KIND[n.kind] || 'עדכון'}</b> · {fmtDate(n.published)} · מקור: {n.source}</span>
+        <strong>{n.title}</strong>
+        <span class="muted">{n.summary}</span>
+        {n.areas.length > 0 && <span class="cap">{n.areas.map(an).filter(Boolean).join(' · ')}</span>}
+      </a>
+    ))}</div> : <div class="empty">הידיעות הראשונות יעלו בקרוב.</div>}
+  </div>
+</Base>
