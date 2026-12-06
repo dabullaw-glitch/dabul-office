@@ -20,7 +20,7 @@ const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: '
   </div></div></section>
   <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56);max-width:900px">
     <dl class="gloss">{G.map((g: any, i: number) => { const a = an(g.area); const first = G.findIndex((x: any) => x.term[0] === g.term[0]) === i; return (
-      <div id={'t' + i}>{first && <span id={'l-' + g.term[0]}></span>}<dt>{g.term}</dt><dd><p>{g.def}</p>{a && <a href={u(P.area(a.he))}>{a.title}: מדריך ומשרדים</a>}</dd></div>
+      <div id={'t' + i}><dt id={first ? 'l-' + g.term[0] : undefined}>{g.term}</dt><dd><p>{g.def}</p>{a && <a href={u(P.area(a.he))}>{a.title}: מדריך ומשרדים</a>}</dd></div>
     ); })}</dl>
   </div>
 </Base>

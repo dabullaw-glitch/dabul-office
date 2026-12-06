@@ -129,3 +129,16 @@
 .h-info a{display:flex;flex-direction:column;gap:var(--sp-6);background:var(--card);border-top:3px solid var(--accent);padding:var(--sp-20);color:var(--text);text-decoration:none}
 .h-info strong{font-size:var(--fs-18)}.h-info a:hover strong{color:var(--accent)}
 a.life-c{color:var(--text);text-decoration:none}a.life-c:hover h3{color:var(--accent)}
+
+/* city pages: courts and government offices nearby */
+.near-off .no-g{display:grid;gap:var(--sp-8)}
+.near-off .no-h{font-size:var(--fs-15);font-weight:600;margin:var(--sp-8) 0 0}
+.near-off .no-list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.near-off .no-list li{padding:var(--sp-12) var(--sp-16);border-top:1px solid var(--line);display:grid;gap:4px}
+.near-off .no-list li:first-child{border-top:0}
+.near-off .no-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-12)}
+.near-off .no-d{color:var(--muted);font-size:var(--fs-13);white-space:nowrap;font-variant-numeric:tabular-nums}
+.near-off .no-a{margin:0;font-size:var(--fs-15)}
+.near-off .no-l{margin:0;display:flex;flex-wrap:wrap;gap:4px var(--sp-16);font-size:var(--fs-13)}
+.near-off .no-l a{color:var(--accent);text-underline-offset:3px}
+.near-off .no-n{margin:0}

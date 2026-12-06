@@ -16,57 +16,70 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חיפוש', path 
       <div class="phead-in">
         <h1 class="h1">חיפוש</h1>
         <form class="sform" role="search" id="sform" action="" method="get">
-          <div class="field"><label class="lbl" for="q">מה מחפשים?</label><input class="inp" id="q" name="q" type="search" placeholder="שם משרד, נושא או שאלה" autocomplete="off" /></div>
+          <div class="field"><label class="lbl" for="q">מה מחפשים?</label><input class="inp" id="q" name="q" type="search" placeholder="לדוגמה: גירושין בנתניה, פוטרתי, נסח טאבו" autocomplete="off" /></div>
           <div class="field"><label class="lbl" for="sa">תחום</label><span class="selw"><select class="inp" id="sa" name="area"><option value="">כל התחומים</option>{areaGroups().map((g) => <optgroup label={g.group}>{g.items.map((a) => <option value={a.he}>{a.name}</option>)}</optgroup>)}</select><Icon name="chevd" size={16} /></span></div>
           <div class="field"><label class="lbl" for="sc">עיר</label><span class="selw"><select class="inp" id="sc" name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select><Icon name="chevd" size={16} /></span></div>
         </form>
       </div>
     </div>
   </section>
-  <div class="wrap stack" style="gap:var(--sp-28);padding-top:var(--sp-24);padding-bottom:var(--sp-56)">
+  <div class="wrap stack" style="gap:var(--sp-28);padding-top:var(--sp-24);padding-bottom:var(--sp-56)" id="sres" data-idx={u('search-index.json')}>
     <p class="cap num" id="count" aria-live="polite">הקלידו או בחרו תחום ועיר.</p>
-    <section aria-label="עמודים באתר" id="pages-wrap" hidden class="stack gp12"><h2 class="h3" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עמודים באתר</h2><div class="linkgrid" id="pages"></div></section>
-    <section aria-label="משרדים" id="firms-wrap" hidden class="stack gp12"><h2 class="h3" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">משרדים</h2><div class="list" id="firms"></div></section>
+    <p class="small" id="fixed" hidden></p>
+    <section aria-labelledby="h-areas" id="areas-wrap" hidden class="stack gp12"><h2 class="h3 sh" id="h-areas">תחומים</h2><div class="linkgrid" id="areas"></div></section>
+    <section aria-labelledby="h-pages" id="pages-wrap" hidden class="stack gp12"><h2 class="h3 sh" id="h-pages">מדריכים ועמודים באתר</h2><div class="linkgrid" id="pages"></div></section>
+    <section aria-labelledby="h-qs" id="qs-wrap" hidden class="stack gp12"><h2 class="h3 sh" id="h-qs">שאלות שעורכי דין ענו עליהן</h2><div class="linkgrid" id="qs"></div></section>
+    <section aria-labelledby="h-news" id="news-wrap" hidden class="stack gp12"><h2 class="h3 sh" id="h-news">חדשות משפטיות</h2><div class="linkgrid" id="news"></div></section>
+    <section aria-labelledby="h-firms" id="firms-wrap" hidden class="stack gp12"><h2 class="h3 sh" id="h-firms">משרדים</h2><div class="list" id="firms"></div><button class="btn btn-s" type="button" id="more" hidden>עוד משרדים</button></section>
     <noscript><p>החיפוש דורש JavaScript. אפשר לעבור ל<a href={u(P.page('areas'))}>רשימת התחומים</a> או ל<a href={u(P.page('cities'))}>רשימת הערים</a>.</p></noscript>
     <Disclaimer kind="list" />
   </div>
-  <script define:vars={{ idx: u('search-index.json') }}>
-    const $ = (s) => document.querySelector(s);
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const norm = (s) => String(s || '').replace(/["'׳״-]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-    const word = (r) => (r >= 4.8 ? 'מצוין' : r >= 4.5 ? 'טוב מאוד' : r >= 4 ? 'טוב' : r >= 3 ? 'סביר' : 'נמוך');
+  <style is:global>#sres .sh{font:var(--serif-w) var(--fs-22)/1.3 var(--serif)} #pages .d,#qs .d,#news .d{display:block;color:var(--muted);font-size:var(--fs-13);margin-top:2px} #pages a>span:first-child,#qs a>span:first-child,#news a>span:first-child{min-width:0}</style>
+  <script>
+    import { makeSearch } from '../scripts/search';
+    const $ = (s: string) => document.querySelector(s) as HTMLElement;
+    const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
+    const word = (r: number) => (r >= 4.8 ? 'מצוין' : r >= 4.5 ? 'טוב מאוד' : r >= 4 ? 'טוב' : r >= 3 ? 'סביר' : 'נמוך');
     const DIA = '<svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z" fill="currentColor"/></svg>';
     const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>';
-    let D = null;
-    const qs = new URLSearchParams(location.search);
-    $('#q').value = qs.get('q') || ''; $('#sa').value = qs.get('area') || ''; $('#sc').value = qs.get('city') || '';
-    fetch(idx).then((r) => r.json()).then((d) => { D = d; run(); });
-    const tile = (f) => `<span class="lt lt-${f.m.length ? f.ts : 'x'}" aria-hidden="true">${f.m.length === 2 ? `<span>${esc(f.m[0])}</span><i></i><span>${esc(f.m[1])}</span>` : `<span>${esc(f.m[0] || '')}</span>`}</span>`;
-    function row(f) {
-      const an = f.a.slice(0, 3).map((s) => (D.areas.find((a) => a.s === s) || {}).n).filter(Boolean).join(', ');
+    const q = $('#q') as HTMLInputElement, sa = $('#sa') as HTMLSelectElement, sc = $('#sc') as HTMLSelectElement;
+    const qs0 = new URLSearchParams(location.search);
+    q.value = qs0.get('q') || ''; sa.value = qs0.get('area') || ''; sc.value = qs0.get('city') || '';
+    let D: any = null, S: any = null, shown = 30;
+    fetch(($('#sres') as HTMLElement).dataset.idx!).then((r) => r.json()).then((d) => { D = d; S = makeSearch(d); run(); });
+    const tile = (f: any) => `<span class="lt lt-${f.m.length ? f.ts : 'x'}" aria-hidden="true">${f.m.length === 2 ? `<span>${esc(f.m[0])}</span><i></i><span>${esc(f.m[1])}</span>` : `<span>${esc(f.m[0] || '')}</span>`}</span>`;
+    function row(f: any) {
+      const an = f.a.slice(0, 3).map((s: string) => (D.areas.find((a: any) => a.s === s) || {}).n).filter(Boolean).join(', ');
       const rating = f.rc > 0 ? `<span class="rating"><span class="score" aria-hidden="true">${f.r.toFixed(1)}</span><span class="sr">ציון ${f.r.toFixed(1)} מתוך 5, </span><b>${word(f.r)}</b><span aria-hidden="true">·</span><span class="num">${f.rc === 1 ? 'ביקורת מאומתת אחת' : f.rc + ' ביקורות מאומתות'}</span></span>` : '<span class="rating"><span class="rnone">עוד אין ביקורות מאומתות</span></span>';
       const top = (f.promo || f.sample) ? `<div class="row-top">${f.promo ? `<span class="plbl">${DIA}<span>משרד מקודם</span></span>` : ''}${f.sample ? '<span class="sample-b">דוגמה</span>' : ''}</div>` : '';
       return `<article class="row">${tile(f)}<div class="row-b">${top}<h3 class="row-n"><a class="row-link" href="${esc(f.h)}">${esc(f.n)}</a></h3><p class="row-m">${esc(f.cn)}${an ? ' · ' + esc(an) : ''}</p>${rating}</div><span class="row-chev">${CHEV}</span></article>`;
     }
-    function run() {
-      if (!D) return;
-      const q = norm($('#q').value), ah = $('#sa').value, ch = $('#sc').value;
-      const area = D.areas.find((a) => a.he === ah), city = D.cities.find((c) => c.he === ch);
-      const words = q ? q.split(' ') : [];
-      const hit = (txt) => words.every((w) => norm(txt).includes(w));
-      let fs = D.firms.filter((f) => (!area || f.a.includes(area.s)) && (!city || f.c === city.s));
-      if (words.length) fs = fs.filter((f) => hit(f.n + ' ' + f.cn + ' ' + f.a.map((s) => (D.areas.find((a) => a.s === s) || {}).n).join(' ')));
-      fs.sort((a, b) => (b.r - a.r) || (b.rc - a.rc) || a.n.localeCompare(b.n, 'he'));
-      const ps = words.length ? [...D.areas.filter((a) => hit(a.t)).map((a) => ({ k: 'תחום', n: a.t, h: a.h })), ...D.pages.filter((p) => hit(p.n + ' ' + p.d))].slice(0, 10) : [];
-      $('#pages').innerHTML = ps.map((p) => `<a href="${esc(p.h)}"><span>${esc(p.n)}</span><span class="c">${esc(p.k)}</span></a>`).join('');
-      $('#firms').innerHTML = fs.map(row).join('');
-      const any = q || area || city;
-      $('#pages-wrap').hidden = !ps.length; $('#firms-wrap').hidden = !(any && fs.length);
-      $('#count').textContent = any ? `נמצאו ${fs.length === 1 ? 'משרד אחד' : fs.length + ' משרדים'}${ps.length ? ' ו־' + ps.length + ' עמודים' : ''}. המשרדים מסודרים לפי הדירוג השקוף.` : 'הקלידו או בחרו תחום ועיר.';
-      if (any && area && fs.length === 0) $('#count').innerHTML += ` <a class="lnk" href="${esc(area.h)}">לעמוד ${esc(area.t)}</a>`;
+    const link = (p: any) => `<a href="${esc(p.h)}"><span><span>${esc(p.n)}</span>${p.d ? `<span class="d">${esc(p.d)}</span>` : ''}</span><span class="c">${esc(p.k)}</span></a>`;
+    const put = (id: string, list: any[], f: (x: any) => string) => { $('#' + id).innerHTML = list.map(f).join(''); $('#' + id + '-wrap').hidden = !list.length; };
+    function run(keep = false) {
+      if (!S) return;
+      if (!keep) shown = 30;
+      const area = D.areas.find((a: any) => a.he === sa.value), city = D.cities.find((c: any) => c.he === sc.value);
+      const any = !!(q.value.trim() || area || city);
+      const r = S(q.value, area?.s, city?.s);
+      put('areas', any ? r.areas.slice(0, 6).map((a: any) => ({ k: 'תחום', n: a.t, h: a.h })) : [], link);
+      put('pages', any ? r.pages : [], link);
+      put('qs', any ? r.qs.map((x: any) => ({ ...x, k: x.x === 1 ? 'תשובה אחת' : x.x + ' תשובות' })) : [], link);
+      put('news', any ? r.news : [], link);
+      const fs = any ? r.firms : [];
+      $('#firms').innerHTML = fs.slice(0, shown).map(row).join(''); $('#firms-wrap').hidden = !fs.length;
+      $('#more').hidden = fs.length <= shown;
+      const n = r.pages.length + r.qs.length + r.news.length;
+      const where = r.city ? ` ב${r.city.n}` : '';
+      $('#count').textContent = !any ? 'הקלידו או בחרו תחום ועיר.'
+        : fs.length ? `נמצאו ${fs.length === 1 ? 'משרד אחד' : fs.length + ' משרדים'}${where}${n ? ', וגם ' + n + ' עמודים ושאלות' : ''}. המשרדים מסודרים לפי הדירוג השקוף.`
+        : (n || r.areas.length) ? `לא נמצאו משרדים${where} שמתאימים לחיפוש. ${n ? 'נמצאו ' + n + ' עמודים ושאלות שיכולים לעזור.' : ''}`
+        : 'לא נמצאו תוצאות. אפשר לנסות מילה אחרת, או לבחור תחום ועיר.';
+      const fx = $('#fixed'); fx.hidden = !(any && r.fixed.length); fx.textContent = r.fixed.length ? 'חיפשנו גם: ' + r.fixed.join(', ') : '';
     }
-    let t; $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
-    $('#sa').addEventListener('change', run); $('#sc').addEventListener('change', run);
-    $('#sform').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+    let t: any; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
+    sa.addEventListener('change', () => run()); sc.addEventListener('change', () => run());
+    $('#more').addEventListener('click', () => { shown += 30; run(true); });
+    ($('#sform') as HTMLFormElement).addEventListener('submit', (e) => { e.preventDefault(); run(); });
   </script>
 </Base>

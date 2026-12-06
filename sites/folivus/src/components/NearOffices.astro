@@ -1,0 +1,52 @@
+---
+// Courts, execution offices and land registry offices near a city, with addresses from official sources.
+// Distances are straight lines between city centres, so they are shown as "about N km".
+import { courtPlaces } from '../lib/data';
+import { OFFICES, OFFICE_SOURCES, nearest } from '../data/offices';
+import { P, u } from '../config/routes';
+const { city } = Astro.props as { city: { name: string; lat: number | null; lng: number | null } };
+const here = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
+type Row = { name: string; address: string | null; d: number; official: string; officialLabel: string; page?: string; phone?: string };
+let groups: { h: string; id: string; rows: Row[]; note: string }[] = [];
+if (here) {
+  const places = courtPlaces();
+  const court = (type: string, n: number) => nearest(here, places.filter((p) => p.type === type), n)
+    .map(({ x, d }) => ({ name: x.name, address: x.address, d, official: x.official, officialLabel: 'הדף באתר הרשות השופטת', page: x.page ? u(P.court(x.he)) : undefined }));
+  const office = (kind: 'execution' | 'land', n: number) => nearest(here, OFFICES.filter((o) => o.kind === kind), n)
+    .map(({ x, d }) => ({ name: x.name, address: x.address, d, official: OFFICE_SOURCES[kind].list, officialLabel: x.address ? 'רשימת הלשכות באתר הממשלה' : 'הכתובת באתר הממשלה', phone: OFFICE_SOURCES[kind].phone }));
+  groups = [
+    { h: 'בתי משפט', id: 'courts', rows: [...court('magistrate', 1), ...court('family', 1), ...court('district', 1)],
+      note: 'בית המשפט שמוסמך לדון בעניין נקבע לפי סוג ההליך ולפי מקום האירוע או מגורי הצדדים, ולכן הוא לא תמיד הקרוב אליכם.' },
+    { h: 'הוצאה לפועל', id: 'exec', rows: office('execution', 2),
+      note: 'את רוב הבקשות אפשר להגיש באזור האישי באתר ההוצאה לפועל, בלי להגיע ללשכה. קבלת קהל בלשכות בזימון תור.' },
+    { h: 'רישום מקרקעין (טאבו)', id: 'land', rows: office('land', 2),
+      note: 'הלשכה שמטפלת בנכס נקבעת לפי מיקום הנכס (הגוש), ולא לפי המרחק מהבית. את שם הלשכה רואים בנסח הרישום. קבלת קהל בזימון תור בלבד.' },
+  ].filter((g) => g.rows.length);
+}
+const km = (d: number) => (d < 2 ? 'בעיר' : `כ ${Math.round(d)} ק״מ`);
+---
+{groups.length > 0 && (
+  <section aria-labelledby="gov-h" class="stack gp12 near-off">
+    <h2 class="h3" id="gov-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">בתי משפט ומשרדי ממשלה קרובים ל{city.name}</h2>
+    <p class="small muted">כתובות ממקורות רשמיים. לפני הגעה כדאי לבדוק באתר הממשלה אם יש שינוי ולקבוע תור.</p>
+    {groups.map((g) => (
+      <div class="no-g" aria-labelledby={'no-' + g.id}>
+        <h3 class="no-h" id={'no-' + g.id}>{g.h}</h3>
+        <ul class="no-list">
+          {g.rows.map((r) => (
+            <li>
+              <div class="no-top"><b>{r.name}</b><span class="no-d">{km(r.d)}</span></div>
+              {r.address ? <p class="no-a">{r.address}</p> : <p class="no-a muted">הכתובת המעודכנת מופיעה באתר הממשלה</p>}
+              <p class="no-l">
+                {r.phone && <span>מוקד טלפוני <bdi class="num">{r.phone}</bdi></span>}
+                {r.page && <a href={r.page}>מידע על בית המשפט</a>}
+                <a href={r.official} rel="noopener" target="_blank">{r.officialLabel}</a>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p class="small muted no-n">{g.note}</p>
+      </div>
+    ))}
+  </section>
+)}

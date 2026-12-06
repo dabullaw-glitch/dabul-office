@@ -8,8 +8,9 @@ import ResultsMap from '../components/ResultsMap.astro';
 import HowOrdered from '../components/HowOrdered.astro';
 import CompareDock from '../components/CompareDock.astro';
 import Disclaimer from '../components/Disclaimer.astro';
+import NearOffices from '../components/NearOffices.astro';
 import { P, u } from '../config/routes';
-import { areas, cities, cityBySlug, firms, rankFor, courts } from '../lib/data';
+import { areas, cities, cityBySlug, firms, rankFor } from '../lib/data';
 import { breadcrumbs, itemList, collection } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
 const { path, city } = Astro.props as any;
@@ -19,7 +20,6 @@ const list = all.filter((f) => f.city === c.slug);
 const { featured, rest } = rankFor(list, undefined, c.slug);
 const counts = areas().map((a) => ({ a, n: list.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
 const near = cities().filter((x) => x.region === c.region && x.slug !== c.slug).map((x) => ({ c: x, n: all.filter((f) => f.city === x.slug).length })).sort((x, y) => y.n - x.n).slice(0, 10);
-const cts = courts().filter((x) => x.city === c.name || x.city === c.slug || x.city.includes(c.name));
 const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 const reviews = list.reduce((s, f) => s + scoreOf(f).count, 0);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ערים', path: P.page('cities') }, { name: 'עורכי דין ב' + c.name, path }];
@@ -56,10 +56,7 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
         <section aria-labelledby="ca-h" class="stack gp12"><h2 class="h3" id="ca-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">לפי תחום ב{c.name}</h2>
           <div class="linkgrid">{counts.map((x) => <a href={u(P.areaCity(x.a.he, c.he))}><span>{x.a.title} ב{c.name}</span><span class="c">{x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'}</span></a>)}</div></section>
       )}
-      {cts.length > 0 && (
-        <section aria-labelledby="cc-h" class="stack gp12"><h2 class="h3" id="cc-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">בתי משפט ב{c.name}</h2>
-          <div class="linkgrid">{cts.map((x) => <a href={u(P.court(x.he))}><span>{x.name}</span><Icon name="chev" size={16} /></a>)}</div></section>
-      )}
+      <NearOffices city={c} />
     </div>
     <aside class="stack gp16" aria-label={`עוד ב${c.name}`}>
       <div class="aside-box"><h3>ערים נוספות באזור {c.region}</h3><div class="linkgrid one">{near.map((x) => <a href={u(P.city(x.c.he))}><span>עורכי דין ב{x.c.name}</span><span class="c">{x.n}</span></a>)}</div></div>

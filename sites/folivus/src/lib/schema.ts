@@ -55,6 +55,7 @@ const dayMap: Record<string, string> = { sun: 'Sunday', mon: 'Monday', tue: 'Tue
 export const firm = (f: Firm, path: string, cityName: string, areaNames: string[]) => {
   const hours = f.hours ? Object.entries(f.hours).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(v)).map(([d, v]) => ({
     '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[d], opens: v.split('-')[0], closes: v.split('-')[1] })) : [];
+  const real = f.reviews.filter((r) => !r.isSample); // demo reviews never go to search engines
   return {
     '@type': 'LegalService', '@id': abs(path) + '#firm', name: f.name, url: abs(path),
     ...(f.website ? { sameAs: [f.website] } : {}),
@@ -64,11 +65,18 @@ export const firm = (f: Firm, path: string, cityName: string, areaNames: string[
     knowsAbout: areaNames,
     ...(hours.length ? { openingHoursSpecification: hours } : {}),
     ...(f.extended?.description ? { description: f.extended.description } : {}),
-    ...(f.extended?.languages?.length ? { knowsLanguage: f.extended.languages } : {}),
+    // languages: Hebrew plus what the firm's own site states (ISO codes, as schema.org expects)
+    knowsLanguage: [...new Set(['he', ...(f.languages || []), ...(Array.isArray(f.extended?.languages) ? f.extended.languages : [])].filter((x) => /^[a-z]{2}$/.test(String(x))))],
+    ...(f.photo && /^https:\/\//.test(f.photo) ? { image: f.photo } : {}),
+    ...((f.zoom || f.accessible) ? { amenityFeature: [
+      ...(f.zoom ? [{ '@type': 'LocationFeatureSpecification', name: 'פגישות בזום', value: true }] : []),
+      ...(f.accessible ? [{ '@type': 'LocationFeatureSpecification', name: 'משרד נגיש', value: true }] : []),
+    ] } : {}),
+    mainEntityOfPage: abs(path),
     // aggregateRating only from verified reviews on this site, and only when there are any
-    ...(f.reviews.length ? {
-      aggregateRating: { '@type': 'AggregateRating', ratingValue: (f.reviews.reduce((s, r) => s + r.rating, 0) / f.reviews.length).toFixed(1), reviewCount: f.reviews.length, bestRating: 5, worstRating: 1 },
-      review: f.reviews.slice(0, 5).map((r) => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 }, author: { '@type': 'Person', name: r.author }, datePublished: r.date, reviewBody: r.body })),
+    ...(real.length ? {
+      aggregateRating: { '@type': 'AggregateRating', ratingValue: (real.reduce((s, r) => s + r.rating, 0) / real.length).toFixed(1), reviewCount: real.length, bestRating: 5, worstRating: 1 },
+      review: real.slice(0, 5).map((r) => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 }, author: { '@type': 'Person', name: r.author }, datePublished: r.date, reviewBody: r.body })),
     } : {}),
   };
 };

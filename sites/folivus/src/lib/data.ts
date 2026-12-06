@@ -284,6 +284,24 @@ export function courts(): Court[] {
 }
 /** every court page to build: held pages only in the preview (noindex, never listed) */
 export const courtsAll = (): Court[] => { courts(); return (_courts || []).filter((c) => !c.hold || PREVIEW); };
+/** address and official page of every court (for "near this city" boxes). The address and official page were checked
+ *  on gov.il by the writers; a court page itself may still wait for other details (todo_verify), so its own page is
+ *  linked only when it is published (page: true). Held courts are left out. */
+export type CourtPlace = { name: string; type: string; he: string; address: string; lat: number; lng: number; official: string; page: boolean };
+let _places: CourtPlace[] | null = null;
+export function courtPlaces(): CourtPlace[] {
+  if (_places) return _places;
+  _places = list('courts', '.md').map((f) => {
+    const d = parseMd(path.join(ROOT, 'courts', f)); const fm = d?.fm || {};
+    if (!fm.name || typeof fm.lat !== 'number' || typeof fm.lng !== 'number' || !fm.address) return null;
+    if (arr<string>(fm.todo_verify).some((t) => /^\s*לא לפרסם/.test(String(t)))) return null;
+    const official = String(fm.official_page || '');
+    if (!/^https:\/\/([a-z0-9-]+\.)*gov\.il\//.test(official)) return null;
+    return { name: String(fm.name), type: String(fm.type || '') === 'magistrates' ? 'magistrate' : String(fm.type || ''), he: String(fm.he_slug || fm.slug), address: String(fm.address),
+      lat: fm.lat, lng: fm.lng, official, page: !isDraft(fm) || PREVIEW } as CourtPlace;
+  }).filter(Boolean) as CourtPlace[];
+  return _places;
+}
 export const COURT_TYPES: [string, string, string][] = [
   ['supreme', 'בית המשפט העליון', 'בית המשפט העליון'], ['district', 'בתי המשפט המחוזיים', 'בית משפט מחוזי'], ['magistrate', 'בתי משפט השלום', 'בית משפט השלום'],
   ['family', 'בתי משפט לענייני משפחה', 'בית משפט לענייני משפחה'], ['youth', 'בתי משפט לנוער', 'בית משפט לנוער'], ['labor', 'בתי הדין לעבודה', 'בית הדין לעבודה'],
