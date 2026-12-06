@@ -24,7 +24,8 @@ function walk(d) {
       const t = fs.readFileSync(p, 'utf8').replace(/https?:\/\/dabullaw-glitch\.github\.io/g, '').replace(/\/dabul-office\//g, '/')
         // the owner's own firm is listed like any other firm (owner's decision, 6.12.2026): its card data is allowed;
         // any other mention (articles, guides, site texts) still fails the build
-        .replace(/יקיר דבול - משרד עורכי דין/g, '').replace(/yakir-dabul-law/g, '').replace(/https?:\/\/(www\.)?dabullaw\.co\.il\/?/g, '').replace(/dabullaw\.co\.il/g, '');
+        .replace(/יקיר דבול - משרד עורכי דין/g, '').replace(/yakir-dabul-law/g, '').replace(/https?:\/\/(www\.)?dabullaw\.co\.il\/?/g, '').replace(/dabullaw\.co\.il/g, '')
+        .replace(/<span>יקיר<\/span><i><\/i><span>דבול<\/span>/g, '').replace(/"m":\["יקיר","דבול"\]/g, '');
       for (const [re, name] of rules) {
         const m = t.match(re);
         if (m) { bad++; if (bad < 40) console.error(`[check] ${name} in ${path.relative(dist, p)}: ...${t.slice(Math.max(0, m.index - 50), m.index + 50).replace(/\s+/g, ' ')}...`); }
