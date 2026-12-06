@@ -21,7 +21,10 @@ function walk(d) {
     if (f.isDirectory()) walk(p);
     else if (/\.(html|xml|txt|js|css|json)$/.test(f.name)) {
       // the preview copy lives under the repo's GitHub Pages address; that is hosting, not content
-      const t = fs.readFileSync(p, 'utf8').replace(/https?:\/\/dabullaw-glitch\.github\.io/g, '').replace(/\/dabul-office\//g, '/');
+      const t = fs.readFileSync(p, 'utf8').replace(/https?:\/\/dabullaw-glitch\.github\.io/g, '').replace(/\/dabul-office\//g, '/')
+        // the owner's own firm is listed like any other firm (owner's decision, 6.12.2026): its card data is allowed;
+        // any other mention (articles, guides, site texts) still fails the build
+        .replace(/יקיר דבול - משרד עורכי דין/g, '').replace(/yakir-dabul-law/g, '').replace(/https?:\/\/(www\.)?dabullaw\.co\.il\/?/g, '').replace(/dabullaw\.co\.il/g, '');
       for (const [re, name] of rules) {
         const m = t.match(re);
         if (m) { bad++; if (bad < 40) console.error(`[check] ${name} in ${path.relative(dist, p)}: ...${t.slice(Math.max(0, m.index - 50), m.index + 50).replace(/\s+/g, ' ')}...`); }
