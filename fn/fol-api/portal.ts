@@ -78,8 +78,22 @@ export async function forumVerify(req: Request, b: Any, S: Any): Promise<R> {
   const held = Array.isArray(t.moderation?.issues) && t.moderation.issues.length > 0;
   const now = new Date().toISOString();
   await admin().from('fol_forum_topics').update({ status: held ? 'pending' : 'published', published_at: held ? null : now, moderation: { ...t.moderation, verified: true, verified_at: now } }).eq('id', id);
+  if (!held) await notifyModerator(S, id);
   if (held) await notifyAdmin(S, M(S, 'admin', 'שאלה בפורום ממתינה לבדיקה', `<p>סיבות: ${esc(t.moderation.issues.join(', '))}</p><p>${esc(t.title)}</p>`), 'שאלה בפורום ממתינה לבדיקה', id, t.is_test);
   return [200, { ok: true, status: held ? 'pending' : 'published', slug: t.slug }];
+}
+// the forum's moderator firm (paid, "מנהל הפורום") gets one mail per new published question, to answer quickly
+export async function notifyModerator(S: Any, topicId: string) {
+  const { data: t } = await admin().from('fol_forum_topics').select('id,title,slug,forum_slug,is_test').eq('id', topicId).maybeSingle();
+  if (!t) return 0;
+  const { data: fm } = await admin().from('fol_forums').select('name,moderator_firm_id,moderator_until').eq('slug', t.forum_slug).maybeSingle();
+  if (!fm?.moderator_firm_id || !fm.moderator_until || fm.moderator_until < new Date().toISOString().slice(0, 10)) return 0;
+  const { data: us } = await admin().from('fol_firm_users').select('email').eq('firm_id', fm.moderator_firm_id);
+  let n = 0;
+  for (const u of us || []) if (okEmail(u.email)) {
+    await sendMail(S, u.email, M(S, 'forum_moderator', `שאלה חדשה בפורום ${fm.name}`, `<p>שלום,</p><p>נשאלה שאלה חדשה בפורום שאתם מנהלים:</p><p><strong>${esc(t.title)}</strong></p>${btn(page(S, `שאלו-עורך-דין/שאלה/${t.slug}/`), 'לשאלה ולמתן תשובה')}<p style="font-size:13px;color:#5B6470">התשובה שלכם תסומן "מנהל הפורום".</p>`), t.id, t.is_test); n++;
+  }
+  return n;
 }
 // a lawyer answers: signed in, owner of a published, claimed firm; the answer follows the Bar's advertising rules
 export async function forumAnswer(req: Request, b: Any, S: Any): Promise<R> {
@@ -127,7 +141,9 @@ export async function forumVote(req: Request, b: Any, S: Any): Promise<R> {
 
 // ---------- news and articles, handed in by the scheduled writers (cron secret) ----------
 // official sources only; the text is our own summary with a link to the source
-const NEWS_HOSTS = /(^|\.)(gov\.il|knesset\.gov\.il|court\.gov\.il|supreme\.court\.gov\.il|nevo\.co\.il|israelbar\.org\.il|btl\.gov\.il|taxes\.gov\.il|justice\.gov\.il|boi\.org\.il)$/i;
+// news sources (owner's decision 7.12.2026): official bodies plus reliable news and legal-information sites. Items are
+// written in our own words, and every item shows the source name and a link to it (credit).
+const NEWS_HOSTS = /(^|\.)(gov\.il|nevo\.co\.il|israelbar\.org\.il|boi\.org\.il|kolzchut\.org\.il|psakdin\.co\.il|globes\.co\.il|calcalist\.co\.il|themarker\.com|haaretz\.co\.il|ynet\.co\.il|mako\.co\.il|n12\.co\.il|kan\.org\.il|walla\.co\.il|maariv\.co\.il|israelhayom\.co\.il|davar1\.co\.il|bizportal\.co\.il|ice\.co\.il|news1\.co\.il|makorrishon\.co\.il)$/i;
 const hostOf = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
 const DASH = /[–—]/;
 function textIssues(...parts: string[]) {
@@ -280,11 +296,24 @@ export async function rankApply(req: Request, b: Any, S: Any): Promise<R> {
 }
 
 // ---------- admin operations of this layer (admin role only) ----------
-export async function adminPortal(req: Request, b: Any, S: Any): Promise<R> {
-  const u = await userFrom(req); if (!u) return [401, { error: 'login' }];
-  if (!(await isAdmin(u.id))) return [403, { error: 'not_admin' }];
+export async function adminPortal(req: Request, b: Any, S: Any, system = false): Promise<R> {
+  const u: Any = system ? { id: null } : await userFrom(req); if (!u) return [401, { error: 'login' }];
+  if (!system && !(await isAdmin(u.id))) return [403, { error: 'not_admin' }];
   const op = String(b.op || ''); const id = String(b.id || ''); const now = new Date().toISOString();
   switch (op) {
+    case 'forums': { const { data } = await admin().from('fol_forums').select('slug,name,area_slug,moderator_firm_id,moderator_until').order('sort'); return [200, { rows: data || [] }]; }
+    case 'forum_moderator_set': {
+      const { data: fm } = await admin().from('fol_forums').select('slug').eq('slug', clip(b.forum, 60)).maybeSingle(); if (!fm) return [404, { error: 'forum' }];
+      let firmId: string | null = null, until: string | null = null;
+      if (b.firm_slug) {
+        const { data: f } = await admin().from('fol_firms').select('id,status').eq('slug', clip(b.firm_slug, 80)).maybeSingle();
+        if (!f || f.status !== 'published') return [404, { error: 'firm' }];
+        until = /^\d{4}-\d{2}-\d{2}$/.test(String(b.until || '')) ? String(b.until) : null; if (!until) return [400, { error: 'until' }];
+        firmId = f.id;
+      }
+      await admin().from('fol_forums').update({ moderator_firm_id: firmId, moderator_until: until }).eq('slug', fm.slug);
+      await audit(op, { forum: fm.slug, firm: b.firm_slug || null, until }, u.id); return [200, { ok: true }];
+    }
     case 'forum_pending': { const { data } = await admin().from('fol_forum_topics').select('id,forum_slug,title,body,moderation,created_at,is_test').eq('status', 'pending').order('created_at', { ascending: false }).limit(200);
       return [200, { rows: (data || []).map((r: Any) => ({ ...r, moderation: { ...r.moderation, notify: r.moderation?.notify ? maskEmail(r.moderation.notify) : null } })) }]; }
     case 'forum_publish': case 'forum_reject': case 'forum_hide': {
@@ -292,6 +321,7 @@ export async function adminPortal(req: Request, b: Any, S: Any): Promise<R> {
       const { data: t } = await admin().from('fol_forum_topics').select('moderation').eq('id', id).single();
       if (op === 'forum_publish' && !t.moderation?.verified) return [409, { error: 'not_verified' }];
       await admin().from('fol_forum_topics').update({ status: op === 'forum_publish' ? 'published' : op === 'forum_reject' ? 'rejected' : 'hidden', published_at: op === 'forum_publish' ? now : null }).eq('id', id);
+      if (op === 'forum_publish') await notifyModerator(S, id);
       await audit(op, { topic: id }, u.id); return [200, { ok: true }];
     }
     case 'answer_hide': {

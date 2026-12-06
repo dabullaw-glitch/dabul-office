@@ -7,9 +7,10 @@
 //  POST ?step=daily      (x-cron-secret)    expiry, renewal reminders 30/7/1/0, removal SLA, website checks, monthly stats.
 //  POST ?step=status     (x-cron-secret)    launch readiness (true/false only, never a secret value).
 //  POST ?step=sponsored_ready (x-cron-secret) {id,title,body_md}  the content pipeline hands in a sponsored draft.
+//  POST ?step=admin      (x-cron-secret) {op,...}  the owner's scheduled automation runs admin ops (not settings or money).
 //  POST ?step=selftest   (x-cron-secret)    test mode only: every flow end to end with throwaway data, then removed.
 // CSRF: no cookies are used; every change needs a bearer session, a one-time code, a hashed link token or the cron secret.
-import { Any, loadSecrets, env, settings, corsFor, sameText, mailReady } from './common.ts';
+import { Any, loadSecrets, env, settings, corsFor, sameText, mailReady, admin } from './common.ts';
 import * as F from './flows.ts';
 import { selftest } from './selftest.ts';
 
@@ -29,6 +30,20 @@ Deno.serve(async (req) => {
       if (!env('CRON_SECRET') || !sameText(sec, env('CRON_SECRET'))) return out(401, { error: 'auth' });
       if (step === 'daily') { const [s, b] = await F.daily(S); return out(s, b); }
       if (step === 'selftest') { const [s, b] = await selftest(req, S); return out(s, b); }
+      // the owner's admin account: only an address listed in settings mail.admin_to can be made an admin
+      if (step === 'admin_add') {
+        const b: Any = await req.json().catch(() => ({})); const e = String(b.email || '').trim().toLowerCase();
+        const allowed: string[] = Array.isArray(S.mail?.admin_to) ? S.mail.admin_to.map((x: string) => String(x).toLowerCase()) : [];
+        if (!allowed.includes(e)) return out(403, { error: 'not_listed' });
+        let uid = '';
+        const c = await admin().auth.admin.createUser({ email: e, email_confirm: true, user_metadata: { app: 'folivus', role: 'admin' } });
+        if (c.data?.user) uid = c.data.user.id;
+        else { for (let page = 1; page <= 10 && !uid; page++) { const l = await admin().auth.admin.listUsers({ page, perPage: 200 }); const u = (l.data?.users || []).find((x: Any) => String(x.email || '').toLowerCase() === e); if (u) uid = u.id; if ((l.data?.users || []).length < 200) break; } }
+        if (!uid) return out(500, { error: 'user' });
+        await admin().from('fol_admins').upsert({ user_id: uid, email: e }, { onConflict: 'user_id' });
+        return out(200, { ok: true });
+      }
+      if (step === 'admin') { const b: Any = await req.json().catch(() => ({})); const [s, r] = await F.adminOp(req, b, S, true); return out(s, r); }
       if (step === 'sponsored_ready') { const b: Any = await req.json().catch(() => ({})); const [s, r] = await F.sponsoredReady(S, String(b.id || ''), String(b.title || ''), String(b.body_md || '')); return out(s, r); }
       if (step === 'status') return out(200, {
         test_mode: S.test_mode, launch_domain: !!(S.launch && S.launch.domain), mail_from_set: mailReady(S.mail), test_addresses: Array.isArray(S.mail?.test_to) ? S.mail.test_to.length : 0,

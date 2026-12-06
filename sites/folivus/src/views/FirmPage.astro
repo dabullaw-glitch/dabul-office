@@ -169,7 +169,8 @@ const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
       )}
 
       <Faq items={faq} title="שאלות על המשרד" />
-      <p class="cap">{f.isSample ? 'זה פרופיל לדוגמה בגרסת התצוגה.' : f.claimed ? 'הפרטים עודכנו ואושרו בידי המשרד.' : 'הפרטים נאספו ממקורות ציבוריים.'} {f.collectedAt && <>עודכן {fmtDate(f.collectedAt)}.</>} הפרטים אינם המלצה. {f.sourceUrl && <a class="lnk" href={f.sourceUrl} target="_blank" rel="noopener nofollow">למקור</a>}</p>
+      {/* owner's decision 7.12.2026: a short line for collected profiles only, inviting the firm to take over its profile; claimed profiles show nothing */}
+      {f.isSample ? <p class="cap">זה פרופיל לדוגמה בגרסת התצוגה.</p> : !f.claimed && <p class="cap">הפרטים נאספו ממקורות ציבוריים. בעלי המשרד? <a class="lnk" href={u(P.page('claim')) + '?firm=' + f.slug}>אפשר לעדכן את הפרטים כאן</a></p>}
     </div>
 
     <aside class="stack gp16">

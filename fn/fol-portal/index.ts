@@ -2,7 +2,7 @@
 // Separate edge function so the commerce function (fol-api) is not redeployed. verify_jwt off: every action checks
 // its own proof (owner session, one-time code, cron secret, signed opt-out link). Source: ../fol-api/portal.ts.
 //  POST {action: forum_ask | forum_verify | forum_answer | forum_vote | rank_apply | optout | admin_portal, ...}
-//  POST ?step=daily | news_add | article_add | rank_scan | selftest (x-cron-secret)
+//  POST ?step=daily | news_add | article_add | rank_scan | admin | selftest (x-cron-secret)
 import { Any, loadSecrets, env, settings, corsFor, sameText } from '../fol-api/common.ts';
 import * as P from '../fol-api/portal.ts';
 import { portalSelftest } from '../fol-api/portal_test.ts';
@@ -26,6 +26,8 @@ Deno.serve(async (req) => {
       if (step === 'article_add') { const [s, r] = await P.articleAdd(S, b); return out(s, r); }
       if (step === 'rank_scan') { const [s, r] = await P.rankScan(S, Number(b.year), b.test === true); return out(s, r); }
       if (step === 'selftest') { const [s, r] = await portalSelftest(S); return out(s, r); }
+      // the owner's scheduled automation: forum, news and ranking queue ops (not the ranking calendar)
+      if (step === 'admin') { if (['rank_cycle_set'].includes(String(b.op || ''))) return out(403, { error: 'not_admin' }); const [s, r] = await P.adminPortal(req, b, S, true); return out(s, r); }
       return out(404, { error: 'step' });
     }
     const b: Any = await req.json().catch(() => ({}));

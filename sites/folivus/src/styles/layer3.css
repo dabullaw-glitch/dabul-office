@@ -142,3 +142,17 @@ a.life-c{color:var(--text);text-decoration:none}a.life-c:hover h3{color:var(--ac
 .near-off .no-l{margin:0;display:flex;flex-wrap:wrap;gap:4px var(--sp-16);font-size:var(--fs-13)}
 .near-off .no-l a{color:var(--accent);text-underline-offset:3px}
 .near-off .no-n{margin:0}
+
+/* button rows that wrap: a button never gets narrower than its text; on phones each button takes the full width */
+.wrap-r > .btn{flex:0 0 auto;min-width:max-content}
+@media (max-width:560px){ .wrap-r > .btn{flex:1 1 100%;min-width:0;white-space:normal;text-align:center} }
+/* kit: certificate and post samples, price line */
+.kit-files{display:grid;gap:var(--sp-16);grid-template-columns:2fr 1fr;align-items:start}
+@media (max-width:760px){.kit-files{grid-template-columns:1fr}}
+.kit-files figure{margin:0;display:grid;gap:var(--sp-8)}.kit-files img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.kit-files figcaption{display:flex;flex-direction:column;gap:var(--sp-4)}
+.kit-price{margin:0;display:flex;align-items:baseline;gap:var(--sp-8);flex-wrap:wrap}.kit-price b{font-size:var(--fs-22)}
+/* ranking timeline: the date stays on one line, the label wraps */
+.tl > .row{gap:var(--sp-12);align-items:baseline;flex-wrap:nowrap}
+.tl > .row > span{min-width:0}
+.tl > .row > b{white-space:nowrap;flex:none}

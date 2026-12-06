@@ -335,7 +335,7 @@ export type Topic = { id: string; forum: string; slug: string; title: string; bo
 export type Answer = { id: string; topic: string; firm: string; body: string; helpful: number; published: string };
 export type News = { id: string; slug: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
 export type RankCycle = { year: number; phase: string; opens: string | null; closes: string | null; publishOn: string | null; minReviews: number; weights: Record<string, number>; tiers: Record<string, number> };
-export type RankEntry = { year: number; firm: string; area: string; region: string | null; tier: number };
+export type RankEntry = { year: number; firm: string; area: string; region: string | null; tier: number; kit?: 'digital' | 'full' | null };
 let _l3: { forums: Forum[]; topics: Topic[]; answers: Answer[]; news: News[]; cycles: RankCycle[]; entries: RankEntry[] } | null = null;
 export async function layer3() {
   if (_l3) return _l3;
@@ -345,7 +345,7 @@ export async function layer3() {
     pub('fol_forum_answers?select=id,topic_id,firm_id,body,helpful,published_at&order=helpful.desc,published_at.asc&limit=20000'),
     pub('fol_news?select=id,slug,kind,title,summary,body_md,source_name,source_url,area_slugs,published_at&order=published_at.desc&limit=2000'),
     pub('fol_rank_cycles?select=year,phase,opens,closes,publish_on,min_reviews,weights,tiers&order=year.desc'),
-    pub('fol_rank_entries?select=year,firm_id,area_slug,region,tier,selected'),
+    pub('fol_rank_entries?select=year,firm_id,area_slug,region,tier,selected,kit'),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   _l3 = {
@@ -354,7 +354,7 @@ export async function layer3() {
     answers: an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id, body: a.body, helpful: a.helpful, published: a.published_at })),
     news: nw.map((n: any) => ({ id: n.id, slug: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
     cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),
-    entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier })),
+    entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier, kit: e.kit || null })),
   };
   return _l3;
 }

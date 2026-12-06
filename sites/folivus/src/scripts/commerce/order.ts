@@ -11,12 +11,15 @@ const COPY: Record<string, { title: string; text: string }> = {
   'court-page': { title: 'חסות על עמוד בית משפט', text: 'המשרד מוצג בעמוד של בית משפט אחד, עד 3 משרדים בעמוד, עם התווית "מודעה".' },
   'service-provider': { title: 'נותני שירות בעמודי בתי משפט', text: 'לשמאים, חוקרים, מתורגמנים ונותני שירות לעורכי דין. עד 4 בעמוד, עם התווית "מודעה".' },
   'tool-sponsor': { title: 'חסות על כלי', text: 'משרד אחד לכל מחשבון או מחולל מסמכים, עם התווית "מודעה".' },
-  'sponsored-article': { title: 'מאמר ממומן', text: 'מאמר מקצועי בשם המשרד. אתם מאשרים את הטיוטה לפני הפרסום, והוא מסומן "תוכן ממומן".' },
+  'sponsored-article': { title: 'כתבה ממומנת', text: 'כתבה מקצועית בשם המשרד או העסק. אתם מאשרים את הטיוטה לפני הפרסום, והיא מסומנת "תוכן ממומן". פתוח גם לנותני שירות שאינם עורכי דין.' },
+  'forum-moderator': { title: 'מנהל פורום', text: 'המשרד מוצג כמנהל של פורום אחד לשנה: שם ולוגו בראש הפורום, תשובות מסומנות "מנהל הפורום", ומייל על כל שאלה חדשה. משרד אחד בכל פורום.' },
+  'rank-digital': { title: 'ערכת נבחרים דיגיטלית', text: 'למשרד שנבחר: חותם לאתר בשלוש גרסאות עם עמוד אימות, תעודה להדפסה, קובץ לדפוס, תמונה ונוסח מוכן לרשתות.' },
+  'rank-full': { title: 'ערכת נבחרים מלאה', text: 'כל מה שבערכה הדיגיטלית, וגם כתבת פרופיל מסומנת "תוכן ממומן" ופרופיל מורחב לשנה.' },
 };
 const CATS = ['שמאי מקרקעין', 'שמאי רכב', 'חוקר פרטי', 'מתורגמן', 'מגשר', 'רואה חשבון', 'מודד', 'מסירת כתבי בי-דין', 'הקלטה ותמלול', 'גרפולוג', 'אחר'];
 const kindOf = (p: Plan) => (p.limits && p.limits.card ? 'card' : p.kind);
 
-let plans: Plan[] = [], T: any = { areas: [], cities: [], courts: [], tools: [] }, test = true, plan: Plan | null = null, renew = '', myFirms: any[] = [], quote: any = null;
+let plans: Plan[] = [], T: any = { areas: [], cities: [], courts: [], tools: [], forums: [] }, test = true, plan: Plan | null = null, renew = '', myFirms: any[] = [], quote: any = null;
 const opt = (list: any[], ph = 'בחרו') => `<option value="">${ph}</option>` + list.map((x) => `<option value="${esc(x.slug)}">${esc(x.name)}</option>`).join('');
 
 const STEP_NAMES = ['מוצר', 'מקומות', 'פרטים', 'סיכום ותשלום'];
@@ -96,7 +99,7 @@ async function select(p: Plan, target = '') {
   $$('[data-plan]', root).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.plan === p.id)));
   summary(null);
   const k = kindOf(p); const slots = $('[data-slots]', root);
-  $('[data-step2-title]', root).textContent = k === 'listing' ? 'באיזה תחום ועיר להופיע' : k === 'article' ? 'על מה המאמר' : k === 'card' ? 'שדרוג כרטיס' : 'באיזה עמוד להופיע';
+  $('[data-step2-title]', root).textContent = k === 'listing' ? 'באיזה תחום ועיר להופיע' : k === 'article' ? 'על מה הכתבה' : k === 'card' ? 'שדרוג כרטיס' : k === 'forum' ? 'איזה פורום לנהל' : k === 'rank' ? 'ערכת נבחרי השנה' : 'באיזה עמוד להופיע';
   if (k === 'listing') {
     const max = Number(p.limits?.slots) || 1, nat = p.limits?.scope === 'nationwide';
     slots.innerHTML = `<p class="small muted">${nat ? 'בוחרים תחום אחד. המשרד יוצג בראש העמוד הארצי של התחום ובבלוק המשרדים בעמוד הבית.' : max > 1 ? `אפשר לבחור עד ${max} צירופים של תחום ועיר.` : 'בוחרים תחום אחד ועיר אחת.'}</p><div data-rows></div>${max > 1 ? '<button type="button" class="btn btn-s" data-add style="align-self:flex-start">הוספת צירוף</button>' : ''}`;
@@ -116,8 +119,16 @@ async function select(p: Plan, target = '') {
       + (k === 'provider' ? `<div class="field"><label for="o-months">לכמה חודשים</label><select id="o-months" data-months>${(p.limits?.months || [1, 3, 6, 12]).map((m: number) => `<option value="${m}">${m === 1 ? 'חודש אחד' : m + ' חודשים'} (${ils(Number(p.unit_price) * m)} + מע"מ)</option>`).join('')}</select></div>` : '')
       + `<p class="cm-avail">המקומות מתעדכנים בזמן אמת. מקום נשמר רק אחרי התשלום.</p>`;
     if (target) (slots.querySelector('[data-target]') as HTMLSelectElement).value = target;
+  } else if (k === 'forum') {
+    const inv = (await rpc('fol_inventory', { p_kind: 'forum' })) || {};
+    slots.innerHTML = `<div class="field"><label for="o-target">הפורום</label><select id="o-target" data-target><option value="">בחרו</option>${(T.forums || []).map((x: any) => { const used = Number(inv[x.slug] || 0); return `<option value="${esc(x.slug)}" ${used >= 1 ? 'disabled' : ''}>${esc(x.name)} (${used >= 1 ? 'תפוס' : 'פנוי'})</option>`; }).join('')}</select></div><p class="cm-avail">משרד אחד בכל פורום. המקום נשמר רק אחרי התשלום.</p>`;
+    if (target) (slots.querySelector('[data-target]') as HTMLSelectElement).value = target;
+  } else if (k === 'rank') {
+    const y = Number(target) || new Date().getFullYear();
+    slots.innerHTML = `<input type="hidden" data-target value="${esc(String(y))}" /><p>הערכה היא למשרד שנבחר לרשימת נבחרי השנה ${esc(String(y))}. הקנייה נעשית מאזור המשרדים, בחשבון של בעלי הפרופיל. התשלום לא משפיע על הבחירה ועל המיקום.</p>`;
   } else if (k === 'article') {
-    slots.innerHTML = `<div class="field"><label for="o-topic">נושא המאמר</label><input id="o-topic" data-topic maxlength="120" /></div><div class="field"><label for="o-barea">תחום</label><select id="o-barea" data-barea>${opt(T.areas, 'בחרו תחום')}</select></div><div class="field"><label for="o-points">נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea id="o-points" data-points maxlength="1500"></textarea></div><div class="field"><label for="o-aud">למי המאמר מיועד (לא חובה)</label><input id="o-aud" data-aud maxlength="200" /></div><p class="small muted">צוות התוכן כותב טיוטה, אתם מקבלים קישור לאישור, ורק אחרי האישור המאמר עולה עם התווית "תוכן ממומן".</p>`;
+    slots.innerHTML = `<div class="field"><label for="o-topic">נושא הכתבה</label><input id="o-topic" data-topic maxlength="120" /></div><div class="field"><label for="o-barea">תחום</label><select id="o-barea" data-barea>${opt(T.areas, 'בחרו תחום')}</select></div><div class="field"><label for="o-points">נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea id="o-points" data-points maxlength="1500"></textarea></div><div class="field"><label for="o-aud">למי המאמר מיועד (לא חובה)</label><input id="o-aud" data-aud maxlength="200" /></div><div class="field"><label for="o-who">מי מפרסם</label><select id="o-who" data-who><option value="firm">משרד עורכי דין</option><option value="business">עסק או נותן שירות שאינו משרד עורכי דין</option></select></div><p class="small muted">צוות התוכן כותב טיוטה, אתם מקבלים קישור לאישור, ורק אחרי האישור הכתבה עולה עם התווית "תוכן ממומן".</p>`;
+    if (new URLSearchParams(location.search).get('who') === 'business') (slots.querySelector('[data-who]') as HTMLSelectElement).value = 'business';
   } else {
     slots.innerHTML = `<p>השדרוג פותח את הפרופיל המורחב של המשרד לשנה. אחרי התשלום נכנסים לאזור המשרדים ומעדכנים תיאור, לוגו, תמונות וסרטון. בכרטיס המורחב לא מוצגים משרדים אחרים. הפרופיל עובר בדיקה אוטומטית לפני הפרסום.</p>`;
   }
@@ -130,15 +141,17 @@ function step2(): string {
   if (k === 'listing') {
     const rows = $$('.cm-row', root).map((r) => ({ area: (r.querySelector('[data-area]') as HTMLSelectElement).value, city: (r.querySelector('[data-city]') as HTMLSelectElement | null)?.value || null }));
     if (rows.some((r) => !r.area || (plan!.limits?.scope !== 'nationwide' && !r.city))) return 'נא לבחור תחום ועיר בכל שורה.';
-  } else if (['court', 'provider', 'tool'].includes(k)) { if (!($('[data-target]', root) as HTMLSelectElement).value) return 'נא לבחור עמוד.'; }
+  } else if (['court', 'provider', 'tool', 'forum'].includes(k)) { if (!($('[data-target]', root) as HTMLSelectElement).value) return k === 'forum' ? 'נא לבחור פורום.' : 'נא לבחור עמוד.'; }
   else if (k === 'article') { if (($('[data-topic]', root) as HTMLInputElement).value.trim().length < 5) return 'נא לכתוב את נושא המאמר.'; if (!($('[data-barea]', root) as HTMLSelectElement).value) return 'נא לבחור תחום.'; }
   return '';
 }
 function prepareStep3() {
   const k = kindOf(plan!);
-  $('[data-ad]', root).classList.toggle('cm-hidden', k !== 'provider');
   const choice = $('[data-firm-choice]', root), fresh = $('[data-firm-new]', root);
-  if (k === 'provider') { choice.innerHTML = ''; fresh.classList.add('cm-hidden'); return; }
+  const adv = k === 'article' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
+  $('[data-ad]', root).classList.toggle('cm-hidden', !(k === 'provider' || adv));
+  if (k === 'provider' || adv) { choice.innerHTML = ''; fresh.classList.add('cm-hidden'); return; }
+  if (k === 'rank' && !myFirms.length) { choice.innerHTML = `<p>הערכה נקנית בחשבון של בעלי הפרופיל. <a href="${esc(root.dataset.portal!)}">היכנסו לאזור המשרדים</a> או <a href="${esc(root.dataset.claim!)}">אשרו בעלות על הפרופיל</a>, וחזרו לכאן.</p>`; fresh.classList.add('cm-hidden'); return; }
   if (myFirms.length) {
     choice.innerHTML = `<div class="field"><label for="f-mine">עבור איזה משרד</label><select id="f-mine">${myFirms.map((f) => `<option value="${esc(f.slug)}">${esc(f.name)}</option>`).join('')}<option value="">משרד חדש שעוד לא באתר</option></select></div>`;
     const sync = () => fresh.classList.toggle('cm-hidden', !!($('#f-mine') as HTMLSelectElement).value);
@@ -154,11 +167,13 @@ function body(): any {
   const k = kindOf(plan!); const b: any = { plan: plan!.id, contact: { name: val('c-name'), email: val('c-mail'), phone: val('c-phone') } };
   if (renew) return { renew, contact: b.contact, installments: Number(val('o-inst')) || 1, auto_renew: ($('#o-auto') as HTMLInputElement).checked, auto_renew_consent: ($('#o-auto-ok') as HTMLInputElement).checked };
   if (k === 'listing') b.slots = $$('.cm-row', root).map((r) => ({ area: (r.querySelector('[data-area]') as HTMLSelectElement).value, city: (r.querySelector('[data-city]') as HTMLSelectElement | null)?.value || null }));
-  if (['court', 'provider', 'tool'].includes(k)) b.target = ($('[data-target]', root) as HTMLSelectElement).value;
+  if (['court', 'provider', 'tool', 'forum', 'rank'].includes(k)) b.target = ($('[data-target]', root) as HTMLSelectElement).value;
+  const adv = k === 'article' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
+  if (adv) b.advertiser = { name: val('a-name'), category: val('a-cat'), phone: val('a-phone'), website: val('a-web'), text: val('a-text') };
   if (k === 'provider') { b.months = Number(($('[data-months]', root) as HTMLSelectElement).value); b.advertiser = { name: val('a-name'), category: val('a-cat'), phone: val('a-phone'), website: val('a-web'), text: val('a-text') }; }
   if (k === 'article') b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value, audience: ($('[data-aud]', root) as HTMLInputElement).value };
   const mine = ($('#f-mine') as HTMLSelectElement | null)?.value;
-  if (k !== 'provider') { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
+  if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
   b.installments = Number(val('o-inst')) || 1;
   b.auto_renew = ($('#o-auto') as HTMLInputElement).checked; b.auto_renew_consent = ($('#o-auto-ok') as HTMLInputElement).checked;
   return b;
@@ -174,7 +189,7 @@ async function toSummary() {
   $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(c.title)}</td></tr>${q.months ? `<tr><td>תקופה</td><td>${q.months} חודשים</td></tr>` : `<tr><td>תקופה</td><td>שנה מיום התשלום</td></tr>`}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>סך הכול</td><td>${ils(q.total)}</td></tr></table>`;
   const inst = $('#o-inst') as HTMLSelectElement; const max = Math.max(1, Number(q.max_installments) || 1);
   inst.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">${i === 0 ? 'תשלום אחד' : `${i + 1} תשלומים (${ils(q.total / (i + 1))} לחודש)`}</option>`).join('');
-  $('[data-auto]', root).classList.toggle('cm-hidden', !['court', 'tool', 'provider', 'card'].includes(k));
+  $('[data-auto]', root).classList.toggle('cm-hidden', !['court', 'tool', 'provider', 'card', 'forum'].includes(k));
   go(4);
 }
 async function pay() {

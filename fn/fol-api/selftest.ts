@@ -12,7 +12,7 @@ export async function selftest(_req: Request, S0: Any): Promise<F.R> {
   const started = new Date().toISOString();
   const R: Any[] = []; const ok = (name: string, pass: boolean, extra: Any = '') => { R.push({ name, pass: !!pass, extra: pass ? undefined : extra }); };
   const tag = 'st' + randKey(3);
-  const T = { areas: [1, 2, 3, 4].map((i) => `${tag}-area${i}`), cities: [1, 2, 3, 4].map((i) => `${tag}-city${i}`), courts: [`${tag}-court1`, `${tag}-court2`], tools: [`${tag}-tool1`], raw: { areas: [], cities: [], courts: [], tools: [] } };
+  const T = { areas: [1, 2, 3, 4].map((i) => `${tag}-area${i}`), cities: [1, 2, 3, 4].map((i) => `${tag}-city${i}`), courts: [`${tag}-court1`, `${tag}-court2`], tools: [`${tag}-tool1`], forums: [`${tag}-forum1`], raw: { areas: [], cities: [], courts: [], tools: [], forums: [] } };
   const S: Any = { ...S0, test_mode: true, _selftest: true, _targets: T, quiet: true, noMail: true, notify: { telegram: false } };
   let ipN = 0;
   const anon = () => new Request('https://x', { method: 'POST', headers: { 'x-forwarded-for': `10.77.${Math.floor(Math.random() * 250)}.${++ipN % 250}` } });
@@ -29,6 +29,7 @@ export async function selftest(_req: Request, S0: Any): Promise<F.R> {
   const firmOf = async (id: string) => (await admin().from('fol_firms').select('*').eq('id', id).single()).data;
   const users: string[] = []; const refs: string[] = []; const uploads: string[] = []; const emails: string[] = [];
   const track = (...x: (string | undefined | null)[]) => x.forEach((v) => v && refs.push(v));
+  const advSp: string[] = [];
 
   try {
     // ---- prices and package limits (pure) ----
@@ -302,6 +303,20 @@ export async function selftest(_req: Request, S0: Any): Promise<F.R> {
     const { data: mm } = await admin().from('fol_mail_log').select('html').eq('template', 'monthly').eq('ref', firm1.id).order('at', { ascending: false }).limit(1);
     ok('monthly stats email to the paid firm with last month numbers', (ms as Any).sent >= 1 && String(mm?.[0]?.html || '').includes('>42<'), ms);
 
+    // ---- forum moderator (one firm per forum) and an article for a business that is not a law firm ----
+    const [fmq1, fmb1] = await F.checkoutTest(anon(), { plan: 'forum-moderator', target: T.forums[0], firm: firmBody('פורום 1'), contact: contact('forum1') }, S); track(fmb1.order);
+    const [fmq2, fmb2] = await F.checkoutTest(anon(), { plan: 'forum-moderator', target: T.forums[0], firm: firmBody('פורום 2'), contact: contact('forum2') }, S); track(fmb2?.order);
+    const { data: fmpl } = await admin().from('fol_placements').select('kind,target,status').eq('order_id', fmb1?.order || '00000000-0000-0000-0000-000000000000');
+    ok('forum moderator: paid, one firm per forum (second refused)', fmq1 === 200 && fmpl?.[0]?.kind === 'forum' && fmq2 === 409 && fmb2?.error === 'sold_out', { fmq1, fmb1, fmq2, fmb2 });
+    const [fmq3] = await F.checkoutTest(anon(), { plan: 'forum-moderator', target: 'no-such-forum', firm: firmBody('פורום 3'), contact: contact('forum3') }, S);
+    ok('forum moderator: unknown forum refused', fmq3 === 400);
+    const [vq, vb] = await F.checkoutTest(anon(), { plan: 'sponsored-article', advertiser: { name: `שמאי ${tag} כתבה`, category: 'שמאי מקרקעין', phone: '0521234567', text: 'שמאות מקרקעין' }, brief: { topic: 'מתי צריך שמאי לפני קניית דירה', area: T.areas[0] }, contact: contact('adv1') }, S);
+    const { data: vsp } = await admin().from('fol_sponsored').select('id,firm_id,advertiser').eq('id', vb?.result?.sponsored || '00000000-0000-0000-0000-000000000000').maybeSingle();
+    if (vsp) advSp.push(vsp.id);
+    ok('article for a business: paid, no law firm row created, advertiser kept', vq === 200 && !!vsp && vsp.firm_id === null && vsp.advertiser?.name?.includes(tag), { vq, vb, vsp });
+    const [rkq] = await F.checkoutTest(anon(), { plan: 'rank-digital', target: '2028', firm: firmBody('ערכה'), contact: contact('kit1') }, S);
+    ok('kit: not sold without signing in as the owner of a selected firm', rkq === 400 || rkq === 401);
+
     // ---- mail safety ----
     const { count: sentReal } = await admin().from('fol_mail_log').select('id', { count: 'exact', head: true }).gte('at', started).eq('status', 'sent');
     ok('no real email was sent during the test (all in the outbox)', (sentReal || 0) === 0);
@@ -318,6 +333,7 @@ export async function selftest(_req: Request, S0: Any): Promise<F.R> {
     const orderIds = (to || []).map((x: Any) => x.id);
     const { data: tp } = await admin().from('fol_placements').select('id').or(`order_id.in.(${orderIds.join(',') || '00000000-0000-0000-0000-000000000000'}),target.ilike.${tag}%`);
     const plIds = (tp || []).map((x: Any) => x.id);
+    if (advSp.length) await admin().from('fol_sponsored').delete().in('id', advSp);
     if (plIds.length) await admin().from('fol_placements').delete().in('id', plIds);
     if (orderIds.length) await admin().from('fol_orders').delete().in('id', orderIds);
     await admin().from('fol_claims').delete().ilike('firm_slug', `${tag}%`);

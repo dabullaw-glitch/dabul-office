@@ -6,12 +6,15 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 // deno-lint-ignore no-explicit-any
 export type Any = any;
 const SECRETS: Record<string, string> = {};
-export const env = (k: string) => Deno.env.get(k) || SECRETS[k] || '';
+// owner's decision 7.12.2026: the portal uses the office's own email (Resend) and payments/invoices (Morning) accounts.
+// A portal key, when set, wins; otherwise the office key with the same role is used. Nothing of the office changes.
+const ALIAS: Record<string, string> = { FOL_RESEND_API_KEY: 'RESEND_API_KEY', FOL_MORNING_API_ID: 'MORNING_API_ID', FOL_MORNING_API_SECRET: 'MORNING_API_SECRET' };
+export const env = (k: string): string => Deno.env.get(k) || SECRETS[k] || (ALIAS[k] ? (Deno.env.get(ALIAS[k]) || SECRETS[ALIAS[k]] || '') : '');
 let secretsAt = 0;
 export async function loadSecrets() {
   if (Date.now() - secretsAt < 60_000) return;
   const { data } = await admin().from('app_secrets').select('k,v')
-    .in('k', ['CRON_SECRET', 'FOL_LINK_SECRET', 'FOL_RESEND_API_KEY', 'FOL_MORNING_API_ID', 'FOL_MORNING_API_SECRET', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']);
+    .in('k', ['CRON_SECRET', 'FOL_LINK_SECRET', 'FOL_RESEND_API_KEY', 'FOL_MORNING_API_ID', 'FOL_MORNING_API_SECRET', 'RESEND_API_KEY', 'MORNING_API_ID', 'MORNING_API_SECRET', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']);
   (data || []).forEach((r: { k: string; v: string }) => { SECRETS[r.k] = r.v; });
   secretsAt = Date.now();
 }

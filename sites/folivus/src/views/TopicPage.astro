@@ -13,7 +13,11 @@ const f = L.forums.find((x) => x.slug === t.forum)!;
 const area = areas().find((a) => a.slug === f.area);
 const fh = area ? area.he.replace(/^עורך-דין-/, '') : f.slug;
 const fs = await firms();
-const ans = L.answers.filter((a) => a.topic === t.id).map((a) => ({ ...a, firmRow: fs.find((x) => x.id === a.firm) })).filter((a) => a.firmRow);
+// the forum's moderator firm (paid track, always labelled) is marked next to its answers and its answer comes first
+const fm = L.forums.find((x) => x.slug === t.forum);
+const modId = fm?.moderator || null;
+const ans = L.answers.filter((a) => a.topic === t.id).map((a) => ({ ...a, firmRow: fs.find((x) => x.id === a.firm), isMod: !!modId && a.firm === modId })).filter((a) => a.firmRow)
+  .sort((a, b) => Number(b.isMod) - Number(a.isMod));
 const city = t.city ? cities().find((c) => c.slug === t.city) : null;
 const related = L.topics.filter((x) => x.forum === t.forum && x.slug !== t.slug).slice(0, 6);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path: P.forum(fh) }, { name: t.title, path }];
@@ -32,7 +36,7 @@ const qa = qaPage({ title: t.title, body: t.body, published: t.published, answer
       <h2 class="h2">{ans.length ? `${ans.length} תשובות מעורכי דין` : 'עוד אין תשובות'}</h2>
       <div class="stack gp16">{ans.map((a) => (
         <section class="answer" id={'a-' + a.id}>
-          <div class="answer-h"><a href={u(P.firm(a.firmRow!.slug))}><strong>{a.firmRow!.name}</strong></a><span class="cap">{fmtDate(a.published)}</span></div>
+          <div class="answer-h"><a href={u(P.firm(a.firmRow!.slug))}><strong>{a.firmRow!.name}</strong></a>{a.isMod && <span class="cm-label promo-tag" title="משרד שמנהל את הפורום במסלול בתשלום">מנהל הפורום</span>}<span class="cap">{fmtDate(a.published)}</span></div>
           <div class="answer-b">{a.body.split(/\n+/).map((p) => <p>{p}</p>)}</div>
           <div class="answer-f"><button type="button" class="btn btn-line btn-sm" data-vote={a.id}>מועיל (<span>{a.helpful}</span>)</button><a class="tap" href={u(P.firm(a.firmRow!.slug))}>לעמוד המשרד</a></div>
         </section>

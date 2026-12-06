@@ -4,28 +4,33 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u, abs } from '../config/routes';
 import { layer3 } from '../lib/data';
+import { DB } from '../config/brand';
 import { breadcrumbs, faqPage } from '../lib/schema';
 const { path, year } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, { name: `ערכת הנבחרים ${year}`, path }];
 const code = `<a href="${abs(P.rankVerify(year, 'שם-המשרד'))}" rel="noopener">\n  <img src="${abs('badges/' + year + '/שם-המשרד-dark.svg')}" width="180" height="220"\n       alt="נבחרי השנה ${year}" loading="lazy">\n</a>`;
+// owner's decision 7.12.2026: digital only (no printed or framed certificate). Prices come from fol_plans (rank-digital,
+// rank-full); while a plan is not active the page says the price will be published, and the order page does not sell it.
 const PACKS = [
-  { n: 'חותם דיגיטלי', p: 'למשרד שרוצה להציג את הבחירה באתר וברשתות.', top: false, items: ['חותם לאתר בשלוש גרסאות וקוד הטמעה', 'עמוד אימות רשמי עם קישור חוזר מהאתר', 'קבצים לחתימת מייל, אינסטגרם ולינקדאין', 'סימון "נבחרי השנה" בכרטיס המשרד בכל האתר'] },
-  { n: 'חותם ותעודה', p: 'כל מה שבחותם הדיגיטלי, ותעודה שתלויה במשרד.', top: true, items: ['כל מה שבחותם הדיגיטלי', 'תעודה מודפסת וממוסגרת, נשלחת למשרד', 'קובץ תעודה להדפסה עצמית', 'פוסט מוכן להודעה ברשתות, בנוסח שמתאים לכללי הלשכה', 'קובץ וקטורי לדפוס'] },
-  { n: 'חבילת נבחרים מלאה', p: 'לחשיפה רחבה סביב הבחירה, לאורך כל השנה.', top: false, items: ['כל מה שבחותם ותעודה', 'כרטיס מורחב בעמוד הנבחרים: לוגו ותיאור קצר (המיקום ברשימה לא משתנה)', 'כתבת פרופיל על המשרד, מסומנת תוכן ממומן', 'פרופיל מורחב באתר לשנה', 'נתוני צפייה חודשיים בעמוד האימות'] },
+  { id: 'rank-digital', n: 'ערכה דיגיטלית', p: 'כל מה שצריך כדי להציג את הבחירה באתר וברשתות.', top: true, items: ['חותם לאתר בשלוש גרסאות וקוד הטמעה', 'עמוד אימות רשמי שהחותם מקשר אליו', 'תעודה להדפסה, בקובץ שמתאים גם לבית דפוס', 'תמונה מוכנה לרשתות ונוסח לפוסט, שמתאים לכללי הלשכה'] },
+  { id: 'rank-full', n: 'ערכה מלאה', p: 'לחשיפה רחבה סביב הבחירה, לאורך כל השנה.', top: false, items: ['כל מה שבערכה הדיגיטלית', 'כתבת פרופיל על המשרד, מסומנת "תוכן ממומן", שאתם מאשרים לפני הפרסום', 'פרופיל מורחב באתר לשנה'] },
 ];
+const priceRows = await (async () => { try { const r = await fetch(`${DB.url}/rest/v1/fol_plans?select=id,unit_price,active&id=in.(rank-digital,rank-full)`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } }); return r.ok ? await r.json() : []; } catch { return []; } })();
+const priceOf = (id: string) => { const r = (priceRows as any[]).find((x) => x.id === id); return r && r.active && Number(r.unit_price) > 0 ? Number(r.unit_price) : null; };
 const FAQ = [
   { q: 'האם תשלום משפיע על הבחירה או על המיקום?', a: 'לא. הבחירה והמיקום נקבעים לפני שמוצעת חבילה כלשהי, לפי שיטה שמפורסמת במלואה. מי שלא רוכש נשאר ברשימה בדיוק באותו מקום.' },
-  { q: 'אפשר להציג את הבחירה בלי לקנות חבילה?', a: 'כן. כל משרד שנבחר יכול לקשר לעמוד הנבחרים ולכתוב שנבחר. החבילות כוללות את החותם הגרפי, עמוד האימות והקבצים.' },
+  { q: 'אפשר להציג את הבחירה בלי לקנות ערכה?', a: 'כן. כל משרד שנבחר יכול לקשר לעמוד הנבחרים ולעמוד האימות שלו, ולכתוב שנבחר. הערכה כוללת את החותם הגרפי, התעודה והקבצים.' },
+  { q: 'יש תעודה מודפסת?', a: 'התעודה דיגיטלית. מקבלים קובץ באיכות גבוהה שאפשר להדפיס במשרד או למסור לבית דפוס להדפסה ולמסגור.' },
   { q: 'מה קורה בשנה הבאה?', a: 'החותם מציג את שנת הבחירה ונשאר תקף כהיסטוריה. משרד שנבחר שוב מקבל חותם חדש לשנה החדשה.' },
   { q: 'מה מותר לכתוב על הבחירה?', a: 'נוסח עובדתי: מי בחר, באיזה תחום ובאיזו שנה. הקבצים בערכה כבר כתובים כך.' },
 ];
 const L = await layer3(); void L;
 ---
-<Base title={`ערכת הנבחרים ${year}: חותם לאתר, תעודה וחבילות`} description="למשרדים שנבחרו: חותם רשמי לאתר עם עמוד אימות, תעודה ממוסגרת וקבצים לרשתות. התשלום לא משפיע על הבחירה." path={path} nav="ranking" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
+<Base title={`ערכת הנבחרים ${year}: חותם לאתר, תעודה וקבצים לרשתות`} description="למשרדים שנבחרו: חותם רשמי לאתר עם עמוד אימות, תעודה להדפסה וקבצים לרשתות. התשלום לא משפיע על הבחירה." path={path} nav="ranking" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
   <section class="rank-hero on-dark"><div class="wrap kit-hero">
     <div class="stack gp16"><Crumbs items={crumbs} /><p class="eyebrow">למשרדים שנבחרו · נבחרי השנה {year}</p>
       <h1 class="h1">ערכת הנבחרים: החותם, התעודה וכל מה שצריך כדי להציג את הבחירה</h1>
-      <p class="lead">המשרד נבחר לפי שיטה שקופה, בלי תשלום. הערכה היא בחירה שלכם: חותם רשמי לאתר שמקשר לעמוד אימות, תעודה מודפסת, וקבצים מוכנים לרשתות ולחתימת המייל.</p>
+      <p class="lead">המשרד נבחר לפי שיטה שקופה, בלי תשלום. הערכה היא בחירה שלכם: חותם רשמי לאתר שמקשר לעמוד אימות, תעודה להדפסה, וקבצים מוכנים לרשתות.</p>
       <div class="row gp12 wrap-r"><a class="btn btn-gold" href="#packs">לבחירת חבילה</a><a class="btn btn-o-light" href="#embed">איך מטמיעים באתר</a></div></div>
     <div class="row gp20 badges-show" aria-hidden="true"><img src={u(`badges/${year}/sample-dark.svg`)} width="180" height="220" alt="" /><img src={u(`badges/${year}/sample-light.svg`)} width="160" height="196" alt="" /></div>
   </div></section>
@@ -35,15 +40,20 @@ const L = await layer3(); void L;
       <div class="kit-vars">{['dark', 'light', 'strip'].map((v) => <figure class="cm-panel"><img src={u(`badges/${year}/sample-${v}.svg`)} alt={`חותם נבחרי השנה, גרסה ${v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'אופקית'}`} loading="lazy" /><figcaption><strong>{v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'פס אופקי'}</strong><span class="cap">{v === 'dark' ? 'לאתרים עם רקע בהיר.' : v === 'light' ? 'לאתרים עם רקע כהה או צבעוני.' : 'לפוטר, לסרגל צד ולחתימת מייל.'}</span></figcaption></figure>)}</div>
       <div class="codebox"><div class="row between"><strong>קוד ההטמעה לדוגמה</strong><button type="button" class="btn btn-gold btn-sm" data-copy>העתקת הקוד</button></div><pre dir="ltr" data-code>{code}</pre><p class="cap">כל משרד שנבחר מקבל קוד עם הכתובת שלו.</p></div>
     </section>
-    <section id="packs" class="stack gp16"><h2 class="h2">חבילות לנבחרים</h2><p class="cap">תשלום אחד לשנת הבחירה · המחירים יפורסמו לפני פתיחת השנה · התשלום לא משפיע על הדירוג</p>
-      <div class="kit-packs">{PACKS.map((p) => <div class={'cm-panel kit-pack' + (p.top ? ' top' : '')}><div class="row between"><h3>{p.n}</h3>{p.top && <span class="tag-ok">המומלצת</span>}</div><p class="muted">{p.p}</p><ul>{p.items.map((i) => <li>{i}</li>)}</ul><a class={'btn btn-block ' + (p.top ? 'btn-p' : 'btn-o')} href={u(P.page('contact'))}>לפרטים והזמנה</a></div>)}</div>
+    <section class="stack gp16" aria-labelledby="cert-h"><p class="eyebrow">בכל ערכה</p><h2 class="h2" id="cert-h">התעודה והתמונה לרשתות</h2>
+      <p class="muted" style="max-width:720px">התעודה מגיעה בקובץ וקטורי בגודל A4, עם שם המשרד, התחום, הדרגה וכתובת לאימות. אפשר להדפיס אותה במשרד או למסור לבית דפוס. התמונה לרשתות מוכנה לפרסום באינסטגרם, בפייסבוק ובלינקדאין.</p>
+      <div class="kit-files"><figure class="cm-panel"><img src={u(`badges/${year}/sample-certificate.svg`)} width="1123" height="794" alt="דוגמה לתעודת נבחרי השנה" loading="lazy" /><figcaption><strong>תעודה להדפסה</strong><span class="cap">A4 לרוחב, קובץ וקטורי.</span></figcaption></figure>
+        <figure class="cm-panel"><img src={u(`badges/${year}/sample-post.svg`)} width="1080" height="1080" alt="דוגמה לתמונת נבחרי השנה לרשתות" loading="lazy" /><figcaption><strong>תמונה לרשתות</strong><span class="cap">ריבוע, 1080 על 1080.</span></figcaption></figure></div>
+      <div class="codebox"><div class="row between"><strong>נוסח מוכן לפוסט</strong></div><p style="margin:0;color:inherit">שמחים לשתף: המשרד נבחר לרשימת נבחרי השנה {year} בתחום מקרקעין ונדל״ן. הבחירה נעשתה לפי שיטה מפורסמת, על סמך חוות דעת מאומתות של לקוחות, ואינה תלויה בתשלום. לפרטים ולאימות: הקישור לעמוד האימות של המשרד.</p><p class="cap">כל משרד מקבל את הנוסח עם השם, התחום והקישור שלו. הנוסח עובדתי, בלי לשון הפלגה, בהתאם לכללי הלשכה.</p></div>
+    </section>
+    <section id="packs" class="stack gp16"><h2 class="h2">הערכות לנבחרים</h2><p class="cap">תשלום אחד לשנת הבחירה · התשלום לא משפיע על הבחירה ועל המיקום</p>
+      <div class="kit-packs">{PACKS.map((p) => { const pr = priceOf(p.id); return <div class={'cm-panel kit-pack' + (p.top ? ' top' : '')}><div class="row between"><h3>{p.n}</h3></div><p class="muted">{p.p}</p><p class="kit-price">{pr ? <><b>{pr.toLocaleString('he-IL')} ₪</b> <span class="cap">לשנת הבחירה, לפני מע״מ</span></> : <span class="cap">המחיר יפורסם לפני פרסום הרשימה</span>}</p><ul>{p.items.map((i) => <li>{i}</li>)}</ul>{pr ? <a class={'btn btn-block ' + (p.top ? 'btn-p' : 'btn-o')} href={u(P.page('order')) + `?plan=${p.id}&target=${year}`}>להזמנה מאזור המשרדים</a> : <a class={'btn btn-block ' + (p.top ? 'btn-p' : 'btn-o')} href={u(P.page('portal'))}>כניסה לאזור המשרדים</a>}</div>; })}</div>
     </section>
     <section class="stack gp12"><h2 class="h2">איך זה עובד</h2><ol class="kit-steps">
       <li><strong>הסריקה השנתית</strong><span>המערכת מחשבת ציון לכל משרד בכל תחום, ובודקת חריגים לפני הפרסום.</span></li>
       <li><strong>הודעה במייל</strong><span>משרד שנבחר ואישר בעלות על הפרופיל מקבל מייל עם התחום, הדרגה ופירוט הציון.</span></li>
-      <li><strong>בחירת חבילה ותשלום</strong><span>בעמוד מאובטח, עד 12 תשלומים. קבלה נשלחת אוטומטית.</span></li>
-      <li><strong>הכול נשלח מיד</strong><span>קוד ההטמעה, הקבצים ועמוד האימות מופעלים מיד אחרי התשלום.</span></li>
-      <li><strong>התעודה בדרך</strong><span>התעודה הממוסגרת נשלחת לכתובת המשרד.</span></li></ol></section>
+      <li><strong>בחירת ערכה ותשלום</strong><span>מאזור המשרדים, בעמוד תשלום מאובטח. קבלה נשלחת אוטומטית.</span></li>
+      <li><strong>הקבצים במייל</strong><span>קישורים לחותם, לתעודה ולתמונה, קוד ההטמעה ונוסח הפוסט נשלחים במייל, והקבצים זמינים תוך כמה שעות.</span></li></ol></section>
     <section class="stack gp12"><h2 class="h2">שאלות נפוצות</h2><div class="kit-faq">{FAQ.map((f) => <div><strong>{f.q}</strong><p>{f.a}</p></div>)}</div></section>
   </div>
   <script>

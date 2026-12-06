@@ -16,7 +16,8 @@ export async function targets(S: Any): Promise<Any> {
   const r = await fetch(siteBase(S.launch) + 'commerce-targets.json', { headers: { accept: 'application/json' } }).catch(() => null);
   const j: Any = r && r.ok ? await r.json().catch(() => null) : null;
   if (!j || !Array.isArray(j.areas)) return T_CACHE || null;
-  T_CACHE = { areas: j.areas.map((x: Any) => x.slug), cities: j.cities.map((x: Any) => x.slug), courts: j.courts.map((x: Any) => x.slug), tools: j.tools.map((x: Any) => x.slug), raw: j };
+  T_CACHE = { areas: j.areas.map((x: Any) => x.slug), cities: j.cities.map((x: Any) => x.slug), courts: j.courts.map((x: Any) => x.slug), tools: j.tools.map((x: Any) => x.slug),
+    forums: (j.forums || []).map((x: Any) => x.slug), raw: j };
   T_AT = Date.now(); return T_CACHE;
 }
 
@@ -113,7 +114,7 @@ async function payPage(S: Any, o: Any, plan: Any, key: string): Promise<string> 
 
 // ---------- checkout ----------
 const PROVIDER_CATS = ['שמאי מקרקעין', 'שמאי רכב', 'חוקר פרטי', 'מתורגמן', 'מגשר', 'רואה חשבון', 'מודד', 'מסירת כתבי בי-דין', 'הקלטה ותמלול', 'גרפולוג', 'אחר'];
-const ADDON = ['court', 'tool', 'provider', 'card'];
+const ADDON = ['court', 'tool', 'provider', 'card', 'forum'];
 // the card upgrade is stored as plan limits {card:true} (see sql/folivus_commerce.sql)
 export const kindOf = (plan: Any) => (plan && plan.limits && plan.limits.card ? 'card' : plan?.kind);
 const renewToken = (p: Any) => hmac(`renew|${p.id}|${new Date(p.ends_at).toISOString()}`);
@@ -134,6 +135,8 @@ function slotText(T: Any, p: Any) {
   if (p.kind === 'listing') return `${nm(raw.areas, p.area_slug || p.area)}${(p.city_slug || p.city) ? ', ' + nm(raw.cities, p.city_slug || p.city) : ', כל הארץ ועמוד הבית'}`;
   if (p.kind === 'court' || p.kind === 'provider') return 'עמוד ' + nm(raw.courts, p.target);
   if (p.kind === 'tool') return 'עמוד ' + nm(raw.tools, p.target);
+  if (p.kind === 'forum') return 'מנהל הפורום: ' + nm(raw.forums, p.target);
+  if (p.kind === 'rank') return 'ערכת נבחרי השנה ' + p.target;
   return 'תוכן ממומן';
 }
 
@@ -186,6 +189,11 @@ export async function prepareOrder(req: Request, b: Any, S: Any, user: Any): Pro
     if (!T.courts.includes(String(b.target))) return { error: 'target', status: 400 }; row.target = String(b.target);
   } else if (plan.kind === 'tool') {
     if (!T.tools.includes(String(b.target))) return { error: 'target', status: 400 }; row.target = String(b.target);
+  } else if (plan.kind === 'forum') {
+    if (!(T.forums || []).includes(String(b.target))) return { error: 'target', status: 400 }; row.target = String(b.target);
+  } else if (plan.kind === 'rank') {
+    const y = Number(b.target); if (!(y >= 2027 && y <= 2100)) return { error: 'target', status: 400 }; row.target = String(y);
+    if (!b.firm_slug) return { error: 'login_required', status: 401 }; // only the signed-in owner of a selected firm
   } else if (plan.kind === 'article') {
     const br = b.brief || {};
     const brief = { topic: normText(br.topic, 120), area: String(br.area || ''), points: normText(br.points, 1500), audience: normText(br.audience, 200) };
@@ -193,7 +201,7 @@ export async function prepareOrder(req: Request, b: Any, S: Any, user: Any): Pro
     if (!T.areas.includes(brief.area)) return { error: 'area', status: 400 };
     row.brief = brief;
   }
-  if (plan.kind === 'provider') {
+  if (plan.kind === 'provider' || (plan.kind === 'article' && b.advertiser && !b.firm_slug)) {
     const a = b.advertiser || {};
     const ad = { name: normText(a.name, 80), category: String(a.category || ''), phone: normPhone(a.phone), website: String(a.website || '').trim().slice(0, 200), text: normText(a.text, 160) };
     if (ad.name.length < 2) return { error: 'ad_name', status: 400 };
@@ -229,7 +237,7 @@ export async function prepareOrder(req: Request, b: Any, S: Any, user: Any): Pro
     }
   }
   // sold out? (checked again inside the payment step)
-  const slotsToCheck = kind === 'listing' ? row.slots : ['court', 'tool', 'provider'].includes(kind) ? [null] : [];
+  const slotsToCheck = kind === 'listing' ? row.slots : ['court', 'tool', 'provider', 'forum'].includes(kind) ? [null] : [];
   for (const s of slotsToCheck) {
     const nat = plan.limits?.scope === 'nationwide';
     const { data: why } = await admin().rpc('fol_slot_free', { p_kind: plan.kind, p_target: row.target || null, p_area: s ? s.area : null,
@@ -290,7 +298,18 @@ export async function afterPaid(S: Any, orderId: string, isTest: boolean) {
   const items = (pls || []).map((p: Any) => slotText(T, p));
   const until = o.result?.ends_at ? heDate(o.result.ends_at) : '';
   const tpl = tplFor(S);
-  const extra = plan.kind === 'article' ? 'צוות התוכן יכין טיוטה לפי מה שכתבתם, ותקבלו קישור לאישור לפני הפרסום.' : plan.kind === 'provider' ? 'המודעה מוצגת בעמוד בית המשפט עם התווית "מודעה".' : '';
+  let extra = plan.kind === 'article' ? 'צוות התוכן יכין טיוטה לפי מה שכתבתם, ותקבלו קישור לאישור לפני הפרסום.' : plan.kind === 'provider' ? 'המודעה מוצגת בעמוד בית המשפט עם התווית "מודעה".'
+    : plan.kind === 'forum' ? 'המשרד מוצג עכשיו כמנהל הפורום. על כל שאלה חדשה בפורום יישלח אליכם מייל, והתשובות שלכם יסומנו "מנהל הפורום".' : '';
+  if (plan.kind === 'rank' && o.firm_id) {
+    // the kit files are built with the site (every few hours); the links work from the next build
+    const { data: f } = await admin().from('fol_firms').select('slug,name').eq('id', o.firm_id).maybeSingle();
+    const base = siteBase(S.launch) + 'badges/' + o.target + '/' + (f?.slug || '');
+    const verify = siteBase(S.launch) + encodeURI(`נבחרי-השנה/${o.target}/אימות/${f?.slug || ''}/`);
+    extra = `הקבצים שלכם (זמינים בתוך כמה שעות): חותם כהה ${base}-dark.svg · חותם בהיר ${base}-light.svg · פס אופקי ${base}-strip.svg · תעודה להדפסה ${base}-certificate.svg · תמונה לרשתות ${base}-post.svg. `
+      + `קוד ההטמעה לאתר: מדביקים תמונה של החותם עם קישור לעמוד האימות ${verify} (הדוגמה המלאה בעמוד הערכה). `
+      + `נוסח מוכן לפוסט: "שמחים לשתף: ${f?.name || o.firm_name} נבחר לרשימת נבחרי השנה ${o.target} של ${brandName(S)}. הבחירה נעשתה לפי שיטה מפורסמת, על סמך חוות דעת מאומתות של לקוחות, ואינה תלויה בתשלום. לפרטים ולאימות: ${verify}"`
+      + (plan.limits?.kit === 'full' ? ' צוות התוכן יכין גם כתבת פרופיל, ותקבלו קישור לאישור לפני הפרסום.' : '');
+  }
   await sendMail(S, o.email, tpl.orderPaid({ firm: o.firm_name, product: plan.name, items, until, net: ils(o.net_ils), vat: ils(o.vat_ils), total: ils(o.total_ils), portal: pageUrl(S, 'portal'), extra }), o.id, isTest);
   await notifyAdmin(S, tpl.admin(`הזמנה שולמה: ${plan.name}`, [`משרד: ${o.firm_name}`, `סכום: ${ils(o.total_ils)}`, ...items, isTest ? 'רכישת בדיקה, בלי חיוב' : `אמצעי: ${o.provider}`]), `שולם ${ils(o.total_ils)} על ${plan.name} (${o.firm_name})`, o.id, isTest);
 }
@@ -718,9 +737,12 @@ export async function monthlyStats(S: Any, now: Date, force = false, onlyFirm?: 
 
 // ---------- admin (admin role only: fol_admins) ----------
 const SETTABLE = ['test_mode', 'launch', 'mail', 'pay', 'limits', 'notify', 'sales', 'brand'];
-export async function adminOp(req: Request, b: Any, S: Any): Promise<R> {
-  const u = await userFrom(req); if (!u) return [401, { error: 'login' }];
-  if (!(await isAdmin(u.id))) return [403, { error: 'not_admin' }];
+// system = the owner's scheduled automation (cron secret checked in index.ts). It may not change settings, mark money
+// as paid or cancel a paid placement: those stay with a person and are reported as exceptions.
+export const SYSTEM_DENY = ['settings_set', 'order_mark_paid', 'placement_cancel'];
+export async function adminOp(req: Request, b: Any, S: Any, system = false): Promise<R> {
+  const u: Any = system ? { id: null } : await userFrom(req); if (!u) return [401, { error: 'login' }];
+  if (system ? SYSTEM_DENY.includes(String(b.op || '')) : !(await isAdmin(u.id))) return [403, { error: 'not_admin' }];
   const op = String(b.op || ''); const id = String(b.id || ''); const now = new Date().toISOString();
   const lim = 200;
   const list = async (t: string, cols: string, f?: (q: Any) => Any, order = 'created_at') => { let q = admin().from(t).select(cols).order(order, { ascending: false }).limit(lim); if (f) q = f(q); const { data } = await q; return [200, { rows: data || [] }] as R; };

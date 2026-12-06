@@ -21,6 +21,7 @@ const TABS: Record<string, { t: string; op: string; args?: any; cols: Col[]; act
   sponsored: { t: 'תוכן ממומן', op: 'sponsored', cols: [['created_at', 'תאריך', date], ['title', 'כותרת'], ['brief', 'בקשה', (v) => esc(v ? `${v.topic || ''} ${v.points || ''}` : '')], ['status', 'מצב'], ['firm_note', 'הערות המשרד'], ['slug', 'כתובת']], acts: [['sponsored_draft', 'שליחת טיוטה לאישור']] },
   forum: { t: 'פורום: לבדיקה', op: 'forum_pending', srv: 3, cols: [['created_at', 'תאריך', date], ['forum_slug', 'פורום'], ['title', 'כותרת'], ['body', 'שאלה'], ['moderation', 'סיבות', (v) => esc(((v && v.issues) || []).join(', ') + (v && v.verified ? '' : ' (טרם אומתה במייל)'))]], acts: [['forum_publish', 'פרסום'], ['forum_reject', 'דחייה']] },
   news: { t: 'חדשות: טיוטות', op: 'news_drafts', srv: 3, cols: [['created_at', 'תאריך', date], ['kind', 'סוג'], ['title', 'כותרת'], ['summary', 'סיכום'], ['source_name', 'מקור'], ['source_url', 'קישור', (v) => `<a href="${esc(v)}" target="_blank" rel="noopener">מקור</a>`]], acts: [['news_publish', 'פרסום'], ['news_hide', 'הסתרה']] },
+  forums: { t: 'פורומים: מנהלים', op: 'forums', srv: 3, cols: [['name', 'פורום'], ['moderator_firm_id', 'מנהל הפורום', (v) => (v ? 'יש' : 'אין')], ['moderator_until', 'עד', date]], acts: [['forum_moderator_set', 'קביעה או הסרה']] },
   rank: { t: 'נבחרי השנה', op: 'rank_cycles', srv: 3, cols: [['year', 'שנה'], ['phase', 'שלב', (v) => esc(({ closed: 'סגור', applications: 'הגשת מועמדות', scanning: 'סריקה', review: 'ממתין לאישורך', approved: 'אושר, ממתין לפרסום', published: 'פורסם' } as any)[v] || v)], ['opens', 'פתיחה', date], ['closes', 'סגירה', date], ['publish_on', 'פרסום', date], ['scanned_at', 'נסרק', date], ['report', 'נבחרו', (v) => esc(v ? `${v.selected} מתוך ${v.scored}, ${(v.flagged || []).length} לבדיקה` : '')]], acts: [['rank_scan_now', 'סריקה עכשיו'], ['rank_view', 'הרשימה'], ['rank_apps', 'מועמדויות'], ['rank_approve', 'אישור ופרסום בתאריך']] },
   outbox: { t: 'דואר יוצא', op: 'outbox', cols: [['at', 'זמן', date], ['template', 'סוג'], ['to_masked', 'אל'], ['subject', 'נושא'], ['status', 'מצב'], ['html', 'תוכן', (v) => (v ? '<button type="button" class="btn btn-line btn-sm" data-show>הצגה</button>' : '')]] },
   settings: { t: 'הגדרות', op: 'settings_get', cols: [] },
@@ -61,6 +62,12 @@ view.addEventListener('click', async (e) => {
     if (TABS[current].srv === 3) {
       if (op === 'rank_view' || op === 'rank_apps') return rankList(op, row.year);
       if (op === 'rank_approve' && !confirm(`לאשר את רשימת ${row.year}? ההודעות למשרדים יישלחו בתאריך הפרסום.`)) return;
+      if (op === 'forum_moderator_set') {
+        const fs = (prompt('הכתובת של המשרד (כפי שמופיעה בטבלת המשרדים). להסרת מנהל, להשאיר ריק.') || '').trim();
+        const until = fs ? (prompt('עד איזה תאריך? בפורמט 2027-12-31') || '').trim() : '';
+        const r = await api3('admin_portal', { op, forum: row.slug, firm_slug: fs, until }, true);
+        say(top, r.status === 200 ? 'נשמר.' : errText(r), r.status === 200 ? 'ok' : 'bad'); if (r.status === 200) load(current); return;
+      }
       const r = await api3('admin_portal', { op, id: row.id, year: row.year }, true);
       say(top, r.status === 200 ? (r.note || 'בוצע.') : errText(r), r.status === 200 ? 'ok' : 'bad'); if (r.status === 200) load(current); return;
     }
