@@ -21,7 +21,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפ�
     <article class="prose" style="min-width:0">
       <p class="lead">{n.summary}</p>
       {n.body && <Fragment set:html={render(n.body).html} />}
-      <p class="note">המקור הרשמי: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב בידי מערכת האתר, הוא מידע כללי ואינו ייעוץ משפטי.</p>
+      <p class="note">מקור: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב במילים שלנו בידי מערכת האתר, על סמך הידיעה במקור. הוא מידע כללי ואינו ייעוץ משפטי.</p>
     </article>
     <aside class="stack gp12" style="min-width:0">
       {rel.map((a) => <a class="cm-panel" href={u(P.area(a.he))}><strong>{a.title}</strong><span class="cap">רשימת משרדים ומדריך לתחום</span></a>)}

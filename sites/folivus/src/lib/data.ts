@@ -369,3 +369,26 @@ export async function trust() {
   const answers = new Map<string, number>(); L.answers.forEach((a) => answers.set(a.firm, (answers.get(a.firm) || 0) + 1));
   return { ranked, answers, year: pub || null };
 }
+
+// ---------- sponsored articles (paid, approved by the advertiser, always labelled). Built as real pages so search
+// engines can read them; links inside carry rel="sponsored". Test articles stay in the live preview page only.
+export type Sponsored = { slug: string; title: string; body: string; published: string; firm: { slug: string | null; name: string; phone?: string; website?: string; category?: string } };
+let _sp: Sponsored[] | null = null;
+async function spRpc(b: { p_slug: string | null; p_test: boolean }): Promise<any[]> {
+  if (process.env.FOL_L3_FIXTURE) { const fx = JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')); const l = fx['rpc/fol_public_sponsored'] || []; return b.p_slug ? l.filter((x: any) => x.slug === b.p_slug) : l.map((x: any) => ({ ...x, body_md: null })); }
+  try {
+    const r = await fetch(`${DB.url}/rest/v1/rpc/fol_public_sponsored`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}`, 'content-type': 'application/json' }, body: JSON.stringify(b) });
+    const j = r.ok ? await r.json() : []; return Array.isArray(j) ? j : [];
+  } catch { return []; }
+}
+export async function sponsoredAll(): Promise<Sponsored[]> {
+  if (_sp) return _sp;
+  const out: Sponsored[] = [];
+  for (const a of await spRpc({ p_slug: null, p_test: false })) {
+    if (!a?.slug || !/^[a-z0-9-]{2,90}$/.test(a.slug) || a.test) continue;
+    const [full] = await spRpc({ p_slug: a.slug, p_test: false });
+    if (!full?.body_md) continue;
+    out.push({ slug: a.slug, title: String(full.title || ''), body: String(full.body_md), published: String(full.published_at || '').slice(0, 10), firm: full.firm || { slug: null, name: '' } });
+  }
+  return (_sp = out);
+}

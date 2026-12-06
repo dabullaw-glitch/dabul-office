@@ -1,6 +1,6 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out.
 import { P } from '../config/routes';
-import { areas, cities, firms, articles, tools, courts, isoDate, layer3 } from './data';
+import { areas, cities, firms, articles, tools, courts, isoDate, layer3, sponsoredAll } from './data';
 export type Entry = { path: string; lastmod?: string; title?: string };
 export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   const fs = await firms();
@@ -17,6 +17,7 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
     forums: L.forums.map((f) => ({ path: P.forum(fh(f.area)), title: f.name })),
     questions: L.topics.map((t) => ({ path: P.topic(t.slug), lastmod: String(t.lastAnswer || t.published || '').slice(0, 10) || undefined, title: t.title })),
     news: L.news.map((n) => ({ path: P.newsItem(n.slug), lastmod: String(n.published || '').slice(0, 10) || undefined, title: n.title })),
+    sponsored: (await sponsoredAll()).map((s) => ({ path: P.sponsoredItem(s.slug), lastmod: s.published || undefined, title: s.title })),
     areas: areas().map((a) => ({ path: P.area(a.he), lastmod: isoDate(a.guide?.updated || null), title: a.title })),
     'area-cities': ac,
     cities: cities().filter((c) => fs.filter((f) => f.city === c.slug).length >= 3).map((c) => ({ path: P.city(c.he), title: 'עורכי דין ב' + c.name })),

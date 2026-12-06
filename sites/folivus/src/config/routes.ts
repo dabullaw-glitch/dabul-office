@@ -56,6 +56,7 @@ export const P = {
   forum: (areaHe: string) => j(SEG.forum, areaHe),
   topic: (slug: string) => j(SEG.forum, 'שאלה', slug),
   newsItem: (slug: string) => j(SEG.news, slug),
+  sponsoredItem: (slug: string) => j(SEG.sponsored, slug),
   rankYear: (year: number) => j(SEG.ranking, String(year)),
   rankKit: (year: number) => j(SEG.ranking, String(year), 'ערכה'),
   rankVerify: (year: number, firm: string) => j(SEG.ranking, String(year), 'אימות', firm),

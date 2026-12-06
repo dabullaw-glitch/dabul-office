@@ -53,11 +53,12 @@ function certificate(p: Props) {
     + `<text x="${cx}" y="${y0 + 56}" text-anchor="middle" direction="rtl" ${F} font-size="17" fill="${MUTED}">המשרד נבחר לפי שיטת דירוג שמפורסמת במלואה באתר, על סמך חוות דעת מאומתות של לקוחות ונתונים נוספים.</text>`
     + `<text x="${cx}" y="${y0 + 84}" text-anchor="middle" direction="rtl" ${F} font-size="17" fill="${MUTED}">הבחירה אינה תלויה בתשלום.</text>`
     // emblem
-    + `<circle cx="${cx}" cy="${H - 150}" r="44" fill="${GREEN}"/><circle cx="${cx}" cy="${H - 150}" r="37" fill="none" stroke="${BRASS_L}" stroke-width="1.5"/>`
-    + `<text x="${cx}" y="${H - 143}" text-anchor="middle" ${F} font-size="22" font-weight="700" fill="#FFFFFF">${p.year}</text>`
-    + `<text x="${W - 96}" y="${H - 100}" text-anchor="start" direction="rtl" ${F} font-size="15" fill="${INK}">${esc(p.date ? 'פורסם בתאריך ' + p.date : '')}</text>`
-    + `<text x="96" y="${H - 100}" text-anchor="end" direction="rtl" ${F} font-size="13" fill="${MUTED}">לאימות התעודה:</text>`
-    + `<text x="96" y="${H - 80}" ${F} font-size="12" fill="${GREEN}">${esc(p.verify)}</text>`
+    + `<circle cx="${cx}" cy="${H - 150}" r="40" fill="${GREEN}"/><circle cx="${cx}" cy="${H - 150}" r="33" fill="none" stroke="${BRASS_L}" stroke-width="1.5"/>`
+    + `<text x="${cx}" y="${H - 143}" text-anchor="middle" ${F} font-size="21" font-weight="700" fill="#FFFFFF">${p.year}</text>`
+    + `<text x="${W - 96}" y="${H - 140}" text-anchor="start" direction="rtl" ${F} font-size="15" fill="${INK}">${esc(p.date ? 'פורסם בתאריך ' + p.date : '')}</text>`
+    + `<text x="96" y="${H - 140}" text-anchor="end" direction="rtl" ${F} font-size="15" fill="${INK}">${esc(BRAND.name)} · מאומת</text>`
+    + `<text x="${cx}" y="${H - 78}" text-anchor="middle" direction="rtl" ${F} font-size="13" fill="${MUTED}">לאימות התעודה:</text>`
+    + `<text x="${cx}" y="${H - 58}" text-anchor="middle" direction="ltr" unicode-bidi="embed" ${F} font-size="${shortUrl(p.verify).length > 90 ? 11 : 13}" fill="${GREEN}">${esc(shortUrl(p.verify))}</text>`
     + `</svg>`;
 }
 
@@ -79,6 +80,8 @@ function post(p: Props) {
     + `</svg>`;
 }
 
+// the verification address in readable form (Hebrew letters, no "https://")
+const shortUrl = (u: string) => { try { return decodeURI(u).replace(/^https?:\/\//, ''); } catch { return u.replace(/^https?:\/\//, ''); } };
 const he = (iso: string | null) => (iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : '');
 const VARIANTS = ['dark', 'light', 'strip', 'certificate', 'post'];
 

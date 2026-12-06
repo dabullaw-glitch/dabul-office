@@ -1,5 +1,5 @@
 ---
-// Legal news from official sources only (courts, Knesset, ministries, Tax Authority). Our own summary + a link to the source.
+// Legal news from official bodies and reliable news and legal sites (list: fn/fol-api/portal.ts NEWS_HOSTS). Our own summary + credit and a link to the source.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
@@ -11,13 +11,13 @@ const list = L.news;
 const an = (s: string) => areas().find((a) => a.slug === s)?.name || '';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path }];
 const title = 'חדשות משפטיות: חקיקה, פסיקה ונהלים';
-const description = 'עדכונים משפטיים ממקורות רשמיים בלבד: הרשות השופטת, הכנסת, משרד המשפטים ורשות המסים. סיכום בשפה פשוטה וקישור למקור.';
+const description = 'עדכונים משפטיים מהרשות השופטת, מהכנסת, ממשרדי הממשלה ומאתרי חדשות מוכרים. סיכום בשפה פשוטה, וקרדיט וקישור למקור בכל ידיעה.';
 ---
 <Base title={title} description={description} path={path} nav="news" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, list.slice(0, 50).map((n) => ({ name: n.title, path: P.newsItem(n.slug) })))]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
-    <p class="eyebrow">ממקורות רשמיים בלבד · מתעדכן כל יום</p>
+    <p class="eyebrow">ממקורות אמינים · מתעדכן כל יום</p>
     <h1 class="h1">חדשות משפטיות</h1>
-    <p class="lead" style="max-width:680px">סיכום קצר בשפה פשוטה של עדכונים מהרשות השופטת, מהכנסת, ממשרד המשפטים ומרשות המסים. בכל ידיעה יש קישור למקור הרשמי.</p>
+    <p class="lead" style="max-width:680px">סיכום קצר בשפה פשוטה של עדכונים מהרשות השופטת, מהכנסת, ממשרדי הממשלה ומאתרי חדשות מוכרים. בכל ידיעה יש קרדיט וקישור למקור.</p>
   </div></div></section>
   <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56)">
     {list.length ? <div class="newslist">{list.map((n) => (

@@ -1,7 +1,7 @@
 ---
 // Router: every page except home, 404 and feeds. Paths come from src/config/routes.ts, so sections can be renamed there.
 import { SEG, P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3 } from '../lib/data';
+import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll } from '../lib/data';
 import AreasIndex from '../views/AreasIndex.astro';
 import CitiesIndex from '../views/CitiesIndex.astro';
 import AreaPage from '../views/AreaPage.astro';
@@ -30,6 +30,7 @@ import ForumPage from '../views/ForumPage.astro';
 import TopicPage from '../views/TopicPage.astro';
 import NewsIndex from '../views/NewsIndex.astro';
 import NewsPage from '../views/NewsPage.astro';
+import SponsoredItemPage from '../views/SponsoredItemPage.astro';
 import RankingPage from '../views/RankingPage.astro';
 import KitPage from '../views/KitPage.astro';
 import VerifyPage from '../views/VerifyPage.astro';
@@ -74,6 +75,7 @@ export async function getStaticPaths() {
   for (const t of L.topics) if (L.forums.some((f) => f.slug === t.forum)) add(P.topic(t.slug), 'topic', { topic: t.slug });
   add(P.page('news'), 'newsIndex');
   for (const n of L.news) add(P.newsItem(n.slug), 'news', { item: n.slug });
+  for (const s of await sponsoredAll()) add(P.sponsoredItem(s.slug), 'sponsoredItem', { item: s.slug });
   add(P.page('ranking'), 'ranking');
   for (const c of L.cycles) { add(P.rankKit(c.year), 'kit', { year: c.year }); if (c.phase === 'published') add(P.rankYear(c.year), 'ranking', { year: c.year }); }
   const pub = new Set(L.cycles.filter((c) => c.phase === 'published').map((c) => c.year)); const done = new Set<string>();
@@ -88,7 +90,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
-  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, costs: CostsPage, life: LifePage, numbers: NumbersPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, costs: CostsPage, life: LifePage, numbers: NumbersPage,
 };
 const View = V[props.view];
 ---
