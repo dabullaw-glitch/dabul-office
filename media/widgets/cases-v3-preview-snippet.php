@@ -70,7 +70,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
 <nav class="fl" aria-label="נושאים"><a href="#cases" data-f="all" aria-current="true">הכל<i>57</i></a><a href="#buy" data-f="buy" aria-current="false">קניית דירה<i>10</i></a><a href="#sell" data-f="sell" aria-current="false">מכירת דירה<i>9</i></a><a href="#kablan" data-f="kablan" aria-current="false">קנייה מקבלן<i>10</i></a><a href="#tax" data-f="tax" aria-current="false">מיסוי מקרקעין<i>7</i></a><a href="#inh" data-f="inh" aria-current="false">ירושה, מתנה ופירוק שיתוף<i>7</i></a><a href="#renew" data-f="renew" aria-current="false">התחדשות עירונית<i>7</i></a><a href="#rent" data-f="rent" aria-current="false">שכירות<i>5</i></a><a href="#debt" data-f="debt" aria-current="false">חובות והוצאה לפועל<i>2</i></a></nav></div>
 <section class="sec" id="buy" data-s="buy"><div class="hd"><h2>קניית דירה</h2><div class="sub">מה בודקים לפני שחותמים על דירה יד שנייה · 10 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc" id="case-1">
-  <a class="im" href="https://dabullaw.co.il/buying-apartment-from-heirs-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/buying-apartment-from-heirs-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/buying-apartment-from-heirs-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/buying-apartment-from-heirs-guide-cover-768x403.png" alt="המוכרים היו יורשים, והדירה עוד הייתה רשומה על שם אמם" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">דירה בירושה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המוכרים היו יורשים, והדירה עוד הייתה רשומה על שם אמם</h3>
   <p>זוג קונים מצא דירה שמתאימה לו, והמחיר סוכם מהר. מי שמכרו את הדירה היו שלושה אחים, אבל בנסח הטאבו הדירה עדיין הייתה רשומה על שם האם שנפטרה.</p><p>במצב כזה בודקים קודם כל אם יש צו ירושה או צו קיום צוואה, ומי בדיוק היורשים לפיו. צריך לוודא שכל היורשים חותמים על החוזה, או שמי שחותם בשמם מחזיק בייפוי כוח מתאים. בודקים גם אם רשומים על הדירה חובות, עיקולים או משכנתא מהתקופה של האם.</p><p>אחר כך בונים את לוח התשלומים כך שהכסף עובר למוכרים בהדרגה, בהתאם להתקדמות ברישום, ולא לפני שיש בידי הקונים את כל המסמכים שצריך כדי להעביר את הדירה על שמם.</p>
@@ -79,7 +79,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/buying-apartment-from-heirs-guide/">להרחבה: קניית דירה מיורשים, מה לבדוק ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-2">
-  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-2-12-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-2-12-768x419.jpg" alt="בנסח הטאבו הופיעו משכנתא ועיקול על שם המוכר" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">חובות ושעבודים</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>בנסח הטאבו הופיעו משכנתא ועיקול על שם המוכר</h3>
   <p>קונה הוציא נסח טאבו לפני החתימה וגילה שתי שורות שלא ציפה להן: משכנתא לטובת בנק, ועיקול שנרשם בגלל חוב של המוכר. המוכר אמר שהכל יסודר עד המסירה.</p><p>הבטחה כזו לא מספיקה. בודקים מה גובה המשכנתא ומקבלים מהבנק מכתב שמפרט כמה צריך לשלם כדי להסיר אותה. מבררים מה החוב שבגללו נרשם העיקול, ומה צריך כדי שהנושה יסכים להסיר אותו.</p><p>בחוזה קובעים שחלק מהתשלומים של הקונה יעבור ישירות לבנק ולנושה, ולא למוכר, ושהערת האזהרה לטובת הקונה תירשם מיד אחרי החתימה. כך הכסף של הקונה משמש לניקוי הדירה, והוא מקבל אותה בלי חובות.</p>
@@ -88,7 +88,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/">לעמוד השירות: עורך דין לרכישת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-3">
-  <a class="im" href="https://dabullaw.co.il/buying-apartment-building-violations-legal-risks-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/03/unnamed-5-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/buying-apartment-building-violations-legal-risks-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/03/unnamed-5-768x419.jpg" alt="מרפסת סגורה וחדר שנוסף בלי היתר" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">חריגות בנייה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>מרפסת סגורה וחדר שנוסף בלי היתר</h3>
   <p>בדירה שזוג קונים אהב הייתה מרפסת שנסגרה וחדר קטן שנבנה על חלק מהגג. בפרסום זה הוצג כיתרון, והמחיר נקבע בהתאם.</p><p>לפני החתימה משווים בין מה שבנוי בפועל לבין ההיתרים שבתיק הבניין בעירייה. אם התוספות נבנו בלי היתר, הן עלולות להוביל לקנס, לדרישה להרוס אותן, או לקושי לקבל משכנתא. כדאי לבדוק גם אם יש הליך פתוח נגד הדירה או נגד הבניין.</p><p>כשמתברר שיש חריגה, מחליטים אם להמשיך, ואם כן באיזה מחיר, ומה המוכר לוקח על עצמו בחוזה. לפעמים אפשר להכשיר את התוספת, ולפעמים זה לא אפשרי או לא משתלם.</p>
@@ -97,7 +97,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/buying-apartment-building-violations-legal-risks-guide/">להרחבה: קניית דירה עם חריגות בנייה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-4">
-  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/יקיר-3-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/יקיר-3-768x419.jpg" alt="השמאי של הבנק העריך את הדירה בפחות מהמחיר" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">חריגות בנייה ומימון</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>השמאי של הבנק העריך את הדירה בפחות מהמחיר</h3>
   <p>קונים חתמו על חוזה ופנו לבנק לקבל משכנתא. השמאי שהבנק שלח ראה תוספת בנייה שלא מופיעה בהיתר, והעריך את הדירה בפחות מהמחיר בחוזה. הבנק הסכים לתת פחות כסף ממה שהקונים תכננו.</p><p>הקונים נשארו עם פער שהיו צריכים לממן לבד, ועם לוח תשלומים שכבר נחתם מול המוכר. איחור בתשלום עלול להיחשב הפרה של החוזה.</p><p>כדי להימנע ממצב כזה בודקים את הדירה מול ההיתרים עוד לפני החתימה, ומבררים מראש עם הבנק או עם יועץ המשכנתאות כמה מימון אפשר לקבל. כשיש ספק, אפשר לבנות את החוזה עם מועדים שמתאימים לקבלת המשכנתא.</p>
@@ -106,7 +106,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/">לעמוד השירות: עורך דין לרכישת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-5">
-  <a class="im" href="https://dabullaw.co.il/%d7%a1%d7%9b%d7%a1%d7%95%d7%9b%d7%99-%d7%a9%d7%9b%d7%a0%d7%99%d7%9d-%d7%95%d7%91%d7%99%d7%aa-%d7%9e%d7%a9%d7%95%d7%aa%d7%a3-%d7%9e%d7%a4%d7%a7%d7%97-%d7%a8%d7%9b%d7%95%d7%a9-%d7%9e%d7%a9%d7%95%d7%aa/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-7-1-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%a1%d7%9b%d7%a1%d7%95%d7%9b%d7%99-%d7%a9%d7%9b%d7%a0%d7%99%d7%9d-%d7%95%d7%91%d7%99%d7%aa-%d7%9e%d7%a9%d7%95%d7%aa%d7%a3-%d7%9e%d7%a4%d7%a7%d7%97-%d7%a8%d7%9b%d7%95%d7%a9-%d7%9e%d7%a9%d7%95%d7%aa/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-7-1-768x419.jpg" alt="החניה הופיעה במודעה, אבל לא בטאבו" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">רישום חניה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>החניה הופיעה במודעה, אבל לא בטאבו</h3>
   <p>במודעה של הדירה הופיעו חניה ומחסן, והמוכר הראה לקונים את המקום. כשבדקו את נסח הטאבו, לא הייתה רשומה שום הצמדה לדירה.</p><p>בבית משותף, חניה ששייכת לדירה מסוימת צריכה להיות רשומה כהצמדה, ואפשר לראות אותה בנסח ובתשריט של הבית המשותף. אם היא לא רשומה, ייתכן שהיא חלק מהרכוש המשותף של כל הדיירים, ואז כל אחד מהם יכול לטעון שהוא זכאי להשתמש בה.</p><p>בודקים את התשריט, את התקנון ואת ההסכמים שנחתמו בבניין, ומבינים מה בדיוק נמכר. את התשובה מכניסים לחוזה ולמחיר, ולא משאירים את זה להבטחה בעל פה.</p>
@@ -115,7 +115,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%a1%d7%9b%d7%a1%d7%95%d7%9b%d7%99-%d7%a9%d7%9b%d7%a0%d7%99%d7%9d-%d7%95%d7%91%d7%99%d7%aa-%d7%9e%d7%a9%d7%95%d7%aa%d7%a3-%d7%9e%d7%a4%d7%a7%d7%97-%d7%a8%d7%9b%d7%95%d7%a9-%d7%9e%d7%a9%d7%95%d7%aa/">להרחבה: רכוש משותף והצמדות בבית משותף ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-6">
-  <a class="im" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9c%d7%9c%d7%90-%d7%98%d7%90%d7%91%d7%95-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%9c%d7%96%d7%99%d7%94%d7%95%d7%99/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-15-768x768.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9c%d7%9c%d7%90-%d7%98%d7%90%d7%91%d7%95-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%9c%d7%96%d7%99%d7%94%d7%95%d7%99/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-15-768x768.jpg" alt="הדירה הייתה רשומה בחברה משכנת ולא בטאבו" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">דירה לא רשומה בטאבו</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הדירה הייתה רשומה בחברה משכנת ולא בטאבו</h3>
   <p>קונים מצאו דירה בשכונה ותיקה, וכשביקשו נסח טאבו התברר שהבניין עדיין לא נרשם. הזכויות בדירה היו רשומות רק אצל חברה משכנת.</p><p>במצב כזה מבקשים מהחברה המשכנת אישור זכויות עדכני, ובודקים שהמוכר רשום אצלה כבעלים. מבררים אם יש חובות לחברה, אם רשומות אצלה התחייבויות לבנק, ומה צריך כדי להעביר את הזכויות על שם הקונה.</p><p>גם הבנק שנותן משכנתא ירצה לראות את האישורים האלה. בחוזה מגדירים מי אחראי להשיג כל מסמך, ובאילו שלבים הכסף עובר, כדי שהקונה לא ישלם את רוב המחיר לפני שהזכויות מובטחות לו.</p>
@@ -124,7 +124,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9c%d7%9c%d7%90-%d7%98%d7%90%d7%91%d7%95-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%9c%d7%96%d7%99%d7%94%d7%95%d7%99/">להרחבה: קניית דירה שלא רשומה בטאבו ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-7">
-  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%a2%d7%a8%d7%aa-%d7%90%d7%96%d7%94%d7%a8%d7%94-%d7%91%d7%98%d7%90%d7%91%d7%95/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/unnamed-12-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%a2%d7%a8%d7%aa-%d7%90%d7%96%d7%94%d7%a8%d7%94-%d7%91%d7%98%d7%90%d7%91%d7%95/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/unnamed-12-768x419.jpg" alt="הקונים רצו לשלם מקדמה ביום החתימה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">הערת אזהרה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הקונים רצו לשלם מקדמה ביום החתימה</h3>
   <p>זוג קונים חתם על חוזה לדירה יד שנייה, והמוכר ביקש את התשלום הראשון באותו יום. עוד לא נרשמה בטאבו הערת אזהרה לטובתם.</p><p>הערת אזהרה מודיעה לכל מי שבודק את הנכס שיש לקונים זכות בו. כל עוד היא לא רשומה, המוכר יכול באופן תיאורטי למכור את הדירה למישהו אחר או לשעבד אותה, ונושים שלו יכולים לרשום עליה עיקול.</p><p>לכן בודקים שהערת האזהרה נרשמת מיד אחרי החתימה, ושהתשלומים בחוזה צמודים לשלבים שמגינים על הקונה. לפעמים מפקידים את התשלום הראשון בנאמנות עד שההערה נרשמת.</p>
@@ -133,7 +133,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%94%d7%a2%d7%a8%d7%aa-%d7%90%d7%96%d7%94%d7%a8%d7%94-%d7%91%d7%98%d7%90%d7%91%d7%95/">להרחבה: הערת אזהרה בטאבו ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-39">
-  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/rental-law-landlord-tenant-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/rental-law-landlord-tenant-guide-cover-768x403.png" alt="קנו דירה להשקעה שכבר גר בה שוכר" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">דירה עם שוכר</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>קנו דירה להשקעה שכבר גר בה שוכר</h3>
   <p>משקיע קנה דירה שהייתה מושכרת, והשוכר עוד היה באמצע חוזה לשנה וחצי נוספות. המוכר אמר שהכל יעבור לקונה כמו שהוא.</p><p>בודקים את חוזה השכירות: עד מתי הוא בתוקף, אם יש לשוכר אופציה להאריך, מה שכר הדירה, ואילו בטחונות הוא נתן. בודקים גם אם השוכר משלם בזמן, ואם יש מחלוקות פתוחות איתו.</p><p>בחוזה המכר קובעים איך עוברים הבטחונות מהמוכר לקונה, ממתי שכר הדירה שייך לקונה, ומי מודיע לשוכר על ההחלפה.</p>
@@ -142,7 +142,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/">לעמוד השירות: עורך דין לרכישת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-40">
-  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-1-17-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-1-17-768x419.jpg" alt="אושרה תוכנית חדשה באזור, ולא היה ברור מי משלם את ההיטל" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">היטל השבחה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>אושרה תוכנית חדשה באזור, ולא היה ברור מי משלם את ההיטל</h3>
   <p>זוג קונים שמע שאושרה תוכנית שמאפשרת לבנות עוד באזור. הם שאלו אם עכשיו יצטרכו לשלם היטל השבחה.</p><p>היטל השבחה משלמים כשמממשים את הזכויות, למשל במכירה או בקבלת היתר בנייה. במכירה, החוק מטיל אותו בדרך כלל על המוכר. בכל מקרה מבקשים מהעירייה את הנתונים, ובודקים מתי אושרה התוכנית ומה היא מוסיפה לדירה הזו.</p><p>בחוזה כותבים במפורש שהיטל השבחה בגין תוכניות שאושרו עד יום המכירה חל על המוכר, כדי שלא תהיה מחלוקת כשהעירייה תוציא את הדרישה.</p>
@@ -151,7 +151,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/">לעמוד השירות: עורך דין לרכישת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-41">
-  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-7-1-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%95%d7%95%d7%99-%d7%a8%d7%9b%d7%99%d7%a9%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%a7%d7%95%d7%a0%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-7-1-768x419.jpg" alt="אחרי הקנייה הגיעה דרישה לתשלום על שיפוץ הבניין" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">ועד בית וחובות</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>אחרי הקנייה הגיעה דרישה לתשלום על שיפוץ הבניין</h3>
   <p>חודש אחרי שנכנסו לדירה, הקונים קיבלו מוועד הבית דרישה לשלם חלק גדול משיפוץ החזית. התברר שההחלטה התקבלה עוד לפני שקנו.</p><p>לפני החתימה כדאי לפנות לוועד הבית או לחברת הניהול ולשאול אם יש חובות של המוכר, ואם התקבלו החלטות על הוצאות גדולות. לפעמים זה מופיע גם בפרוטוקולים של האסיפות.</p><p>בחוזה קובעים שהוצאות שהוחלט עליהן לפני החתימה חלות על המוכר, ושהמוכר מצהיר מה ידוע לו. כך הקונה לא משלם על החלטות שהתקבלו לפני שהגיע.</p>
@@ -161,7 +161,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><section class="sec" id="sell" data-s="sell"><div class="hd"><h2>מכירת דירה</h2><div class="sub">מה חשוב לסדר לפני שמוכרים · 9 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc real" id="case-8">
-  <a class="im" href="https://dabullaw.co.il/%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%94%d7%a7%d7%91%d7%9c%d7%9f-%d7%90%d7%99%d7%99%d7%9e%d7%95-%d7%9c%d7%91%d7%98%d7%9c-%d7%9e%d7%9b%d7%99%d7%a8%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/6c583ebb-ed4b-46eb-9dcf-9ed476f9f74a-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%94%d7%a7%d7%91%d7%9c%d7%9f-%d7%90%d7%99%d7%99%d7%9e%d7%95-%d7%9c%d7%91%d7%98%d7%9c-%d7%9e%d7%9b%d7%99%d7%a8%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/6c583ebb-ed4b-46eb-9dcf-9ed476f9f74a-768x429.jpeg" alt="חובות הקבלן איימו לבטל את מכירת הדירה: כך חילצנו את הלקוחות והצלנו את העסקה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">עיקולים בנסח</span><span class="kd">מקרה מהמשרד</span></div>
   <h3><a href="https://dabullaw.co.il/%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%94%d7%a7%d7%91%d7%9c%d7%9f-%d7%90%d7%99%d7%99%d7%9e%d7%95-%d7%9c%d7%91%d7%98%d7%9c-%d7%9e%d7%9b%d7%99%d7%a8%d7%94/">חובות הקבלן איימו לבטל את מכירת הדירה: כך חילצנו את הלקוחות והצלנו את העסקה</a></h3>
   <p>זוג לקוחות הגיע למשרדנו עם כוונה פשוטה למכור את הדירה שלהם ולהמשיך הלאה. אבל בדיקה שגרתית של נסח הטאבו חשפה סיוט: עיקולים והערות אזהרה בגין חובות עתק של החברה הקבלנית שמכרה להם את הדירה לפני שנים. הלקוחות היו משוכנעים שהחובות "נפלו עליהם" וכי העסקה אבודה.</p><p>החובות לא היו של הלקוחות – הם היו של החברה הקבלנית שממנה הם רכשו את הדירה בעבר.</p>
@@ -170,7 +170,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="go" href="https://dabullaw.co.il/%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%94%d7%a7%d7%91%d7%9c%d7%9f-%d7%90%d7%99%d7%99%d7%9e%d7%95-%d7%9c%d7%91%d7%98%d7%9c-%d7%9e%d7%9b%d7%99%d7%a8%d7%94/">לסיפור המלא ←</a><a class="sv" href="https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-tax-stages/">לעמוד השירות: עורך דין למכירת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-9">
-  <a class="im" href="https://dabullaw.co.il/selling-apartment-with-mortgage-legal-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/יקיר-3-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/selling-apartment-with-mortgage-legal-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/יקיר-3-768x419.jpg" alt="המוכרים לא ידעו איך הכסף של הקונה יסלק את המשכנתא" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מכירה עם משכנתא</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המוכרים לא ידעו איך הכסף של הקונה יסלק את המשכנתא</h3>
   <p>זוג רצה למכור דירה שעדיין הייתה עליה משכנתא גדולה. הקונה רצה לדעת שהוא מקבל דירה נקייה, והמוכרים חששו שיצטרכו לסלק את המשכנתא מכספם לפני שיקבלו את התמורה.</p><p>בעסקה כזו מבקשים מהבנק של המוכרים מכתב שמפרט את יתרת החוב ואת התנאים להסרת המשכנתא. בחוזה קובעים שהתשלומים הראשונים של הקונה יעברו ישירות לבנק, עד שהחוב מסולק, והשאר יעבור למוכרים.</p><p>כך הקונה מוגן, והמוכרים לא צריכים להביא כסף מהבית. חשוב לתאם את המועדים מול הבנק, כי גם הוא צריך זמן להוציא אישורים ולבטל את הרישום בטאבו.</p>
@@ -179,7 +179,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/selling-apartment-with-mortgage-legal-guide/">להרחבה: מכירת דירה עם משכנתא ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-10">
-  <a class="im" href="https://dabullaw.co.il/%d7%96%d7%99%d7%9b%d7%a8%d7%95%d7%9f-%d7%93%d7%91%d7%a8%d7%99%d7%9d-%d7%94%d7%9e%d7%a4%d7%99%d7%aa-%d7%94%d7%9b%d7%99-%d7%99%d7%a7%d7%a8%d7%94-%d7%a9%d7%aa%d7%97%d7%aa%d7%9e%d7%95-%d7%a2%d7%9c%d7%99/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-2-12-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%96%d7%99%d7%9b%d7%a8%d7%95%d7%9f-%d7%93%d7%91%d7%a8%d7%99%d7%9d-%d7%94%d7%9e%d7%a4%d7%99%d7%aa-%d7%94%d7%9b%d7%99-%d7%99%d7%a7%d7%a8%d7%94-%d7%a9%d7%aa%d7%97%d7%aa%d7%9e%d7%95-%d7%a2%d7%9c%d7%99/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-2-12-768x419.jpg" alt="חתמו על זיכרון דברים &quot;רק כדי לשריין&quot;" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">זיכרון דברים</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>חתמו על זיכרון דברים "רק כדי לשריין"</h3>
   <p>מוכר חתם אצל המתווך על דף קצר עם המחיר, מועד המסירה ופרטי הצדדים. נאמר לו שזה רק כדי לשריין את העסקה. יומיים אחר כך הגיעה הצעה טובה יותר, והוא רצה לחזור בו.</p><p>בודקים מה בדיוק כתוב בדף. אם יש בו הפרטים העיקריים של העסקה, כמו הנכס, המחיר, מועדי התשלום והמסירה, בית משפט עשוי לראות בו הסכם מחייב, גם אם לא נחתם חוזה מלא.</p><p>במצב כזה חזרה מהעסקה עלולה להיחשב הפרה, עם תביעה לפיצוי. כדי לא להגיע לשם, לא חותמים על מסמך בלי שעורך דין עבר עליו, ואם רוצים לשריין, כותבים במפורש שהמסמך לא מחייב עד חתימה על חוזה.</p>
@@ -188,7 +188,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%96%d7%99%d7%9b%d7%a8%d7%95%d7%9f-%d7%93%d7%91%d7%a8%d7%99%d7%9d-%d7%94%d7%9e%d7%a4%d7%99%d7%aa-%d7%94%d7%9b%d7%99-%d7%99%d7%a7%d7%a8%d7%94-%d7%a9%d7%aa%d7%97%d7%aa%d7%9e%d7%95-%d7%a2%d7%9c%d7%99/">להרחבה: זיכרון דברים ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-11">
-  <a class="im" href="https://dabullaw.co.il/real-estate-broker-exclusivity/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/real-estate-broker-exclusivity-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/real-estate-broker-exclusivity/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/real-estate-broker-exclusivity-cover-768x403.png" alt="חתמו על בלעדיות למתווך, ומכרו לבד" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">בלעדיות למתווך</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>חתמו על בלעדיות למתווך, ומכרו לבד</h3>
   <p>בעלי דירה חתמו על בלעדיות עם מתווך. במהלך התקופה הם מצאו קונה בעצמם, דרך מכר משותף, והמתווך דרש דמי תיווך מלאים.</p><p>בודקים את מסמך הבלעדיות: האם הוא נחתם בכתב, לכמה זמן, והאם המתווך עשה את פעולות השיווק שהחוק דורש ממנו בתקופת בלעדיות. בודקים גם מה בדיוק כתוב בו על מכירה שנעשית בלי המתווך.</p><p>התשובה תלויה בפרטים. לפעמים המתווך זכאי לדמי תיווך, ולפעמים לא, למשל כשהבלעדיות לא עומדת בדרישות החוק או כשהמתווך לא פעל כפי שהיה צריך.</p>
@@ -197,7 +197,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/real-estate-broker-exclusivity/">להרחבה: בלעדיות למתווך ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-12">
-  <a class="im" href="https://dabullaw.co.il/%d7%90%d7%aa%d7%9d-%d7%a9%d7%95%d7%90%d7%9c%d7%99%d7%9d-%d7%a2%d7%95%d7%93-%d7%99%d7%a7%d7%99%d7%a8-%d7%93%d7%91%d7%95%d7%9c-%d7%a2%d7%95%d7%a0%d7%94-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-2/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/אתם-שואלים-–-עוד-יקיר-דבול-עונה-המדריך-המלא-והרגיש-למכירת-דירת-ירושה.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%90%d7%aa%d7%9d-%d7%a9%d7%95%d7%90%d7%9c%d7%99%d7%9d-%d7%a2%d7%95%d7%93-%d7%99%d7%a7%d7%99%d7%a8-%d7%93%d7%91%d7%95%d7%9c-%d7%a2%d7%95%d7%a0%d7%94-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-2/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/אתם-שואלים-–-עוד-יקיר-דבול-עונה-המדריך-המלא-והרגיש-למכירת-דירת-ירושה.png" alt="שלושה אחים מוכרים את דירת ההורים" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">דירת ירושה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שלושה אחים מוכרים את דירת ההורים</h3>
   <p>שלושה אחים ירשו את דירת ההורים והחליטו למכור. אחד מהם גר בחו״ל, ולא היה ברור מי יחתום, איך יתחלק הכסף, ומה יהיה עם המס.</p><p>בודקים שיש צו ירושה או צו קיום צוואה, ושהוא תואם את מה שכתוב בטאבו. האח שבחו״ל יכול לחתום על ייפוי כוח מאומת, כך שלא יצטרך להגיע לישראל. במקביל בודקים אם היורשים זכאים לפטור ממס שבח, ובאילו תנאים.</p><p>בחוזה קובעים לאן עובר הכסף ובאיזה חלק לכל אח, כדי שלא יהיו מחלוקות בהמשך.</p>
@@ -206,7 +206,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%90%d7%aa%d7%9d-%d7%a9%d7%95%d7%90%d7%9c%d7%99%d7%9d-%d7%a2%d7%95%d7%93-%d7%99%d7%a7%d7%99%d7%a8-%d7%93%d7%91%d7%95%d7%9c-%d7%a2%d7%95%d7%a0%d7%94-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-2/">להרחבה: המדריך למכירת דירת ירושה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-13">
-  <a class="im" href="https://dabullaw.co.il/hidden-defect-nondisclosure-apartment-sale/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/07/0252479e-87ea-45d5-bd4b-624f00197db4-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/hidden-defect-nondisclosure-apartment-sale/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/07/0252479e-87ea-45d5-bd4b-624f00197db4-768x429.jpeg" alt="רטיבות בקיר שהמוכרים לא סיפרו עליה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">גילוי למוכר</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>רטיבות בקיר שהמוכרים לא סיפרו עליה</h3>
   <p>זוג מכר דירה. כמה חודשים אחרי הכניסה הקונים גילו רטיבות בקיר ששופץ וצבוע מחדש לפני המכירה, ופנו בטענה שהמוכרים הסתירו אותה.</p><p>החוק מצפה ממוכר לגלות לקונה פגמים מהותיים שהוא יודע עליהם, ובמיוחד פגמים שלא רואים בבדיקה רגילה. אם מוכר הסתיר פגם כזה, הקונה עלול לתבוע פיצוי, ולפעמים אפילו לבקש לבטל את העסקה.</p><p>הדרך להגן על המוכר היא לכתוב בחוזה מה ידוע לו על מצב הדירה, ולהציג את זה לקונה לפני החתימה. כך שני הצדדים יודעים מה נמכר.</p>
@@ -215,7 +215,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/hidden-defect-nondisclosure-apartment-sale/">להרחבה: אי גילוי מום נסתר במכירת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-42">
-  <a class="im" href="https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-tax-stages/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/partition-co-owner-abroad-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-tax-stages/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/partition-co-owner-abroad-cover-768x403.png" alt="המוכר גר בחו״ל ולא יכול להגיע לחתימה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מוכר שגר בחו״ל</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המוכר גר בחו״ל ולא יכול להגיע לחתימה</h3>
   <p>בעל דירה בנתניה גר כבר שנים בחו״ל, ורצה למכור את הדירה בלי לטוס לישראל.</p><p>אפשר לחתום על ייפוי כוח בחו״ל, בפני נציגות ישראלית או בצורה שמקובלת במדינה שבה הוא גר, עם אימות מתאים. עם ייפוי הכוח עורך הדין בישראל חותם על החוזה ועל המסמכים לטאבו ולרשות המסים.</p><p>בודקים מראש לאיזה חשבון יעבור הכסף, ואם יש היבטי מס מיוחדים לתושב חוץ, כדי שהעברת הכסף בסוף העסקה לא תתעכב.</p>
@@ -224,7 +224,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-tax-stages/">לעמוד השירות: עורך דין למכירת דירה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-43">
-  <a class="im" href="https://dabullaw.co.il/real-estate-broker-exclusivity/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/real-estate-broker-exclusivity-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/real-estate-broker-exclusivity/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/real-estate-broker-exclusivity-cover-768x403.png" alt="שני מתווכים דרשו דמי תיווך על אותה עסקה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">דמי תיווך</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שני מתווכים דרשו דמי תיווך על אותה עסקה</h3>
   <p>מוכרים עבדו עם שני מתווכים. שניהם הראו את הדירה לאותו קונה, ואחרי שנחתם החוזה כל אחד מהם דרש דמי תיווך מלאים.</p><p>לפי החוק, מתווך זכאי לדמי תיווך רק אם יש לו הזמנה בכתב מהלקוח, ורק אם הוא היה הגורם היעיל שהביא לעסקה. כשיש שני מתווכים, בודקים מי מהם באמת הביא את הקונה, ומתי.</p><p>כדי להימנע מזה, רושמים בכל הזמנת תיווך אילו קונים כל מתווך הציג, ומבקשים מהקונה לחתום רק אצל מתווך אחד.</p>
@@ -233,7 +233,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/real-estate-broker-exclusivity/">להרחבה: בלעדיות למתווך ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-44">
-  <a class="im" href="https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-tax-stages/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/selling-og-768x403.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/comprehensive-guide-selling-apartment-israel-legal-tax-stages/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/selling-og-768x403.jpg" alt="המוכרים רצו להישאר בדירה עוד שלושה חודשים" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מסירה אחרי המכירה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המוכרים רצו להישאר בדירה עוד שלושה חודשים</h3>
   <p>זוג מכר דירה, אבל הדירה החדשה שלו עוד לא הייתה מוכנה. הם ביקשו להמשיך לגור בדירה שמכרו עוד שלושה חודשים.</p><p>אפשר להסכים על זה, אבל צריך להגדיר הכל בכתב: עד מתי, כמה משלמים על השימוש, מי אחראי לנזק, ומה קורה אם המוכרים לא יוצאים בזמן.</p><p>בדרך כלל משאירים חלק מהתמורה בנאמנות עד הפינוי, וקובעים פיצוי לכל יום של איחור. כך הקונים מוגנים, והמוכרים מקבלים זמן לעבור.</p>
@@ -243,7 +243,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><section class="sec" id="kablan" data-s="kablan"><div class="hd"><h2>קנייה מקבלן</h2><div class="sub">מהחוזה עם הקבלן ועד אחרי קבלת המפתח · 10 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc real" id="case-14">
-  <a class="im" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f-%d7%9c%d7%9c%d7%90-%d7%a2%d7%95%d7%b4%d7%93/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/abce727d-41fe-472f-86d5-7b8d6fdfa69e-768x419.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f-%d7%9c%d7%9c%d7%90-%d7%a2%d7%95%d7%b4%d7%93/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/abce727d-41fe-472f-86d5-7b8d6fdfa69e-768x419.jpeg" alt="קניית דירה מקבלן ללא עו&quot;ד – הטעות שכמעט עלתה 240,000 ש&quot;ח" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">חוזה קבלן</span><span class="kd">מקרה מהמשרד</span></div>
   <h3><a href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f-%d7%9c%d7%9c%d7%90-%d7%a2%d7%95%d7%b4%d7%93/">קניית דירה מקבלן ללא עו"ד – הטעות שכמעט עלתה 240,000 ש"ח</a></h3>
   <p>קניית דירה מקבלן היא תהליך מורכב, ורבים מתפתים לסמוך על הבטחות בעל פה של נציגי המכירות כדי לחסוך בעלויות ייעוץ משפטי. סיפור המקרה הבא ממחיש איך ניסיון לחסוך שכר טרחת עורך דין כמעט עלה לזוג רוכשים ברבע מיליון שקלים, ואיך התערבות משפטית מדויקת שלנו הפכה את הקערה על פיה.</p><p>הזמן עבר, ויום אחד הלקוח קיבל פניות חוזרות ונשנות מחברת היזמות עם דרישה לתשלום מיידי. כשהוא פתח את מכתב הדרישה, חשכו עיניו: הקבלן דרש תוספת של 240,000 ש"ח!</p>
@@ -252,7 +252,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="go" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%99%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f-%d7%9c%d7%9c%d7%90-%d7%a2%d7%95%d7%b4%d7%93/">לסיפור המלא ←</a><a class="sv" href="https://dabullaw.co.il/%d7%a7%d7%a0%d7%99%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/">לעמוד: קנייה מקבלן, המדריך המשפטי המלא ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-15">
-  <a class="im" href="https://dabullaw.co.il/%d7%90%d7%99%d7%97%d7%95%d7%a8-%d7%91%d7%9e%d7%a1%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/681918f0-eb39-4348-bf70-08801107881b-768x419.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%90%d7%99%d7%97%d7%95%d7%a8-%d7%91%d7%9e%d7%a1%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/681918f0-eb39-4348-bf70-08801107881b-768x419.jpeg" alt="מועד המסירה עבר, והקבלן הודיע על עוד כמה חודשים" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">איחור במסירה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>מועד המסירה עבר, והקבלן הודיע על עוד כמה חודשים</h3>
   <p>זוג קנה דירה מקבלן, ומועד המסירה שבחוזה עבר. הקבלן שלח הודעה על דחייה נוספת, וביקש מהם לחתום על מסמך שבו הם מסכימים למועד החדש.</p><p>החוק קובע פיצוי קבוע לקונה כשהקבלן מאחר במסירה, והוא מחושב לפי שכר דירה של דירה דומה לכל חודש של איחור. הפיצוי מגיע בלי צורך להוכיח נזק, וחוזה לא יכול לבטל אותו.</p><p>מסמך שבו הקונים מסכימים למועד חדש עלול לפגוע בזכות לפיצוי. לכן לא חותמים עליו לפני שעורך דין עבר עליו, ובמקביל מתעדים את המועדים ושולחים לקבלן דרישה מסודרת.</p>
@@ -261,7 +261,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%90%d7%99%d7%97%d7%95%d7%a8-%d7%91%d7%9e%d7%a1%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/">להרחבה: איחור במסירת דירה מקבלן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-16">
-  <a class="im" href="https://dabullaw.co.il/developer-delay-interest-linkage-do-not-pay-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/08/1a93047d-1974-43ba-8c4b-5503ef397873-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/developer-delay-interest-linkage-do-not-pay-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/08/1a93047d-1974-43ba-8c4b-5503ef397873-768x429.jpeg" alt="הקבלן טען שהאיחור נבע מנסיבות שלא בשליטתו" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">כוח עליון ואיחור</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הקבלן טען שהאיחור נבע מנסיבות שלא בשליטתו</h3>
   <p>קבלן איחר במסירה וכתב לקונים שהוא פטור מפיצוי, כי האיחור נגרם מנסיבות שלא היו בשליטתו, כמו מחסור בעובדים וחומרים.</p><p>טענה כזו לא מתקבלת באופן אוטומטי. בודקים מה כתוב בחוזה, ומה החוק מאפשר. ככלל, קבלן פטור רק כשהאיחור נגרם מנסיבות שלא הייתה לו שליטה עליהן ושלא יכול היה לצפות או למנוע. גם אז בודקים כמה זמן הנסיבות באמת השפיעו על הפרויקט.</p><p>מבקשים מהקבלן לפרט ולהוכיח את הטענה, ומשווים ללוחות הזמנים של הפרויקט. לפעמים הנסיבות מסבירות רק חלק מהאיחור, ועל השאר מגיע פיצוי.</p>
@@ -270,7 +270,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/developer-delay-interest-linkage-do-not-pay-guide/">להרחבה: היזם איחר ודורש ריבית והצמדה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-17">
-  <a class="im" href="https://dabullaw.co.il/%d7%a7%d7%91%d7%9c%d7%aa-%d7%9e%d7%a4%d7%aa%d7%97-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-4-6-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%a7%d7%91%d7%9c%d7%aa-%d7%9e%d7%a4%d7%aa%d7%97-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-4-6-768x419.jpg" alt="ביום המסירה ביקשו מהם לחתום מהר" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מסירה ופרוטוקול</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>ביום המסירה ביקשו מהם לחתום מהר</h3>
   <p>ביום קבלת המפתח נציג הקבלן הגיע עם טופס מוכן, וביקש מהקונים לחתום שהדירה תקינה. הם רצו את המפתח, ולא בדקו הרבה.</p><p>למסירה כדאי להגיע מוכנים, ועדיף עם בודק מקצועי. כל ליקוי שמוצאים רושמים בפרוטוקול, כולל תמונות. בודקים גם שיש אישור אכלוס (טופס 4), ושהמונים והחיבורים פועלים.</p><p>ככלל, חתימה על פרוטוקול המסירה לא מבטלת את הזכות לדרוש תיקון של ליקויים שמתגלים בהמשך, בתקופות שהחוק קובע. אבל רישום מסודר ביום המסירה מקל מאוד על הדרישה מהקבלן.</p>
@@ -279,7 +279,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%a7%d7%91%d7%9c%d7%aa-%d7%9e%d7%a4%d7%aa%d7%97-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/">להרחבה: קבלת מפתח דירה מקבלן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-18">
-  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%a7%d7%95%d7%99%d7%99-%d7%91%d7%a0%d7%99%d7%99%d7%94-%d7%91%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/90dc8781-8b8e-4c90-a8cf-b7a6034fe83e-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%a7%d7%95%d7%99%d7%99-%d7%91%d7%a0%d7%99%d7%99%d7%94-%d7%91%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/90dc8781-8b8e-4c90-a8cf-b7a6034fe83e-768x429.jpeg" alt="סדקים ורטיבות שנה אחרי הכניסה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">אחריות הקבלן</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>סדקים ורטיבות שנה אחרי הכניסה</h3>
   <p>שנה אחרי שנכנסו לדירה חדשה, הדיירים גילו סדקים בקירות ורטיבות בחדר אחד. הקבלן לא ענה לטלפונים.</p><p>החוק קובע תקופות שבהן הקבלן אחראי לתקן ליקויים בדירה חדשה, לפי סוג הליקוי. כדי לממש את הזכות, מודיעים לקבלן בכתב על כל ליקוי, ונותנים לו הזדמנות סבירה לתקן.</p><p>אם הקבלן לא מתקן, אפשר להזמין חוות דעת של מהנדס ולדרוש פיצוי. כדאי לשמור כל הודעה, תמונה ותשובה, כי הן חשובות אם העניין יגיע לבית משפט.</p>
@@ -288,7 +288,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9c%d7%99%d7%a7%d7%95%d7%99%d7%99-%d7%91%d7%a0%d7%99%d7%99%d7%94-%d7%91%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/">להרחבה: ליקויי בנייה בדירה מקבלן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-19">
-  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%93%d7%93-%d7%aa%d7%a9%d7%95%d7%9e%d7%95%d7%aa-%d7%94%d7%91%d7%a0%d7%99%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-3-4-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%93%d7%93-%d7%aa%d7%a9%d7%95%d7%9e%d7%95%d7%aa-%d7%94%d7%91%d7%a0%d7%99%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-3-4-768x419.jpg" alt="המחיר בחוזה והסכום ששולם בסוף" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מדד תשומות הבנייה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המחיר בחוזה והסכום ששולם בסוף</h3>
   <p>קונים חתמו על דירה מקבלן בתשלומים לאורך שלוש שנים. בכל תשלום הסכום היה גבוה יותר ממה שכתוב בחוזה, והם לא הבינו למה.</p><p>בחוזים עם קבלן חלק מהמחיר צמוד בדרך כלל למדד תשומות הבנייה. כשהמדד עולה, גם התשלומים עולים. החוק מגביל את ההצמדה, אבל לא מבטל אותה.</p><p>לפני החתימה בודקים את סעיף ההצמדה ואת לוח התשלומים, ומחשבים מראש כמה זה יכול להוסיף. לפעמים כדאי להקדים תשלומים או לשנות את הלוח, כדי להקטין את ההשפעה של המדד.</p>
@@ -297,7 +297,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9e%d7%93%d7%93-%d7%aa%d7%a9%d7%95%d7%9e%d7%95%d7%aa-%d7%94%d7%91%d7%a0%d7%99%d7%94/">להרחבה: מדד תשומות הבנייה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-20">
-  <a class="im" href="https://dabullaw.co.il/voucher-book-new-apartment-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/voucher-book-new-apartment-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/voucher-book-new-apartment-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/voucher-book-new-apartment-guide-cover-768x403.png" alt="שילמו לקבלן בהעברה בנקאית רגילה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">ערבויות חוק המכר</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שילמו לקבלן בהעברה בנקאית רגילה</h3>
   <p>קונים העבירו תשלום ראשון לקבלן בהעברה בנקאית לחשבון שהנציג נתן להם, ולא קיבלו שום מסמך מלבד קבלה.</p><p>בקנייה מקבלן, הכסף של הקונה צריך להיות מוגן. בדרך כלל משלמים דרך פנקס שוברים שהבנק המלווה של הפרויקט מנפיק, ומקבלים על כל תשלום בטוחה לפי חוק המכר, למשל ערבות בנקאית.</p><p>כשמשלמים בדרך אחרת, ייתכן שהכסף לא מוגן אם הפרויקט נתקע. לכן בודקים מראש איך משלמים, ומוודאים שמקבלים בטוחה על כל שקל ששולם.</p>
@@ -306,7 +306,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/voucher-book-new-apartment-guide/">להרחבה: פנקס שוברים בדירה מקבלן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-45">
-  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%9c%d7%97%d7%99%d7%a9%d7%95%d7%91-%d7%a9%d7%98%d7%97-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/unnamed-1-9-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%9c%d7%97%d7%99%d7%a9%d7%95%d7%91-%d7%a9%d7%98%d7%97-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/unnamed-1-9-768x419.jpg" alt="הדירה שנמסרה הייתה קטנה מהשטח שבחוזה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">שטח הדירה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הדירה שנמסרה הייתה קטנה מהשטח שבחוזה</h3>
   <p>אחרי המסירה, קונים מדדו את הדירה וגילו שהיא קטנה ממה שכתוב במפרט.</p><p>יש כללים קבועים לחישוב השטח של דירה מקבלן, והם מתירים רק סטייה קטנה. כדי לבדוק, מזמינים מדידה של מודד מוסמך לפי הכללים, ומשווים לשטח שהופיע בחוזה ובתוכניות.</p><p>אם הסטייה גדולה ממה שמותר, אפשר לדרוש מהקבלן פיצוי. כדאי לבדוק את הנושא סמוך למסירה, כשהמסמכים והמדידות עוד זמינים.</p>
@@ -315,7 +315,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%9c%d7%97%d7%99%d7%a9%d7%95%d7%91-%d7%a9%d7%98%d7%97-%d7%93%d7%99%d7%a8%d7%94-%d7%9e%d7%a7%d7%91%d7%9c%d7%9f/">להרחבה: חישוב שטח דירה מקבלן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-46">
-  <a class="im" href="https://dabullaw.co.il/%d7%91%d7%93%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%96%d7%94-%d7%9e%d7%9b%d7%a8-%d7%a7%d7%91%d7%9c%d7%9f-%d7%a1%d7%a2%d7%99%d7%a4%d7%99-%d7%9e%d7%9c%d7%9b%d7%95%d7%93%d7%aa/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/a15e4f73-99e1-41cf-af8f-776220b25aea-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%91%d7%93%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%96%d7%94-%d7%9e%d7%9b%d7%a8-%d7%a7%d7%91%d7%9c%d7%9f-%d7%a1%d7%a2%d7%99%d7%a4%d7%99-%d7%9e%d7%9c%d7%9b%d7%95%d7%93%d7%aa/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/04/a15e4f73-99e1-41cf-af8f-776220b25aea-768x429.jpeg" alt="ביקשו להזיז קיר, ובסוף קיבלו חשבון לא צפוי" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">שינויי דיירים</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>ביקשו להזיז קיר, ובסוף קיבלו חשבון לא צפוי</h3>
   <p>קונים ביקשו מהקבלן להזיז קיר ולהוסיף נקודות חשמל. הכל סוכם בטלפון. בסוף הבנייה הגיע חשבון גבוה בהרבה ממה שחשבו.</p><p>שינויים בדירה מקבלן עושים רק בכתב, עם מחיר מוסכם, ועם תיאור מדויק של מה משתנה. כדאי לשאול גם אם השינוי משפיע על מועד המסירה או על האחריות של הקבלן.</p><p>שומרים כל טופס שינוי חתום, ומשווים אותו לחשבון שמגיע בסוף.</p>
@@ -324,7 +324,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%91%d7%93%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%96%d7%94-%d7%9e%d7%9b%d7%a8-%d7%a7%d7%91%d7%9c%d7%9f-%d7%a1%d7%a2%d7%99%d7%a4%d7%99-%d7%9e%d7%9c%d7%9b%d7%95%d7%93%d7%aa/">להרחבה: בדיקת חוזה מכר קבלן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-47">
-  <a class="im" href="https://dabullaw.co.il/contractor-lawyer-fee-cap/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/contractor-lawyer-fee-cap-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/contractor-lawyer-fee-cap/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/contractor-lawyer-fee-cap-cover-768x403.png" alt="שנים אחרי הכניסה, הדירה עדיין לא נרשמה על שמם" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">רישום הדירה בטאבו</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שנים אחרי הכניסה, הדירה עדיין לא נרשמה על שמם</h3>
   <p>דיירים גרו בדירה מקבלן כבר כמה שנים, וכשרצו למכור גילו שהדירה עדיין לא רשומה בטאבו על שמם.</p><p>הקבלן מתחייב בחוזה לרשום את הבית המשותף ולהעביר את הבעלות לקונים, ובדרך כלל גם גובה על כך שכר טרחה, בסכום שמוגבל בתקנות. מבררים באיזה שלב הרישום, מה מעכב אותו, ומה הקבלן עוד צריך להשלים.</p><p>אם הרישום נתקע, אפשר לדרוש מהקבלן לפעול, ובמקרים מסוימים לפנות לגורמים המתאימים. בינתיים אפשר למכור עם הערת אזהרה, אבל זה מסבך את העסקה.</p>
@@ -334,7 +334,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><div class="band"><div><b>נתקלתם במצב דומה?</b><span>ספרו לנו מה קרה, ונבדוק איתכם מה האפשרויות. אפשר להיפגש במשרד בנתניה, בבית או בזום.</span></div><a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">לתיאום שיחת ייעוץ ←</a></div><section class="sec" id="tax" data-s="tax"><div class="hd"><h2>מיסוי מקרקעין</h2><div class="sub">מס רכישה, מס שבח ופטורים · 7 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc real" id="case-21">
-  <a class="im" href="https://dabullaw.co.il/%d7%97%d7%99%d7%a1%d7%9b%d7%95%d7%9f-%d7%91%d7%9e%d7%a1-%d7%a8%d7%9b%d7%99%d7%a9%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-4-2-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%97%d7%99%d7%a1%d7%9b%d7%95%d7%9f-%d7%91%d7%9e%d7%a1-%d7%a8%d7%9b%d7%99%d7%a9%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-4-2-768x419.jpg" alt="איך חסכנו ללקוחות כ-50,000 ש&quot;ח במס הרכישה? סיפור מקרה על רכישת פנטהאוז ומיצוי זכויות" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מס רכישה</span><span class="kd">מקרה מהמשרד</span></div>
   <h3><a href="https://dabullaw.co.il/%d7%97%d7%99%d7%a1%d7%9b%d7%95%d7%9f-%d7%91%d7%9e%d7%a1-%d7%a8%d7%9b%d7%99%d7%a9%d7%94/">איך חסכנו ללקוחות כ-50,000 ש"ח במס הרכישה? סיפור מקרה על רכישת פנטהאוז ומיצוי זכויות</a></h3>
   <p>רכישת דירה היא הרבה מעבר לחתימה על חוזה. היא דורשת תכנון מס חכם, הבנה של האותיות הקטנות ובעיקר – היכרות אישית עם הלקוח.</p><p>למשרדנו הגיע זוג לקוחות מקסים בתהליך לרכישת דירת חלומותיהם – פנטהאוז מרווח וחדש, בשווי עסקה של 3,385,000 ש״ח.</p>
@@ -343,7 +343,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="go" href="https://dabullaw.co.il/%d7%97%d7%99%d7%a1%d7%9b%d7%95%d7%9f-%d7%91%d7%9e%d7%a1-%d7%a8%d7%9b%d7%99%d7%a9%d7%94/">לסיפור המלא ←</a><a class="sv" href="https://dabullaw.co.il/%d7%9e%d7%99%d7%a1%d7%95%d7%99-%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90/">לעמוד השירות: עורך דין מיסוי מקרקעין ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-22">
-  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%90%d7%a8%d7%9b%d7%aa-%d7%aa%d7%a7%d7%95%d7%a4%d7%94-%d7%9c%d7%9e%d7%9b%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%a2%d7%9c/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/03/4789718f-c746-461c-bd74-c3b25d01260d-768x419.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%90%d7%a8%d7%9b%d7%aa-%d7%aa%d7%a7%d7%95%d7%a4%d7%94-%d7%9c%d7%9e%d7%9b%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%a2%d7%9c/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/03/4789718f-c746-461c-bd74-c3b25d01260d-768x419.jpeg" alt="קנו דירה חדשה לפני שמכרו את הישנה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">משפרי דיור</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>קנו דירה חדשה לפני שמכרו את הישנה</h3>
   <p>משפחה קנתה דירה גדולה יותר ושילמה מס רכישה כמו על דירה יחידה, כי התכוונה למכור את הדירה הקודמת.</p><p>ההטבה הזו ניתנת בתנאי שהדירה הקודמת נמכרת בתוך פרק זמן שהחוק קובע. כשקונים מקבלן, הספירה מתחילה ממועד קבלת הדירה החדשה. אם המכירה מתעכבת והזמן עובר, ייתכן שיהיה צורך לשלם את ההפרש במס.</p><p>לכן מתכננים את המכירה מראש, עוקבים אחרי המועד, ובודקים אם יש הוראות מיוחדות שמאריכות אותו.</p>
@@ -352,7 +352,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%94%d7%90%d7%a8%d7%9b%d7%aa-%d7%aa%d7%a7%d7%95%d7%a4%d7%94-%d7%9c%d7%9e%d7%9b%d7%99%d7%a8%d7%aa-%d7%93%d7%99%d7%a8%d7%94-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%a2%d7%9c/">להרחבה: מכירת הדירה הקודמת בזמן ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-23">
-  <a class="im" href="https://dabullaw.co.il/transfer-without-consideration-vs-inheritance-tax-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/Gemini_Generated_Image_or6d0vor6d0vor6d-scaled-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/transfer-without-consideration-vs-inheritance-tax-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/Gemini_Generated_Image_or6d0vor6d0vor6d-scaled-768x419.jpg" alt="הורים רצו להעביר דירה לבת במתנה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מתנה לילדים</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הורים רצו להעביר דירה לבת במתנה</h3>
   <p>הורים רצו להעביר את הדירה להשקעה שלהם לבת, במתנה, כדי שתוכל לגור בה.</p><p>בהעברה בלי תמורה בין קרובי משפחה, ההורים בדרך כלל יכולים להיות פטורים ממס שבח, והבת משלמת מס רכישה מופחת. אבל יש לזה מחיר: לבת יש תקופת המתנה לפני שתוכל למכור את הדירה בפטור ממס שבח, וההורים מאבדים את השליטה בנכס.</p><p>לפני שמחליטים משווים בין מתנה עכשיו לבין ירושה בעתיד, ובודקים מה מתאים למשפחה גם מבחינת מס וגם מבחינת ביטחון.</p>
@@ -361,7 +361,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/transfer-without-consideration-vs-inheritance-tax-guide/">להרחבה: העברה במתנה לילדים או ירושה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-24">
-  <a class="im" href="https://dabullaw.co.il/selling-apartment-at-loss-tax/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/selling-apartment-at-loss-tax-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/selling-apartment-at-loss-tax/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/selling-apartment-at-loss-tax-cover-768x403.png" alt="מכרו דירה להשקעה בפחות ממה שקנו" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מכירה בהפסד</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>מכרו דירה להשקעה בפחות ממה שקנו</h3>
   <p>משקיע מכר דירה בפחות ממה ששילם עליה, וחשב שאין סיבה לדווח לרשות המסים.</p><p>גם מכירה בהפסד צריך לדווח. ההפסד שנוצר עשוי להיות שימושי: במקרים מסוימים אפשר לקזז אותו מול רווחים אחרים, למשל ממכירת נכס אחר.</p><p>כדי לחשב את ההפסד נכון, שומרים את המסמכים על הקנייה, על השבחת הנכס ועל ההוצאות שהיו בדרך.</p>
@@ -370,7 +370,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/selling-apartment-at-loss-tax/">להרחבה: מכירת דירה בהפסד ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-25">
-  <a class="im" href="https://dabullaw.co.il/%d7%90%d7%97%d7%a8%d7%99-%d7%9b%d7%9e%d7%94-%d7%96%d7%9e%d7%9f-%d7%90%d7%a4%d7%a9%d7%a8-%d7%9c%d7%9e%d7%9b%d7%95%d7%a8-%d7%93%d7%99%d7%a8%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/09/bd239099-5f31-40a2-b856-7f44d9ea61e8-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%90%d7%97%d7%a8%d7%99-%d7%9b%d7%9e%d7%94-%d7%96%d7%9e%d7%9f-%d7%90%d7%a4%d7%a9%d7%a8-%d7%9c%d7%9e%d7%9b%d7%95%d7%a8-%d7%93%d7%99%d7%a8%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/09/bd239099-5f31-40a2-b856-7f44d9ea61e8-768x429.jpeg" alt="מכרו דירה בפטור, ושנה אחר כך מכרו עוד אחת" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">פטור ממס שבח</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>מכרו דירה בפטור, ושנה אחר כך מכרו עוד אחת</h3>
   <p>זוג מכר דירה יחידה בפטור ממס שבח. שנה אחר כך הם קנו דירה אחרת, ומהר מאוד רצו למכור גם אותה.</p><p>הפטור לדירה יחידה מותנה בכמה תנאים, ואחד מהם הוא פרק זמן מינימלי בין מכירה פטורה אחת לבאה. מכירה מהירה מדי עלולה להיות חייבת במס.</p><p>לפני מכירה בודקים מתי הייתה המכירה הקודמת, ואם כדאי לחכות או למכור עכשיו ולשלם מס.</p>
@@ -379,7 +379,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%90%d7%97%d7%a8%d7%99-%d7%9b%d7%9e%d7%94-%d7%96%d7%9e%d7%9f-%d7%90%d7%a4%d7%a9%d7%a8-%d7%9c%d7%9e%d7%9b%d7%95%d7%a8-%d7%93%d7%99%d7%a8%d7%94/">להרחבה: תקופות ההמתנה והפטור ממס שבח ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-48">
-  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%99%d7%a1%d7%95%d7%99-%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-1-17-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%99%d7%a1%d7%95%d7%99-%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-1-17-768x419.jpg" alt="קנו דירה שנייה להשקעה, ולא ציפו לגובה המס" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מס רכישה דירה נוספת</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>קנו דירה שנייה להשקעה, ולא ציפו לגובה המס</h3>
   <p>זוג שכבר היה בעלים של דירה קנה דירה נוספת להשקעה, וחשב שמס הרכישה יהיה כמו בדירה הראשונה.</p><p>על דירה נוספת חלים שיעורי מס רכישה גבוהים יותר מאשר על דירה יחידה. ההבדל יכול להיות משמעותי, ולכן מחשבים אותו כבר בשלב התכנון.</p><p>לפעמים יש דרכים חוקיות לשפר את המצב, למשל בתזמון נכון של מכירה וקנייה, או בבדיקה מי מבני הזוג רשום כבעלים. כל אלה נבדקים לפני החתימה.</p>
@@ -388,7 +388,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%9e%d7%99%d7%a1%d7%95%d7%99-%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f-%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90/">לעמוד השירות: עורך דין מיסוי מקרקעין ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-49">
-  <a class="im" href="https://dabullaw.co.il/betterment-tax-refund-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/betterment-tax-refund-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/betterment-tax-refund-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/betterment-tax-refund-guide-cover-768x403.png" alt="שילמו מס שבח, ואחר כך גילו שאפשר היה לשלם פחות" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">החזר מס שבח</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שילמו מס שבח, ואחר כך גילו שאפשר היה לשלם פחות</h3>
   <p>מוכרים שילמו מס שבח לפי השומה הראשונה, ורק אחר כך הבינו שלא הוצגו כל ההוצאות שלהם, כמו שיפוצים ושכר טרחה.</p><p>במצבים כאלה אפשר לבקש תיקון של השומה ולקבל החזר, בתנאי שפועלים בזמן ומציגים מסמכים. בודקים אילו הוצאות מותר לנכות, ואם יש פטור או הקלה שלא נוצלו.</p><p>כדי לא להגיע לזה, אוספים את כל הקבלות עוד לפני הדיווח, ובודקים את החישוב לפני שמגישים.</p>
@@ -398,7 +398,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><section class="sec" id="inh" data-s="inh"><div class="hd"><h2>ירושה, מתנה ופירוק שיתוף</h2><div class="sub">כשהדירה עוברת במשפחה או שייכת לכמה בעלים · 7 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc real" id="case-26">
-  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%a2%d7%91%d7%a8%d7%aa-%d7%96%d7%9b%d7%95%d7%99%d7%95%d7%aa-%d7%91%d7%a0%d7%97%d7%9c%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/מיורש-לרישום-ב-40-יום-איך-השלמנו-העברת-זכויות-בנחלה-במהירות-שיא.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%a2%d7%91%d7%a8%d7%aa-%d7%96%d7%9b%d7%95%d7%99%d7%95%d7%aa-%d7%91%d7%a0%d7%97%d7%9c%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/מיורש-לרישום-ב-40-יום-איך-השלמנו-העברת-זכויות-בנחלה-במהירות-שיא.png" alt="מיורש לרישום ב-40 יום: איך השלמנו העברת זכויות בנחלה במהירות שיא" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">נחלה</span><span class="kd">מקרה מהמשרד</span></div>
   <h3><a href="https://dabullaw.co.il/%d7%94%d7%a2%d7%91%d7%a8%d7%aa-%d7%96%d7%9b%d7%95%d7%99%d7%95%d7%aa-%d7%91%d7%a0%d7%97%d7%9c%d7%94/">מיורש לרישום ב-40 יום: איך השלמנו העברת זכויות בנחלה במהירות שיא</a></h3>
   <p>ירושת נחלה והעברת זכויות בנחלה היא לרוב הליך בירוקרטי ארוך ומתיש מול רמ"י והטאבו. במקרה הזה, הוכחנו שתכנון נכון ועבודה מאומצת יכולים לקצר תהליכים של חודשים – לחודש אחד בלבד.</p>
@@ -407,7 +407,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="go" href="https://dabullaw.co.il/%d7%94%d7%a2%d7%91%d7%a8%d7%aa-%d7%96%d7%9b%d7%95%d7%99%d7%95%d7%aa-%d7%91%d7%a0%d7%97%d7%9c%d7%94/">לסיפור המלא ←</a><a class="sv" href="https://dabullaw.co.il/continuing-son-moshav-nachla-guide/">להרחבה: בן ממשיך ונחלה במושב ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-27">
-  <a class="im" href="https://dabullaw.co.il/%d7%a4%d7%99%d7%a8%d7%95%d7%a7-%d7%a9%d7%99%d7%aa%d7%95%d7%a3-%d7%91%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-2-17-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%a4%d7%99%d7%a8%d7%95%d7%a7-%d7%a9%d7%99%d7%aa%d7%95%d7%a3-%d7%91%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/unnamed-2-17-768x419.jpg" alt="שלושה אחים ירשו דירה, ואחד לא רוצה למכור" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">פירוק שיתוף</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שלושה אחים ירשו דירה, ואחד לא רוצה למכור</h3>
   <p>שני אחים רצו למכור את דירת ההורים. האח השלישי גר בה ולא הסכים.</p><p>קודם בודקים אם אפשר להגיע להסכמה, למשל שהאח שגר בדירה יקנה את החלקים של האחים, או ישלם להם דמי שימוש. אם אין הסכמה, כל שותף בנכס יכול לבקש מבית המשפט לפרק את השיתוף, וכשאי אפשר לחלק דירה, בית המשפט יכול להורות על מכירתה.</p><p>הליך כזה לוקח זמן ועולה כסף לכל הצדדים, ולכן ברוב המקרים עדיף לנסות קודם הסכם.</p>
@@ -416,7 +416,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%a4%d7%99%d7%a8%d7%95%d7%a7-%d7%a9%d7%99%d7%aa%d7%95%d7%a3-%d7%91%d7%9e%d7%a7%d7%a8%d7%a7%d7%a2%d7%99%d7%9f/">להרחבה: פירוק שיתוף במקרקעין ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-28">
-  <a class="im" href="https://dabullaw.co.il/partition-co-owner-abroad/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/partition-co-owner-abroad-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/partition-co-owner-abroad/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/partition-co-owner-abroad-cover-768x403.png" alt="אחד הבעלים גר בחו״ל ולא עונה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">שותף בחו״ל</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>אחד הבעלים גר בחו״ל ולא עונה</h3>
   <p>שני בעלים של דירה רצו למכור, והבעלים השלישי גר בחו״ל כבר שנים. הוא לא ענה להודעות.</p><p>אם השותף משתף פעולה, הוא יכול לחתום על ייפוי כוח מאומת בחו״ל, והעסקה מתקדמת בלי שיגיע לישראל. אם הוא לא עונה, אפשר לפנות לבית המשפט בבקשה לפירוק שיתוף, ולבקש לשלוח לו את המסמכים לחו״ל לפי הכללים.</p><p>בינתיים חשוב לתעד כל ניסיון ליצור איתו קשר.</p>
@@ -425,7 +425,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/partition-co-owner-abroad/">להרחבה: פירוק שיתוף כשהשותף בחו״ל ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-29">
-  <a class="im" href="https://dabullaw.co.il/gift-apartment-with-mortgage/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/gift-apartment-with-mortgage-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/gift-apartment-with-mortgage/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/gift-apartment-with-mortgage-cover-768x403.png" alt="אמא רצתה להעביר לבן דירה שיש עליה משכנתא" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מתנה עם משכנתא</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>אמא רצתה להעביר לבן דירה שיש עליה משכנתא</h3>
   <p>אם רצתה להעביר לבנה דירה במתנה, אבל על הדירה עדיין הייתה משכנתא.</p><p>בנק שנתן משכנתא צריך לאשר העברה כזו, כי הדירה משמשת לו בטוחה. בודקים מה הבנק דורש: לפעמים הבן מצטרף להלוואה, ולפעמים צריך לסלק אותה או להחליף אותה.</p><p>במקביל בודקים את המס: האם האם זכאית לפטור ממס שבח, כמה מס רכישה ישלם הבן, ומה יקרה אם ירצה למכור בעתיד.</p>
@@ -434,7 +434,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/gift-apartment-with-mortgage/">להרחבה: העברת דירה במתנה עם משכנתא ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-30">
-  <a class="im" href="https://dabullaw.co.il/%d7%a6%d7%95-%d7%99%d7%a8%d7%95%d7%a9%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/דיני-ירושה-וצוואות-בישראל.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%a6%d7%95-%d7%99%d7%a8%d7%95%d7%a9%d7%94/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/02/דיני-ירושה-וצוואות-בישראל.png" alt="רצו למכור, אבל לא היה צו ירושה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">צו ירושה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>רצו למכור, אבל לא היה צו ירושה</h3>
   <p>יורשים מצאו קונה לדירת ההורים, ורק אז הבינו שלא הוציאו צו ירושה.</p><p>בלי צו ירושה או צו קיום צוואה אי אפשר להעביר את הדירה. מגישים בקשה לרשם לענייני ירושה עם המסמכים הנדרשים, והליך כזה לוקח זמן, במיוחד אם מישהו מגיש התנגדות.</p><p>כדי לא לאבד קונה, אפשר לחתום על חוזה שמתחשב בזמן הזה, עם מועדים ותשלומים שמותאמים לקבלת הצו.</p>
@@ -443,7 +443,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%a6%d7%95-%d7%99%d7%a8%d7%95%d7%a9%d7%94/">להרחבה: צו ירושה, איך מגישים ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-50">
-  <a class="im" href="https://dabullaw.co.il/mutual-will-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/mutual-will-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/mutual-will-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/mutual-will-guide-cover-768x403.png" alt="אחרי שהאב נפטר, האם רצתה לשנות את הצוואה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">צוואה הדדית</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>אחרי שהאב נפטר, האם רצתה לשנות את הצוואה</h3>
   <p>בני זוג חתמו על צוואות הדדיות, שבהן כל אחד מוריש לשני, ואחרי שניהם הכל עובר לילדים. אחרי שהאב נפטר, האם רצתה לשנות את הצוואה ולהשאיר את הדירה רק לאחד הילדים.</p><p>צוואה הדדית מגבילה את האפשרות לשנות אותה אחרי מות אחד מבני הזוג. מה בדיוק מותר תלוי בנוסח הצוואה, ובמה שהחוק קובע.</p><p>לכן קוראים את הצוואה בעיון, ובודקים אם יש בה הוראה שמתירה שינוי, ומה המחיר של שינוי כזה.</p>
@@ -452,7 +452,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/mutual-will-guide/">להרחבה: צוואה הדדית ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-51">
-  <a class="im" href="https://dabullaw.co.il/activating-lasting-power-of-attorney/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/activating-lasting-power-of-attorney-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/activating-lasting-power-of-attorney/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/activating-lasting-power-of-attorney-cover-768x403.png" alt="הילדים רצו למכור את הדירה של אביהם המבוגר" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">ייפוי כוח מתמשך</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הילדים רצו למכור את הדירה של אביהם המבוגר</h3>
   <p>אב מבוגר עבר לדיור מוגן, והילדים רצו למכור את הדירה שלו כדי לממן את המגורים. האב כבר התקשה לנהל את ענייניו.</p><p>אם האב חתם בעבר על ייפוי כוח מתמשך שכולל עניינים כספיים, מי שמונה בו יכול לפעול, לפי מה שכתוב בו ואחרי שייפוי הכוח הופעל. אם אין ייפוי כוח כזה, ייתכן שיהיה צורך בהליך של מינוי אפוטרופוס, שלוקח יותר זמן.</p><p>בכל מקרה בודקים קודם את המסמכים הקיימים, ואת מה שהאב עצמו רוצה.</p>
@@ -462,7 +462,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><section class="sec" id="renew" data-s="renew"><div class="hd"><h2>התחדשות עירונית</h2><div class="sub">פינוי בינוי ותמ״א 38 מהצד של בעלי הדירות · 7 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc" id="case-31">
-  <a class="im" href="https://dabullaw.co.il/how-to-choose-urban-renewal-developer/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-11_12_52-AM-768x421.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/how-to-choose-urban-renewal-developer/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-11_12_52-AM-768x421.jpg" alt="שלושה יזמים הציעו הצעות לבניין" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">בחירת יזם</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שלושה יזמים הציעו הצעות לבניין</h3>
   <p>בבניין ישן פנו שלושה יזמים עם הצעות לפינוי בינוי. כל אחד הבטיח דירה גדולה יותר ולוח זמנים קצר.</p><p>משווים לא רק את התמורה, אלא גם את הניסיון של היזם, החוסן הכלכלי שלו, פרויקטים שהשלים, והבטוחות שהוא מוכן לתת. בודקים אם הוא באמת מסוגל לממן את הפרויקט, ומי הבנק או הגוף שמלווה אותו.</p><p>כדאי שהדיירים יבחרו נציגות ועורך דין שמייצג אותם, ושהבחירה תיעשה לפי בדיקה מסודרת ולא לפי ההבטחה הגדולה.</p>
@@ -471,7 +471,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/how-to-choose-urban-renewal-developer/">להרחבה: איך בוחרים יזם ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-32">
-  <a class="im" href="https://dabullaw.co.il/sign-first-or-last-urban-renewal/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/01d1a4ef-4e09-4f45-baf8-9ee71963b10b-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/sign-first-or-last-urban-renewal/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/01d1a4ef-4e09-4f45-baf8-9ee71963b10b-768x429.jpeg" alt="היזם אמר שכל השכנים כבר חתמו" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">לחתום ראשון או אחרון</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>היזם אמר שכל השכנים כבר חתמו</h3>
   <p>בעלת דירה קיבלה הסכם פינוי בינוי, ונאמר לה שהיא מהאחרונות שעוד לא חתמו ושכדאי למהר.</p><p>לפני שחותמים בודקים את ההסכם עצמו: התמורה, הבטוחות, לוחות הזמנים, שכר הדירה בזמן הבנייה, ומה קורה אם הפרויקט לא יוצא לדרך. את זה עושים עם עורך דין שמייצג את בעלי הדירות.</p><p>כדאי לברר גם כמה דיירים באמת חתמו, ועל איזה נוסח. לחץ של זמן הוא לא סיבה לוותר על בדיקה.</p>
@@ -480,7 +480,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/sign-first-or-last-urban-renewal/">להרחבה: לחתום ראשון או אחרון ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-33">
-  <a class="im" href="https://dabullaw.co.il/developer-guarantees-tenant-urban-renewal/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/7d33ff71-2dc7-4e56-af8f-3cd041a43ef3-768x419.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/developer-guarantees-tenant-urban-renewal/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/7d33ff71-2dc7-4e56-af8f-3cd041a43ef3-768x419.jpeg" alt="בהסכם לא היו בכלל ערבויות" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">ערבויות מהיזם</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>בהסכם לא היו בכלל ערבויות</h3>
   <p>דיירים קיבלו מהיזם הסכם ארוך ומפורט, אבל לא מצאו בו סעיף על ערבויות.</p><p>בפינוי בינוי הדיירים מוסרים את הדירה שלהם לפני שהדירה החדשה קיימת. לכן חשוב שיקבלו בטוחות: ערבות שמבטיחה שהדירה החדשה תיבנה, ערבות לשכר הדירה בזמן הבנייה, ובטוחות נוספות לפי הצורך.</p><p>בודקים גם מתי כל ערבות ניתנת, ממי, ובאילו תנאים אפשר לממש אותה.</p>
@@ -489,7 +489,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/developer-guarantees-tenant-urban-renewal/">להרחבה: הערבויות שדייר צריך לקבל מהיזם ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-34">
-  <a class="im" href="https://dabullaw.co.il/protected-tenant-pinui-binui/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/protected-tenant-pinui-binui-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/protected-tenant-pinui-binui/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/protected-tenant-pinui-binui-cover-768x403.png" alt="בדירה גר דייר מוגן, והבניין נכנס לפינוי בינוי" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">דייר מוגן</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>בדירה גר דייר מוגן, והבניין נכנס לפינוי בינוי</h3>
   <p>בעל דירה רצה לחתום על הסכם פינוי בינוי, אבל בדירה גר דייר מוגן כבר עשרות שנים.</p><p>לדייר מוגן יש זכויות מיוחדות, והוא לא יוצא מהדירה רק כי בעל הבית החליט. צריך לבדוק את מעמדו, ולמצוא פתרון שמתאים לכולם: הסכם איתו, פיצוי, או דיור חלופי.</p><p>בהסכם עם היזם צריך להתייחס לזה במפורש, כדי שהפרויקט לא ייתקע בגלל הדירה הזו.</p>
@@ -498,7 +498,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/protected-tenant-pinui-binui/">להרחבה: דייר מוגן בפינוי בינוי ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-35">
-  <a class="im" href="https://dabullaw.co.il/senior-citizens-rights-urban-renewal-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/Gemini_Generated_Image_d800tjd800tjd800-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/senior-citizens-rights-urban-renewal-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/05/Gemini_Generated_Image_d800tjd800tjd800-768x419.jpg" alt="בעלת דירה מבוגרת לא רצתה לעבור דירה פעמיים" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">בעלי דירות מבוגרים</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>בעלת דירה מבוגרת לא רצתה לעבור דירה פעמיים</h3>
   <p>בעלת דירה מבוגרת חששה מפינוי בינוי: לעבור לדירה שכורה לכמה שנים, ואחר כך שוב לדירה חדשה.</p><p>החוק נותן לבעלי דירות מבוגרים אפשרויות מיוחדות, למשל לקבל במקום הדירה החדשה דירה קטנה יותר בתוספת כסף, דירה בבניין אחר, או מעבר לדיור מוגן.</p><p>כדאי לבדוק את האפשרויות האלה עוד בשלב המשא ומתן, ולהכניס אותן להסכם.</p>
@@ -507,7 +507,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/senior-citizens-rights-urban-renewal-guide/">להרחבה: זכויות בעלי דירות מבוגרים ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-52">
-  <a class="im" href="https://dabullaw.co.il/hitkhadshut-ironit-tama-38-2-pinui-binui/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-11_14_38-AM-768x512.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/hitkhadshut-ironit-tama-38-2-pinui-binui/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/06/ChatGPT-Image-Jun-1-2026-11_14_38-AM-768x512.jpg" alt="בעל הדירה בקומה העליונה חשש מהתוספת על הגג" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">תמ״א 38</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>בעל הדירה בקומה העליונה חשש מהתוספת על הגג</h3>
   <p>בבניין שנכנס לפרויקט תמ״א 38, בעל הדירה בקומה העליונה חשש שהבנייה על הגג תפגע בו יותר מכולם.</p><p>בודקים מה ההסכם מבטיח לכל דירה: הרחבה, ממ״ד, מעלית, ומה קורה בזמן העבודות. בעלי הדירות בקומה העליונה נפגעים לפעמים יותר, ולכן אפשר לבקש עבורם הסדרים מיוחדים.</p><p>חשוב שעורך הדין של הדיירים יתייחס לכל דירה, ולא רק לבניין כולו.</p>
@@ -516,7 +516,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/hitkhadshut-ironit-tama-38-2-pinui-binui/">להרחבה: התחדשות עירונית מול תמ״א 38 ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-53">
-  <a class="im" href="https://dabullaw.co.il/construction-period-rent-pinui-binui-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/08/168b994c-e570-4e46-8191-efdf1298dd6a-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/construction-period-rent-pinui-binui-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/08/168b994c-e570-4e46-8191-efdf1298dd6a-768x429.jpeg" alt="שכר הדירה שהיזם הציע לא הספיק לדירה דומה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">שכר דירה בזמן הבנייה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>שכר הדירה שהיזם הציע לא הספיק לדירה דומה</h3>
   <p>בפינוי בינוי, היזם הציע לדיירים סכום חודשי לשכר דירה בזמן הבנייה. כשהדיירים חיפשו דירות, התברר שהסכום לא מספיק לדירה דומה באזור.</p><p>בודקים איך נקבע הסכום, אם הוא מתעדכן לאורך השנים, ומה קורה אם הבנייה מתארכת. כדאי שהסכום יתבסס על בדיקה של שמאי, ושתהיה לו בטוחה.</p><p>אפשר לבקש גם תשלום מראש לכמה חודשים, ותוספת להובלה ולהוצאות המעבר.</p>
@@ -526,7 +526,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><section class="sec" id="rent" data-s="rent"><div class="hd"><h2>שכירות</h2><div class="sub">מה מגן על המשכיר ועל השוכר · 5 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc" id="case-36">
-  <a class="im" href="https://dabullaw.co.il/%d7%aa%d7%91%d7%99%d7%a2%d7%94-%d7%9c%d7%a4%d7%99%d7%a0%d7%95%d7%99-%d7%9e%d7%95%d7%a9%d7%9b%d7%a8/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/unnamed-3-5-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%aa%d7%91%d7%99%d7%a2%d7%94-%d7%9c%d7%a4%d7%99%d7%a0%d7%95%d7%99-%d7%9e%d7%95%d7%a9%d7%9b%d7%a8/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/unnamed-3-5-768x419.jpg" alt="השוכר הפסיק לשלם ולא מפנה את הדירה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">פינוי מושכר</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>השוכר הפסיק לשלם ולא מפנה את הדירה</h3>
   <p>שוכר הפסיק לשלם שכר דירה, ואחרי כמה חודשים הודיע שהוא לא מתכוון לעזוב.</p><p>משכיר לא יכול להחליף מנעול או להוציא את החפצים בעצמו. הדרך היא תביעה לפינוי מושכר, הליך שבית המשפט מנהל במהירות יחסית. במקביל אפשר לממש את הבטחונות שבחוזה, כמו ערבות או שטר חוב.</p><p>כדי לחזק את המשכיר מראש, מכניסים לחוזה סעיפים ברורים על איחור בתשלום ועל פינוי, ודואגים לבטחונות מתאימים.</p>
@@ -535,7 +535,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%aa%d7%91%d7%99%d7%a2%d7%94-%d7%9c%d7%a4%d7%99%d7%a0%d7%95%d7%99-%d7%9e%d7%95%d7%a9%d7%9b%d7%a8/">להרחבה: תביעה לפינוי מושכר ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-37">
-  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%9c%d7%91%d7%98%d7%97%d7%95%d7%a0%d7%95%d7%aa-%d7%9c%d7%a9%d7%9b%d7%99%d7%a8%d7%95%d7%aa/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/המדריך-המלא-לבטחונות-לשכירות.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%9c%d7%91%d7%98%d7%97%d7%95%d7%a0%d7%95%d7%aa-%d7%9c%d7%a9%d7%9b%d7%99%d7%a8%d7%95%d7%aa/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/01/המדריך-המלא-לבטחונות-לשכירות.png" alt="המשכיר ביקש ערבים, שטר חוב וצ׳קים" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">בטחונות בשכירות</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המשכיר ביקש ערבים, שטר חוב וצ׳קים</h3>
   <p>שוכרים התבקשו להביא שני ערבים, שטר חוב וצ׳קים לכל השנה, ושאלו אם זה סביר.</p><p>החוק מגביל את גובה הבטחונות שמשכיר יכול לדרוש בשכירות למגורים, ואת אופן השימוש בהם. מצד שני, בטחונות סבירים מגנים על המשכיר.</p><p>בודקים מה החוק מאפשר, מה מקובל, ומתי מותר לממש כל בטוחה. כדאי לנסח את זה בחוזה בצורה ברורה לשני הצדדים.</p>
@@ -544,7 +544,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/%d7%94%d7%9e%d7%93%d7%a8%d7%99%d7%9a-%d7%94%d7%9e%d7%9c%d7%90-%d7%9c%d7%91%d7%98%d7%97%d7%95%d7%a0%d7%95%d7%aa-%d7%9c%d7%a9%d7%9b%d7%99%d7%a8%d7%95%d7%aa/">להרחבה: בטחונות בשכירות ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-38">
-  <a class="im" href="https://dabullaw.co.il/bitul-heskem-schirut-25yg/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/6ad0a1cb-8497-4eeb-97be-6771b55d4607-768x429.jpeg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/bitul-heskem-schirut-25yg/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/6ad0a1cb-8497-4eeb-97be-6771b55d4607-768x429.jpeg" alt="המשכיר רצה לבטל את החוזה באמצע התקופה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">ביטול חוזה שכירות</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>המשכיר רצה לבטל את החוזה באמצע התקופה</h3>
   <p>משכיר רצה לבטל חוזה שכירות לפני הסוף, כי רצה למכור את הדירה.</p><p>החוק מאפשר למשכיר לבטל חוזה שכירות למגורים רק במצבים מסוימים שמפורטים בו, ובדרך שהוא קובע. רצון למכור את הדירה בדרך כלל לא מספיק לבדו, אלא אם החוזה עצמו מאפשר יציאה מוקדמת.</p><p>לפני שמודיעים לשוכר, בודקים מה כתוב בחוזה ומה החוק מתיר, כדי לא להיחשב כמי שהפר את החוזה.</p>
@@ -553,7 +553,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/bitul-heskem-schirut-25yg/">להרחבה: ביטול חוזה שכירות על ידי המשכיר ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-54">
-  <a class="im" href="https://dabullaw.co.il/legal-sublet-rental-agreement-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/legal-sublet-rental-agreement-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/legal-sublet-rental-agreement-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/legal-sublet-rental-agreement-guide-cover-768x403.png" alt="השוכר השכיר חדר לחבר בלי לשאול" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">שכירות משנה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>השוכר השכיר חדר לחבר בלי לשאול</h3>
   <p>משכיר גילה שהשוכר שלו השכיר חדר בדירה לאדם אחר, בלי לבקש רשות.</p><p>בודקים מה כתוב בחוזה על שכירות משנה. החוק קובע כללים משלו, והחוזה יכול לאסור או להתיר שכירות משנה בתנאים מסוימים.</p><p>אם החוזה אוסר, אפשר לדרוש מהשוכר להפסיק, ולפעמים זו סיבה לבטל את החוזה. כדאי לפעול בכתב ולתעד.</p>
@@ -562,7 +562,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="sv" href="https://dabullaw.co.il/legal-sublet-rental-agreement-guide/">להרחבה: שכירות משנה ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc" id="case-55">
-  <a class="im" href="https://dabullaw.co.il/rental-law-landlord-tenant-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/rental-law-landlord-tenant-guide-cover-768x403.png" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/rental-law-landlord-tenant-guide/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2026/11/rental-law-landlord-tenant-guide-cover-768x403.png" alt="הדוד התקלקל, והשוכר והמשכיר התווכחו מי מתקן" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">תיקונים בדירה</span><span class="kd">מקרה להמחשה, לצורך למידה והבנה</span></div>
   <h3>הדוד התקלקל, והשוכר והמשכיר התווכחו מי מתקן</h3>
   <p>בדירה מושכרת התקלקל דוד המים. השוכר ביקש מהמשכיר לתקן, והמשכיר טען שזה תפקיד של השוכר.</p><p>החוק קובע שהמשכיר אחראי לתקן ליקויים שלא נגרמו בגלל השוכר, תוך זמן סביר. בלאי רגיל הוא בדרך כלל באחריות המשכיר, ונזק שהשוכר גרם הוא באחריות השוכר.</p><p>כדאי לכתוב בחוזה איך מדווחים על תקלה, תוך כמה זמן מתקנים, ומה קורה אם המשכיר לא מתקן.</p>
@@ -572,7 +572,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article></div></section><section class="sec" id="debt" data-s="debt"><div class="hd"><h2>חובות והוצאה לפועל</h2><div class="sub">כשחובות מאיימים על הבית ועל המשפחה · 2 מקרים</div><div class="dv"></div></div>
   <div class="gr"><article class="cc real" id="case-56">
-  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%97%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%9e%d7%93%d7%94%d7%99%d7%9e%d7%94-%d7%9b%d7%9a-%d7%94%d7%a4%d7%9b%d7%a0%d7%95-%d7%97%d7%95%d7%91-%d7%a9%d7%9c-600000-%d7%a9%d7%97/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-21-768x419.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%97%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%9e%d7%93%d7%94%d7%99%d7%9e%d7%94-%d7%9b%d7%9a-%d7%94%d7%a4%d7%9b%d7%a0%d7%95-%d7%97%d7%95%d7%91-%d7%a9%d7%9c-600000-%d7%a9%d7%97/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/unnamed-21-768x419.jpg" alt="מחיקת חובות מדהימה: כך הפכנו חוב של 600,000 ש&quot;ח להסדר של 62,000 ש&quot;ח בלבד!" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">חדלות פירעון</span><span class="kd">מקרה מהמשרד</span></div>
   <h3><a href="https://dabullaw.co.il/%d7%9e%d7%97%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%9e%d7%93%d7%94%d7%99%d7%9e%d7%94-%d7%9b%d7%9a-%d7%94%d7%a4%d7%9b%d7%a0%d7%95-%d7%97%d7%95%d7%91-%d7%a9%d7%9c-600000-%d7%a9%d7%97/">מחיקת חובות מדהימה: כך הפכנו חוב של 600,000 ש"ח להסדר של 62,000 ש"ח בלבד!</a></h3>
   <p>לחיות תחת נטל של חובות כבדים זו תחושה של מחנק מתמיד. הטלפונים מהבנקים, המכתבים מההוצאה לפועל והפחד שהמשכורת לא תיכנס – כל אלו משתקים את חיי היום-יום. המקרה הבא מוכיח: גם כשהבור נראה עמוק מדי, יש דרך לצאת ממנו ולפתוח דף חדש.</p><p>הלקוחה הגיעה למשרדנו כשהיא במצב של ייאוש וחוסר אונים. היא סחבה על גבה חובות מצטברים בסך עצום של 600,000 ש"ח. היא הרגישה שהיא טובעת. חשבונות הבנק שלה היו מעוקלים, על המשכורת רבץ עיקול שלא אפשר לה להתקיים בכבוד, והלחץ הנפשי היה בשיאו.</p>
@@ -581,7 +581,7 @@ if (!function_exists('dabul_cs3_html')) { function dabul_cs3_html() {
   <div class="lk"><a class="go" href="https://dabullaw.co.il/%d7%9e%d7%97%d7%99%d7%a7%d7%aa-%d7%97%d7%95%d7%91%d7%95%d7%aa-%d7%9e%d7%93%d7%94%d7%99%d7%9e%d7%94-%d7%9b%d7%9a-%d7%94%d7%a4%d7%9b%d7%a0%d7%95-%d7%97%d7%95%d7%91-%d7%a9%d7%9c-600000-%d7%a9%d7%97/">לסיפור המלא ←</a><a class="sv" href="https://dabullaw.co.il/%d7%94%d7%95%d7%a6%d7%90%d7%94-%d7%9c%d7%a4%d7%95%d7%a2%d7%9c-%d7%95%d7%97%d7%93%d7%9c%d7%95%d7%aa-%d7%a4%d7%99%d7%a8%d7%a2%d7%95%d7%9f/">לעמוד השירות: חדלות פירעון והוצאה לפועל ←</a></div>
   <div class="ask"><b>נתקלתם במצב דומה?</b> <a href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">צרו איתנו קשר.</a></div>
 </article><article class="cc real" id="case-57">
-  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%94%d7%aa%d7%a4%d7%a8%d7%a7%d7%95%d7%aa-%d7%9c%d7%91%d7%99%d7%aa-%d7%97%d7%93%d7%a9-%d7%94%d7%9e%d7%a1%d7%a2-%d7%94%d7%9e%d7%a9%d7%a4%d7%98%d7%99-%d7%a9%d7%94%d7%a6%d7%99%d7%9c-%d7%9e%d7%a9/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/casestudy-768x512.jpg" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="https://dabullaw.co.il/%d7%9e%d7%94%d7%aa%d7%a4%d7%a8%d7%a7%d7%95%d7%aa-%d7%9c%d7%91%d7%99%d7%aa-%d7%97%d7%93%d7%a9-%d7%94%d7%9e%d7%a1%d7%a2-%d7%94%d7%9e%d7%a9%d7%a4%d7%98%d7%99-%d7%a9%d7%94%d7%a6%d7%99%d7%9c-%d7%9e%d7%a9/" tabindex="-1" aria-hidden="true"><img src="https://dabullaw.co.il/wp-content/uploads/2025/12/casestudy-768x512.jpg" alt="מהתפרקות לבית חדש: המסע המשפטי שהציל משפחה" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">מכירת דירה בחובות</span><span class="kd">מקרה מהמשרד</span></div>
   <h3><a href="https://dabullaw.co.il/%d7%9e%d7%94%d7%aa%d7%a4%d7%a8%d7%a7%d7%95%d7%aa-%d7%9c%d7%91%d7%99%d7%aa-%d7%97%d7%93%d7%a9-%d7%94%d7%9e%d7%a1%d7%a2-%d7%94%d7%9e%d7%a9%d7%a4%d7%98%d7%99-%d7%a9%d7%94%d7%a6%d7%99%d7%9c-%d7%9e%d7%a9/">מהתפרקות לבית חדש: המסע המשפטי שהציל משפחה</a></h3>
   <p>"ממש כמו שזה נשמע…" כך מתחילה ההודעה שקיבלתי אתמול בערב, והאמת? היא גרמה לי לעצור הכל ולהתרגש.</p><p>כשבני הזוג האלו נכנסו למשרד שלי בפעם הראשונה, האוויר היה דחוס. הם הגיעו עם הגב לקיר: צו בית משפט למכירת הדירה, הליך פשיטת רגל פעיל, ולחץ בלתי פוסק מצד בנקים וגופים חוץ-בנקאיים. המצב נראה אבוד, והחלום על קורת גג בטוחה למשפחה נראה רחוק מתמיד.</p>

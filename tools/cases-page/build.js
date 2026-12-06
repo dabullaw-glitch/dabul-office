@@ -10,7 +10,7 @@ const CONTACT = U + '%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/';
 const link = (k) => `<a class="sv" href="${U}${L[k][0]}">${esc(L[k][1])} ←</a>`;
 const cid = (x) => 'case-' + (C.indexOf(x) + 1);
 const card = (x) => `<article class="cc${x.r ? ' real' : ''}" id="${cid(x)}">
-  <a class="im" href="${x.r ? U + x.full : U + L[x.link][0]}" tabindex="-1" aria-hidden="true"><img src="${IMG(x)}" alt="" loading="lazy" width="768" height="420"></a>
+  <a class="im" href="${x.r ? U + x.full : U + L[x.link][0]}" tabindex="-1" aria-hidden="true"><img src="${IMG(x)}" alt="${esc(x.t).replace(/"/g, '&quot;')}" loading="lazy" width="768" height="420"></a>
   <div class="tp"><span class="tg">${esc(x.tag)}</span><span class="kd">${x.r ? 'מקרה מהמשרד' : 'מקרה להמחשה, לצורך למידה והבנה'}</span></div>
   <h3>${x.r ? `<a href="${U}${x.full}">${esc(x.t)}</a>` : esc(x.t)}</h3>
   ${x.p.map((t) => `<p>${esc(t)}</p>`).join('')}
