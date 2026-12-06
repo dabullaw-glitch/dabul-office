@@ -8,7 +8,6 @@ import ListTools from '../components/ListTools.astro';
 import ResultsMap from '../components/ResultsMap.astro';
 import HowOrdered from '../components/HowOrdered.astro';
 import CarryCheck from '../components/CarryCheck.astro';
-import CompareDock from '../components/CompareDock.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import Faq from '../components/Faq.astro';
 import Toc from '../components/Toc.astro';
@@ -145,7 +144,6 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
       </div>
     </aside>
   </div>
-  <CompareDock />
   <script>
     document.querySelectorAll<HTMLElement>('[data-view-seg]').forEach((seg) => seg.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-view-mode]'); if (!b) return;

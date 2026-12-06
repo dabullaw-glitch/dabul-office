@@ -3,7 +3,7 @@
 import FirmRow from './FirmRow.astro';
 import { P, u } from '../config/routes';
 import type { Firm } from '../lib/data';
-const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 'fl', compare = true } = Astro.props as { featured: Firm[]; rest: Firm[]; area?: string; city?: string; emptyText?: string; promoTitle?: string; restTitle?: string; id?: string; compare?: boolean };
+const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 'fl', compare = false } = Astro.props as { featured: Firm[]; rest: Firm[]; area?: string; city?: string; emptyText?: string; promoTitle?: string; restTitle?: string; id?: string; compare?: boolean };
 ---
 {featured.length > 0 && (
   <section aria-label="מודעות" class="stack gp8">

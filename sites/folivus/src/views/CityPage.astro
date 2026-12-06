@@ -6,7 +6,6 @@ import FirmList from '../components/FirmList.astro';
 import ListTools from '../components/ListTools.astro';
 import ResultsMap from '../components/ResultsMap.astro';
 import HowOrdered from '../components/HowOrdered.astro';
-import CompareDock from '../components/CompareDock.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import NearOffices from '../components/NearOffices.astro';
 import { P, u } from '../config/routes';
@@ -63,7 +62,6 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>המשרד שלכם ב{c.name}?</h3><p class="small" style="color:var(--on-ink-muted)">מקום מקודם בראש דף של תחום ועיר: חבילה מקומית, 990 ₪ לשנה, לפני מע״מ.</p><a class="btn btn-w" href={u(P.page('join'))}>פרסום לעורכי דין</a></div>
     </aside>
   </div>
-  <CompareDock />
   <script>
     document.querySelectorAll<HTMLFormElement>('form[data-refine]').forEach((f) => f.addEventListener('submit', (e) => {
       e.preventDefault(); const v = (f.elements.namedItem('area') as HTMLSelectElement).value; if (v) location.href = f.dataset.base + v + '/' + f.dataset.city + '/';
