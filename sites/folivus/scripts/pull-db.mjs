@@ -1,4 +1,4 @@
-// Before the build: articles written by the scheduled writer live in Supabase (fol_articles, published rows only,
+// Before the build: articles written by the scheduled writer live in Supabase (fol_articles; row security returns published rows only, so no status filter is needed or allowed,
 // read with the public key; row security hides drafts). Each becomes content/articles/db-<slug>.md so the rest of
 // the site treats it like any other article. Runs only when FOL_DB=1. Never fails the build: on any error the site
 // is built with the articles it already has.
@@ -16,7 +16,7 @@ const heSlug = (t) => String(t).replace(/["'׳״?!:,.()]/g, ' ').replace(/[^֐-�
   .trim().split(/[\s-]+/).filter(Boolean).slice(0, 9).join('-');
 
 try {
-  const q = 'fol_articles?select=slug,title,description,area_slug,author_slug,body_md,sources,faq,published_at,updated_at&status=eq.published&order=published_at.desc&limit=2000';
+  const q = 'fol_articles?select=slug,title,description,area_slug,author_slug,body_md,sources,faq,published_at,updated_at&order=published_at.desc&limit=2000';
   const r = await fetch(`${URL_}/rest/v1/${q}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
   if (!r.ok) throw new Error('http ' + r.status);
   const rows = await r.json();
