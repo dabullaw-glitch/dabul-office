@@ -26,7 +26,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ערים', path: P
 const title = `עורכי דין ב${c.name}: משרדים לפי תחום`;
 const description = `משרדי עורכי דין ב${c.name} בכל תחומי המשפט: כתובת, טלפון, שעות וביקורות מאומתות של לקוחות.`;
 ---
-<Base title={title} description={description} path={path} nav="cities" noindex={list.length === 0} schema={[breadcrumbs(crumbs), collection(title, path, description), list.length ? itemList(title, list.map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null]}>
+<Base title={title} description={description} path={path} nav="cities" noindex={list.length < 3} schema={[breadcrumbs(crumbs), collection(title, path, description), list.length ? itemList(title, list.map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />

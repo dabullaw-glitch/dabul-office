@@ -37,7 +37,7 @@ const cover = (main?.name || 'מדריך').split(' ').slice(0, 2);
         {a.scheduled && <span class="draft-b">מתוזמן לפרסום, מוצג רק בגרסת התצוגה</span>}
       </div>
       <h1 class="h1" id="art-h" style="max-width:760px">{a.title}</h1>
-      <p class="lead" style="max-width:680px">{a.description}</p>
+      <div class="short"><strong>בקצרה</strong><p>{a.description}</p></div>
       <div style="display:flex;gap:var(--sp-12);align-items:center;padding:var(--sp-14) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <span class="lt lt-a" aria-hidden="true"><span>{authorIni}</span></span>
         <span class="stack"><span class="cap">נכתב על ידי</span>{a.author.type === 'Person' ? <a href={u(P.author(a.author.slug))} class="h4 tap" style="text-decoration:none;color:var(--text)">{authorName}</a> : <span class="h4">{authorName}</span>}{a.reviewer && <span class="cap">נבדק משפטית: {a.reviewer.name}</span>}</span>

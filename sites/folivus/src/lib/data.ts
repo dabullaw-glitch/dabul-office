@@ -100,6 +100,8 @@ export type Firm = {
   // from the commerce layer (fol_firms): exact paid slots, card upgrade, verified-review score (never affected by payment)
   featuredSlots?: { area: string; city: string | null; home?: boolean }[] | null; extendedEnabled?: boolean;
   reviewAvg?: number | null; reviewCount?: number; rankScore?: number | null; hideOthers?: boolean;
+  // trust facts (6.12.2026): languages, Zoom meetings, accessible office, license year checked against the Bar register, photo
+  languages?: string[]; zoom?: boolean | null; accessible?: boolean | null; licenseYear?: number | null; licenseChecked?: boolean; photo?: string;
   google: { rating: number | null; count: number | null; placeId: string; checkedAt: string }; // shown only if SETTINGS.show_google_ratings
   reviews: Review[];
 };
@@ -120,7 +122,7 @@ export async function firms(): Promise<Firm[]> {
   if (_firms) return _firms;
   if (process.env.FOL_DB === '1') {
     try {
-      const cols = 'id,slug,name,city_slug,address,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others';
+      const cols = 'id,slug,name,city_slug,address,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
       const r = await fetch(`${DB.url}/rest/v1/fol_firms?select=${cols}&order=name`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } });
       if (r.ok) {
         const rows: any[] = await r.json();
@@ -130,6 +132,7 @@ export async function firms(): Promise<Firm[]> {
           sourceUrl: f.source_url || '', collectedAt: f.collected_at || '', featuredAreas: f.featured_areas || [],
           featuredCities: f.featured_cities || [], extended: f.extended || {}, featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,
           reviewAvg: f.review_avg === null ? null : Number(f.review_avg), reviewCount: f.review_count || 0, rankScore: f.rank_score === null ? null : Number(f.rank_score), hideOthers: !!f.hide_others,
+          languages: f.languages || [], zoom: f.zoom, accessible: f.accessible, licenseYear: f.license_year, licenseChecked: !!f.license_checked_at, photo: f.photo_url || '',
           google: { rating: f.google_rating, count: f.google_reviews_count, placeId: f.google_place_id || '', checkedAt: f.google_checked_at || '' }, reviews: [],
         }));
         return _firms;
@@ -338,3 +341,13 @@ export async function layer3() {
   return _l3;
 }
 export const NEWS_KIND: Record<string, string> = { news: 'עדכון', ruling: 'פסיקה', law: 'חקיקה', regulation: 'תקנות', procedure: 'נוהל' };
+
+export const LANGS: Record<string, string> = { he: 'עברית', en: 'אנגלית', ru: 'רוסית', ar: 'ערבית', fr: 'צרפתית', am: 'אמהרית', es: 'ספרדית', yi: 'יידיש' };
+// firms selected in the latest published ranking year, and forum answers per firm (for cards and filters)
+export async function trust() {
+  const L = await layer3();
+  const pub = L.cycles.filter((c) => c.phase === 'published').map((c) => c.year).sort((a, b) => b - a)[0];
+  const ranked = new Set(L.entries.filter((e) => e.year === pub).map((e) => e.firm));
+  const answers = new Map<string, number>(); L.answers.forEach((a) => answers.set(a.firm, (answers.get(a.firm) || 0) + 1));
+  return { ranked, answers, year: pub || null };
+}

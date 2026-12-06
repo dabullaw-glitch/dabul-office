@@ -5,7 +5,7 @@
 import Icon from './Icon.astro';
 import FirmTile from './FirmTile.astro';
 import { P, u } from '../config/routes';
-import { areaBySlug, cityBySlug, cityKm, type Firm } from '../lib/data';
+import { areaBySlug, cityBySlug, cityKm, trust, LANGS, type Firm } from '../lib/data';
 import { scoreOf, fmtScore } from '../lib/ui';
 import { SETTINGS } from '../config/brand';
 const { f, promo = false, rank, area, city, level = 3, compare = false, tile = false } = Astro.props as { f: Firm; promo?: boolean; rank?: number; area?: string; city?: string; level?: 2 | 3; compare?: boolean; tile?: boolean; promoLabel?: string };
@@ -20,20 +20,32 @@ const H = level === 2 ? 'h2' : 'h3';
 const km = here && c ? (here.slug === c.slug ? 0 : cityKm(here, c)) : null;
 const g = SETTINGS.show_google_ratings && f.google.rating != null ? Number(f.google.rating).toFixed(1) : '';
 const id = 'fr-' + f.slug + (promo ? '-ad' : '');
+const T = await trust();
+const ranked = T.ranked.has(f.id), answers = T.answers.get(f.id) || 0;
+const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
 ---
-<article class={'fr' + (promo ? ' ad' : '')} id={id} data-name={f.name} data-score={String(score)} data-reviews={String(count)} data-claimed={f.claimed ? '1' : ''} data-ext={f.extendedEnabled || (f.extended && f.extended.description) ? '1' : ''} data-rank={rank ? String(rank) : ''} data-km={km == null ? '' : String(km)} data-slug={f.slug}
+<article class={'fr' + (promo ? ' ad' : '')} id={id} data-name={f.name} data-score={String(score)} data-reviews={String(count)} data-claimed={f.claimed ? '1' : ''} data-ext={f.extendedEnabled || (f.extended && f.extended.description) ? '1' : ''} data-rank={rank ? String(rank) : ''} data-km={km == null ? '' : String(km)} data-slug={f.slug} data-zoom={f.zoom ? '1' : ''} data-acc={f.accessible ? '1' : ''} data-ranked={ranked ? '1' : ''} data-langs={(f.languages || []).join(',')}
   data-cmp={JSON.stringify({ n: f.name, h: href, c: c?.name || '', a: f.areas.slice(0, 4).map((s) => areaBySlug(s)?.name).filter(Boolean).join(', '), s: count ? fmtScore(score) + ' (' + count + ')' : 'אין עדיין', p: f.phone, ok: f.claimed ? 'כן' : 'לא' })}>
   <div class="frt">
-    {tile ? <FirmTile f={f} /> : <span class="no" aria-hidden="true">{promo ? 'מ' : rank ?? ''}</span>}
+    {tile ? <FirmTile f={f} /> : f.photo ? <img class="fph" src={f.photo} alt="" width="64" height="76" loading="lazy" /> : <span class="no" aria-hidden="true">{promo ? 'מ' : rank ?? ''}</span>}
     <div class="fb">
       <H><a href={href}>{promo ? <span class="sr">מודעה: </span> : rank ? <span class="sr">מקום {rank}: </span> : ''}{f.name}</a></H>
       <p class="m">{c?.name}{others.length > 0 && ' · ' + [fitArea?.name, ...others].filter(Boolean).join(', ')}</p>
-      {(f.isSample || f.claimed) && <span class="badges">{f.isSample && <span class="smp">משרד לדוגמה</span>}{f.claimed && <span class="smp">המשרד אישר את הפרטים</span>}</span>}
+      {(f.isSample || f.claimed || f.licenseChecked || ranked || langs.length > 0 || f.zoom || f.accessible) && <span class="badges">
+        {f.isSample && <span class="smp">משרד לדוגמה</span>}
+        {f.licenseChecked && <span class="smp ok">רישיון נבדק{f.licenseYear ? ' · ' + f.licenseYear : ''}</span>}
+        {ranked && <span class="smp gold">נבחרי השנה {T.year}</span>}
+        {f.claimed && <span class="smp">המשרד אישר את הפרטים</span>}
+        {langs.length > 0 && <span class="smp">{langs.map((l) => LANGS[l]).join(', ')}</span>}
+        {f.zoom && <span class="smp">פגישה בזום</span>}
+        {f.accessible && <span class="smp">משרד נגיש</span>}
+      </span>}
     </div>
   </div>
   <div class="whyb">
     <div>תחום<b>{fitArea?.name || 'כללי'}</b></div>
     <div>{g ? 'גוגל' : 'ביקורות'}<b class="num">{g || (count ? `${fmtScore(score)} (${count})` : 'אין עדיין')}</b></div>
+    {answers > 0 && <div>פורום<b class="num">{answers} תשובות</b></div>}
     <div>{km == null ? 'עיר' : 'מרחק'}<b class="num">{km == null ? c?.name || '' : km === 0 ? 'באותה עיר' : `כ־${km} ק״מ`}</b></div>
   </div>
   <div class="fra">

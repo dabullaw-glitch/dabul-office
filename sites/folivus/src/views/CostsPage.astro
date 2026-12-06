@@ -1,0 +1,54 @@
+---
+// How lawyers' fees are set, by area. Numbers only where the law or the Bar sets a limit, each with its source.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Faq from '../components/Faq.astro';
+import { P, u } from '../config/routes';
+import { areas, articles } from '../lib/data';
+import { breadcrumbs, faqPage } from '../lib/schema';
+const { path } = Astro.props as any;
+const an = (s: string) => areas().find((a) => a.slug === s);
+const feeArt = articles().find((a) => a.slug === 'lawyer-fees-israel-fee-agreement');
+const ROWS: { areas: string[]; how: string; note: string; src?: { t: string; u: string } }[] = [
+  { areas: ['real-estate', 'urban-renewal'], how: 'בדרך כלל אחוז משווי העסקה או סכום קבוע לעסקה. בהתחדשות עירונית, לעיתים קרובות שכר הטרחה של עורך הדין של הדיירים משולם על ידי היזם לפי ההסכם.', note: 'מה משפיע: גובה העסקה, דירה מקבלן או יד שנייה, משכנתא, ומספר הצדדים.' },
+  { areas: ['divorce', 'family-law', 'alimony', 'prenup'], how: 'סכום קבוע לשלב (הסכם, תביעה, דיון) או לפי שעות. הסכם ממון או הסכם גירושין בהסכמה עולה בדרך כלל פחות מהליך בבית משפט.', note: 'מה משפיע: אם יש הסכמה, כמה תביעות נפתחות, רכוש לחלוקה וזמני שהות.' },
+  { areas: ['inheritance-wills', 'enduring-poa', 'guardianship'], how: 'בדרך כלל סכום קבוע לעריכת צוואה או ייפוי כוח מתמשך, ולפי היקף לבקשה לצו ירושה או לצו קיום צוואה. בהתנגדות לצוואה, לפי שעות או לפי שלבי ההליך.', note: 'מה משפיע: מורכבות העיזבון, מספר היורשים ואם יש מחלוקת.' },
+  { areas: ['car-accidents'], how: 'אחוז מהפיצוי, עם תקרה שקבעה לשכת עורכי הדין: 8% ועוד מע״מ בפשרה לפני הגשת תביעה, 11% ועוד מע״מ בפשרה אחרי הגשת תביעה, ו־13% ועוד מע״מ כשבית המשפט פוסק.', note: 'עורך דין לא רשאי לגבות יותר מהתקרה.', src: { t: 'כל זכות: הגבלת שכר הטרחה בתביעות נפגעי תאונות דרכים', u: 'https://www.kolzchut.org.il/he/%D7%94%D7%92%D7%91%D7%9C%D7%AA_%D7%A9%D7%9B%D7%A8_%D7%94%D7%98%D7%A8%D7%97%D7%94_%D7%A9%D7%9C_%D7%A2%D7%95%D7%A8%D7%9B%D7%99_%D7%93%D7%99%D7%9F_%D7%94%D7%9E%D7%98%D7%A4%D7%9C%D7%99%D7%9D_%D7%91%D7%AA%D7%91%D7%99%D7%A2%D7%95%D7%AA_%D7%A9%D7%9C_%D7%A0%D7%A4%D7%92%D7%A2%D7%99_%D7%AA%D7%90%D7%95%D7%A0%D7%95%D7%AA_%D7%93%D7%A8%D7%9B%D7%99%D7%9D' } },
+  { areas: ['national-insurance', 'work-accidents'], how: 'אחוז מהגמלה או מהמענק, ולפעמים דמי פתיחת תיק. החוק קובע תקרה לסכום שמותר לגבות, לפי סוג התביעה ושלב הייצוג.', note: 'את הסכום המותר בדיוק אפשר לחשב באתר הביטוח הלאומי.', src: { t: 'הביטוח הלאומי: חישוב התשלום המקסימלי שמותר לגבות', u: 'https://www.btl.gov.il/Laws/fees/Pages/jishuvMaksimun.aspx' } },
+  { areas: ['torts', 'medical-malpractice', 'insurance'], how: 'בדרך כלל אחוז מהפיצוי שיתקבל, לפעמים בתוספת סכום קבוע בתחילת הטיפול. בחלק מהתביעות נדרשת חוות דעת רפואית, שעלותה נפרדת.', note: 'מה משפיע: סיכויי התביעה, הצורך בחוות דעת רפואית וכמה זמן ההליך נמשך.' },
+  { areas: ['labor-law'], how: 'לעובדים: אחוז ממה שיתקבל, סכום קבוע או שילוב. למעסיקים: לפי שעות או ריטיינר חודשי.', note: 'מה משפיע: הסכום שבמחלוקת, שימוע או תביעה בבית הדין.' },
+  { areas: ['criminal', 'traffic', 'white-collar'], how: 'סכום קבוע לשלב: חקירה, כתב אישום, דיונים, הסדר טיעון או משפט מלא. בתעבורה, לעיתים סכום קבוע לתיק.', note: 'מה משפיע: חומרת העבירה, מספר הדיונים ואם יש משפט הוכחות.' },
+  { areas: ['insolvency', 'enforcement'], how: 'סכום קבוע לפתיחת ההליך וללוויו. במקרים מסוימים אפשר לקבל סיוע משפטי מהמדינה לפי מבחן הכנסה.', note: 'מה משפיע: מספר הנושים, הנכסים ושלב ההליך.' },
+  { areas: ['corporate', 'contracts', 'ip', 'tech', 'tax'], how: 'לפי שעות, ריטיינר חודשי או סכום קבוע למסמך או לעסקה.', note: 'מה משפיע: היקף העסקה, מספר הצדדים ודחיפות.' },
+];
+const FAQ = [
+  { q: 'יש מחירון רשמי לעורכי דין?', a: 'לשכת עורכי הדין פרסמה תעריף מינימלי מומלץ, אבל שכר הטרחה נקבע בהסכם בין הלקוח לעורך הדין. בחלק מהתחומים החוק או כללי הלשכה קובעים תקרה, למשל בתביעות של נפגעי תאונות דרכים ובתביעות מול הביטוח הלאומי.' },
+  { q: 'מה חייב להיות בהסכם שכר הטרחה?', a: 'מה כלול בשירות ומה לא, איך מחושב השכר (קבוע, שעות או אחוז), מתי משלמים, אם המע״מ כלול, ומה קורה אם מפסיקים באמצע. כדאי לקבל את ההסכם בכתב לפני תחילת העבודה.' },
+  { q: 'אפשר לקבל ייצוג בחינם?', a: 'הסיוע המשפטי של משרד המשפטים נותן ייצוג בתחומים מסוימים למי שעומד במבחן הכנסה, והסנגוריה הציבורית מייצגת נאשמים במקרים שקבע החוק.' },
+];
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'כמה עולה עורך דין', path }];
+---
+<Base title="כמה עולה עורך דין? איך נקבע שכר הטרחה בכל תחום" description="איך נקבע שכר טרחת עורך דין בכל תחום: סכום קבוע, שעות או אחוז, התקרות שקבע החוק בתאונות דרכים ובביטוח לאומי, ומה כדאי לבדוק בהסכם." path={path} nav="articles" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">מידע כללי · עודכן דצמבר 2026</p><h1 class="h1">כמה עולה עורך דין?</h1>
+    <div class="short"><strong>בקצרה</strong><p>שכר הטרחה נקבע בהסכם בין הלקוח לעורך הדין: סכום קבוע, לפי שעות, אחוז מהתוצאה או שילוב. ברוב התחומים אין מחיר קבוע בחוק, אבל בחלק מהם יש תקרה, למשל בתאונות דרכים ובתביעות מול הביטוח הלאומי.</p></div>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
+    <div class="stack gp20" style="min-width:0">
+      {ROWS.map((r) => (
+        <section class="cost">
+          <h2 class="h3">{r.areas.map(an).filter(Boolean).map((a) => a!.name).join(', ')}</h2>
+          <p>{r.how}</p><p class="muted">{r.note}</p>
+          {r.src && <p class="cap">מקור: <a href={r.src.u} target="_blank" rel="noopener">{r.src.t}</a></p>}
+          <p class="row gp12 wrap-r">{r.areas.map(an).filter(Boolean).map((a) => <a class="tap" href={u(P.area(a!.he))}>{a!.title}</a>)}</p>
+        </section>
+      ))}
+      <Faq items={FAQ} />
+    </div>
+    <aside class="stack gp12" style="min-width:0">
+      {feeArt && <a class="cm-panel" href={u(P.article(feeArt.he))}><strong>{feeArt.title}</strong><span class="cap">המדריך המלא להסכם שכר טרחה</span></a>}
+      <a class="cm-panel" href={u(P.page('glossary'))}><strong>מילון משפטי</strong><span class="cap">מונחים בשפה פשוטה</span></a>
+      <p class="note">המידע כללי ואינו ייעוץ משפטי. המחיר בפועל נקבע מול המשרד.</p>
+    </aside>
+  </div>
+</Base>

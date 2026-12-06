@@ -1,0 +1,26 @@
+---
+// Legal glossary: short definitions, each linked to its area (guide + firms). DefinedTermSet schema.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u, abs } from '../config/routes';
+import { areas } from '../lib/data';
+import { breadcrumbs } from '../lib/schema';
+import G from '../data/glossary.json';
+const { path } = Astro.props as any;
+const an = (s: string) => areas().find((a) => a.slug === s);
+const letters = [...new Set(G.map((g: any) => g.term[0]))];
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מילון משפטי', path }];
+const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: 'מילון משפטי', url: abs(path), hasDefinedTerm: G.map((g: any, i: number) => ({ '@type': 'DefinedTerm', '@id': abs(path) + '#t' + i, name: g.term, description: g.def, inDefinedTermSet: abs(path) + '#terms' })) };
+---
+<Base title="מילון משפטי: מונחים בשפה פשוטה" description="הסבר קצר וברור למונחים משפטיים נפוצים: הערת אזהרה, צו ירושה, הפטר, מס שבח, ייפוי כוח מתמשך ועוד, עם קישור למדריך ולמשרדים בכל תחום." path={path} nav="articles" schema={[breadcrumbs(crumbs), schema]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">{G.length} מונחים · מתעדכן</p><h1 class="h1">מילון משפטי</h1>
+    <p class="lead" style="max-width:680px">כל מונח בשתיים או שלוש שורות, בשפה פשוטה. ההסבר כללי ואינו ייעוץ משפטי. לכל מונח יש קישור לתחום, למדריך ולמשרדים.</p>
+    <nav class="row gp8 wrap-r" aria-label="לפי אות">{letters.map((l) => <a class="tap" href={'#l-' + l}>{l}</a>)}</nav>
+  </div></div></section>
+  <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56);max-width:900px">
+    <dl class="gloss">{G.map((g: any, i: number) => { const a = an(g.area); const first = G.findIndex((x: any) => x.term[0] === g.term[0]) === i; return (
+      <div id={'t' + i}>{first && <span id={'l-' + g.term[0]}></span>}<dt>{g.term}</dt><dd><p>{g.def}</p>{a && <a href={u(P.area(a.he))}>{a.title}: מדריך ומשרדים</a>}</dd></div>
+    ); })}</dl>
+  </div>
+</Base>

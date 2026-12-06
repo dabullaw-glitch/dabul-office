@@ -3,7 +3,7 @@
 // sort menu on desktop. It works on the rows already in the page; payment never changes the order of the ranked list.
 import Icon from './Icon.astro';
 const { target = 'fl-rank', total = 0 } = Astro.props as { target?: string; total?: number };
-const FILTERS = [['claimed', 'המשרד אישר את הפרטים'], ['reviews', 'יש ביקורות מאומתות'], ['ext', 'פרופיל מורחב']];
+const FILTERS = [['reviews', 'יש ביקורות מאומתות'], ['ranked', 'נבחרי השנה'], ['zoom', 'פגישה בזום'], ['acc', 'משרד נגיש'], ['lang-ru', 'מדבר רוסית'], ['lang-en', 'מדבר אנגלית'], ['lang-ar', 'מדבר ערבית'], ['lang-fr', 'מדבר צרפתית'], ['claimed', 'המשרד אישר את הפרטים']];
 const SORTS = [['rank', 'לפי הדירוג השקוף'], ['reviews', 'מספר ביקורות'], ['name', 'שם המשרד']];
 ---
 <div class="fbar hide-lg" data-lt={target}>

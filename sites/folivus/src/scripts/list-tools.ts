@@ -8,7 +8,9 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
   const sheet = document.querySelector<HTMLElement>(`[data-lt-sheet="${id}"]`)!; const bg = document.querySelector<HTMLElement>(`[data-lt-bg="${id}"]`)!;
   const all = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-lt="${id}"] ${sel}, [data-lt-sheet="${id}"] ${sel}`));
   const f = new Set<string>(); let sort = 'rank'; let opener: HTMLElement | null = null;
-  const pass = (r: HTMLElement) => (!f.has('claimed') || r.dataset.claimed === '1') && (!f.has('reviews') || Number(r.dataset.reviews) > 0) && (!f.has('ext') || r.dataset.ext === '1');
+  const pass = (r: HTMLElement) => (!f.has('claimed') || r.dataset.claimed === '1') && (!f.has('reviews') || Number(r.dataset.reviews) > 0) && (!f.has('ext') || r.dataset.ext === '1')
+    && (!f.has('ranked') || r.dataset.ranked === '1') && (!f.has('zoom') || r.dataset.zoom === '1') && (!f.has('acc') || r.dataset.acc === '1')
+    && [...f].filter((k) => k.startsWith('lang-')).every((k) => String(r.dataset.langs || '').split(',').includes(k.slice(5)));
   const key = (r: HTMLElement) => sort === 'reviews' ? -Number(r.dataset.reviews) * 1000 - Number(r.dataset.score) : sort === 'name' ? 0 : Number(r.dataset.rank || 999);
   const apply = () => {
     const sorted = rows.slice().sort((a, b) => sort === 'name' ? String(a.dataset.name).localeCompare(String(b.dataset.name), 'he') : key(a) - key(b));

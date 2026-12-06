@@ -1,0 +1,32 @@
+---
+// The directory in numbers: rebuilt with every build from the live data (firms by region, city and area; forum and news).
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u, abs } from '../config/routes';
+import { areas, cities, firms, layer3, REGIONS } from '../lib/data';
+import { breadcrumbs } from '../lib/schema';
+const { path } = Astro.props as any;
+const fs = await firms(); const L = await layer3();
+const real = fs.filter((f) => !f.isSample);
+const byCity = cities().map((c) => ({ c, n: real.filter((f) => f.city === c.slug).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+const byArea = areas().map((a) => ({ a, n: real.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+const byRegion = REGIONS.map((r) => ({ r, n: real.filter((f) => cities().find((c) => c.slug === f.city)?.region === r).length }));
+const max = Math.max(1, ...byArea.map((x) => x.n));
+const today = new Date().toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Jerusalem' });
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'עורכי דין במספרים', path }];
+const dataset = { '@type': 'Dataset', name: 'משרדי עורכי דין במדריך לפי עיר ותחום', description: 'מספר המשרדים במדריך לפי אזור, עיר ותחום משפטי. מתעדכן בכל עדכון של האתר.', url: abs(path), dateModified: new Date().toISOString().slice(0, 10), inLanguage: 'he-IL', isAccessibleForFree: true };
+---
+<Base title="עורכי דין במספרים: כמה משרדים יש בכל עיר ובכל תחום" description="נתוני המדריך: מספר משרדי עורכי הדין לפי אזור, עיר ותחום משפטי, שאלות בפורום וחדשות. מתעדכן בכל עדכון של האתר." path={path} nav="articles" schema={[breadcrumbs(crumbs), dataset]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">נכון ל־{today} · מתעדכן לבד</p><h1 class="h1">עורכי דין במספרים</h1>
+    <p class="facts"><span><b class="num">{real.length}</b> משרדים</span><span aria-hidden="true">·</span><span><b class="num">{byCity.length}</b> ערים</span><span aria-hidden="true">·</span><span><b class="num">{L.topics.length}</b> שאלות בפורום</span><span aria-hidden="true">·</span><span><b class="num">{L.news.length}</b> ידיעות</span></p>
+    <p class="cap">המספרים מתארים את המשרדים במדריך הזה, לא את כל עורכי הדין בישראל. המדריך גדל כל שבוע.</p>
+  </div></div></section>
+  <div class="wrap h-two" style="padding-block:var(--sp-28) var(--sp-56)">
+    <section class="stack gp12"><h2 class="h2">לפי תחום</h2>
+      <div class="bars">{byArea.map((x) => <a href={u(P.area(x.a.he))}><span>{x.a.name}</span><span class="bar"><span style={`width:${Math.round(x.n / max * 100)}%`}></span></span><b class="num">{x.n}</b></a>)}</div></section>
+    <section class="stack gp12"><h2 class="h2">לפי אזור ועיר</h2>
+      <div class="qlist">{byRegion.map((x) => <div class="qrow"><strong>אזור {x.r}</strong><span class="cap num">{x.n} משרדים</span></div>)}</div>
+      <div class="bars">{byCity.slice(0, 25).map((x) => <a href={u(P.city(x.c.he))}><span>{x.c.name}</span><span class="bar"><span style={`width:${Math.round(x.n / byCity[0].n * 100)}%`}></span></span><b class="num">{x.n}</b></a>)}</div></section>
+  </div>
+</Base>

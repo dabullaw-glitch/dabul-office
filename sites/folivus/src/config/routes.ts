@@ -32,6 +32,10 @@ export const SEG = {
   news: 'חדשות',                // /חדשות/ legal news from official sources, /חדשות/<slug>/
   ranking: 'נבחרי-השנה',         // /נבחרי-השנה/ lists, /<year>/ערכה/ kit, /<year>/אימות/<firm>/ verification
   optout: 'הסרה-מדיוור',         // stop ranking notices (signed link)
+  glossary: 'מילון-משפטי',        // short definitions of legal terms
+  costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
+  life: 'מה-קורה-אצלכם',          // guides by life event
+  numbers: 'עורכי-דין-במספרים',    // the directory in numbers, rebuilt with every build
 } as const;
 
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';

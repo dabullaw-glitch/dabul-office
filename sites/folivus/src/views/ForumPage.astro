@@ -4,19 +4,21 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
 import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
-import { breadcrumbs, collection } from '../lib/schema';
+import { breadcrumbs, collection, faqPage } from '../lib/schema';
+import Faq from '../components/Faq.astro';
 import '../styles/commerce.css';
 const { path, forum } = Astro.props as any;
 const L = await layer3();
 const f = L.forums.find((x) => x.slug === forum)!;
 const area = areas().find((a) => a.slug === f.area);
 const list = L.topics.filter((t) => t.forum === f.slug);
+const faq = (area as any)?.guide?.faq || [];
 const mod = f.moderator ? (await firms()).find((x) => x.id === f.moderator) : null;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path }];
 const title = `${f.name}: שאלות ותשובות מעורכי דין`;
 const description = `שאלות בתחום ${area?.name || ''} עם תשובות של עורכי דין רשומים. אפשר לשאול שאלה חדשה, בלי פרטים מזהים.`;
 ---
-<Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description)]}>
+<Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description), faqPage(faq)]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">פורום · {area?.group}</p>
     <h1 class="h1">{f.name}</h1>
@@ -29,6 +31,7 @@ const description = `שאלות בתחום ${area?.name || ''} עם תשובות
       <div class="qlist">{list.map((t) => (
         <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fmtDate(t.published)}{t.city ? ' · ' + (cities().find((c) => c.slug === t.city)?.name || '') : ''}</span><strong>{t.title}</strong><span class="cap">{t.answers ? `${t.answers} תשובות` : 'ממתינה לתשובה'}</span></a>
       ))}</div>
+      {faq.length > 0 && <Faq items={faq} title="שאלות נפוצות (נכתבו בידי מערכת האתר)" />}
     </div>
     <aside class="stack gp16" style="min-width:0">
       {mod && (

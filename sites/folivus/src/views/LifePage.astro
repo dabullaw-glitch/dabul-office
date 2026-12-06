@@ -1,0 +1,29 @@
+---
+// Guides by life event: what to do first, which lawyer, where to ask. Each event points to an existing guide, the area and its forum.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, articles } from '../lib/data';
+import { breadcrumbs, itemList } from '../lib/schema';
+import { EVENTS } from '../data/life';
+
+const { path } = Astro.props as any;
+const an = (s: string) => areas().find((a) => a.slug === s);
+const ar = (s: string) => articles().find((a) => a.slug === s);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מה קורה אצלכם', path }];
+const title = 'מה קורה אצלכם? מדריכים לפי מצב בחיים';
+---
+<Base title={title} description="מתגרשים, קונים דירה, פוטרתם, נפטר הורה או זומנתם לחקירה: מה עושים קודם, איזה עורך דין צריך, ואיפה אפשר לשאול." path={path} nav="articles" schema={[breadcrumbs(crumbs), itemList(title, EVENTS.filter((e) => ar(e.art)).map((e) => ({ name: e.t, path: P.article(ar(e.art)!.he) })))]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">מדריך שלב אחרי שלב · איזה עורך דין צריך</p><h1 class="h1">מה קורה אצלכם?</h1>
+    <p class="lead" style="max-width:680px">בוחרים את המצב, וקוראים מה עושים קודם. בכל מצב יש מדריך, רשימת משרדים בתחום, ופורום לשאלה משלכם.</p>
+  </div></div></section>
+  <div class="wrap life" style="padding-block:var(--sp-28) var(--sp-56)">
+    {EVENTS.map((e) => { const a = ar(e.art); const as = e.areas.map(an).filter(Boolean); return (
+      <section class="life-c"><h2>{e.t}</h2><p>{e.d}</p>
+        <div class="stack gp6">{a && <a href={u(P.article(a.he))}><b>למדריך: </b>{a.title}</a>}
+          {as.map((x) => <a href={u(P.area(x!.he))}>{x!.title}: משרדים</a>)}
+          {as[0] && <a href={u(P.forum(as[0]!.he.replace(/^עורך-דין-/, '')))}>לשאול בפורום {as[0]!.name}</a>}</div>
+      </section>); })}
+  </div>
+</Base>

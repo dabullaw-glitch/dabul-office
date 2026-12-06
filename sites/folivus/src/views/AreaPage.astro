@@ -49,7 +49,7 @@ const schema = [breadcrumbs(crumbs), collection(h1, path, description),
 const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${many}`);
 ---
-<Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={!!c && list.length === 0}>
+<Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={!!c && list.length < 3}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -57,7 +57,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
         <CarryCheck area={a.slug} />
         <p class="eyebrow">{a.group}</p>
         <h1 class="h1">{c ? `עורכי דין ל${a.name} ב${c.name}` : h1}</h1>
-        <p class="lead" style="max-width:640px">{a.intro}</p>
+        {!c && a.description ? <div class="short"><strong>בקצרה</strong><p>{a.description}</p></div> : <p class="lead" style="max-width:640px">{a.intro}</p>}
         <p class="facts"><span>{list.length === 1 ? <><b class="num">1</b> משרד</> : <><b class="num">{list.length}</b> משרדים</>}</span><span aria-hidden="true">·</span><span>{reviews === 1 ? <>ביקורת מאומתת אחת</> : <><b class="num">{reviews}</b> ביקורות מאומתות</>}</span>{!c && <><span aria-hidden="true">·</span><span><b class="num">{cityCounts.length}</b> ערים</span></>}{updated && <><span aria-hidden="true">·</span><span>המדריך עודכן {updated}</span></>}</p>
         {cityCounts.length > 0 && (
           <form class="refine" action={u(P.area(a.he))} data-refine data-base={u(P.area(a.he))}>

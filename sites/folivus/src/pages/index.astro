@@ -9,6 +9,7 @@ import { P, u } from '../config/routes';
 import { areas, cities, firms, tools, articles, homeFeatured, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
 import { itemList } from '../lib/schema';
 import { readMinutes } from '../lib/md';
+import { EVENTS } from '../data/life';
 
 const fs = await firms();
 const L = await layer3();
@@ -55,6 +56,11 @@ const description = BRAND.description;
     <div class="h-areas">{TOP.map((a) => <a href={u(P.area(a!.he))}><span><strong>{a!.name}</strong><span class="cap">{SUB[a!.slug] || ''}</span></span><span class="cap num">{count(a!.slug) || ''}</span></a>)}</div>
   </div></section>
 
+  <section class="wrap stack gp16" style="padding-block:var(--sp-48) 0">
+    <div class="row between wrap-r"><h2 class="h2">מה קורה אצלכם?</h2><a href={u(P.page('life'))}>לכל המצבים</a></div>
+    <div class="life">{EVENTS.slice(0, 6).map((e) => { const a = articles().find((x) => x.slug === e.art); return <a class="life-c" href={a ? u(P.article(a.he)) : u(P.page('life'))}><h3 style="font:700 var(--fs-20)/1.25 var(--serif)">{e.t}</h3><p>{e.d}</p><span class="k ok">למדריך</span></a>; })}</div>
+  </section>
+
   <section class="wrap h-two" style="padding-block:var(--sp-48)">
     <div class="stack gp12">
       <div class="row between"><h2 class="h2">חדשות מעולם המשפט</h2><a href={u(P.page('news'))}>לכל החדשות</a></div>
@@ -92,6 +98,12 @@ const description = BRAND.description;
     <div class="h-tools">{TOOLS.map((t) => <a href={u(P.tool(t!.he))}><span class="k">{t!.type === 'calculator' ? 'מחשבון' : 'מחולל מסמכים'}</span><strong>{t!.name}</strong><span class="cap">{t!.description}</span></a>)}</div>
   </div></section>}
 
+  <section class="wrap h-info" style="padding-block:var(--sp-40) 0">
+    <a href={u(P.page('costs'))}><span class="k ok">כמה עולה עורך דין</span><strong>איך נקבע שכר הטרחה בכל תחום</strong><span class="cap">כולל התקרות שקבע החוק בתאונות דרכים ובביטוח הלאומי.</span></a>
+    <a href={u(P.page('glossary'))}><span class="k ok">מילון משפטי</span><strong>הערת אזהרה, צו ירושה, הפטר</strong><span class="cap">כל מונח בשתי שורות, עם קישור למדריך.</span></a>
+    <a href={u(P.page('numbers'))}><span class="k ok">עורכי דין במספרים</span><strong>כמה משרדים יש בכל עיר ותחום</strong><span class="cap">מתעדכן בכל עדכון של האתר.</span></a>
+  </section>
+
   {featured.length > 0 && <section class="wrap stack gp12" style="padding-block:var(--sp-40)"><div class="row between"><h2 class="h2">משרדים מקודמים</h2><span class="promo-tag">מודעה</span></div><div class="frs">{featured.map((f) => <FirmRow f={f} promo tile />)}</div></section>}
 
   <section class="wrap" style="padding-block:var(--sp-40) var(--sp-56)"><div class="h-join">
@@ -100,6 +112,7 @@ const description = BRAND.description;
       <a href={u(P.page('claim'))}><strong>פרופיל משרד</strong><span class="cap">ללא עלות</span></a>
       <a href={u(P.page('join'))}><strong>קידום בתחום ועיר</strong><span class="cap">מסלולים שנתיים</span></a>
       <a href={u(P.page('forum'))}><strong>תשובות בפורום</strong><span class="cap">בשם המשרד</span></a>
+      <a href={u(P.page('contact'))}><strong>מאמר בשם המשרד</strong><span class="cap">נבדק לפני פרסום</span></a>
       <a href={u(P.page('ranking'))}><strong>נבחרי השנה</strong><span class="cap">הגשת מועמדות</span></a>
       <a class="go" href={u(P.page('join'))}>למסלולים ולמחירים</a>
     </div>
