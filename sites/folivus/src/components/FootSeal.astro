@@ -9,4 +9,4 @@ const L = await layer3();
 const kitYear = [...L.cycles].map((c) => c.year).sort((a, b) => b - a)[0];
 const href = kitYear ? u(P.rankKit(kitYear)) + '#seal' : u(P.page('join'));
 ---
-<div class="foot-seal"><img src={u(`seal/${sealYear()}/medal-dark.svg`)} width="96" height="120" alt={`חותם אתר מומלץ, ${BRAND.name}`} loading="lazy" decoding="async" /><p>החותם של {BRAND.name} מוצג באתרי משרדים שבחרו חבילה בתשלום. <a href={href}>על החותם</a></p></div>
+<div class="foot-seal"><img src={u(`seal/${sealYear()}/medal-dark.svg`)} width="112" height="140" alt={`חותם אתר מומלץ, ${BRAND.name}`} loading="lazy" decoding="async" /><p>החותם של {BRAND.name} מוצג באתרי משרדים שבחרו חבילה בתשלום. <a href={href}>על החותם</a></p></div>

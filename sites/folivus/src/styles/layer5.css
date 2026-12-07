@@ -76,6 +76,6 @@
 /* footer: the "אתר מומלץ" seal beside one short line (7.12.2026) */
 .foot-seal{display:flex;align-items:center;gap:var(--sp-16);padding-top:var(--sp-8);margin-top:var(--sp-4);border-top:1px solid rgba(243,244,241,.18)}
 .foot-col .foot-seal{max-width:320px}
-.foot-seal img{flex:none;width:96px;height:120px;margin-top:var(--sp-8)}
+.foot-seal img{flex:none;width:112px;height:140px;margin-top:var(--sp-8)}
 .foot-seal p{margin:0;font-size:var(--fs-14);line-height:1.6;color:var(--on-ink-muted)}
 .foot .foot-seal a{color:var(--on-ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}

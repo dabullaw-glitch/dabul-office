@@ -1,84 +1,235 @@
-// "אתר מומלץ" seal that firms put on their own websites (layer 4, 7.12.2026). Plain SVG, text drawn as paths (an <img>
-// cannot load fonts), right to left order from svgtext. Two shapes, each light and dark:
-//  medal : a round medal with two ribbon tails, 160 x 200
-//  strip : a compact horizontal strip, 248 x 60
-// Dark green and brass, flat colours only, thin lines that stay crisp at small sizes.
+// "אתר מומלץ" seal that firms put on their own websites (layer 4). Design: concept 1 "רוזטה מלכותית", approved by the
+// owner 7.12.2026: a serrated, pleated gold rosette with a laurel wreath on a deep green (or ivory) enamel face.
+// Plain SVG, no script. Text is drawn as outlines (an <img> cannot load fonts) from the font files in
+// src/assets/seal-fonts (Frank Ruhl Libre for Hebrew, Cinzel for the year and the address; both SIL OFL), right to left
+// order from svgtext. Every gradient/filter id carries a prefix of its own (shape, year, theme), so several seals can
+// sit inline on one page. Two shapes, each dark and light:
+//  medal : the rosette with two ribbon tails, drawn on a 200 x 250 grid, shown at 160 x 200 (embed size, sealSize)
+//  strip : a framed bar with the small rosette at the start (right), drawn on 390 x 130, shown at 300 x 100
 import fs from 'node:fs';
 import path from 'node:path';
 import { create } from 'fontkitten';
-import { line, visual } from './svgtext';
+import { visual } from './svgtext';
 import { MARK } from './mark';
 import { BRAND } from '../config/brand';
 
-const GREEN = '#1F4B40', GREEN_D = '#163A31', INK = '#16202A', GOLD = '#E3C98F', BRASS = '#8C5A16', IVORY = '#FBFAF6';
+type FK = 'frank600' | 'frank700' | 'frank800' | 'cinzel700';
+const FONT_FILE: Record<FK, string> = { frank600: 'frank-he-600', frank700: 'frank-he-700', frank800: 'frank-he-800', cinzel700: 'cinzel-la-700' };
 const fonts = new Map<string, any>();
-const font = (set: 'he' | 'la', w: number) => { const k = set + w; if (!fonts.has(k)) fonts.set(k, create(fs.readFileSync(path.resolve('public/fonts', `plex-${set}-${w}.woff2`)))); return fonts.get(k); };
-const glyph = (c: string, w: number) => { for (const s of ['he', 'la'] as const) { const g = font(s, w).glyphForCodePoint(c.codePointAt(0)!); if (g && g.id) return g; } return font('la', w).glyphForCodePoint(32); };
+const font = (k: FK) => { if (!fonts.has(k)) fonts.set(k, create(fs.readFileSync(path.resolve('src/assets/seal-fonts', FONT_FILE[k] + '.woff2')))); return fonts.get(k); };
+function glyph(c: string, k: FK) {
+  const fo = font(k); const g = fo.glyphForCodePoint(c.codePointAt(0)!);
+  if (g && (g.id || c === ' ')) return { g, upm: fo.unitsPerEm as number };
+  throw new Error(`seal: no glyph for "${c}" in ${k}`);
+}
+const adv = (c: string, k: FK, size: number) => { const { g, upm } = glyph(c, k); return (g.advanceWidth * size) / upm; };
+const width = (t: string, k: FK, size: number, track = 0) => { const v = visual(t); return v.reduce((a, c) => a + adv(c, k, size), 0) + track * (v.length - 1); };
 
-/** text along a circle around (cx, cy). top: reads along the top arc, letters standing outwards; bottom: along the
- *  bottom arc, letters standing upright (tops toward the centre). r is the baseline radius. */
-function arc(text: string, o: { cx: number; cy: number; r: number; size: number; w?: number; fill: string; track?: number; bottom?: boolean }) {
-  const w = o.w || 600, s = o.size / 1000, tr = o.track || 0;
-  const chars = visual(text); const adv = chars.map((c) => glyph(c, w).advanceWidth * s + tr);
-  const total = adv.reduce((a, b) => a + b, 0) - tr;
-  let x = 0, out = '';
+// ---------- compact path output: absolute points in, short relative commands out ----------
+const n1 = (v: number) => { const r = Math.round(v * 10) / 10; return (Object.is(r, -0) ? 0 : r).toString().replace(/^(-?)0\./, '$1.'); };
+const f = (v: number) => (Math.round(v * 100) / 100).toString();
+type Cmd = [string, number[]];
+/** parses an absolute M L Q C Z path (as fontkitten and the helpers below write it) */
+function parse(d: string): Cmd[] {
+  const out: Cmd[] = [];
+  d.replace(/([MLQCZ])([^MLQCZ]*)/g, (_m, c: string, a: string) => { out.push([c, a.trim() ? a.trim().split(/[\s,]+/).map(Number) : []]); return ''; });
+  return out;
+}
+/** writes commands as relative ones, rounding every absolute point first so the error never piles up */
+function emit(cmds: Cmd[]) {
+  let o = '', cx = 0, cy = 0, sx = 0, sy = 0, first = true;
+  const num = (vals: number[]) => vals.map(n1).join(' ').replace(/ -/g, '-');
+  for (const [c, a] of cmds) {
+    if (c === 'Z') { o += 'z'; cx = sx; cy = sy; continue; }
+    const pts = a.map((v) => Math.round(v * 10) / 10);
+    const rel = pts.map((v, i) => v - (i % 2 ? cy : cx));
+    if (c === 'M') { o += first ? 'M' + num(pts) : 'm' + num(rel); first = false; sx = pts[0]; sy = pts[1]; }
+    else o += c.toLowerCase() + num(rel);
+    cx = pts[pts.length - 2]; cy = pts[pts.length - 1];
+  }
+  return o;
+}
+const mini = (d: string) => emit(parse(d));
+
+// ---------- text ----------
+/** a text line as one path; anchor center | right */
+function textD(t: string, k: FK, o: { x: number; y: number; size: number; track?: number; anchor?: 'center' | 'right' }) {
+  const tr = o.track || 0, w = width(t, k, o.size, tr), cmds: Cmd[] = [];
+  let x = o.anchor === 'right' ? o.x - w : o.x - w / 2;
+  for (const c of visual(t)) {
+    const { g, upm } = glyph(c, k); const s = o.size / upm, x0 = x;
+    if (c !== ' ') for (const [cc, a] of parse(g.path.toSVG())) cmds.push([cc, a.map((v, i) => (i % 2 ? o.y - v * s : x0 + v * s))]);
+    x += g.advanceWidth * s + tr;
+  }
+  return emit(cmds);
+}
+/** text along the top of a circle (letters standing outwards), r = baseline radius */
+function arcD(t: string, k: FK, o: { cx: number; cy: number; r: number; size: number; track?: number }) {
+  const tr = o.track || 0, chars = visual(t), a = chars.map((c) => adv(c, k, o.size));
+  const total = a.reduce((p, q) => p + q, 0) + tr * (chars.length - 1);
+  const cmds: Cmd[] = []; let x = 0;
   chars.forEach((c, i) => {
-    const a = adv[i] - tr; const mid = (x + a / 2 - total / 2) / o.r; // radians from the top (or bottom) centre
     if (c !== ' ') {
-      const d = glyph(c, w).path.scale(s, -s).toSVG();
-      const deg = (mid * 180) / Math.PI;
-      out += o.bottom
-        ? `<path transform="translate(${o.cx} ${o.cy}) rotate(${(-deg).toFixed(2)}) translate(${(-a / 2).toFixed(2)} ${o.r})" d="${d}"/>`
-        : `<path transform="translate(${o.cx} ${o.cy}) rotate(${deg.toFixed(2)}) translate(${(-a / 2).toFixed(2)} ${-o.r})" d="${d}"/>`;
+      const { g, upm } = glyph(c, k); const s = o.size / upm;
+      const rad = (x + a[i] / 2 - total / 2) / o.r, ca = Math.cos(rad), sa = Math.sin(rad);
+      for (const [cc, v] of parse(g.path.toSVG())) {
+        const out: number[] = [];
+        for (let j = 0; j < v.length; j += 2) { const px = v[j] * s - a[i] / 2, py = -v[j + 1] * s - o.r; out.push(o.cx + px * ca - py * sa, o.cy + px * sa + py * ca); }
+        cmds.push([cc, out]);
+      }
     }
-    x += adv[i];
+    x += a[i] + tr;
   });
-  return `<g fill="${o.fill}">${out}</g>`;
+  return emit(cmds);
 }
-/** small ticks around a ring */
-function ticks(cx: number, cy: number, r: number, len: number, n: number, color: string, skip: (deg: number) => boolean) {
-  let d = '';
-  for (let i = 0; i < n; i++) { const t = (i / n) * 360; if (skip(t)) continue; const a = (t * Math.PI) / 180; const x0 = cx + Math.sin(a) * r, y0 = cy - Math.cos(a) * r, x1 = cx + Math.sin(a) * (r - len), y1 = cy - Math.cos(a) * (r - len); d += `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`; }
-  return `<path d="${d}" stroke="${color}" stroke-width=".8" stroke-linecap="round"/>`;
+
+// ---------- geometry ----------
+const P = (cx: number, cy: number, r: number, deg: number): [number, number] => [cx + Math.sin((deg * Math.PI) / 180) * r, cy - Math.cos((deg * Math.PI) / 180) * r];
+const ring = (cx: number, cy: number, r1: number, r2: number) => `M${f(cx - r1)} ${f(cy)}a${f(r1)} ${f(r1)} 0 1 0 ${f(2 * r1)} 0a${f(r1)} ${f(r1)} 0 1 0 ${f(-2 * r1)} 0ZM${f(cx - r2)} ${f(cy)}a${f(r2)} ${f(r2)} 0 1 1 ${f(2 * r2)} 0a${f(r2)} ${f(r2)} 0 1 1 ${f(-2 * r2)} 0Z`;
+/** serrated edge: n points between r1 (valleys) and r2 (tips) */
+function serrate(cx: number, cy: number, r1: number, r2: number, n: number) { let d = ''; for (let i = 0; i < n * 2; i++) { const [x, y] = P(cx, cy, i % 2 ? r1 : r2, (i * 180) / n); d += (i ? 'L' : 'M') + x + ' ' + y; } return mini(d + 'Z'); }
+/** pleated rosette wedges (alternating light and shade) */
+function pleats(cx: number, cy: number, r: number, n: number) {
+  let a = '', b = '';
+  for (let i = 0; i < n; i++) { const [x0, y0] = P(cx, cy, r, (i * 360) / n), [x1, y1] = P(cx, cy, r, ((i + 1) * 360) / n); const w = `M${cx} ${cy}L${x0} ${y0}L${x1} ${y1}Z`; if (i % 2) a += w; else b += w; }
+  return [mini(a), mini(b)];
 }
+/** laurel branch along a circle arc from a0 to a1 (degrees, clockwise from the top), leaves on both sides */
+function laurel(cx: number, cy: number, r: number, a0: number, a1: number, o: { n: number; L: number; W: number; tilt: number }) {
+  const grow = 0.35, dir = a1 > a0 ? 1 : -1; let leaves = '', stem = '';
+  for (let i = 0; i <= 24; i++) { const [x, y] = P(cx, cy, r, a0 + ((a1 - a0) * i) / 24); stem += (i ? 'L' : 'M') + x + ' ' + y; }
+  for (let i = 0; i < o.n; i++) {
+    const t = (i + 0.6) / o.n, a = a0 + (a1 - a0) * t, sc = 1 - grow * t, [x, y] = P(cx, cy, r, a), tangent = a + 90 * dir;
+    for (const side of [-1, 1]) {
+      const rad = ((tangent - side * o.tilt * dir) * Math.PI) / 180, ax = Math.sin(rad), ay = -Math.cos(rad), px = -ay, py = ax, l = o.L * sc, w = o.W * sc;
+      const tip = [x + ax * l, y + ay * l], m = [x + ax * l * 0.42, y + ay * l * 0.42];
+      leaves += `M${x} ${y}Q${m[0] + px * w} ${m[1] + py * w} ${tip[0]} ${tip[1]}Q${m[0] - px * w} ${m[1] - py * w} ${x} ${y}Z`;
+    }
+  }
+  const [tx, ty] = P(cx, cy, r, a1), ta = a1 + 90 * dir, tip = P(tx, ty, o.L * (1 - grow) * 0.9, ta), b1 = P(tx, ty, o.L * 0.35, ta - 22), b2 = P(tx, ty, o.L * 0.35, ta + 22);
+  leaves += `M${tx} ${ty}Q${b1[0]} ${b1[1]} ${tip[0]} ${tip[1]}Q${b2[0]} ${b2[1]} ${tx} ${ty}Z`;
+  return { leaves: mini(leaves), stem: mini(stem) };
+}
+
+// ---------- paint ----------
+const GRAD: Record<string, string> = {
+  gold: `<linearGradient id="#gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4C9"/><stop offset=".16" stop-color="#E9C66E"/><stop offset=".34" stop-color="#B0812C"/><stop offset=".5" stop-color="#F7E09A"/><stop offset=".64" stop-color="#CFA049"/><stop offset=".82" stop-color="#8A5D1B"/><stop offset="1" stop-color="#D6AF5B"/></linearGradient>`,
+  goldR: `<linearGradient id="#goldR" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF1BF"/><stop offset=".2" stop-color="#DDB45C"/><stop offset=".45" stop-color="#94671F"/><stop offset=".62" stop-color="#E7C877"/><stop offset=".85" stop-color="#A97A2A"/><stop offset="1" stop-color="#6E4A14"/></linearGradient>`,
+  goldV: `<linearGradient id="#goldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0BC"/><stop offset=".3" stop-color="#EBC871"/><stop offset=".55" stop-color="#C08F37"/><stop offset=".78" stop-color="#E5C273"/><stop offset="1" stop-color="#9A6B22"/></linearGradient>`,
+  goldT: `<linearGradient id="#goldT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2C2"/><stop offset=".45" stop-color="#EDCB78"/><stop offset=".7" stop-color="#D2A24A"/><stop offset="1" stop-color="#F2D88E"/></linearGradient>`,
+  goldDk: `<linearGradient id="#goldDk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C6E22"/><stop offset=".5" stop-color="#7A5216"/><stop offset="1" stop-color="#5E3D0E"/></linearGradient>`,
+  green: `<radialGradient id="#green" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#2D6858"/><stop offset=".55" stop-color="#1F4B40"/><stop offset="1" stop-color="#0F2C25"/></radialGradient>`,
+  ivory: `<radialGradient id="#ivory" cx=".42" cy=".36" r=".78"><stop offset="0" stop-color="#FFFEF9"/><stop offset=".6" stop-color="#F7F2E8"/><stop offset="1" stop-color="#E6DAC0"/></radialGradient>`,
+  ribbon: `<linearGradient id="#ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12352C"/><stop offset=".35" stop-color="#245A4C"/><stop offset=".6" stop-color="#1D4A3F"/><stop offset="1" stop-color="#0F2A23"/></linearGradient>`,
+  shade: `<linearGradient id="#shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".55"/><stop offset=".35" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-opacity=".15"/></linearGradient>`,
+  panel: `<linearGradient id="#panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#245748"/><stop offset=".55" stop-color="#1A4136"/><stop offset="1" stop-color="#11302A"/></linearGradient>`,
+  panelL: `<linearGradient id="#panelL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F3ECDD"/></linearGradient>`,
+  glint: `<radialGradient id="#glint"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#FFF8DC" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
+  drop: `<filter id="#drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-opacity=".38"/></filter>`,
+  soft: `<filter id="#soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy=".8" stdDeviation=".7" flood-opacity=".45"/></filter>`,
+  inset: `<filter id="#inset" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="1.6"/><feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="sh"/><feFlood flood-opacity=".55"/><feComposite in2="sh" operator="in"/><feComposite in2="SourceGraphic" operator="over"/></filter>`,
+};
+const theme = (dark: boolean) => dark
+  ? { face: 'green', ink: '#FFFFFF', goldText: 'goldT', panel: 'panel', panelInk: '#FFFFFF', panelSub: '#E3D6B6' }
+  : { face: 'ivory', ink: '#163A31', goldText: 'goldDk', panel: 'panelL', panelInk: '#163A31', panelSub: '#6B5326' };
+
+/** one drawing: ids get the prefix p; embossed text goes to <defs> once and is painted twice with <use> (shadow + fill) */
+class Pen {
+  p: string; defs: string[] = []; n = 0; used = new Set<string>();
+  constructor(p: string) { this.p = p; }
+  u(name: string) { this.used.add(name); return `url(#${this.p}${name})`; }
+  id() { return this.p + 't' + this.n++; }
+  emboss(d: string, fill: string, darkO: number, off = 0.7) {
+    const id = this.id(); this.defs.push(`<path id="${id}" d="${d}"/>`);
+    return (darkO ? `<use href="#${id}" fill-opacity="${darkO}" transform="translate(0 ${off})"/>` : '') + `<use href="#${id}" fill="${fill}"/>`;
+  }
+  clip(d: string, rule = '') { const id = this.id(); this.defs.push(`<clipPath id="${id}"><path d="${d}"${rule}/></clipPath>`); return `url(#${id})`; }
+  svg(w: number, h: number, vw: number, vh: number, label: string, body: string) {
+    const g = Object.keys(GRAD).filter((k) => this.used.has(k)).map((k) => GRAD[k].replace('id="#', `id="${this.p}`)).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${label}"><title>${label}</title><defs>${g}${this.defs.join('')}</defs>${body}</svg>`;
+  }
+}
+
+/** a ribbon tail from (x0,y0) to (x1,y1), width w, swallowtail notch at the end, two gold stripes */
+function tail(pen: Pen, x0: number, y0: number, x1: number, y1: number, w: number, notch: number) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, h = w / 2;
+  const pt = (x: number, y: number, s: number, t = 0) => [x + nx * s + ux * t, y + ny * s + uy * t];
+  const poly = mini([pt(x0, y0, -h), pt(x0, y0, h), pt(x1, y1, h), pt(x1, y1, 0, -notch), pt(x1, y1, -h)].map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join('') + 'Z');
+  const s = h - 2.6, e = notch * (1 - s / h) + 0.5;
+  let st = ''; for (const sg of [-1, 1]) { const q0 = pt(x0, y0, sg * s), q1 = pt(x1, y1, sg * s, -e - 1.5); st += `M${n1(q0[0])} ${n1(q0[1])}L${n1(q1[0])} ${n1(q1[1])}`; }
+  return `<path d="${poly}" fill="${pen.u('ribbon')}"/><path d="${poly}" fill="${pen.u('shade')}"/><path d="${st}" stroke="${pen.u('gold')}" stroke-width="1.3"/>`;
+}
+/** bevelled gold ring between r1 (outer) and r2 (inner) */
+const bevel = (pen: Pen, cx: number, cy: number, r1: number, r2: number) =>
+  `<path d="${ring(cx, cy, r1, r2)}" fill="${pen.u('goldR')}" fill-rule="evenodd"/><circle cx="${cx}" cy="${cy}" r="${f(r1 - 0.4)}" fill="none" stroke="#FFF6D6" stroke-opacity=".55" stroke-width=".6"/><circle cx="${cx}" cy="${cy}" r="${f(r2 + 0.3)}" fill="none" stroke="#5A3A0C" stroke-opacity=".55" stroke-width=".6"/>`;
+/** a soft light spot on a rim, clipped to the rim */
+function glint(pen: Pen, cx: number, cy: number, r: number, a: number, len: number, th: number, rOut: number, rIn: number) {
+  const [x, y] = P(cx, cy, r, a);
+  return `<g clip-path="${pen.clip(ring(cx, cy, rOut, rIn), ' clip-rule="evenodd"')}"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(len)}" ry="${f(th * 1.6)}" transform="rotate(${f(a + 90)} ${f(x)} ${f(y)})" fill="${pen.u('glint')}"/></g>`;
+}
+const markAt = (x: number, y: number, size: number, fg: string, ac: string) => `<g transform="translate(${f(x - size / 2)} ${f(y - size / 2)}) scale(${f(size / 32)})">${MARK(fg, ac)}</g>`;
+
+/** the rosette. full: name on the top arc, wreath, mark, "אתר מומלץ", rule, year. small (for the strip): mark, "מומלץ", year */
+function rosette(pen: Pen, cx: number, cy: number, R: number, dark: boolean, year: number, small = false) {
+  const t = theme(dark), s = R / 94; let o = '';
+  const edge = serrate(cx, cy, R - 7 * s, R, 72), [pa, pb] = pleats(cx, cy, R, 72);
+  o += `<path d="${edge}" fill="${pen.u('gold')}" filter="${pen.u('drop')}"/>`;
+  o += `<g clip-path="${pen.clip(edge)}"><path d="${pa}" fill="#fff" fill-opacity=".16"/><path d="${pb}" fill="#5A3A0C" fill-opacity=".16"/></g>`;
+  o += bevel(pen, cx, cy, R - 8 * s, R - 13 * s);
+  o += glint(pen, cx, cy, R - 4 * s, -48, 16 * s, 3.2 * s, R - 3 * s, R - 7 * s) + glint(pen, cx, cy, R - 10.5 * s, 132, 10 * s, 2.4 * s, R - 8 * s, R - 13 * s);
+  o += `<circle cx="${cx}" cy="${cy}" r="${f(R - 13 * s)}" fill="${pen.u(t.face)}" filter="${pen.u('inset')}"/>`;
+  o += `<circle cx="${cx}" cy="${cy}" r="${f(R - 17 * s)}" fill="none" stroke="${pen.u('gold')}" stroke-width="${f(0.8 * s)}"/>`;
+  const markFg = dark ? '#E7C978' : '#1F4B40', markAc = dark ? '#163A31' : '#E7C978';
+  if (!small) {
+    // wreath from the bottom up both sides, the top stays free for the name
+    const lr = R - 24 * s, lo = { n: 11, L: 14 * s, W: 5.6 * s, tilt: 30 };
+    const A = laurel(cx, cy, lr, 186, 300, lo), B = laurel(cx, cy, lr, 174, 60, lo), lg = pen.u(dark ? 'goldV' : 'gold');
+    o += `<path d="${A.leaves}${B.leaves}" fill="${lg}" filter="${pen.u('soft')}"/><path d="${A.stem}${B.stem}" fill="none" stroke="${lg}" stroke-width="${f(s)}"/>`;
+    o += pen.emboss(arcD(BRAND.name, 'frank700', { cx, cy, r: R - 28.5 * s, size: 18.5 * s, track: 1.4 * s }), pen.u(t.goldText), dark ? 0.5 : 0.1);
+    o += markAt(cx, cy - 33 * s, 19 * s, markFg, markAc);
+    o += pen.emboss(textD('אתר מומלץ', 'frank800', { x: cx, y: cy + 3 * s, size: 25 * s }), t.ink, dark ? 0.5 : 0.08);
+    const ry = cy + 12 * s, half = 26 * s;
+    o += `<path d="M${f(cx - half)} ${f(ry)}H${f(cx - 5)}M${f(cx + 5)} ${f(ry)}H${f(cx + half)}" stroke="#D6B160" stroke-width=".9"/><path d="M${cx} ${f(ry - 2.4)}l2.4 2.4-2.4 2.4-2.4-2.4z" fill="${pen.u('gold')}"/>`;
+    o += pen.emboss(textD(String(year), 'cinzel700', { x: cx, y: cy + 36 * s, size: 24 * s, track: s }), pen.u(t.goldText), dark ? 0.55 : 0.12);
+  } else {
+    const lr = R - 22 * s, lo = { n: 8, L: 15 * s, W: 6.2 * s, tilt: 30 };
+    const A = laurel(cx, cy, lr, 192, 300, lo), B = laurel(cx, cy, lr, 168, 60, lo), lg = pen.u('goldV');
+    o += `<path d="${A.leaves}${B.leaves}" fill="${lg}"/><path d="${A.stem}${B.stem}" fill="none" stroke="${lg}" stroke-width="${f(1.1 * s)}"/>`;
+    o += markAt(cx, cy - 30 * s, 24 * s, markFg, markAc);
+    o += pen.emboss(textD('מומלץ', 'frank800', { x: cx, y: cy + 8 * s, size: 30 * s }), t.ink, dark ? 0.5 : 0.08);
+    o += pen.emboss(textD(String(year), 'cinzel700', { x: cx, y: cy + 38 * s, size: 25 * s, track: s }), pen.u(t.goldText), dark ? 0.55 : 0.12);
+  }
+  return o;
+}
+
+const label = (year: number) => `${BRAND.name}: אתר מומלץ ${year}`;
+const pre = (shape: string, year: number, dark: boolean) => `lm${shape}${year % 100}${dark ? 'd' : 'l'}-`;
 
 export function medal(year: number, dark: boolean) {
-  const W = 160, H = 200, cx = 80, cy = 80;
-  const face = dark ? GREEN : IVORY, ink = dark ? '#FFFFFF' : INK, gold = dark ? GOLD : BRASS, rim = dark ? GOLD : BRASS;
-  const label = `${BRAND.name}: אתר מומלץ ${year}`;
-  // ribbon tails behind the medal, with a notch at the end
-  const tail = (sx: number, dir: number) => { const x0 = cx + sx, x1 = x0 + dir * 22; return `<path d="M${x0 - 13} 120L${x1 - 14} 194L${x1 - 1} 184L${x1 + 12} 194L${x0 + 13} 120Z" fill="${GREEN_D}"/><path d="M${x0 - 8} 124L${x1 - 9.5} 186M${x0 + 8} 124L${x1 + 7.5} 186" stroke="${GOLD}" stroke-opacity=".7" stroke-width=".8"/>`; };
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><title>${label}</title>`
-    + tail(-22, -1) + tail(22, 1)
-    + `<circle cx="${cx}" cy="${cy}" r="74" fill="${face}" stroke="${rim}" stroke-width="2"/>`
-    + `<circle cx="${cx}" cy="${cy}" r="69" fill="none" stroke="${rim}" stroke-width=".7"/>`
-    + `<circle cx="${cx}" cy="${cy}" r="50" fill="none" stroke="${rim}" stroke-width=".7"/>`
-    + ticks(cx, cy, 69, 3.2, 72, rim, (t) => t > 300 || t < 60 || (t > 120 && t < 240))
-    + arc(BRAND.name, { cx, cy, r: 56, size: 13, w: 700, fill: ink, track: 1.6 })
-    + arc(BRAND.domainLabel, { cx, cy, r: 63.5, size: 9.5, w: 500, fill: gold, track: 1.1, bottom: true })
-    + `<g transform="translate(${cx - 9} ${cy - 40}) scale(.5625)">${MARK(gold, face)}</g>`
-    + line('אתר מומלץ', { x: cx, y: cy + 1, size: 15, w: 700, fill: ink, anchor: 'center' })
-    + `<path d="M${cx - 18} ${cy + 9.5}h36" stroke="${gold}" stroke-width="1"/>`
-    + line(String(year), { x: cx, y: cy + 33, size: 22, w: 700, fill: gold, anchor: 'center', track: 1 })
-    + `</svg>`;
+  const pen = new Pen(pre('m', year, dark)), z = sealSize('medal');
+  const o = tail(pen, 78, 150, 52, 246, 34, 13) + tail(pen, 122, 150, 148, 246, 34, 13) + rosette(pen, 100, 96, 93, dark, year);
+  return pen.svg(z.w, z.h, 200, 250, label(year), o);
 }
 
 export function strip(year: number, dark: boolean) {
-  const W = 248, H = 60;
-  const bg = dark ? GREEN : '#FFFFFF', ink = dark ? '#FFFFFF' : INK, gold = dark ? GOLD : BRASS, edge = dark ? GREEN : '#D9C7A0';
-  const label = `${BRAND.name}: אתר מומלץ ${year}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><title>${label}</title>`
-    + `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="7" fill="${bg}" stroke="${edge}" stroke-width="1.5"/>`
-    + (dark ? `<rect x="4.5" y="4.5" width="${W - 9}" height="${H - 9}" rx="4.5" fill="none" stroke="${GOLD}" stroke-opacity=".45" stroke-width=".8"/>` : '')
-    // brand mark at the start (right), a hairline, then two lines of text
-    + `<g transform="translate(${W - 50} 11) scale(1.19)">${MARK(dark ? GOLD : GREEN, dark ? GREEN : GOLD)}</g>`
-    + `<path d="M${W - 60} 14v32" stroke="${gold}" stroke-opacity=".55" stroke-width="1"/>`
-    + line(`אתר מומלץ ${year}`, { x: W - 72, y: 28, size: 16, w: 700, fill: ink, anchor: 'right' })
-    + line(`${BRAND.name} · ${BRAND.domainLabel}`, { x: W - 72, y: 46, size: 11.5, w: 500, fill: gold, anchor: 'right' })
-    + `</svg>`;
+  const pen = new Pen(pre('s', year, dark)), t = theme(dark), z = sealSize('strip');
+  let o = `<rect x="6" y="15" width="318" height="100" rx="9" fill="${pen.u(t.panel)}" filter="${pen.u('drop')}"/>`;
+  o += `<rect x="6" y="15" width="318" height="100" rx="9" fill="none" stroke="${pen.u('gold')}" stroke-width="2"/>`;
+  o += `<rect x="11.5" y="20.5" width="307" height="89" rx="5.5" fill="none" stroke="${pen.u('gold')}" stroke-width=".7" stroke-opacity=".8"/>`;
+  // text block, right aligned next to the rosette: a line, the brand name, the address with a hairline before it
+  const right = 248, left = 22, l1 = 'אתר זה מומלץ במדריך עורכי הדין', l3 = BRAND.domainLabel.toUpperCase();
+  const s1 = Math.min(17, (right - left) / width(l1, 'frank600', 1));
+  o += `<path d="${textD(l1, 'frank600', { x: right, y: 37, size: s1, anchor: 'right' })}" fill="${t.panelInk}"/>`;
+  o += pen.emboss(textD(BRAND.name, 'frank800', { x: right, y: 80, size: 44, anchor: 'right', track: 0.6 }), pen.u(dark ? 'goldT' : 'goldDk'), dark ? 0.5 : 0.12, 0.9);
+  const w3 = width(l3, 'cinzel700', 10.5, 1.8);
+  o += `<path d="${textD(l3, 'cinzel700', { x: right, y: 103, size: 10.5, anchor: 'right', track: 1.8 })}" fill="${t.panelSub}"/>`;
+  o += `<path d="M${f(right - w3 - 8)} 99.5H${f(right - w3 - 60)}" stroke="#C9A04A"/>`;
+  o += rosette(pen, 323, 65, 62, dark, year, true);
+  return pen.svg(z.w, z.h, 390, 130, label(year), o);
 }
 export const SEAL_VARIANTS = ['medal-dark', 'medal-light', 'strip-dark', 'strip-light'] as const;
-export const sealSize = (v: string) => (v.startsWith('medal') ? { w: 160, h: 200 } : { w: 248, h: 60 });
+/** the size a seal is shown at: the width/height of the SVG itself and of the embed code */
+export function sealSize(v: string) { return v.startsWith('medal') ? { w: 160, h: 200 } : { w: 300, h: 100 }; }
 export const drawSeal = (v: string, year: number) => (v.startsWith('medal') ? medal(year, v.endsWith('dark')) : strip(year, v.endsWith('dark')));
 /** the seal year: from November the next year's seal is out */
 export const sealYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 10 ? 1 : 0);
