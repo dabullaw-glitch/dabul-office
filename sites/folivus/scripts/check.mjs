@@ -24,7 +24,9 @@ function walk(d) {
       const t = fs.readFileSync(p, 'utf8').replace(/https?:\/\/dabullaw-glitch\.github\.io/g, '').replace(/\/dabul-office\//g, '/')
         // the owner's own firm is listed like any other firm (owner's decision, 6.12.2026): its card data is allowed;
         // any other mention (articles, guides, site texts) still fails the build
-        .replace(/יקיר דבול - משרד עורכי דין/g, '').replace(/yakir-dabul-law/g, '').replace(/https?:\/\/(www\.)?dabullaw\.co\.il\/?/g, '').replace(/dabullaw\.co\.il/g, '')
+        .replace(/יקיר דבול - משרד עורכי דין/g, '')
+        // the accessibility coordinator, named in the accessibility statement (owner decision 7.12.2026)
+        .replace(/עו״ד יקיר דבול/g, '').replace(/yakir-dabul-law/g, '').replace(/https?:\/\/(www\.)?dabullaw\.co\.il\/?/g, '').replace(/dabullaw\.co\.il/g, '')
         .replace(/<span>יקיר<\/span><i><\/i><span>דבול<\/span>/g, '').replace(/"m":\["יקיר","דבול"\]/g, '');
       for (const [re, name] of rules) {
         const m = t.match(re);
@@ -57,6 +59,8 @@ function html(d) {
         title: attr(/<title>([^<]*)<\/title>/), desc: attr(/<meta name="description" content="([^"]*)"/),
         canonical: attr(/<link rel="canonical" href="([^"]*)"/), robots: attr(/<meta name="robots" content="([^"]*)"/),
         h1: (t.match(/<h1[\s>]/g) || []).length,
+        // leftovers that must never reach a page: content link placeholders and "awaiting the owner" markers
+        raw: (t.match(/\[\[(?:tool|area|article|court|city|page):[^\]]*\]\]|\[ממתי[^\]]*\]/) || [''])[0],
       });
     }
   }
@@ -69,6 +73,7 @@ for (const [k, pg] of pages) {
   if (!pg.title) fail(`no <title> in ${where}`);
   if (!pg.desc) fail(`no meta description in ${where}`);
   if (!pg.canonical && k !== '404.html') fail(`no canonical in ${where}`);
+  if (pg.raw) fail(`raw placeholder ${pg.raw} in ${where}`);
   if (pg.h1 !== 1) warn.push(`${pg.h1} H1 tags in ${where}`);
   if (pg.title.length > 70 && (!LIVE || !/noindex/.test(pg.robots))) warn.push(`title over 70 characters (${pg.title.length}) in ${where}`);
 }
