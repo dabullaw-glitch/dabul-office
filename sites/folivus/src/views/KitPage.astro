@@ -12,7 +12,7 @@ import { sealYearNow } from '../lib/data';
 import '../styles/articles.css';
 const { path, year } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, { name: `ערכת הנבחרים ${year}`, path }];
-const code = `<a href="${abs(P.rankVerify(year, 'שם-המשרד'))}" rel="noopener">\n  <img src="${abs('badges/' + year + '/שם-המשרד-dark.svg')}" width="180" height="220"\n       alt="נבחרי השנה ${year}" loading="lazy">\n</a>`;
+const code = `<a href="${abs(P.rankVerify(year, 'שם-המשרד'))}" rel="noopener">\n  <img src="${abs('badges/' + year + '/sample-dark.svg')}" width="180" height="220"\n       alt="נבחרי השנה ${year}" loading="lazy">\n</a>`;
 // owner's decision 7.12.2026: digital only (no printed or framed certificate). Prices come from fol_plans (rank-digital,
 // rank-full); while a plan is not active the page says the price will be published, and the order page does not sell it.
 const PACKS = [
@@ -47,7 +47,7 @@ const SV: Record<string, [string, string]> = { 'medal-dark': ['מדליה ירו
     <section id="embed" class="stack gp16"><p class="eyebrow">שלוש גרסאות, קוד אחד</p><h2 class="h2">החותם לאתר המשרד</h2>
       <p class="muted" style="max-width:720px">מדביקים את הקוד בעמוד הבית או בעמוד אודות. החותם הוא תמונה קלה, בלי סקריפטים ובלי מעקב אחרי הגולשים. לחיצה עליו פותחת עמוד אימות רשמי עם שם המשרד, התחום והשנה.</p>
       <div class="kit-vars">{['dark', 'light', 'strip'].map((v) => <figure class="cm-panel"><img src={u(`badges/${year}/sample-${v}.svg`)} alt={`חותם נבחרי השנה, גרסה ${v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'אופקית'}`} loading="lazy" /><figcaption><strong>{v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'פס אופקי'}</strong><span class="cap">{v === 'dark' ? 'לאתרים עם רקע בהיר.' : v === 'light' ? 'לאתרים עם רקע כהה או צבעוני.' : 'לפוטר, לסרגל צד ולחתימת מייל.'}</span></figcaption></figure>)}</div>
-      <div class="codebox"><div class="row between"><strong>קוד ההטמעה לדוגמה</strong><button type="button" class="btn btn-gold btn-sm" data-copy>העתקת הקוד</button></div><pre dir="ltr" data-code>{code}</pre><p class="cap">כל משרד שנבחר מקבל קוד עם הכתובת שלו.</p></div>
+      <div class="codebox"><div class="row between"><strong>קוד ההטמעה לדוגמה</strong><button type="button" class="btn btn-gold btn-sm" data-copy>העתקת הקוד</button></div><pre dir="ltr" data-code>{code}</pre><p class="cap">זו תבנית לדוגמה: התמונה היא חותם הדוגמה, והקישור "שם-המשרד" אינו עמוד אמיתי. כל משרד שנבחר מקבל באזור המשרדים קוד עם הכתובת והחותם שלו.</p></div>
     </section>
     <section id="seal" class="stack gp16" aria-labelledby="seal-h"><p class="eyebrow">למשרדים עם חבילה בתשלום</p><h2 class="h2" id="seal-h">חותם "משרד שותף {SY}" לאתר המשרד</h2>
       <p class="muted" style="max-width:720px">החותם מגיע עם החבילות בתשלום של {BRAND.name}: ערכת הנבחרים, שדרוג כרטיס, מיקום בראש רשימה ושאר החבילות באתר. משרד שרכש חבילה מקבל באזור המשרדים קוד הטמעה אישי. הקוד מקשר לפרופיל של המשרד, ושם מופיע הסימון "החותם בתוקף לשנת {SY}" כל עוד החבילה פעילה. החותם הוא תמונה קלה, בלי סקריפטים ובלי מעקב אחרי הגולשים.</p>

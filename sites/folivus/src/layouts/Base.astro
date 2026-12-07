@@ -88,7 +88,7 @@ const year = new Date().getFullYear();
   <header class="top">
     <div class="wrap top-in">
       <Logo tagline />
-      <form class="hsearch show-lg" action={u(P.page('search'))} method="get" role="search"><label class="sr-only" for="hdr-q2">חיפוש באתר</label><input id="hdr-q2" name="q" type="search" placeholder="חיפוש עורך דין, תחום או שאלה" autocomplete="off" /><button type="submit" aria-label="חיפוש"><Icon name="search" size={18} /></button></form>
+      <form class="hsearch show-lg" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש באתר"><label class="sr-only" for="hdr-q2">חיפוש באתר</label><input id="hdr-q2" name="q" type="search" placeholder="חיפוש עורך דין, תחום או שאלה" autocomplete="off" /><button type="submit" aria-label="חיפוש"><Icon name="search" size={18} /></button></form>
       <div class="top-end">
         <a class="toplink show-lg" href={u(P.page('portal'))}>כניסה למשרדים</a>
         <a class="btn btn-o show-lg" href={u(P.page('join'))} aria-current={nav === 'join' ? 'page' : undefined}>פרסום לעורכי דין</a>
@@ -96,7 +96,7 @@ const year = new Date().getFullYear();
         <details class="dd hide-lg" data-dd>
           <summary aria-label="חיפוש"><Icon name="search" size={22} /></summary>
           <div class="dd-panel">
-            <form class="stack gp12" action={u(P.page('search'))} method="get" role="search" style="padding-top:var(--sp-8)">
+            <form class="stack gp12" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש בתפריט" style="padding-top:var(--sp-8)">
               <div class="field"><label class="lbl" for="hdr-q">תחום משפטי, בעיה או שם משרד</label><input class="inp" id="hdr-q" name="q" type="search" placeholder="לדוגמה: מקרקעין, פיטורים" autocomplete="off" /></div>
               <div class="field"><label class="lbl" for="hdr-c">עיר</label><select class="inp" id="hdr-c" name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></div>
               <button class="btn btn-p btn-lg btn-block" type="submit"><Icon name="search" size={18} /><span>חיפוש</span></button>
@@ -159,6 +159,7 @@ const year = new Date().getFullYear();
       </nav>
     </div>
   </footer>
+  <script>import "../scripts/he-validity";</script>
   <script>
     // header drop downs (6.12 bug: on some phones and desktops a tap on the summary did not open them). The toggle is
     // done here, by hand, for every browser: one open at a time, aria-expanded kept in step, Escape and a click

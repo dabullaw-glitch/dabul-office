@@ -44,10 +44,10 @@ ${sec('עמודים מרכזיים', [
   L('נבחרי השנה: הדירוג השנתי', P.page('ranking')),
 ])}
 ${sec('תחומי משפט (מדריך ורשימת משרדים)', areas().filter((a) => open.has(P.area(a.he))).map((a) => L(a.title, P.area(a.he), `${count(a.slug)} משרדים. ${a.intro}`)))}
-${sec('עורכי דין לפי עיר', (g.cities || []).map((e) => L(e.title || '', e.path)))}
+${sec('ערים: עורכי דין לפי עיר', (g.cities || []).length ? (g.cities || []).map((e) => L(e.title || '', e.path)) : [L('כל הערים', P.page('cities'), 'רשימת הערים שבהן יש משרדים במדריך, עם מספר המשרדים בכל עיר')])}
 ${sec('מדריכים ומאמרים', articles().map((a) => L(a.title, P.article(a.he), a.description)))}
 ${sec('מחשבונים ומחוללי מסמכים', tools().map((t) => L(t.name, P.tool(t.he), t.description)))}
-${sec('פורומים: שאלות ותשובות מעורכי דין', l3.forums.filter((f) => fh(f.area)).map((f) => L(f.name, P.forum(fh(f.area)))))}
+${sec('פורומים: שאלות ותשובות (מידע כללי של מערכת האתר, לא ייעוץ משפטי)', l3.forums.filter((f) => fh(f.area)).map((f) => L(f.name, P.forum(fh(f.area)))))}
 ${sec('חדשות משפטיות אחרונות', l3.news.slice(0, 30).map((n) => L(n.title, P.newsItem(n.slug), n.summary.slice(0, 200))))}
 ${sec('בתי משפט', courts().map((c) => L(c.name, P.court(c.he))))}
 ${sec('Optional', [

@@ -21,7 +21,7 @@ const fid = 'af-' + Math.random().toString(36).slice(2, 7);
 ---
 <aside class="aa" aria-label="עוד באתר" data-aa>
   <div class="aa-in">
-    <form class="aa-box aa-find" role="search" method="get" action={u(P.page('search'))}>
+    <form class="aa-box aa-find" role="search" aria-label="חיפוש עורך דין לפי תחום ועיר" method="get" action={u(P.page('search'))}>
       <h2 class="aa-h">מוצאים עורך דין</h2>
       <div class="field"><label class="lbl" for={fid + '-a'}>תחום</label><span class="selw"><select class="inp" id={fid + '-a'} name="area"><option value="">כל התחומים</option>{areaGroups().map((g) => <optgroup label={g.group}>{g.items.map((x) => <option value={x.he} selected={x.slug === area}>{x.name}</option>)}</optgroup>)}</select><Icon name="chevd" size={16} /></span></div>
       <div class="field"><label class="lbl" for={fid + '-c'}>עיר</label><span class="selw"><select class="inp" id={fid + '-c'} name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select><Icon name="chevd" size={16} /></span></div>

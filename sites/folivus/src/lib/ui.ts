@@ -1,7 +1,8 @@
 // Small display helpers shared by the round 4 design components (firm tiles, rating words, group icons, tool categories).
 import { areaBySlug, type Firm, type Review } from './data';
 
-const GENERIC = new Set(['משרד', 'עורכי', 'עורך', 'דין', "ושות'", 'ושות׳', 'ושות', 'עו"ד', 'עו״ד', 'לדוגמה', 'עורכת', 'ושותפים']);
+const GENERIC = new Set(['משרד', 'עורכי', 'עורך', 'דין', "ושות'", 'ושות׳', 'ושות', 'עו"ד', 'עו״ד', 'לדוגמה', 'עורכת', 'ושותפים',
+  'מגשר', 'ומגשר', 'מגשרת', 'ומגשרת', 'נוטריון', 'ונוטריון', 'Law', 'law', 'Firm', 'firm', 'Office', 'Offices', 'office', 'offices', '&', 'and', 'Advocates', 'Adv.']);
 /** typographic mark for a firm tile: up to two meaningful words of the name, or [] for a plain building icon */
 export function mono(name: string): string[] {
   const words = String(name || '').replace(/\([^)]*\)/g, ' ').replace(/[,]/g, ' ').split(/\s+/).filter(Boolean).filter((w) => !GENERIC.has(w));
