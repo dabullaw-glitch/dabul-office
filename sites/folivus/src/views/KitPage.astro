@@ -6,6 +6,9 @@ import { P, u, abs } from '../config/routes';
 import { layer3 } from '../lib/data';
 import { DB } from '../config/brand';
 import { breadcrumbs, faqPage } from '../lib/schema';
+import { BRAND } from '../config/brand';
+import { sealYear, sealSize, SEAL_VARIANTS } from '../lib/seal';
+import '../styles/articles.css';
 const { path, year } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, { name: `ערכת הנבחרים ${year}`, path }];
 const code = `<a href="${abs(P.rankVerify(year, 'שם-המשרד'))}" rel="noopener">\n  <img src="${abs('badges/' + year + '/שם-המשרד-dark.svg')}" width="180" height="220"\n       alt="נבחרי השנה ${year}" loading="lazy">\n</a>`;
@@ -25,6 +28,12 @@ const FAQ = [
   { q: 'מה מותר לכתוב על הבחירה?', a: 'נוסח עובדתי: מי בחר, באיזה תחום ובאיזו שנה. הקבצים בערכה כבר כתובים כך.' },
 ];
 const L = await layer3(); void L;
+// "אתר מומלץ" seal for firms' own sites (layer 4): links to the firm's profile, which is also the verification
+const SY = sealYear();
+const SEAL_LABEL = `${BRAND.name}: אתר מומלץ ${SY}`;
+const SV: Record<string, [string, string]> = { 'medal-dark': ['מדליה ירוקה', 'לאתרים עם רקע בהיר.'], 'medal-light': ['מדליה בהירה', 'לאתרים עם רקע כהה.'], 'strip-dark': ['פס ירוק', 'לפוטר, לסרגל צד ולחתימת מייל.'], 'strip-light': ['פס בהיר', 'לפוטר כהה או לרקע צבעוני.'] };
+const sealCode = (v: string, profile: string) => { const z = sealSize(v); return `<a href="${profile}" target="_blank" rel="noopener" title="${SEAL_LABEL}">\n  <img src="${abs('seal/' + SY + '/' + v + '.svg')}" width="${z.w}" height="${z.h}"\n       alt="${SEAL_LABEL}" loading="lazy">\n</a>\n<a href="${profile}" target="_blank" rel="noopener">לאימות החותם ב${BRAND.name}</a>`; };
+const profileSample = abs(P.firm('שם-המשרד'));
 ---
 <Base title={`ערכת הנבחרים ${year}: חותם לאתר, תעודה וקבצים לרשתות`} description="למשרדים שנבחרו: חותם רשמי לאתר עם עמוד אימות, תעודה להדפסה וקבצים לרשתות. התשלום לא משפיע על הבחירה." path={path} nav="ranking" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
   <section class="rank-hero on-dark"><div class="wrap kit-hero">
@@ -39,6 +48,12 @@ const L = await layer3(); void L;
       <p class="muted" style="max-width:720px">מדביקים את הקוד בעמוד הבית או בעמוד אודות. החותם הוא תמונה קלה, בלי סקריפטים ובלי מעקב אחרי הגולשים. לחיצה עליו פותחת עמוד אימות רשמי עם שם המשרד, התחום והשנה.</p>
       <div class="kit-vars">{['dark', 'light', 'strip'].map((v) => <figure class="cm-panel"><img src={u(`badges/${year}/sample-${v}.svg`)} alt={`חותם נבחרי השנה, גרסה ${v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'אופקית'}`} loading="lazy" /><figcaption><strong>{v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'פס אופקי'}</strong><span class="cap">{v === 'dark' ? 'לאתרים עם רקע בהיר.' : v === 'light' ? 'לאתרים עם רקע כהה או צבעוני.' : 'לפוטר, לסרגל צד ולחתימת מייל.'}</span></figcaption></figure>)}</div>
       <div class="codebox"><div class="row between"><strong>קוד ההטמעה לדוגמה</strong><button type="button" class="btn btn-gold btn-sm" data-copy>העתקת הקוד</button></div><pre dir="ltr" data-code>{code}</pre><p class="cap">כל משרד שנבחר מקבל קוד עם הכתובת שלו.</p></div>
+    </section>
+    <section id="seal" class="stack gp16" aria-labelledby="seal-h"><p class="eyebrow">לכל משרד שמנהל פרופיל באינדקס</p><h2 class="h2" id="seal-h">חותם "אתר מומלץ {SY}" לאתר המשרד</h2>
+      <p class="muted" style="max-width:720px">משרד שמנהל את הפרופיל שלו ב{BRAND.name} יכול להציג באתר שלו את החותם. החותם מקשר לפרופיל המשרד, ושם כל גולש יכול לראות שהמשרד מופיע באינדקס. זו תמונה קלה, בלי סקריפטים ובלי מעקב אחרי הגולשים. ארבע גרסאות, לבחירתכם.</p>
+      <div class="seal-vars">{SEAL_VARIANTS.map((v) => { const z = sealSize(v); return <label class={'seal-v' + (v.endsWith('light') ? ' on-ink' : '')}><input type="radio" name="seal-v" value={v} checked={v === 'medal-dark'} data-code={sealCode(v, '__P__')} /><img src={u(`seal/${SY}/${v}.svg`)} width={z.w} height={z.h} alt={`${SEAL_LABEL}, ${SV[v][0]}`} loading="lazy" /><span><strong>{SV[v][0]}</strong><span class="cap">{SV[v][1]}</span></span></label>; })}</div>
+      <div class="field" style="max-width:560px"><label class="lbl" for="seal-p">הכתובת של הפרופיל שלכם ב{BRAND.name}</label><input class="inp" id="seal-p" type="url" dir="ltr" placeholder={profileSample} data-seal-p /><span class="cap">מעתיקים את הכתובת מעמוד המשרד באתר. הקוד למטה מתעדכן לבד.</span></div>
+      <div class="codebox"><div class="row between"><strong>קוד ההטמעה</strong><button type="button" class="btn btn-gold btn-sm" data-copy-seal>העתקת הקוד</button></div><pre dir="ltr" data-seal-code>{sealCode('medal-dark', profileSample)}</pre><p class="cap">הקוד כולל קישור אימות גלוי. מדביקים אותו בעמוד הבית, בעמוד אודות או בפוטר.</p></div>
     </section>
     <section class="stack gp16" aria-labelledby="cert-h"><p class="eyebrow">בכל ערכה</p><h2 class="h2" id="cert-h">התעודה והתמונה לרשתות</h2>
       <p class="muted" style="max-width:720px">התעודה מגיעה בקובץ וקטורי בגודל A4, עם שם המשרד, התחום, הדרגה וכתובת לאימות. אפשר להדפיס אותה במשרד או למסור לבית דפוס. התמונה לרשתות מוכנה לפרסום באינסטגרם, בפייסבוק ובלינקדאין.</p>
@@ -59,5 +74,15 @@ const L = await layer3(); void L;
   <script>
     const b = document.querySelector('[data-copy]'), pre = document.querySelector('[data-code]');
     b?.addEventListener('click', () => { navigator.clipboard?.writeText(pre?.textContent || '').then(() => { b.textContent = 'הועתק'; }, () => {}); });
+    // seal: variant and profile address -> embed code
+    const sp = document.querySelector<HTMLInputElement>('[data-seal-p]'), sc = document.querySelector('[data-seal-code]'), sb = document.querySelector('[data-copy-seal]');
+    const draw = () => {
+      const r = document.querySelector<HTMLInputElement>('input[name="seal-v"]:checked'); if (!r || !sc || !sp) return;
+      let p = sp.value.trim() || sp.placeholder;
+      try { const x = new URL(p); p = x.origin + x.pathname; } catch { p = sp.placeholder; }
+      sc.textContent = (r.dataset.code || '').split('__P__').join(p.replace(/[<>"]/g, ''));
+    };
+    document.querySelectorAll('input[name="seal-v"]').forEach((r) => r.addEventListener('change', draw)); sp?.addEventListener('input', draw);
+    sb?.addEventListener('click', () => { navigator.clipboard?.writeText(sc?.textContent || '').then(() => { sb.textContent = 'הועתק'; }, () => {}); });
   </script>
 </Base>

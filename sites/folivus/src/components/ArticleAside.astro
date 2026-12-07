@@ -1,0 +1,67 @@
+---
+// Side column of guides and sponsored articles (desktop: sticky on the left; phones: after the text).
+// 1. find a lawyer (area + city, a plain GET form to the search page, works without script)
+// 2. firms for the area: paid card placements first (labelled "מודעה"); when there are none, firms of the area by the
+//    published order (no label, no "recommended" wording)
+// 3. related guides  4. a short box for law firms (advertising, the seal kit)
+import Icon from './Icon.astro';
+import LawyerCard from './LawyerCard.astro';
+import { P, u } from '../config/routes';
+import { BRAND } from '../config/brand';
+import { areas, areaGroups, cities, cityBySlug, REGIONS, articles, firms, featuredCards, rankFor, layer3, type Article } from '../lib/data';
+import { readMinutes } from '../lib/md';
+const { area, exclude, related } = Astro.props as { area?: string; exclude?: string; related?: Article[] };
+const A = areas().find((x) => x.slug === area);
+const paid = await featuredCards(area, 2);
+const top = paid.length ? [] : rankFor((await firms()).filter((f) => !A || f.areas.includes(A.slug)), area).rest.slice(0, 4);
+const guides = (related && related.length ? related : articles().filter((x) => x.slug !== exclude && (!area || x.areas.includes(area)))).slice(0, 4);
+const L = await layer3();
+const kitYear = [...L.cycles].map((c) => c.year).sort((a, b) => b - a)[0];
+const fid = 'af-' + Math.random().toString(36).slice(2, 7);
+---
+<aside class="aa" aria-label="עוד באתר" data-aa>
+  <div class="aa-in">
+    <form class="aa-box aa-find" role="search" method="get" action={u(P.page('search'))}>
+      <h2 class="aa-h">מוצאים עורך דין</h2>
+      <div class="field"><label class="lbl" for={fid + '-a'}>תחום</label><span class="selw"><select class="inp" id={fid + '-a'} name="area"><option value="">כל התחומים</option>{areaGroups().map((g) => <optgroup label={g.group}>{g.items.map((x) => <option value={x.he} selected={x.slug === area}>{x.name}</option>)}</optgroup>)}</select><Icon name="chevd" size={16} /></span></div>
+      <div class="field"><label class="lbl" for={fid + '-c'}>עיר</label><span class="selw"><select class="inp" id={fid + '-c'} name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select><Icon name="chevd" size={16} /></span></div>
+      <button class="btn btn-p btn-block" type="submit"><Icon name="search" size={18} /><span>חיפוש משרדים</span></button>
+    </form>
+
+    {paid.length > 0 && (
+      <section class="aa-box aa-firms" aria-labelledby={fid + '-f'}>
+        <h2 class="aa-h" id={fid + '-f'}>{A ? 'משרדים ב' + A.name : 'משרדים באינדקס'}</h2>
+        {paid.map((f) => <LawyerCard f={f} compact area={area} />)}
+        {A && <a class="aa-more" href={u(P.area(A.he))}>לכל המשרדים בתחום<Icon name="arrow" size={16} /></a>}
+      </section>
+    )}
+    {!paid.length && top.length > 0 && (
+      <section class="aa-box" aria-labelledby={fid + '-f'}>
+        <h2 class="aa-h" id={fid + '-f'}>{A ? 'משרדים ב' + A.name : 'משרדים באינדקס'}</h2>
+        <ul class="aa-list">{top.map((f) => <li><a href={u(P.firm(f.slug))}><strong>{f.name}</strong><span>{cityBySlug(f.city)?.name}</span></a></li>)}</ul>
+        {A && <a class="aa-more" href={u(P.area(A.he))}>לכל המשרדים בתחום<Icon name="arrow" size={16} /></a>}
+      </section>
+    )}
+
+    {guides.length > 0 && (
+      <section class="aa-box" aria-labelledby={fid + '-g'}>
+        <h2 class="aa-h" id={fid + '-g'}>מדריכים קשורים</h2>
+        <ul class="aa-list aa-guides">{guides.map((g) => <li><a href={u(P.article(g.he))}><strong>{g.title}</strong><span>{readMinutes(g.body)} דק׳ קריאה</span></a></li>)}</ul>
+      </section>
+    )}
+
+    <section class="aa-box aa-ad" aria-labelledby={fid + '-p'}>
+      <h2 class="aa-h" id={fid + '-p'}>פרסום לעורכי דין</h2>
+      <p>משרד עורכי דין? אפשר להופיע בעמודי התחום והעיר, בצד המדריכים, ולפרסם כתבה מסומנת ב{BRAND.name}.</p>
+      <div class="aa-links"><a href={u(P.page('join'))}>חבילות הפרסום<Icon name="arrow" size={16} /></a>{kitYear && <a href={u(P.rankKit(kitYear)) + '#seal'}>חותם לאתר המשרד<Icon name="arrow" size={16} /></a>}</div>
+    </section>
+  </div>
+</aside>
+<script>
+  // sticky side column: it scrolls with the page until its bottom is in view, then stays (also when taller than the screen)
+  document.querySelectorAll<HTMLElement>('[data-aa]').forEach((el) => {
+    const set = () => { const h = el.offsetHeight, vh = window.innerHeight; el.style.setProperty('--aa-top', Math.min(88, vh - h - 16) + 'px'); };
+    set(); window.addEventListener('resize', set, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(set).observe(el);
+  });
+</script>

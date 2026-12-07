@@ -8,8 +8,14 @@ import { P, u } from '../config/routes';
 
 export type Toc = { id: string; text: string; level: number }[];
 
+/** HTML entities back to characters (marked escapes quotes in headings; the table of contents prints plain text) */
+export const decode = (s: string) => String(s || '')
+  .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
 function resolve(kind: string, slug: string): { href: string; text: string } | null {
   if (kind === 'area') { const a = areas().find((x) => x.slug === slug || x.he === slug); return a ? { href: u(P.area(a.he)), text: a.title } : null; }
+  if (kind === 'tool' && slug === 'find-lawyer') return { href: u(P.page('search')), text: 'חיפוש עורך דין לפי תחום ועיר' };
   if (kind === 'tool') { const t = tools().find((x) => x.slug === slug || x.he === slug); return t ? { href: u(P.tool(t.he)), text: t.name } : null; }
   if (kind === 'article') { const t = articles().find((x) => x.slug === slug || x.he === slug); return t ? { href: u(P.article(t.he)), text: t.title } : null; }
   if (kind === 'court') { const t = courts().find((x) => x.slug === slug || x.he === slug); return t ? { href: u(P.court(t.he)), text: t.name } : null; }
@@ -35,7 +41,7 @@ export function render(src: string, opts: { dropH1?: boolean } = {}) {
         if (depth === 1 && opts.dropH1 !== false) return '';
         const lvl = Math.max(2, depth);
         const id = 's' + ++n;
-        const plain = text.replace(/<[^>]+>/g, '');
+        const plain = decode(text.replace(/<[^>]+>/g, ''));
         if (lvl <= 3) toc.push({ id, text: plain, level: lvl });
         return `<h${lvl} id="${id}">${text}</h${lvl}>\n`;
       },

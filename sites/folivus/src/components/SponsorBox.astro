@@ -1,0 +1,38 @@
+---
+// The sponsor of a sponsored article: photo or logo (else the typographic tile), name, areas and city, and direct
+// contact buttons (phone, site, WhatsApp). Links to the sponsor are paid links: rel="sponsored".
+import Icon from './Icon.astro';
+import FirmTile from './FirmTile.astro';
+import { P, u } from '../config/routes';
+import { BRAND } from '../config/brand';
+import { areaBySlug, cityBySlug, type Firm } from '../lib/data';
+type S = { slug: string | null; name: string; phone?: string; website?: string; category?: string };
+const { s, f } = Astro.props as { s: S; f?: Firm | null };
+const name = f?.name || s.name;
+const phone = f?.phone || s.phone || '';
+const site0 = f?.website || s.website || '';
+const site = /^https?:\/\//.test(site0) && !/example\.com/.test(site0) ? site0 : '';
+const digits = (x: string) => String(x || '').replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '');
+const waNum = f?.extended?.whatsapp ? digits(f.extended.whatsapp) : /^0?5\d{8}$/.test(phone.replace(/\D/g, '')) ? digits(phone) : '';
+const wa = waNum ? 'https://wa.me/972' + waNum : '';
+const ars = (f?.areas || []).slice(0, 3).map((x) => areaBySlug(x)?.name).filter(Boolean);
+const meta = [ars.length ? ars.join(' · ') : s.category || '', f ? cityBySlug(f.city)?.name || '' : ''].filter(Boolean);
+const href = f ? u(P.firm(f.slug)) : '';
+---
+<section class="spb" id="sponsor" aria-labelledby="spb-n">
+  {f ? <FirmTile f={f} lg /> : <span class="lt lt-x lt-lg" aria-hidden="true"><Icon name="building" size={30} /></span>}
+  <div class="spb-b">
+    <p class="spb-k">בחסות</p>
+    <h2 class="spb-n" id="spb-n">{href ? <a href={href}>{name}</a> : name}</h2>
+    {meta.length > 0 && <p class="spb-m">{meta.join(' · ')}</p>}
+  </div>
+  {(phone || site || wa) && (
+    <div class="spb-a">
+      {phone && <a class="btn btn-p btn-sm" href={'tel:' + phone.replace(/[^0-9+]/g, '')}><Icon name="phone" size={16} /><bdi dir="ltr" class="num">{phone}</bdi><span class="sr"> התקשרות אל {name}</span></a>}
+      {wa && <a class="btn btn-o btn-sm" href={wa} target="_blank" rel="sponsored noopener"><Icon name="chat" size={16} /><span>וואטסאפ</span><span class="sr"> (נפתח בחלון חדש)</span></a>}
+      {site && <a class="btn btn-o btn-sm" href={site} target="_blank" rel="sponsored noopener"><Icon name="globe" size={16} /><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a>}
+      {href && <a class="btn btn-o btn-sm" href={href}><span>הפרופיל ב{BRAND.name}</span></a>}
+    </div>
+  )}
+  <p class="spb-ft">פונים ישירות למשרד. {BRAND.name} לא מעבירה פניות ולא גובה עמלה על פנייה.</p>
+</section>

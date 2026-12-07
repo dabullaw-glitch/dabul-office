@@ -1,6 +1,8 @@
 ---
-// Article (canvas round 4, light layout): labels, title, author strip, cover, text, FAQ, sources, author box,
-// a call to the area's firm list, and related guides and tools on the side.
+// Guide page (layer 4, 7.12.2026). Head: area label, one H1, the editorial byline, the designed cover (also og:image),
+// "בקצרה", contents. Then the text, FAQ, sources and one short note (general information + editorial policy).
+// Side column (sticky on desktop): find a lawyer, firms of the area, related guides, a box for law firms.
+// After the text: related guides with covers, more guides of the field, cities for the area.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
@@ -8,62 +10,75 @@ import Toc from '../components/Toc.astro';
 import Faq from '../components/Faq.astro';
 import Sources from '../components/Sources.astro';
 import AuthorBox from '../components/AuthorBox.astro';
-import Disclaimer from '../components/Disclaimer.astro';
+import ArticleAside from '../components/ArticleAside.astro';
+import ArticleMore from '../components/ArticleMore.astro';
 import { BRAND } from '../config/brand';
-import { P, u } from '../config/routes';
-import { articles, areas, tools, fmtDate } from '../lib/data';
+import { P, u, abs } from '../config/routes';
+import { articles, areas, fmtDate } from '../lib/data';
 import { render, readMinutes } from '../lib/md';
+import { MARK } from '../lib/mark';
 import { breadcrumbs, article as articleLd, faqPage } from '../lib/schema';
+import '../styles/articles.css';
 const { path, article } = Astro.props as any;
 const a = articles().find((x) => x.slug === article)!;
-const { html, toc } = render(a.body);
+const r = render(a.body);
+// the writers end many guides with their own "general information" line; the page has one note line for that
+const html = r.html.replace(/(<hr\s*\/?>\s*)?<p><em>[^<]*מידע כללי[^<]*<\/em><\/p>\s*$/, '');
+const toc = r.toc;
 const ars = a.areas.map((s) => areas().find((x) => x.slug === s)).filter(Boolean) as any[];
 const main = ars[0];
-const ts = tools().filter((t) => a.areas.includes(t.area)).slice(0, 3);
-const more = articles().filter((x) => x.slug !== a.slug && x.areas.some((s) => a.areas.includes(s))).concat(articles().filter((x) => x.slug !== a.slug)).filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 3);
-const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מדריכים', path: P.page('articles') }, { name: a.title, path }];
-const authorName = a.author.slug === 'editorial' ? 'מערכת ' + BRAND.name : a.author.name;
-const authorIni = authorName.replace(/[("'].*$/, '').trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join('');
-const cover = (main?.name || 'מדריך').split(' ').slice(0, 2);
+const related = articles().filter((x) => x.slug !== a.slug && x.areas.some((s) => a.areas.includes(s)));
+// guides for the cards under the text: same areas first, then the same field, then the newest
+const sameGroup = articles().filter((x) => x.slug !== a.slug && main && x.areas.some((s) => areas().find((y) => y.slug === s)?.group === main.group));
+const cards = [...related, ...sameGroup, ...articles().filter((x) => x.slug !== a.slug)].filter((x, i, l) => l.indexOf(x) === i).slice(0, 3);
+const sideGuides = [...related, ...sameGroup, ...articles()].filter((x, i, l) => x.slug !== a.slug && l.indexOf(x) === i && !cards.includes(x)).slice(0, 4);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מדריכים', path: P.page('articles') }, ...(main ? [{ name: main.name, path: P.area(main.he) }] : []), { name: a.title, path }];
+const editorial = a.author.slug === 'editorial';
+const authorName = editorial ? 'מערכת ' + BRAND.name : a.author.name;
+const cover = 'covers/' + a.slug + '.svg';
+const og = 'covers/' + a.slug + '.png';
+const h2s = toc.filter((t) => t.level === 2);
+const updatedDiff = a.updated && a.published && +a.updated !== +a.published;
+const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og), width: 1200, height: 630 }, ...(main ? { about: { '@type': 'Thing', name: main.name } } : {}) };
 ---
-<Base title={a.title} description={a.description.slice(0, 158)} path={path} nav="articles" ogType="article" schema={[breadcrumbs(crumbs), articleLd(a, path), faqPage(a.faq)]}>
+<Base title={a.title} description={a.description.slice(0, 158)} path={path} nav="articles" ogType="article" ogImage={og} schema={[breadcrumbs(crumbs), ld, faqPage(a.faq)]}>
   <div class="wrap"><Crumbs items={crumbs} /></div>
-  <div class="wrap cols" style="padding-bottom:var(--sp-56)">
-    <article class="stack" style="gap:var(--sp-20);min-width:0" aria-labelledby="art-h">
-      <div class="row-top">
-        <span class="cap">{main ? main.name + ' · ' : ''}{readMinutes(a.body)} דק׳ קריאה{a.published ? ' · פורסם ' + fmtDate(a.published) : ''}{a.updated && a.published && +a.updated !== +a.published ? ' · עודכן ' + fmtDate(a.updated) : ''}</span>
-        {a.isSample && <span class="sample-b">מאמר לדוגמה</span>}
-        {a.draft && <span class="draft-b">טיוטה</span>}
-        {a.scheduled && <span class="draft-b">מתוזמן לפרסום, מוצג רק בגרסת התצוגה</span>}
-      </div>
-      <h1 class="h1" id="art-h" style="max-width:760px">{a.title}</h1>
+  <div class="wrap cols art-cols">
+    <article class="art" aria-labelledby="art-h">
+      <header class="art-head">
+        <p class="art-kick">{main ? <a href={u(P.area(main.he))}>{main.name}</a> : <span>מדריך</span>}<span aria-hidden="true">·</span><span>מדריך</span>
+          {a.isSample && <span class="sample-b">מאמר לדוגמה</span>}{a.draft && <span class="draft-b">טיוטה</span>}{a.scheduled && <span class="draft-b">מתוזמן לפרסום, מוצג רק בגרסת התצוגה</span>}</p>
+        <h1 class="h1 art-h1" id="art-h">{a.title}</h1>
+        <div class="byline">
+          {editorial ? <span class="byline-m" aria-hidden="true"><svg viewBox="0 0 32 32" width="40" height="40" set:html={MARK('var(--accent)', 'var(--brass-line)')} /></span>
+            : <span class="lt lt-a" aria-hidden="true"><span>{authorName.split(/\s+/).slice(0, 2).map((w: string) => w[0]).join('')}</span></span>}
+          <div class="byline-t">
+            <p class="byline-n">{a.author.type === 'Person' ? <a href={u(P.author(a.author.slug))}>{authorName}</a> : authorName}</p>
+            <p class="byline-d">{a.published && <>פורסם <time datetime={a.published.toISOString().slice(0, 10)}>{fmtDate(a.published)}</time></>}{updatedDiff && <> · עודכן <time datetime={a.updated!.toISOString().slice(0, 10)}>{fmtDate(a.updated)}</time></>} · {readMinutes(a.body)} דק׳ קריאה{a.reviewer && <> · נבדק משפטית: {a.reviewer.name}</>}</p>
+          </div>
+        </div>
+      </header>
+      <figure class="art-cover"><img src={u(cover)} width="1200" height="630" alt="" fetchpriority="high" decoding="async" /></figure>
       <div class="short"><strong>בקצרה</strong><p>{a.description}</p></div>
-      <div style="display:flex;gap:var(--sp-12);align-items:center;padding:var(--sp-14) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
-        <span class="lt lt-a" aria-hidden="true"><span>{authorIni}</span></span>
-        <span class="stack"><span class="cap">נכתב על ידי</span>{a.author.type === 'Person' ? <a href={u(P.author(a.author.slug))} class="h4 tap" style="text-decoration:none;color:var(--text)">{authorName}</a> : <span class="h4">{authorName}</span>}{a.reviewer && <span class="cap">נבדק משפטית: {a.reviewer.name}</span>}</span>
-      </div>
-      <span class="cover" aria-hidden="true"><span class="cover-k">מדריך · {main?.group || 'מידע משפטי'}</span><span class="cover-t">{cover[0]}{cover[1] && <><br />{cover[1]}</>}</span><span class="cover-l"></span><span class="cover-s">{BRAND.name} · מדריכים</span></span>
+      {h2s.length > 2 && (
+        <nav class="art-toc show-lg" aria-labelledby="toc-h"><h2 id="toc-h">בעמוד הזה</h2>
+          <ol>{h2s.map((t) => <li><a href={'#' + t.id}>{t.text}</a></li>)}</ol></nav>
+      )}
       <Toc items={toc} mobile />
       <div class="prose" set:html={html} />
-      <Disclaimer kind="info" />
       <Faq items={a.faq} />
       <Sources items={a.sources} updated={fmtDate(a.updated)} />
-      <AuthorBox a={a.author} reviewer={a.reviewer} />
+      <p class="art-note"><Icon name="info" size={17} /><span>מידע כללי, לא ייעוץ משפטי. כל מקרה שונה, ולפני החלטה כדאי להתייעץ עם עורך דין. המדריך נכתב ונבדק לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>.</span></p>
+      {!editorial && <AuthorBox a={a.author} reviewer={a.reviewer} />}
       {main && (
-        <div class="panel pad stack gp12 on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)">
-          <h2 class="h3">רוצים שעורך דין יבדוק את המקרה שלכם?</h2>
-          <p class="small" style="color:var(--on-ink-muted)">כל משרדי {main.name}, לפי הדירוג השקוף. פונים ישירות למשרד.</p>
-          <a class="btn btn-w" href={u(P.area(main.he))} style="align-self:flex-start"><span>ל{main.title.replace('עורך דין', 'משרדי')}</span><Icon name="arrow" size={18} /></a>
+        <div class="art-cta on-dark">
+          <div><h2 class="h3">רוצים שעורך דין יבדוק את המקרה שלכם?</h2>
+          <p>כל משרדי {main.name}, לפי הסדר השקוף שמפורסם באתר. פונים ישירות למשרד.</p></div>
+          <a class="btn btn-w" href={u(P.area(main.he))}><span>ל{main.title.replace('עורך דין', 'משרדי')}</span><Icon name="arrow" size={18} /></a>
         </div>
       )}
     </article>
-    <aside class="stack gp16">
-      <div class="sticky-aside stack gp16">
-        <Toc items={toc} />
-        {more.length > 0 && <div class="aside-box"><h3>מדריכים נוספים</h3><div class="glist">{more.map((x, i) => <a class="gitem" href={u(P.article(x.he))}><span class="gn num">{i + 1}</span><h4>{x.title}</h4><span class="cap">מדריך · {readMinutes(x.body)} דק׳</span></a>)}</div></div>}
-        {ts.length > 0 && <div class="aside-box"><h3>כלים קשורים</h3><div class="stack">{ts.map((t, i) => <a class="titem" style={'padding:var(--sp-8) 0;' + (i === 0 ? 'border-top:0' : '')} href={u(P.tool(t.he))}><span class="ac-ic"><Icon name={t.type === 'generator' ? 'doc' : 'calc'} size={18} /></span><span class="tn">{t.name}</span></a>)}</div></div>}
-        <div class="aside-box"><h3>רוצים לפרסם מאמר?</h3><p class="small muted">מאמר ממומן, 1,500 ₪ לפני מע״מ. המאמר עובר עריכה ומסומן ״תוכן ממומן״.</p><a class="more" href={u(P.page('join')) + '#addons'}><span>פרטים</span><Icon name="arrow" size={18} /></a></div>
-      </div>
-    </aside>
+    <ArticleAside area={main?.slug} exclude={a.slug} related={sideGuides} />
   </div>
+  <div class="wrap art-after"><ArticleMore area={main?.slug} exclude={a.slug} related={cards} /></div>
 </Base>

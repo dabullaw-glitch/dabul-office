@@ -1,0 +1,44 @@
+---
+// Under a guide or a sponsored article: related guides with their covers, more guides from the same field, and a strip
+// of cities for the area (links to "area in city" pages that exist, otherwise to the city's lawyers).
+import Icon from './Icon.astro';
+import { P, u } from '../config/routes';
+import { areas, articles, cities, firms, type Article } from '../lib/data';
+import { readMinutes } from '../lib/md';
+const { area, exclude, related = [] } = Astro.props as { area?: string; exclude?: string; related?: Article[] };
+const A = areas().find((x) => x.slug === area);
+const groupAreas = new Set(areas().filter((x) => A && x.group === A.group).map((x) => x.slug));
+const rel = related.slice(0, 3);
+const used = new Set([exclude, ...rel.map((x) => x.slug)]);
+const same = articles().filter((x) => !used.has(x.slug) && x.areas.some((s) => groupAreas.has(s))).slice(0, 4);
+const latest = articles().filter((x) => !used.has(x.slug) && !same.includes(x)).slice(0, Math.max(0, 4 - same.length));
+const more = [...same, ...latest];
+const fs = await firms();
+const TOP = ['tel-aviv', 'jerusalem', 'haifa', 'netanya', 'rishon-lezion', 'petah-tikva', 'beer-sheva', 'ashdod', 'holon', 'ramat-gan', 'herzliya', 'kfar-saba', 'raanana', 'rehovot', 'modiin', 'hadera'];
+const strip = TOP.map((s) => cities().find((c) => c.slug === s)).filter(Boolean).map((c) => {
+  const n = A ? fs.filter((f) => f.city === c!.slug && f.areas.includes(A.slug)).length : 0;
+  return n && A ? { href: u(P.areaCity(A.he, c!.he)), t: c!.name, n } : { href: u(P.city(c!.he)), t: c!.name, n: 0 };
+});
+const card = (g: Article) => ({ href: u(P.article(g.he)), img: u('covers/' + g.slug + '.svg'), t: g.title, m: readMinutes(g.body) });
+const groupName = A ? A.group.replace(/"/g, '״') : '';
+---
+<div class="am">
+  {rel.length > 0 && (
+    <section class="am-sec" aria-labelledby="am-rel">
+      <div class="shead"><h2 class="h3 am-h" id="am-rel">מדריכים קשורים</h2><a class="shead-l" href={u(P.page('articles'))}>לכל המדריכים</a></div>
+      <div class="am-cards">{rel.map(card).map((c) => (
+        <a class="am-card" href={c.href}><img src={c.img} alt="" width="1200" height="630" loading="lazy" decoding="async" /><strong>{c.t}</strong><span class="cap">מדריך · {c.m} דק׳ קריאה</span></a>
+      ))}</div>
+    </section>
+  )}
+  {more.length > 0 && (
+    <section class="am-sec" aria-labelledby="am-more">
+      <h2 class="h3 am-h" id="am-more">{same.length ? 'עוד מדריכים בתחום ' + groupName : 'עוד מדריכים'}</h2>
+      <ul class="am-list">{more.map((g) => <li><a href={u(P.article(g.he))}><span>{g.title}</span><span class="cap">{readMinutes(g.body)} דק׳</span></a></li>)}</ul>
+    </section>
+  )}
+  <section class="am-sec am-cities" aria-labelledby="am-city">
+    <h2 class="h3 am-h" id="am-city">{A ? A.title + ' בעיר שלכם' : 'עורך דין בעיר שלכם'}</h2>
+    <div class="am-strip">{strip.map((c) => <a href={c.href}>{c.t}{c.n > 0 && <span class="num">{c.n}</span>}</a>)}<a class="am-all" href={u(P.page('cities'))}>כל הערים<Icon name="arrow" size={16} /></a></div>
+  </section>
+</div>
