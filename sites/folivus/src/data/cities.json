@@ -478,5 +478,101 @@
   "he_slug": "אלעד",
   "lat": 32.05,
   "lng": 34.95
+ },
+ {
+  "slug": "akko",
+  "he": "עכו",
+  "region": "צפון",
+  "he_slug": "עכו",
+  "lat": 32.93,
+  "lng": 35.08
+ },
+ {
+  "slug": "kiryat-yam",
+  "he": "קריית ים",
+  "region": "צפון",
+  "he_slug": "קריית-ים",
+  "lat": 32.85,
+  "lng": 35.07
+ },
+ {
+  "slug": "nof-hagalil",
+  "he": "נוף הגליל",
+  "region": "צפון",
+  "he_slug": "נוף-הגליל",
+  "lat": 32.71,
+  "lng": 35.32
+ },
+ {
+  "slug": "tzfat",
+  "he": "צפת",
+  "region": "צפון",
+  "he_slug": "צפת",
+  "lat": 32.96,
+  "lng": 35.5
+ },
+ {
+  "slug": "tirat-carmel",
+  "he": "טירת כרמל",
+  "region": "צפון",
+  "he_slug": "טירת-כרמל",
+  "lat": 32.76,
+  "lng": 34.97
+ },
+ {
+  "slug": "caesarea",
+  "he": "קיסריה",
+  "region": "שרון",
+  "he_slug": "קיסריה",
+  "lat": 32.5,
+  "lng": 34.9
+ },
+ {
+  "slug": "kfar-yona",
+  "he": "כפר יונה",
+  "region": "שרון",
+  "he_slug": "כפר-יונה",
+  "lat": 32.32,
+  "lng": 34.94
+ },
+ {
+  "slug": "mevaseret-zion",
+  "he": "מבשרת ציון",
+  "region": "ירושלים",
+  "he_slug": "מבשרת-ציון",
+  "lat": 31.8,
+  "lng": 35.15
+ },
+ {
+  "slug": "kiryat-malachi",
+  "he": "קריית מלאכי",
+  "region": "דרום",
+  "he_slug": "קריית-מלאכי",
+  "lat": 31.73,
+  "lng": 34.75
+ },
+ {
+  "slug": "ofakim",
+  "he": "אופקים",
+  "region": "דרום",
+  "he_slug": "אופקים",
+  "lat": 31.31,
+  "lng": 34.62
+ },
+ {
+  "slug": "arad",
+  "he": "ערד",
+  "region": "דרום",
+  "he_slug": "ערד",
+  "lat": 31.26,
+  "lng": 35.21
+ },
+ {
+  "slug": "gan-yavne",
+  "he": "גן יבנה",
+  "region": "דרום",
+  "he_slug": "גן-יבנה",
+  "lat": 31.79,
+  "lng": 34.71
  }
 ]
