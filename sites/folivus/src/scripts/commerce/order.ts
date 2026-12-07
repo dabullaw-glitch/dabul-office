@@ -37,7 +37,7 @@ function summary(q: any) {
   const c = plan ? (COPY[plan.id] || { title: plan.name }) : null;
   const html = !plan ? '<div><span class="cap">בחרו מוצר כדי לראות מחיר.</span></div>'
     : !q ? `<div><span class="stack"><span style="font-weight:600">${esc(c!.title)}</span><span class="cap">${esc(priceText(plan))}</span></span></div><div><span class="cap">הסכום הסופי יחושב אחרי בחירת המקומות.</span></div>`
-    : `<div><span class="stack"><span style="font-weight:600">${esc(c!.title)}</span><span class="cap">${q.months ? q.months + ' חודשים' : 'שנה מיום התשלום'}</span></span><b>${ils(q.net)}</b></div><div><span>סכום לפני מע״מ</span><b>${ils(q.net)}</b></div><div><span>מע״מ</span><b>${ils(q.vat)}</b></div><div class="tot"><span>סך הכול</span><b data-qtotal>${ils(q.total)}</b></div>${Number(q.max_installments) > 1 ? `<div style="border-top:0;padding-top:0"><span class="cap">אפשר לשלם עד ${q.max_installments} תשלומים</span></div>` : ''}`;
+    : `<div><span class="stack"><span style="font-weight:600">${esc(c!.title)}</span><span class="cap">${q.months ? q.months + ' חודשים' : 'שנה מיום התשלום'}</span></span><b>${ils(q.net)}</b></div>${q.discount ? `<div><span>הנחה (קוד ${esc(q.discount.code)})</span><b>${ils(-q.discount.off)}</b></div>` : ''}<div><span>סכום לפני מע״מ</span><b>${ils(q.net)}</b></div><div><span>מע״מ</span><b>${ils(q.vat)}</b></div><div class="tot"><span>סך הכול</span><b data-qtotal>${ils(q.total)}</b></div>${Number(q.max_installments) > 1 ? `<div style="border-top:0;padding-top:0"><span class="cap">אפשר לשלם עד ${q.max_installments} תשלומים</span></div>` : ''}`;
   $$('[data-sum]').forEach((el) => (el.innerHTML = html));
   $$('[data-total]').forEach((el) => (el.textContent = q ? ils(q.total) : plan ? 'לפי הבחירה' : 'אין עדיין'));
   const sc = $('[data-scope]'); if (sc) sc.textContent = plan ? (COPY[plan.id]?.text || '') : '';
@@ -165,7 +165,8 @@ function prepareStep3() {
 const val = (id: string) => (($('#' + id) as HTMLInputElement | null)?.value || '').trim();
 function body(): any {
   const k = kindOf(plan!); const b: any = { plan: plan!.id, contact: { name: val('c-name'), email: val('c-mail'), phone: val('c-phone') } };
-  if (renew) return { renew, contact: b.contact, installments: Number(val('o-inst')) || 1, auto_renew: ($('#o-auto') as HTMLInputElement).checked, auto_renew_consent: ($('#o-auto-ok') as HTMLInputElement).checked };
+  const discount = val('o-disc') || undefined;
+  if (renew) return { renew, contact: b.contact, discount, installments: Number(val('o-inst')) || 1, auto_renew: ($('#o-auto') as HTMLInputElement).checked, auto_renew_consent: ($('#o-auto-ok') as HTMLInputElement).checked };
   if (k === 'listing') b.slots = $$('.cm-row', root).map((r) => ({ area: (r.querySelector('[data-area]') as HTMLSelectElement).value, city: (r.querySelector('[data-city]') as HTMLSelectElement | null)?.value || null }));
   if (['court', 'provider', 'tool', 'forum', 'rank'].includes(k)) b.target = ($('[data-target]', root) as HTMLSelectElement).value;
   const adv = k === 'article' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
@@ -174,7 +175,7 @@ function body(): any {
   if (k === 'article') b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value, audience: ($('[data-aud]', root) as HTMLInputElement).value };
   const mine = ($('#f-mine') as HTMLSelectElement | null)?.value;
   if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
-  b.installments = Number(val('o-inst')) || 1;
+  b.installments = Number(val('o-inst')) || 1; b.discount = discount;
   b.auto_renew = ($('#o-auto') as HTMLInputElement).checked; b.auto_renew_consent = ($('#o-auto-ok') as HTMLInputElement).checked;
   return b;
 }
@@ -186,16 +187,25 @@ async function toSummary() {
   quote = q; m.className = 'msg';
   const k = kindOf(plan!), c = COPY[plan!.id] || { title: plan!.name };
   summary(q);
-  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(c.title)}</td></tr>${q.months ? `<tr><td>תקופה</td><td>${q.months} חודשים</td></tr>` : `<tr><td>תקופה</td><td>שנה מיום התשלום</td></tr>`}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>סך הכול</td><td>${ils(q.total)}</td></tr></table>`;
+  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(c.title)}</td></tr>${q.months ? `<tr><td>תקופה</td><td>${q.months} חודשים</td></tr>` : `<tr><td>תקופה</td><td>שנה מיום התשלום</td></tr>`}${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>סך הכול</td><td>${ils(q.total)}</td></tr></table>`;
+  discMsg(q);
   const inst = $('#o-inst') as HTMLSelectElement; const max = Math.max(1, Number(q.max_installments) || 1);
   inst.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">${i === 0 ? 'תשלום אחד' : `${i + 1} תשלומים (${ils(q.total / (i + 1))} לחודש)`}</option>`).join('');
   $('[data-auto]', root).classList.toggle('cm-hidden', !['court', 'tool', 'provider', 'card', 'forum'].includes(k));
   go(4);
 }
+// discount code: the server checks it and computes the price; the page only shows the result before paying
+const DISC_ERR: Record<string, string> = { discount: 'הקוד לא נמצא או לא פעיל.', discount_expired: 'תוקף הקוד הסתיים.', discount_not_started: 'הקוד עוד לא בתוקף.', discount_plan: 'הקוד לא חל על המוצר הזה.', discount_used_up: 'הקוד כבר נוצל עד הסוף.', discount_too_big: 'אי אפשר להשתמש בקוד הזה במוצר הזה.' };
+function discRows(q: any) { return q.discount ? `<tr><td>מחיר לפני הנחה</td><td>${ils(q.discount.list_net)}</td></tr><tr><td>הנחה (קוד ${esc(q.discount.code)})</td><td>${ils(-q.discount.off)}</td></tr>` : ''; }
+function discMsg(q: any) {
+  const m = $('[data-disc-msg]', root); if (!m) return;
+  m.textContent = q.discount ? `הקוד הוחל: הנחה של ${ils(q.discount.off)} לפני מע״מ.` : q.discount_error ? `${DISC_ERR[q.discount_error] || 'הקוד לא תקף.'} המחיר מוצג בלי הנחה.` : '';
+}
 async function pay() {
   const m = $('[data-msg4]', root); const btn = $('[data-pay]', root) as HTMLButtonElement;
   if (!($('#o-terms') as HTMLInputElement).checked) return say(m, 'צריך לאשר את תנאי השימוש.', 'bad');
   if (($('#o-auto') as HTMLInputElement).checked && !($('#o-auto-ok') as HTMLInputElement).checked) return say(m, 'לחידוש אוטומטי צריך לסמן גם את תיבת האישור. אפשר גם להוריד את הסימון ולחדש בקישור.', 'bad');
+  if (val('o-disc') && quote && quote.discount_error) return say(m, 'קוד ההנחה לא תקף. מוחקים אותו או מתקנים, ולוחצים "החלת הקוד".', 'bad');
   btn.disabled = true; say(m, test ? 'מבצעים רכישת בדיקה...' : 'פותחים דף תשלום...', 'info');
   const r = await api(test ? 'checkout_test' : 'checkout', body(), true);
   btn.disabled = false;
@@ -238,6 +248,7 @@ root.addEventListener('click', (e) => {
   if (t.matches('[data-next="3"]')) { const err = step2(); if (err) return say($('[data-msg2]', root), err, 'bad'); prepareStep3(); go(3); }
   if (t.matches('[data-next="4"]')) toSummary();
   if (t.matches('[data-pay]')) pay();
+  if (t.matches('[data-disc]')) toSummary();
 });
 $('[data-sbar-next]')?.addEventListener('click', () => {
   const b = $(cur === 1 ? '[data-next="2"]' : cur === 2 ? '[data-next="3"]' : cur === 3 ? '[data-next="4"]' : '[data-pay]', root) as HTMLButtonElement;

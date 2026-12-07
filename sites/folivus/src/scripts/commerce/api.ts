@@ -120,3 +120,9 @@ Object.assign(ERR, {
   topic: 'השאלה לא נמצאה או עדיין לא פורסמה.', forum: 'הפורום לא נמצא.', closed: 'הגשת המועמדות סגורה כרגע.', summary_short: 'התיאור קצר מדי.', link: 'הקישור לא תקין או שפג תוקפו.',
   not_admin: 'אין לך הרשאת ניהול.', login: 'צריך להיכנס קודם.', not_owner: 'החשבון הזה לא מנהל את המשרד הזה.', phase: 'הפעולה לא אפשרית בשלב הנוכחי.',
 });
+// 7.12.2026: discount codes, lawyers of a firm, the firm's basic details
+Object.assign(ERR, {
+  discount: 'קוד ההנחה לא נמצא או לא פעיל.', discount_expired: 'תוקף קוד ההנחה הסתיים.', discount_not_started: 'קוד ההנחה עוד לא בתוקף.', discount_plan: 'קוד ההנחה לא חל על המוצר הזה.',
+  discount_used_up: 'קוד ההנחה כבר נוצל עד הסוף.', discount_too_big: 'אי אפשר להשתמש בקוד ההנחה הזה במוצר הזה.', too_many: 'אפשר עד 50 עורכי דין במשרד.', license: 'מספר רישיון: ספרות בלבד.',
+  mfa_required: 'צריך להזין את הקוד מאפליקציית האימות.',
+});
