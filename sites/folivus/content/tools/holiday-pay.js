@@ -4,7 +4,7 @@
 export const CONFIG = {
   maxHolidaysPerYear: 9,
   minMonthsForHourly: 3,
-  // תשעת ימי החג לפי צו ההרחבה (העובד רשאי לבחור את חגי דתו)
+  // תשעת ימי החג לפי סעיף 7 לצו ההרחבה (הסכם מסגרת 2000), נבדק מול הצו ב-gov.il 7.12.2026
   holidays: [
     { name: "ראש השנה", days: 2 },
     { name: "יום הכיפורים", days: 1 },
@@ -33,15 +33,15 @@ export function compute(inputs = {}) {
   if (errors.length) return { outputs: {}, steps: [], errors };
 
   const steps = [];
-  steps.push(`צו ההרחבה מזכה בתשלום עד ${CONFIG.maxHolidaysPerYear} ימי חג בשנה: ${CONFIG.holidays.map((h) => `${h.name} (${h.days})`).join(", ")}. עובד רשאי לבחור במקומם את חגי דתו.`);
+  steps.push(`צו ההרחבה מזכה בתשלום עד ${CONFIG.maxHolidaysPerYear} ימי חג בשנה: ${CONFIG.holidays.map((h) => `${h.name} (${h.days})`).join(", ")}. חג שחל בשבת אינו מזכה בתשלום.`);
 
   let eligibility;
   let paidDays = 0;
   let amount = null;
   if (payType === "monthly") {
-    eligibility = "זכאי מהיום הראשון (שכר חודשי)";
+    eligibility = "שכר חודשי: אין תשלום נפרד, והשכר אינו מופחת";
     paidDays = count;
-    steps.push("עובד חודשי זכאי לתשלום על ימי החג מיום העבודה הראשון. בפועל אין תשלום נפרד: אסור להפחית משכרו החודשי בגלל ימי החג.");
+    steps.push("לפי סעיף 7(ב) לצו ההרחבה, עובד חודשי אינו זכאי לתשלום נפרד בעד ימי חג. שכרו החודשי משולם במלואו, ואין להפחית ממנו בגלל ימי החג.");
     if (daily !== null) {
       amount = 0;
       steps.push(`שווי ימי החג שכלולים בשכר החודשי: ${count} × ${money(daily)} = ${money(count * daily)}. סכום זה אינו תשלום נוסף.`);
@@ -57,7 +57,7 @@ export function compute(inputs = {}) {
   } else {
     eligibility = "זכאי (עובד שעתי או יומי)";
     paidDays = count;
-    steps.push("עובד שעתי או יומי זכאי לדמי חג על חג שחל ביום שבו היה עובד בדרך כלל. חג שחל ביום שישי או בשבת אינו מזכה בתשלום, אלא אם נקבע אחרת בהסכם.");
+    steps.push("עובד שעתי או יומי זכאי לתשלום מלא בעד ימי החג שהזנתם. לפי הצו, חג שחל בשבת אינו מזכה בתשלום. הסכם קיבוצי, צו ענפי או חוזה עבודה עשויים לקבוע הסדר טוב יותר.");
     if (daily !== null) {
       amount = count * daily;
       steps.push(`דמי חגים: ${count} ימים × ${money(daily)} = ${money(amount)}. השכר היומי הוא השכר הרגיל ליום עבודה, בלי דמי נסיעה.`);
