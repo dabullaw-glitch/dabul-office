@@ -39,8 +39,5 @@
     {"title": "gov.il: היחידה להעמדת מידע לציבור (חופש המידע)", "url": "https://www.gov.il/he/departments/units/freedom_of_information_supervisor"}
   ],
   "disclaimer": "המסמך הוא טיוטה כללית לדוגמה ואינו ייעוץ משפטי. נהלי ההגשה והתשלום משתנים בין רשויות.",
-  "updated": "2026-11-25",
-  "todo_verify": [
-    "סכומי אגרת הבקשה ואגרת הטיפול ל-2026 לא אומתו (במקור: 20 ₪ ו-31 ₪ נכון ל-2021), ולכן אינם מוצגים (CONFIG.fees = null)."
-  ]
+  "updated": "2026-12-07"
 }
