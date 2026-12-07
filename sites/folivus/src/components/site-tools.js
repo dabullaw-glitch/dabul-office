@@ -54,7 +54,9 @@
       s.setAttribute('data-done', '1'); s.parentNode.insertBefore(n, s.nextSibling);
     });
   }
-  function lift() { root.style.setProperty('--sx-ck-h', ck && !ck.hidden ? ck.offsetHeight + 'px' : '0px'); }
+  // notice mode (no optional tools, class sx-notice): the small card sits beside the round button, nothing moves up
+  var notice = root.classList.contains('sx-notice');
+  function lift() { root.style.setProperty('--sx-ck-h', ck && !ck.hidden && !notice ? ck.offsetHeight + 'px' : '0px'); }
   function showCk(withSettings) {
     if (!ck) return;
     ck.hidden = false; root.classList.add('sx-ck-on');
@@ -67,7 +69,7 @@
     var before = valid() ? C : null;
     C = { v: VER, date: new Date().toISOString(), necessary: true, stats: !!stats, marketing: !!marketing };
     put(KC, C); ck.hidden = true; root.classList.remove('sx-ck-on'); lift();
-    var msg = $('#sx-ck-msg'); if (msg) msg.textContent = 'הבחירה נשמרה.';
+    var msg = $('#sx-ck-msg'); if (msg && !notice) msg.textContent = 'הבחירה נשמרה.';
     activate();
     try { document.dispatchEvent(new CustomEvent('consentchange', { detail: C })); } catch (e) {}
     // turning a category off takes effect on the next page load (scripts that already ran cannot be unloaded)

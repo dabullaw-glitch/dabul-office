@@ -191,8 +191,8 @@ select.inp{appearance:none;-webkit-appearance:none;padding-inline-start:var(--sp
 @media (min-width:1024px){.sbar{display:none}}
 
 /* bottom sheet */
-.sheet-bg{position:fixed;inset:0;background:var(--scrim);z-index:60}
-.sheet{position:fixed;inset-inline:0;bottom:0;z-index:61;background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 -12px 40px var(--shadow-c2)}
+.sheet-bg{position:fixed;inset:0;background:var(--scrim);z-index:1003}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:1004;background:var(--card);border-radius:var(--r-xl) var(--r-xl) 0 0;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 -12px 40px var(--shadow-c2)}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16);border-bottom:1px solid var(--line)}
 .sheet-b{padding:var(--sp-16);overflow:auto;display:flex;flex-direction:column;gap:var(--sp-20)}
 .sheet-f{padding:var(--sp-12) var(--sp-16) calc(var(--sp-12) + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:var(--sp-8)}
