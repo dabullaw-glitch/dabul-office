@@ -45,7 +45,7 @@ const fid = 'af-' + Math.random().toString(36).slice(2, 7);
 
     {guides.length > 0 && (
       <section class="aa-box" aria-labelledby={fid + '-g'}>
-        <h2 class="aa-h" id={fid + '-g'}>מדריכים קשורים</h2>
+        <h2 class="aa-h" id={fid + '-g'}>כדאי לקרוא גם</h2>
         <ul class="aa-list aa-guides">{guides.map((g) => <li><a href={u(P.article(g.he))}><strong>{g.title}</strong><span>{readMinutes(g.body)} דק׳ קריאה</span></a></li>)}</ul>
       </section>
     )}

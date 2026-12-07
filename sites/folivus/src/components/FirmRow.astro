@@ -28,7 +28,7 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
   <div class="frt">
     {tile ? <FirmTile f={f} /> : f.photo || /^https:\/\//.test(String(f.extended?.logo || '')) ? <span class="ftw"><FirmTile f={f} />{(promo || rank) && <span class="ftw-n num" aria-hidden="true">{promo ? 'מ' : rank}</span>}</span> : <span class="no" aria-hidden="true">{promo ? 'מ' : rank ?? ''}</span>}
     <div class="fb">
-      <H><a href={href}>{promo ? <span class="sr">מודעה: </span> : rank ? <span class="sr">מקום {rank}: </span> : ''}{f.name}</a></H>
+      <H><a href={href}>{promo ? <span class="sr">מודעה: </span> : ''}{f.name}</a></H>
       <p class="m">{c?.name}{others.length > 0 && ' · ' + [fitArea?.name, ...others].filter(Boolean).join(', ')}</p>
       {(f.isSample || f.claimed || f.licenseChecked || ranked || langs.length > 0 || f.zoom || f.accessible) && <span class="badges">
         {f.isSample && <span class="smp">משרד לדוגמה</span>}

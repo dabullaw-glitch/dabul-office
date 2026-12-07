@@ -1,9 +1,11 @@
 ---
 // Paid cards apart (labelled "מודעה", outside the ranking), then the ranking in the published order.
+// Long lists: the first 30 rows are in the page, the rest wait in a <template> and come in with "הצגת עוד" (scripts/firm-more.ts).
 import FirmRow from './FirmRow.astro';
 import { P, u } from '../config/routes';
 import type { Firm } from '../lib/data';
-const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 'fl', compare = false } = Astro.props as { featured: Firm[]; rest: Firm[]; area?: string; city?: string; emptyText?: string; promoTitle?: string; restTitle?: string; id?: string; compare?: boolean };
+const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 'fl', compare = false, page = 30 } = Astro.props as { featured: Firm[]; rest: Firm[]; area?: string; city?: string; emptyText?: string; promoTitle?: string; restTitle?: string; id?: string; compare?: boolean; page?: number };
+const first = rest.slice(0, page), more = rest.slice(page);
 ---
 {featured.length > 0 && (
   <section aria-label="מודעות" class="stack gp8">
@@ -15,7 +17,11 @@ const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 
   <section aria-labelledby={id + '-r'} class="stack gp8">
     <h2 class="ranklbl" id={id + '-r'}>{restTitle}</h2>
     <p class="cap num" aria-live="polite" data-lt-count={id + '-rank'}></p>
-    <div class="frs" id={id + '-rank'}>{rest.map((f, i) => <FirmRow f={f} rank={i + 1} area={area} city={city} compare={compare} />)}</div>
+    <div class="frs" id={id + '-rank'} data-total={String(rest.length)}>{first.map((f, i) => <FirmRow f={f} rank={i + 1} area={area} city={city} compare={compare} />)}</div>
+    {more.length > 0 && <>
+      <template data-more={id + '-rank'}>{more.map((f, i) => <FirmRow f={f} rank={page + i + 1} area={area} city={city} compare={compare} />)}</template>
+      <div style="display:flex;justify-content:center;padding-top:var(--sp-8)"><button type="button" class="btn btn-s" data-more-btn={id + '-rank'} aria-controls={id + '-rank'}>הצגת עוד <span data-more-n>{more.length === 1 ? 'משרד אחד' : `${more.length} משרדים`}</span></button></div>
+    </>}
   </section>
 )}
 {featured.length + rest.length === 0 && (
@@ -24,3 +30,4 @@ const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 
     <p class="small">עורכי דין שעובדים בתחום ובאזור יכולים <a class="lnk" href={u(P.page('join'))}>להצטרף לאתר</a>.</p>
   </div>
 )}
+<script>import { initMore } from '../scripts/firm-more'; initMore();</script>

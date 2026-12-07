@@ -2,7 +2,7 @@
 import { BRAND } from '../config/brand';
 import { abs, P, SEG } from '../config/routes';
 import type { Firm, Article, Faq, Area, City, Tool, Court, Author } from './data';
-import { DAYS, isoDate } from './data';
+import { DAYS, isoDate, noYear } from './data';
 
 export const orgId = () => abs('') + '#org';
 export const siteId = () => abs('') + '#site';
@@ -16,7 +16,9 @@ export const organization = () => ({
   description: BRAND.description, foundingDate: String(BRAND.foundingYear), areaServed: { '@type': 'Country', name: 'ישראל' },
   // E-E-A-T: where the site explains how content is written and checked, and how lists and ranking are built
   publishingPrinciples: abs(P.page('editorial')), ethicsPolicy: abs(P.page('method')),
+  // no public email (BRAND.email stays empty): visitors reach the site through the contact form
   ...(BRAND.email ? { email: BRAND.email } : {}),
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: abs(P.page('contact')), availableLanguage: 'he' },
 });
 
 export const website = () => ({
@@ -45,7 +47,7 @@ const person = (a: Author) => a.type === 'Person'
 // dateModified is never earlier than datePublished (an article can be scheduled after its last edit)
 const modified = (pub: Date | null, upd: Date | null) => isoDate(pub && upd && +upd < +pub ? pub : upd || pub);
 export const article = (a: Article, path: string) => ({
-  '@type': 'Article', '@id': abs(path) + '#article', headline: a.title, description: a.description, inLanguage: 'he-IL', mainEntityOfPage: abs(path),
+  '@type': 'Article', '@id': abs(path) + '#article', headline: a.title, description: noYear(a.description), inLanguage: 'he-IL', mainEntityOfPage: abs(path),
   isPartOf: { '@id': siteId() },
   datePublished: isoDate(a.published), dateModified: modified(a.published, a.updated), author: person(a.author),
   ...(a.reviewer ? { reviewedBy: person(a.reviewer) } : {}), publisher: { '@id': orgId() }, wordCount: a.words,
@@ -54,7 +56,7 @@ export const article = (a: Article, path: string) => ({
 });
 
 export const guide = (area: Area, path: string) => area.guide ? ({
-  '@type': 'Article', '@id': abs(path) + '#guide', headline: area.guide.seoTitle || area.title, description: area.description, inLanguage: 'he-IL',
+  '@type': 'Article', '@id': abs(path) + '#guide', headline: area.guide.seoTitle || area.title, description: noYear(area.description), inLanguage: 'he-IL',
   mainEntityOfPage: abs(path), isPartOf: { '@id': siteId() }, image: abs('og/default.png'),
   ...(area.guide.updated ? { datePublished: isoDate(area.guide.updated), dateModified: isoDate(area.guide.updated) } : {}),
   author: { '@id': orgId() }, publisher: { '@id': orgId() },

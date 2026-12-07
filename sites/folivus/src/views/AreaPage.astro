@@ -14,10 +14,11 @@ import Toc from '../components/Toc.astro';
 import Sources from '../components/Sources.astro';
 import JoinBand from '../components/JoinBand.astro';
 import { P, u } from '../config/routes';
-import { areaBySlug, areas, cities, cityBySlug, firms, rankFor, articles, tools, courts, fmtDate } from '../lib/data';
+import { areaBySlug, areas, cities, cityBySlug, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear } from '../lib/data';
 import { render, readMinutes } from '../lib/md';
 import { breadcrumbs, itemList, faqPage, guide, collection } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
+import { MIN_FIRMS_INDEXED, areaCityIndexable } from '../lib/urls';
 
 const { path, area: aslug, city: cslug } = Astro.props as any;
 const a = areaBySlug(aslug)!;
@@ -33,6 +34,9 @@ const faq = !c && a.guide ? a.guide.faq : [];
 const related = areas().filter((x) => x.group === a.group && x.slug !== a.slug);
 const arts = articles().filter((x) => x.areas.includes(a.slug)).slice(0, 3);
 const ts = tools().filter((t) => t.area === a.slug).slice(0, 5);
+const L3 = await layer3();
+const forum = L3.forums.find((x) => x.area === a.slug); // the area's forum ("שאלו עורך דין"), linked from the aside
+const forumQs = forum ? L3.topics.filter((t) => t.forum === forum.slug).length : 0;
 const cts = c ? courts().filter((x) => x.city === c.name || x.city === c.slug || x.city.includes(c.name)) : [];
 const near = c ? cityCounts.filter((x) => x.c.slug !== c.slug && x.c.region === c.region).slice(0, 6) : [];
 const h1 = c ? `${a.title} ב${c.name}` : a.title;
@@ -45,7 +49,7 @@ const title = c ? `${a.title} ב${c.name}: ${nFirms}${reviews ? ', פרטי קש
   : `${a.title}: ${nFirms} לפי עיר${a.guide ? ' ומדריך לפני שבוחרים' : ''}`;
 const description = c
   ? `${nFirms} בתחום ${a.name} ב${c.name}: כתובת, טלפון ושעות${reviews ? ', וחוות דעת מאומתות' : ''}. ${a.intro}`.slice(0, 158)
-  : (a.guide ? a.description || a.intro : a.intro || a.description).slice(0, 158);
+  : noYear(a.guide ? a.description || a.intro : a.intro || a.description).slice(0, 158);
 const updated = a.guide?.updated ? fmtDate(a.guide.updated) : '';
 const schema = [breadcrumbs(crumbs), collection(h1, path, description),
   list.length ? itemList(h1, [...featured, ...rest].map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null,
@@ -53,7 +57,7 @@ const schema = [breadcrumbs(crumbs), collection(h1, path, description),
 const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${many}`);
 ---
-<Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={list.length < 3 && (!!c || !a.guide)}>
+<Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={c ? !areaCityIndexable(a.slug, c.slug, all) : list.length < MIN_FIRMS_INDEXED && !a.guide}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -112,7 +116,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
 
       {g ? (
         <article id="guide" class="stack gp16" aria-labelledby="ag-h" style="border-top:1px solid var(--line);padding-top:var(--sp-32)">
-          <p class="cap">מדריך · {updated ? `עודכן ${updated} · ` : ''}{readMinutes(a.guide!.body)} דק׳ קריאה{a.guide!.reviewedBy ? ` · נבדק בידי ${a.guide!.reviewedBy}` : ''} {a.guide!.draft && <span class="draft-b">טיוטה</span>}</p>
+          <p class="cap">מדריך · {updated ? `עודכן ${updated} · ` : ''}{readMinutes(a.guide!.body)} דק׳ קריאה{a.guide!.reviewedBy ? ` · נערך בידי ${a.guide!.reviewedBy}` : ''} {a.guide!.draft && <span class="draft-b">טיוטה</span>}</p>
           <h2 id="ag-h" class="h2">{a.title}: המדריך לפני שבוחרים</h2>
           <Toc items={g.toc} mobile />
           <div class="prose" set:html={g.html} />
@@ -140,6 +144,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
           {arts.map((x, i) => <a class="titem" style={'padding:var(--sp-8) 0;' + (i === 0 ? 'border-top:0' : '')} href={u(P.article(x.he))}><span class="ac-ic"><Icon name="book" size={18} /></span><span class="tn">{x.title}</span></a>)}
         </div></div>
       )}
+      {forum && <div class="aside-box"><h3>שאלות ותשובות ב{a.name}</h3><p class="small">{forumQs ? `${forumQs} שאלות ותשובות בפורום התחום.` : 'פורום התחום פתוח לשאלות.'} אפשר לשאול שאלה חדשה בלי פרטים מזהים.</p><a class="more" href={u(P.forum(a.he.replace(/^עורך-דין-/, '')))}><span>ל{forum.name}</span><Icon name="arrow" size={18} /></a></div>}
       {near.length > 0 && <div class="aside-box"><h3>בערים סמוכות</h3><div class="linkgrid one">{near.map((x) => <a href={u(P.areaCity(a.he, x.c.he))}><span>{a.title} ב{x.c.name}</span><span class="c">{x.n}</span></a>)}</div></div>}
       {c && <div class="aside-box"><h3>{a.title} בכל הארץ</h3><a class="more" href={u(P.area(a.he))}><span>לכל משרדי {a.name}</span><Icon name="arrow" size={18} /></a></div>}
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)">

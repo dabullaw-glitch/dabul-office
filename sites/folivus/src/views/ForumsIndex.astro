@@ -30,7 +30,7 @@ const description = 'שאלה בשפה פשוטה, תשובה מעורך דין 
       <section aria-labelledby="fq-h" class="stack gp12">
         <h2 class="h2" id="fq-h">שאלות אחרונות</h2>
         <div class="qlist">{latest.map((t) => (
-          <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{t.editorial ? 'שאלה נפוצה · ' : ''}{fname(t.forum)} · {fmtDate(t.published)}</span><strong>{t.title}</strong><span class="cap">{t.editorial ? 'תשובה כללית של מערכת האתר' : t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה'}</span></a>
+          <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{t.editorial ? <>שאלה נפוצה · {fname(t.forum)}</> : <>{fname(t.forum)} · {fmtDate(t.published)}</>}</span><strong>{t.title}</strong><span class="cap">{t.editorial ? 'תשובה כללית של מערכת האתר' : t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה'}</span></a>
         ))}</div>
       </section>
     )}

@@ -41,6 +41,14 @@ const validDay = (d: Date | null) => (d && !isNaN(+d) ? d : null);
 /** publish gate: draft: true, or a non-empty todo_verify list = not ready. Hidden in production, badged in the preview. */
 const isDraft = (fm: any) => fm?.draft === true || fm?.status === 'draft' || (Array.isArray(fm?.todo_verify) ? fm.todo_verify.length > 0 : !!fm?.todo_verify);
 
+/** titles and meta descriptions carry no "fresh" year ("נכון ל-2026", "(מדריך 2026)", "ב-2026"): it goes stale and the
+ *  page shows its own dates. Years of laws (e.g. "החוק מ-2018") are older and stay. Body text is not touched. */
+const YR = '20(?:2[4-9]|3\\d)';
+export const noYear = (s: string) => String(s || '')
+  .replace(new RegExp(`\\s*\\((?:מדריך\\s+)?(?:נכון ל-?\\s*)?${YR}\\)`, 'g'), '')
+  .replace(new RegExp(`,?\\s*(?:נכון ל-?|בשנת |לשנת |מינואר |ב-|ל-|ב|ל)?\\s?${YR}(?![0-9])`, 'g'), '')
+  .replace(/\s+([,.:;])/g, '$1').replace(/,(?=[.:;]|$)/g, '').replace(/\s{2,}/g, ' ').trim();
+
 // ---------- areas ----------
 export type Area = {
   slug: string; he: string; name: string; group: string; title: string; intro: string; description: string;
@@ -61,7 +69,7 @@ export function areas(): Area[] {
       intro, description: String(g?.fm?.description || intro),
       guide: g && g.body.trim().length > 200 && (PREVIEW || !isDraft(g.fm)) ? {
         body: g.body, faq: faqs(g.fm.faq), sources: srcs(g.fm.sources), updated: validDay(day(g.fm.updated)),
-        reviewedBy: String(g.fm.reviewed_by || ''), seoTitle: String(g.fm.title || ''), draft: isDraft(g.fm),
+        reviewedBy: String(g.fm.reviewed_by || ''), seoTitle: noYear(String(g.fm.title || '')), draft: isDraft(g.fm),
       } : undefined,
     };
   });
@@ -223,9 +231,10 @@ export function articles(): Article[] {
     const scheduled = !!pub && +pub > Date.now();
     if (scheduled && !PREVIEW) return null;
     return {
-      slug, he: String(fm.he_slug || slug), title: String(fm.title), description: String(fm.description || ''),
+      slug, he: String(fm.he_slug || slug), title: noYear(String(fm.title)), description: String(fm.description || ''),
       areas: arr<string>(fm.area_slugs || fm.areas), author: authorFor(fm.author), reviewer: fm.reviewed_by ? authorFor(fm.reviewed_by) : null,
-      published: validDay(day(fm.published)), updated: validDay(day(fm.updated || fm.published)), sources: srcs(fm.sources),
+      // the shown "updated" date is never earlier than "published" (an article can be scheduled after its last edit)
+      published: pub, updated: ((u) => (u && pub && +u < +pub ? pub : u))(validDay(day(fm.updated || fm.published))), sources: srcs(fm.sources),
       faq: faqs(fm.faq), body: d.body, words: d.body.split(/\s+/).filter(Boolean).length, isSample: !!fm.sample, scheduled, draft: isDraft(fm),
     } as Article;
   }).filter(Boolean) as Article[];
@@ -349,7 +358,7 @@ async function pub<T = any>(q: string): Promise<T[]> {
 export type Forum = { slug: string; area: string; name: string; intro: string; moderator: string | null; moderatorUntil: string | null; sort: number };
 // editorial: a common question written and answered by the site's editors (source 'editorial'), shown as "שאלה נפוצה" and
 // signed "מערכת <brand>, מידע כללי". Real questions from visitors and answers from firms have source 'member' / 'firm'.
-export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null; editorial: boolean; seoTitle: string | null; seoDescription: string | null };
+export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null; editorial: boolean; seq: number; seoTitle: string | null; seoDescription: string | null };
 export type Answer = { id: string; topic: string; firm: string | null; body: string; helpful: number; published: string; editorial: boolean };
 export type News = { id: string; slug: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
 export type RankCycle = { year: number; phase: string; opens: string | null; closes: string | null; publishOn: string | null; minReviews: number; weights: Record<string, number>; tiers: Record<string, number> };
@@ -366,10 +375,16 @@ export async function layer3() {
     pub('fol_rank_entries?select=year,firm_id,area_slug,region,tier,selected,kit'),
   ]);
   const today = new Date().toISOString().slice(0, 10);
+  // Editorial common questions and answers carry no date anywhere (pages, schema, sitemaps, search): their stored dates
+  // were set before the site existed, so they would mislead. Their order is kept as a plain number (seq), and an
+  // editorial question's "last answer" is the newest real firm answer, if there is one.
+  const answers: Answer[] = an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id || null, body: a.body, helpful: a.helpful, published: a.source === 'editorial' ? '' : a.published_at, editorial: a.source === 'editorial' }));
+  const firmDay = (id: string) => answers.filter((a) => a.topic === id && !a.editorial && a.firm && a.published).map((a) => a.published).sort().pop() || null;
+  const edOrder = tp.filter((t: any) => t.source === 'editorial').map((t: any) => String(t.published_at || '')).sort();
   _l3 = {
     forums: fo.map((f: any) => ({ slug: f.slug, area: f.area_slug, name: f.name, intro: f.intro || '', moderator: f.moderator_until && f.moderator_until >= today ? f.moderator_firm_id : null, moderatorUntil: f.moderator_until, sort: f.sort })),
-    topics: tp.map((t: any) => ({ id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: t.published_at, lastAnswer: t.last_answer_at, editorial: t.source === 'editorial', seoTitle: t.seo_title || null, seoDescription: t.seo_description || null })),
-    answers: an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id || null, body: a.body, helpful: a.helpful, published: a.published_at, editorial: a.source === 'editorial' })),
+    topics: tp.map((t: any) => { const ed = t.source === 'editorial'; return { id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: ed ? '' : t.published_at, lastAnswer: ed ? firmDay(t.id) : t.last_answer_at, editorial: ed, seq: ed ? edOrder.indexOf(String(t.published_at || '')) : 0, seoTitle: t.seo_title || null, seoDescription: t.seo_description || null }; }),
+    answers,
     news: nw.map((n: any) => ({ id: n.id, slug: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
     cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),
     entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier, kit: e.kit || null })),

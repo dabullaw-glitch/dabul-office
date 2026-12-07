@@ -5,7 +5,7 @@
 import Icon from './Icon.astro';
 import FirmTile from './FirmTile.astro';
 import { P, u } from '../config/routes';
-import { areaBySlug, cityBySlug, type Firm } from '../lib/data';
+import { areaBySlug, cityBySlug, firms, type Firm } from '../lib/data';
 import { scoreOf, fmtScore } from '../lib/ui';
 const { f, compact = false, area } = Astro.props as { f: Firm; compact?: boolean; area?: string };
 const c = cityBySlug(f.city);
@@ -14,7 +14,10 @@ const ars = first.slice(0, compact ? 2 : 3).map((s) => areaBySlug(s)?.name).filt
 const { score, count } = scoreOf(f);
 const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : '';
 const site = /^https?:\/\//.test(f.website || '') && !/example\.com/.test(f.website) ? f.website : '';
-const href = u(P.firm(f.slug));
+// a preview stand-in from the sample list has no page of its own when the build reads the real firms: it links to the
+// join page (how a firm gets a card here) instead of a page that was not built
+const built = !f.isSample || (await firms()).some((x) => x.slug === f.slug);
+const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
 ---
 <article class={'lc' + (compact ? ' lc-sm' : '')}>
   <span class="lc-ad">{f.isSample ? 'לדוגמה' : 'מודעה'}</span>
@@ -29,6 +32,6 @@ const href = u(P.firm(f.slug));
   {!compact && <p class="lc-r">{count ? <><span class="score num">{fmtScore(score)}</span><span>{count === 1 ? 'חוות דעת מאומתת אחת' : `${count} חוות דעת מאומתות`}</span></> : <span class="cap">עוד אין חוות דעת מאומתות</span>}</p>}
   <div class="lc-a">
     {tel && <a class="btn btn-p btn-sm" href={tel}><Icon name="phone" size={16} />{compact ? <span>התקשרות</span> : <bdi dir="ltr" class="num">{f.phone}</bdi>}<span class="sr"> התקשרות אל {f.name}</span></a>}
-    {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel="sponsored noopener"><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>לפרופיל</a>}
+    {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel="sponsored noopener"><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>{built ? 'לפרופיל' : 'איך מופיעים כאן'}</a>}
   </div>
 </article>

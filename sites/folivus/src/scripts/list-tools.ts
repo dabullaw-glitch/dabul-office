@@ -1,10 +1,15 @@
 // Filter + sort for firm lists (see components/ListTools.astro). State is shared by the phone sheet and the desktop chips.
+import { expand } from './firm-more';
 const SHORT: Record<string, string> = { rank: 'מיון: דירוג', reviews: 'מיון: ביקורות', name: 'מיון: שם' };
 const done = new Set<string>();
 document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
   const id = el.dataset.lt!; if (done.has(id)) return; done.add(id);
   const list = document.getElementById(id); if (!list) return;
-  const rows = Array.from(list.querySelectorAll<HTMLElement>('.fr'));
+  let rows = Array.from(list.querySelectorAll<HTMLElement>('.fr'));
+  const total = Number(list.dataset.total || rows.length);
+  // a long list keeps some rows waiting (scripts/firm-more.ts); filtering or sorting works on all of them
+  let full = rows.length >= total;
+  const loadAll = () => { if (full) return; expand(id); rows = Array.from(list.querySelectorAll<HTMLElement>('.fr')); full = true; };
   const sheet = document.querySelector<HTMLElement>(`[data-lt-sheet="${id}"]`)!; const bg = document.querySelector<HTMLElement>(`[data-lt-bg="${id}"]`)!;
   const all = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-lt="${id}"] ${sel}, [data-lt-sheet="${id}"] ${sel}`));
   const f = new Set<string>(); let sort = 'rank'; let opener: HTMLElement | null = null;
@@ -12,7 +17,8 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
     && (!f.has('ranked') || r.dataset.ranked === '1') && (!f.has('zoom') || r.dataset.zoom === '1') && (!f.has('acc') || r.dataset.acc === '1')
     && [...f].filter((k) => k.startsWith('lang-')).every((k) => String(r.dataset.langs || '').split(',').includes(k.slice(5)));
   const key = (r: HTMLElement) => sort === 'reviews' ? -Number(r.dataset.reviews) * 1000 - Number(r.dataset.score) : sort === 'name' ? 0 : Number(r.dataset.rank || 999);
-  const apply = () => {
+  const apply = (user = true) => {
+    if (user) loadAll();
     const sorted = rows.slice().sort((a, b) => sort === 'name' ? String(a.dataset.name).localeCompare(String(b.dataset.name), 'he') : key(a) - key(b));
     sorted.forEach((r) => { list.appendChild(r); r.classList.toggle('rowhide', !pass(r)); });
     const n = rows.filter(pass).length;
@@ -22,7 +28,7 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
     all('[data-lt-n]').forEach((c) => { c.textContent = String(f.size); c.hidden = f.size === 0; });
     all('[data-lt-sortshort]').forEach((c) => (c.textContent = SHORT[sort]));
     all('[data-lt-show]').forEach((c) => (c.textContent = n === 1 ? 'הצגת משרד אחד' : `הצגת ${n} משרדים`));
-    const live = document.querySelector<HTMLElement>(`[data-lt-count="${id}"]`); if (live) live.textContent = n === rows.length ? (n === 1 ? 'משרד אחד ברשימה' : `${n} משרדים ברשימה`) : `מציגים ${n} מתוך ${rows.length} משרדים`;
+    const live = document.querySelector<HTMLElement>(`[data-lt-count="${id}"]`); if (live) live.textContent = !full ? `${total} משרדים ברשימה` : n === rows.length ? (n === 1 ? 'משרד אחד ברשימה' : `${n} משרדים ברשימה`) : `מציגים ${n} מתוך ${rows.length} משרדים`;
   };
   const show = (on: boolean) => {
     sheet.hidden = !on; bg.hidden = !on; document.body.style.overflow = on ? 'hidden' : '';
@@ -41,5 +47,5 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
   all('[data-lt-s]').forEach((b) => b.addEventListener('click', () => { sort = b.dataset.ltS!; apply(); }));
   all('[data-lt-sort]').forEach((s) => s.addEventListener('change', () => { sort = (s as unknown as HTMLSelectElement).value; apply(); }));
   all('[data-lt-clear]').forEach((b) => b.addEventListener('click', () => { f.clear(); sort = 'rank'; apply(); }));
-  apply();
+  apply(false);
 });

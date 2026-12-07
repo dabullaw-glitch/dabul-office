@@ -13,6 +13,6 @@ const ini = name.replace(/[("'].*$/, '').trim().split(/\s+/).slice(0, 2).map((w)
     <h3>{a.type === 'Person' ? <a href={u(P.author(a.slug))}>{name}</a> : name}</h3>
     <p class="cap">{a.role}</p>
     <p>{a.bio}</p>
-    {reviewer && <p class="small"><b>נבדק משפטית:</b> {reviewer.name}</p>}
+    {reviewer && <p class="small"><b>נבדק בידי:</b> {reviewer.name}</p>}
   </div>
 </aside>

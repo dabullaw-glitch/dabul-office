@@ -23,7 +23,8 @@ src/config/routes.ts     every URL (Hebrew slugs); rename a section here
 src/lib/data.ts          loaders (content/, sample firms, optional Supabase fol_firms when FOL_DB=1)
 src/lib/schema.ts        JSON-LD builders (Organization, WebSite+SearchAction, BreadcrumbList, LegalService, FAQPage,
                          Article with author, HowTo, WebApplication, Courthouse, ItemList, CollectionPage)
-src/lib/md.ts            markdown + [[area:slug]] / [[tool:slug]] / [[article:slug]] / [[court:slug]] link placeholders
+src/lib/md.ts            markdown + [[area:slug]] / [[tool:slug]] / [[article:slug]] / [[court:slug]] / [[page:key|text]] link
+                         placeholders; readable Hebrew heading ids; a front matter faq replaces the body's "## שאלות נפוצות"
 src/pages/[...path].astro  router -> src/views/*.astro (one view per page type)
 src/pages/               home, 404, sitemap.xml (index) + sitemaps/<type>.xml, robots.txt, rss.xml, llms.txt,
                          search-index.json, tool-modules/<slug>.js

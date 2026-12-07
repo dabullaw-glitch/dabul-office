@@ -1,11 +1,38 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll } from './data';
+import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, type Firm } from './data';
 export type Entry = { path: string; lastmod?: string; title?: string };
 
 /** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
-export const MIN_FIRMS_INDEXED = 3;
+export const MIN_FIRMS_INDEXED = 5;
+
+/** An area + city page that lists exactly the same firms as another area's page in the same city would compete with it.
+ *  The page of the area with more firms nationwide is kept (a tie goes to the area listed first in AREAS.json);
+ *  the smaller topic's page is noindex,follow and stays out of the sitemap. */
+const _dup = new Map<string, Set<string>>();
+export function areaCityDuplicate(area: string, city: string, fs: Firm[]): boolean {
+  if (!_dup.has(city)) {
+    const all = areas(); const size = (a: string) => fs.filter((f) => f.areas.includes(a)).length;
+    const groups = new Map<string, string[]>();
+    for (const a of all) {
+      const ids = fs.filter((f) => f.city === city && f.areas.includes(a.slug)).map((f) => f.id).sort();
+      if (!ids.length) continue;
+      const k = ids.join('|'); groups.set(k, [...(groups.get(k) || []), a.slug]);
+    }
+    const dropped = new Set<string>();
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      const keep = list.slice().sort((x, y) => size(y) - size(x) || all.findIndex((a) => a.slug === x) - all.findIndex((a) => a.slug === y))[0];
+      list.filter((x) => x !== keep).forEach((x) => dropped.add(x));
+    }
+    _dup.set(city, dropped);
+  }
+  return _dup.get(city)!.has(area);
+}
+/** whether an area + city page is indexed (AreaPage's noindex and the sitemap use this one rule) */
+export const areaCityIndexable = (area: string, city: string, fs: Firm[]) =>
+  fs.filter((f) => f.city === city && f.areas.includes(area)).length >= MIN_FIRMS_INDEXED && !areaCityDuplicate(area, city, fs);
 
 const ymd = (x: unknown) => { const s = String(x || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : undefined; };
 const newest = (xs: (string | undefined)[]) => xs.filter(Boolean).sort().pop();
@@ -17,14 +44,14 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   const ac: Entry[] = [];
   for (const a of areas()) for (const c of cities()) {
     const here = fs.filter((f) => f.city === c.slug && f.areas.includes(a.slug));
-    if (here.length >= MIN_FIRMS_INDEXED) ac.push({ path: P.areaCity(a.he, c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: `${a.title} ב${c.name}` });
+    if (areaCityIndexable(a.slug, c.slug, fs)) ac.push({ path: P.areaCity(a.he, c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: `${a.title} ב${c.name}` });
   }
   const fh = (slug: string) => { const a = areas().find((x) => x.slug === slug); return a ? a.he.replace(/^עורך-דין-/, '') : slug; };
   const topicDay = (t: { lastAnswer: string | null; published: string }) => ymd(t.lastAnswer) || ymd(t.published);
   const newsDay = newest(L.news.map((n) => ymd(n.published)));
   const pub = L.cycles.filter((c) => c.phase === 'published');
   const firmIds = new Set(fs.map((f) => f.id));
-  const answered = new Set(L.answers.filter((a) => firmIds.has(a.firm)).map((a) => a.topic));
+  const answered = new Set(L.answers.filter((a) => !a.editorial && !!a.firm && firmIds.has(a.firm)).map((a) => a.topic)); // same rule as TopicPage's noindex
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },

@@ -2,6 +2,8 @@
 // One question with lawyer answers (QAPage schema). Lawyers who manage a claimed profile answer here, after signing in.
 // Editorial common questions (source 'editorial') are labelled "שאלה נפוצה", their answer is signed "מערכת <brand> · מידע כללי",
 // and they carry no QAPage (the site wrote both sides; the forum page marks them up as FAQPage). Firm answers always come first.
+// Editorial items show no date (see layer3 in lib/data.ts). A question without a real firm answer (an editorial question
+// alone, or a visitor's question still waiting) is noindex,follow and stays out of the sitemap (lib/urls.ts) until one arrives.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
@@ -27,14 +29,14 @@ const city = t.city ? cities().find((c) => c.slug === t.city) : null;
 const related = L.topics.filter((x) => x.forum === t.forum && x.slug !== t.slug).slice(0, 6);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path: P.forum(fh) }, { name: t.title, path }];
 const description = t.seoDescription || (t.body.length > 150 ? t.body.slice(0, 147) + '...' : t.body).replace(/\s+/g, ' ');
-const qa = t.editorial ? null : qaPage({ title: t.title, body: t.body, published: t.published, answers: ans.map((a) => ({ body: a.body, published: a.published, author: a.firmRow!.name, url: P.firm(a.firmRow!.slug), helpful: a.helpful })) }, path);
+const qa = t.editorial ? null : qaPage({ title: t.title, body: t.body, published: t.published, answers: ans.map((a) => ({ id: a.id, body: a.body, published: a.published, author: a.firmRow!.name, url: P.firm(a.firmRow!.slug), helpful: a.helpful })) }, path);
 ---
-<Base title={t.seoTitle || t.title} description={description} path={path} nav="forum" ogType="article" schema={[breadcrumbs(crumbs), qa]}>
+<Base title={t.seoTitle || t.title} description={description} path={path} nav="forum" ogType="article" noindex={ans.length === 0} schema={[breadcrumbs(crumbs), qa]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">{t.editorial ? 'שאלה נפוצה · ' : ''}{f.name}{city ? ' · ' + city.name : ''}</p>
     <h1 class="h1">{t.title}</h1>
     {t.editorial
-      ? <p class="facts"><span>שאלה נפוצה שנכתבה בידי מערכת {BRAND.name}</span><span aria-hidden="true">·</span><span>{fmtDate(t.published)}</span>{ans.length > 0 && <><span aria-hidden="true">·</span><span>{ans.length} תשובות מעורכי דין</span></>}</p>
+      ? <p class="facts"><span>שאלה נפוצה שנכתבה בידי מערכת {BRAND.name}</span>{ans.length > 0 && <><span aria-hidden="true">·</span><span>{ans.length} תשובות מעורכי דין</span></>}</p>
       : <p class="facts"><span>נשאלה ב־{fmtDate(t.published)} על ידי גולש (השם לא מתפרסם)</span><span aria-hidden="true">·</span><span>{ans.length} תשובות</span></p>}
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)" id="topic" data-topic={t.id} data-portal={u(P.page('portal'))}>
@@ -51,7 +53,7 @@ const qa = t.editorial ? null : qaPage({ title: t.title, body: t.body, published
       ))}
       {eds.map((a) => (
         <section class="answer" id={'a-' + a.id}>
-          <div class="answer-h"><strong>{sign}</strong><span class="cap">{fmtDate(a.published)}</span></div>
+          <div class="answer-h"><strong>{sign}</strong></div>
           <div class="answer-b">{a.body.split(/\n+/).map((p) => <p>{p}</p>)}</div>
         </section>
       ))}</div>

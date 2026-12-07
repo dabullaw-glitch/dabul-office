@@ -27,7 +27,7 @@ const arts = articles().slice(0, 5);
 const lead = arts[0];
 const TOOLS = ['purchase-tax', 'severance-pay', 'statutory-inheritance', 'child-support-estimate'].map((s) => tools().find((t) => t.slug === s)).filter(Boolean);
 const news = L.news.slice(0, 5);
-const qs = L.topics.slice(0, 4);
+const qs = [...L.topics.filter((t) => !t.editorial), ...L.topics.filter((t) => t.editorial)].slice(0, 4); // visitors' questions first; editorial ones never show a date
 const answersText = (t: any) => (t.editorial ? 'שאלה נפוצה · תשובת המערכת' : t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה');
 const cyc = L.cycles.find((c) => c.phase === 'published') || L.cycles[0];
 const title = `${BRAND.name}: עורכי דין לפי תחום ועיר, שאלות ותשובות ומידע משפטי`;

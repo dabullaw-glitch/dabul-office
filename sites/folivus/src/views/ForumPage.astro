@@ -18,7 +18,7 @@ const area = areas().find((a) => a.slug === f.area);
 const list = L.topics.filter((t) => t.forum === f.slug);
 const asked = list.filter((t) => !t.editorial); // real questions from visitors
 const common = list.filter((t) => t.editorial).map((t) => ({ ...t, answer: L.answers.find((a) => a.topic === t.id && a.editorial)?.body || '', firmCount: L.answers.filter((a) => a.topic === t.id && !a.editorial && a.firm).length }))
-  .filter((t) => t.answer).sort((a, b) => String(a.published).localeCompare(String(b.published)));
+  .filter((t) => t.answer).sort((a, b) => a.seq - b.seq); // editorial items have no date; seq keeps the editors' order
 const firmAnswers = L.answers.filter((a) => !a.editorial && a.firm && list.some((t) => t.id === a.topic)).length;
 const sign = `מערכת ${BRAND.name} · מידע כללי`;
 // FAQPage only for what is visible on this page: the editors' common questions, or (when there are none) the area guide FAQ
