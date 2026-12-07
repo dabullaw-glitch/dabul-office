@@ -1,4 +1,4 @@
-// מחולל מכתב פיטורים (הודעה על סיום העסקה) - פוליבוס. מודול טהור, ללא תלויות וללא רשת. נכון ל-2026.
+// מחולל מכתב פיטורים (הודעה על סיום העסקה) - מפת הדין. מודול טהור, ללא תלויות וללא רשת. נכון ל-2026.
 // תקופות הודעה מוקדמת לפי כל זכות (נבדק 25.11.2026). פיצויים עד 15 ימים; אישור תקופת עבודה 14 ימים (כל זכות).
 
 export const CONFIG = {
@@ -25,7 +25,7 @@ const money = (x) => (Number(x) > 0 ? Number(x).toLocaleString("en-US", { maximu
 const ul = (arr) => `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const warnBox = (w) => (w.length ? `<div class="warnings"><h3>לבדיקה לפני חתימה או משלוח</h3><ul>${w.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
 const signTable = (parties) => `<table><tr>${parties.map((p) => `<th>${p.role}</th>`).join("")}</tr><tr>${parties.map((p) => `<td>${blank(p.name)}<br>חתימה: __________</td>`).join("")}</tr></table>`;
-const DISCLAIMER = `<p class="disclaimer"><strong>טיוטה כללית, מומלץ להתייעץ עם עורך דין.</strong> המסמך הופק אוטומטית בכלי של פוליבוס לפי הפרטים שהוזנו, ואינו ייעוץ משפטי. כל מקרה שונה, ולכן כדאי שעורך דין יבדוק את הנוסח לפני חתימה או משלוח.</p>`;
+const DISCLAIMER = `<p class="disclaimer"><strong>טיוטה כללית, מומלץ להתייעץ עם עורך דין.</strong> המסמך הופק אוטומטית בכלי של מפת הדין לפי הפרטים שהוזנו, ואינו ייעוץ משפטי. כל מקרה שונה, ולכן כדאי שעורך דין יבדוק את הנוסח לפני חתימה או משלוח.</p>`;
 
 function fullMonths(a, b) {
   let m = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth());

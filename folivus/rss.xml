@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>פוליבוס: מדריכים ומאמרים</title>
+    <title>מפת הדין: מדריכים ומאמרים</title>
     <link>https://dabullaw-glitch.github.io/dabul-office/folivus/</link>
-    <description>מאגר משרדי עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים חינמיים.</description>
+    <description>מאגר משרדי עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים לשימוש הציבור.</description>
     <language>he-IL</language>
     <atom:link href="https://dabullaw-glitch.github.io/dabul-office/folivus/rss.xml" rel="self" type="application/rss+xml" />
     <item>

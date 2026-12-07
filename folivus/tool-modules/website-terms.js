@@ -1,4 +1,4 @@
-// מחולל תקנון אתר ותנאי שימוש - פוליבוס. מודול טהור, ללא תלויות וללא רשת. נכון ל-2026.
+// מחולל תקנון אתר ותנאי שימוש - מפת הדין. מודול טהור, ללא תלויות וללא רשת. נכון ל-2026.
 // ביטול עסקת מכר מרחוק לפי כל זכות (נבדק 25.11.2026): 14 ימים, דמי ביטול 5% או 100 ₪ לפי הנמוך, החזר בתוך 14 ימים, 4 חודשים לזכאים.
 
 export const CONFIG = {
@@ -29,7 +29,7 @@ const money = (x) => (Number(x) > 0 ? Number(x).toLocaleString("en-US", { maximu
 const ul = (arr) => `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const warnBox = (w) => (w.length ? `<div class="warnings"><h3>לבדיקה לפני חתימה או משלוח</h3><ul>${w.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
 const signTable = (parties) => `<table><tr>${parties.map((p) => `<th>${p.role}</th>`).join("")}</tr><tr>${parties.map((p) => `<td>${blank(p.name)}<br>חתימה: __________</td>`).join("")}</tr></table>`;
-const DISCLAIMER = `<p class="disclaimer"><strong>טיוטה כללית, מומלץ להתייעץ עם עורך דין.</strong> המסמך הופק אוטומטית בכלי של פוליבוס לפי הפרטים שהוזנו, ואינו ייעוץ משפטי. כל מקרה שונה, ולכן כדאי שעורך דין יבדוק את הנוסח לפני חתימה או משלוח.</p>`;
+const DISCLAIMER = `<p class="disclaimer"><strong>טיוטה כללית, מומלץ להתייעץ עם עורך דין.</strong> המסמך הופק אוטומטית בכלי של מפת הדין לפי הפרטים שהוזנו, ואינו ייעוץ משפטי. כל מקרה שונה, ולכן כדאי שעורך דין יבדוק את הנוסח לפני חתימה או משלוח.</p>`;
 
 export function generate(inputs = {}) {
   const warnings = [];
