@@ -16,9 +16,17 @@ export const organization = () => ({
   description: BRAND.description, foundingDate: String(BRAND.foundingYear), areaServed: { '@type': 'Country', name: 'ישראל' },
   // E-E-A-T: where the site explains how content is written and checked, and how lists and ranking are built
   publishingPrinciples: abs(P.page('editorial')), ethicsPolicy: abs(P.page('method')),
-  // no public email (BRAND.email stays empty): visitors reach the site through the contact form
   ...(BRAND.email ? { email: BRAND.email } : {}),
-  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: abs(P.page('contact')), availableLanguage: 'he' },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: abs(P.page('contact')), availableLanguage: 'he', ...(BRAND.email ? { email: BRAND.email } : {}), ...(BRAND.phone ? { telephone: BRAND.phone } : {}) },
+  // who operates the site (disclosed in the footer, About, terms 10 and llms.txt): the law office, as parent organization
+  ...(BRAND.legalName ? { parentOrganization: operator() } : {}),
+});
+
+// the operator and seller of the site (owner decision 7.12.2026). Only facts from config/brand.ts.
+export const operator = () => ({
+  '@type': 'LegalService', '@id': abs('') + '#operator', name: BRAND.legalName,
+  address: { '@type': 'PostalAddress', streetAddress: 'רזיאל 1', addressLocality: 'נתניה', addressCountry: 'IL' },
+  ...(BRAND.phone ? { telephone: BRAND.phone } : {}),
 });
 
 export const website = () => ({
