@@ -3,7 +3,8 @@
 
 export const CONFIG = {
   year: 2026,
-  // תקרת הפטור ממס על פיצויים לכל שנת עבודה, 2026 (סעיף 9(7א) לפקודת מס הכנסה)
+  // תקרת הפטור ממס על פיצויים לכל שנת עבודה, 2026 (סעיף 9(7א) לפקודת מס הכנסה; רשות המסים, נבדק 7.12.2026)
+  // הפטור לשנה הוא הנמוך מבין התקרה ו-150% מהמשכורת החודשית האחרונה
   taxExemptCeilingPerYear: 13750,
   minYearsForEligibility: 1,
 };
@@ -89,8 +90,9 @@ export function compute(inputs = {}) {
     }
   }
 
-  const ceiling = CONFIG.taxExemptCeilingPerYear * years;
-  steps.push(`תקרת הפטור ממס ל-${CONFIG.year}: ${money(CONFIG.taxExemptCeilingPerYear)} לכל שנת עבודה, כלומר עד כ-${money(ceiling)} בסך הכול. הפטור בפועל תלוי בתנאים נוספים ונבדק מול פקיד השומה.`);
+  const perYear = Math.min(CONFIG.taxExemptCeilingPerYear, salary * 1.5);
+  const ceiling = perYear * years;
+  steps.push(`פטור ממס: לכל שנת עבודה הנמוך מבין 150% מהשכר האחרון (${money(salary * 1.5)}) ותקרת הפטור ל-${CONFIG.year} (${money(CONFIG.taxExemptCeilingPerYear)}), כלומר ${money(perYear)} לשנה ועד כ-${money(ceiling)} בסך הכול. הפטור בפועל תלוי בתנאים נוספים ונבדק מול פקיד השומה.`);
 
   return {
     outputs: {
