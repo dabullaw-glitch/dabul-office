@@ -127,6 +127,8 @@ const SAMPLE_REVIEWS: Record<string, Review[]> = {
 };
 
 let _firms: Firm[] | null = null;
+// firm names and addresses come from the firms' own sites and sometimes carry en/em dashes; the site uses plain hyphens
+const noDash = (s: unknown) => String(s ?? '').replace(/ [\u2013\u2014] /g, ' - ').replace(/[\u2013\u2014]/g, '-');
 export async function firms(): Promise<Firm[]> {
   if (_firms) return _firms;
   if (process.env.FOL_DB === '1') {
@@ -136,7 +138,7 @@ export async function firms(): Promise<Firm[]> {
       if (r.ok) {
         const rows: any[] = await r.json();
         _firms = rows.map((f) => ({
-          id: f.id, slug: f.slug, name: f.name, city: f.city_slug, address: f.address || '', phone: f.phone || '', website: f.website || '',
+          id: f.id, slug: f.slug, name: noDash(f.name), city: f.city_slug, address: noDash(f.address), phone: f.phone || '', website: f.website || '',
           areas: f.areas || [], hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: f.is_sample, source: f.source,
           sourceUrl: f.source_url || '', collectedAt: f.collected_at || '', featuredAreas: f.featured_areas || [],
           featuredCities: f.featured_cities || [], extended: f.extended || {}, featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,
@@ -400,7 +402,7 @@ export async function firmLawyers(firmId: string): Promise<Lawyer[]> {
   if (!_lawyers) {
     _lawyers = new Map();
     const rows = process.env.FOL_DB === '1' || process.env.FOL_L3_FIXTURE ? await pub('fol_firm_lawyers?select=id,firm_id,full_name,role,areas,languages,photo,sort&order=sort.asc,full_name.asc&limit=20000') : [];
-    for (const r of rows as any[]) { const l: Lawyer = { id: r.id, firm: r.firm_id, name: r.full_name, role: r.role, areas: r.areas || [], languages: r.languages || [], photo: r.photo || null, sort: r.sort || 0 }; _lawyers.set(l.firm, [...(_lawyers.get(l.firm) || []), l]); }
+    for (const r of rows as any[]) { const l: Lawyer = { id: r.id, firm: r.firm_id, name: noDash(r.full_name), role: r.role, areas: r.areas || [], languages: r.languages || [], photo: r.photo || null, sort: r.sort || 0 }; _lawyers.set(l.firm, [...(_lawyers.get(l.firm) || []), l]); }
   }
   return _lawyers.get(firmId) || [];
 }
