@@ -21,7 +21,10 @@ export function generate(inputs = {}) {
   if (!inputs.ticket_number) warnings.push("חסר מספר הודעת תשלום הקנס (הדוח).");
   if (!served) warnings.push("חסר המועד שבו קיבלתם את הדוח. ממנו נספרים המועדים.");
   const deadlineDays = type === "trial" ? CONFIG.trialRequestDays : CONFIG.cancellationRequestDays;
-  const deadline = served ? addDays(served, deadlineDays) : null;
+  let deadline = served ? addDays(served, deadlineDays) : null;
+  // מועד שחל בשבת עובר ליום שאחריו (חוק הפרשנות). חגים אינם מחושבים כאן ולכן יש הערה
+  if (deadline && deadline.getUTCDay() === 6) deadline = addDays(deadline, 1);
+  if (deadline) warnings.push(`המועד האחרון המשוער: ${he(deadline)}. אם הוא חל בחג, הוא עובר ליום העבודה הבא.`);
   if (deadline && today && today > deadline) warnings.push(`המועד להגשת ${type === "trial" ? "בקשה להישפט" : "בקשת ביטול"} (${deadlineDays} ימים) חלף ב-${he(deadline)}. יש לצרף בקשה להארכת מועד עם נימוק ותצהיר.`);
   if (type === "cancellation") warnings.push(`אם בקשת הביטול תידחה, תוכלו לבקש להישפט בתוך ${CONFIG.trialAfterRejectionDays} ימים מקבלת ההחלטה והספח.`);
   const args = lines(inputs.arguments);
