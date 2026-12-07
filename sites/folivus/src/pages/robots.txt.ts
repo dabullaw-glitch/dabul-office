@@ -16,7 +16,7 @@ const AI_BOTS = [
 ];
 
 // data files that only the site's own scripts read; nothing for a search result there
-const PRIVATE = ['/search-index.json', '/commerce-targets.json'];
+const PRIVATE = ['/search-index.json', '/commerce-targets.json', '/admin-articles.json'];
 
 export function GET() {
   const rules = ['Allow: /', ...PRIVATE.map((p) => 'Disallow: ' + p)].join('\n');

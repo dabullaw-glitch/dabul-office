@@ -1,16 +1,22 @@
 ---
-// Admin dashboard. Opens only for users in fol_admins (checked by the server on every call). Same sign-in as the firm area.
+// Admin dashboard. Opens only for users in fol_admins, after the email code AND the authenticator app code (two-step,
+// aal2). The server checks both on every call. Not linked from any public menu; noindex.
 import Base from '../layouts/Base.astro';
 import { P, u } from '../config/routes';
 import '../styles/commerce.css';
 const { path } = Astro.props as any;
 ---
-<Base title="ניהול האתר" description="ניהול הזמנות, משרדים, חוות דעת ובקשות." path={path} noindex>
-  <div class="wrap" style="padding-block:var(--sp-28) var(--sp-64)" id="admin" data-portal={u(P.page('portal'))}>
+<Base title="ניהול האתר" description="ניהול מנויים, כספים, משתמשים, תוכן ונתונים." path={path} noindex>
+  <div class="wrap" style="padding-block:var(--sp-28) var(--sp-64)" id="admin" data-portal={u(P.page('portal'))} data-articles={u('admin-articles.json')}>
     <h1>ניהול האתר</h1>
     <div class="msg" data-top role="status"></div>
-    <div class="cm-tabs" data-tabs role="tablist"></div>
-    <div data-view></div>
+    <section data-login class="cm-panel cm-hidden" style="max-width:560px"></section>
+    <section data-mfa class="cm-panel cm-hidden" style="max-width:560px"></section>
+    <section data-app class="cm-hidden">
+      <div class="flex" style="justify-content:space-between;align-items:center;gap:var(--sp-10);flex-wrap:wrap"><p class="mb0 small" data-who></p><button type="button" class="btn btn-line btn-sm" data-logout>יציאה</button></div>
+      <div class="cm-tabs mt2" data-tabs role="tablist" aria-label="מסכי הניהול"></div>
+      <div data-view></div>
+    </section>
   </div>
   <script>import '../scripts/commerce/admin';</script>
 </Base>
