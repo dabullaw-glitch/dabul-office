@@ -76,7 +76,7 @@ const year = new Date().getFullYear();
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={title} />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')} />
   <script is:inline>try{var a=JSON.parse(localStorage.getItem('fol-a11y')||'null'),h=document.documentElement;if(a){if(a.size===1)h.classList.add('a11y-t1');if(a.size===2)h.classList.add('a11y-t2');['hc','ul','rf','nm'].forEach(function(k){if(a[k])h.classList.add('a11y-'+k)})}}catch(e){}</script>
 </head>
 <body class={bodyClass}>

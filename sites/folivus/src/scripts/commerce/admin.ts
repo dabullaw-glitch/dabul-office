@@ -50,7 +50,8 @@ async function load(tab: string) {
 
 view.addEventListener('click', async (e) => {
   const b = e.target as HTMLElement; const tr = b.closest('tr'); const row = tr ? rows[Number(tr.dataset.i)] : null;
-  if (b.matches('[data-show]') && row) { const w = window.open('', '_blank'); if (w) { w.document.write(row.html); w.document.close(); } return; }
+  // the mail is shown inside a sandboxed frame: no script in it can run with the admin's signed-in session
+  if (b.matches('[data-show]') && row) { const w = window.open('', '_blank'); if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>תצוגת מייל</title><iframe sandbox="" style="border:0;width:100%;height:100vh" srcdoc="${esc(row.html)}"></iframe>`); w.document.close(); } return; }
   if (b.matches('[data-run]')) { say(top, 'רץ...', 'info'); const r = await api('admin', { op: b.dataset.run }, true); say(top, r.status === 200 ? 'בוצע: ' + JSON.stringify(r).slice(0, 300) : errText(r), r.status === 200 ? 'ok' : 'bad'); return; }
   if (b.matches('[data-save-set]')) {
     const k = b.dataset.saveSet!; let value; try { value = JSON.parse(($(`[data-set="${k}"]`, view) as HTMLTextAreaElement).value); } catch { return say(top, 'זה לא JSON תקין.', 'bad'); }

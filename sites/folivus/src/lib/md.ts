@@ -55,6 +55,9 @@ export function placeholders(src: string) {
   });
 }
 
+const SAFE_HREF = /^(https?:\/\/|\/|#|\.{0,2}\/|mailto:|tel:)|^[^:]*$/i;
+const attr = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
 export function render(src: string, opts: { dropH1?: boolean } = {}) {
   const toc: Toc = [];
   let n = 0, tables = 0;
@@ -73,9 +76,14 @@ export function render(src: string, opts: { dropH1?: boolean } = {}) {
       },
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
+        // only web, site-relative, anchor, mail and phone addresses become links (never javascript: or data:)
+        if (!SAFE_HREF.test(String(href || '').trim())) return text;
         const ext = /^https?:\/\//.test(href);
-        return `<a href="${href}"${title ? ` title="${title}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
+        return `<a href="${attr(href)}"${title ? ` title="${attr(title)}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
       },
+      // raw HTML inside the markdown is printed as text, never as markup (texts come from writers, automations and the
+      // database; none of them needs HTML, and this keeps a bad row from putting a script on a page)
+      html({ text }) { return attr(text); },
       table(token) {
         const head = token.header.map((c) => `<th>${this.parser.parseInline(c.tokens)}</th>`).join('');
         const rows = token.rows.map((r) => '<tr>' + r.map((c) => `<td>${this.parser.parseInline(c.tokens)}</td>`).join('') + '</tr>').join('');

@@ -27,7 +27,7 @@ const ext = hasExtended(f) ? f.extended : null;
 const { score, count } = scoreOf(f);
 const tel = f.phone.replace(/[^0-9+]/g, '');
 const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '') : '';
-const site = f.website || '';
+const site = /^https?:\/\/[^\s"<>]+$/i.test(f.website || '') ? f.website : ''; // only a real web address becomes a link (never javascript: or data:)
 const main = ars[0];
 const crumbs = [{ name: 'דף הבית', path: '' }, ...(main ? [{ name: main.title, path: P.area(main.he) }] : []), ...(main && c && all.some((x) => x.city === c.slug && x.areas.includes(main.slug)) ? [{ name: c.name, path: P.areaCity(main.he, c.he) }] : []), { name: f.name, path }];
 const title = `${f.name}${c ? ', ' + c.name : ''}: פרטי קשר ותחומי עיסוק`;
