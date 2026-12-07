@@ -10,18 +10,21 @@ import Sources from '../components/Sources.astro';
 import { P, u } from '../config/routes';
 import { tools, areaBySlug, fmtDate } from '../lib/data';
 import { breadcrumbs, howTo, webApp, faqPage } from '../lib/schema';
+import { inlineText } from '../lib/md';
 const { path, tool } = Astro.props as any;
 const t = tools().find((x) => x.slug === tool)!;
 const area = t.area ? areaBySlug(t.area) : null;
 const others = tools().filter((x) => x.slug !== t.slug && (x.category === t.category || (t.area && x.area === t.area))).slice(0, 5);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'כלים', path: P.page('tools') }, { name: t.name, path }];
+// FAQ answers may hold [[tool:...]] / [[area:...]] links: links on the page, plain words in the FAQ JSON-LD
+const faq = (t.faq || []).map((f: any) => { const q = inlineText(f.q).text, r = inlineText(f.a); return { q, a: r.text, html: r.html }; });
 const opt = (o: any) => (typeof o === 'object' && o ? { value: String(o.value ?? o.id ?? o.label), label: String(o.label ?? o.value) } : { value: String(o), label: String(o) });
 const spec = { type: t.type, inputs: t.inputs, outputs: t.outputs, module: t.module ? u('tool-modules/' + t.module + '.js') : null };
 const updated = fmtDate(t.updated);
 const isGen = t.type === 'generator';
 const dv = (i: any) => (i.default !== undefined && i.default !== null && typeof i.default !== 'boolean' ? String(i.default) : undefined);
 ---
-<Base title={t.name} description={t.description.slice(0, 158)} path={path} nav="tools" schema={[breadcrumbs(crumbs), webApp(t, path), howTo(t, path), faqPage(t.faq)]}>
+<Base title={t.name} description={t.description.slice(0, 158)} path={path} nav="tools" schema={[breadcrumbs(crumbs), webApp(t, path), howTo(t, path), faqPage(faq.map((f) => ({ q: f.q, a: f.a })))]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -86,7 +89,7 @@ const dv = (i: any) => (i.default !== undefined && i.default !== null && typeof 
           <li><b class="num">03</b><p class="small">{isGen ? 'מעתיקים, מורידים או מדפיסים, ובודקים לפני שימוש.' : 'בודקים את ההנחות. במקרה מורכב כדאי להתייעץ עם עורך דין.'}</p></li>
         </ol>
       </section>
-      <Faq items={t.faq} />
+      <Faq items={faq} />
       <Sources items={t.sources} updated={updated} />
     </div>
     <aside class="stack gp16">

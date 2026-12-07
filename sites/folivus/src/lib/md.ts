@@ -55,6 +55,17 @@ export function placeholders(src: string) {
   });
 }
 
+// A short text with [[...]] placeholders (FAQ answers): `html` has the links, `text` is plain words (for JSON-LD).
+export function inlineText(src: string): { html: string; text: string } {
+  const md = placeholders(String(src || ''));
+  const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  const text = md.replace(LINK, '$1');
+  let html = '', last = 0;
+  for (const m of md.matchAll(LINK)) { html += esc(md.slice(last, m.index)) + `<a href="${esc(m[2])}">${esc(m[1])}</a>`; last = m.index! + m[0].length; }
+  return { html: html + esc(md.slice(last)), text };
+}
+
 const SAFE_HREF = /^(https?:\/\/|\/|#|\.{0,2}\/|mailto:|tel:)|^[^:]*$/i;
 const attr = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 

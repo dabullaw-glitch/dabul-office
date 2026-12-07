@@ -1,7 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import type { Faq } from '../lib/data';
-const { items, title = 'שאלות נפוצות', id = 'faq' } = Astro.props as { items: Faq[]; title?: string; id?: string };
+// an item may carry `html` (answer with links, already escaped by lib/md inlineText); otherwise `a` is plain text
+const { items, title = 'שאלות נפוצות', id = 'faq' } = Astro.props as { items: (Faq & { html?: string })[]; title?: string; id?: string };
 ---
 {items.length > 0 && (
   <section aria-labelledby={id} class="stack gp8">
@@ -10,7 +11,7 @@ const { items, title = 'שאלות נפוצות', id = 'faq' } = Astro.props as 
       {items.map((f) => (
         <details>
           <summary><span>{f.q}</span><Icon name="chevd" size={18} /></summary>
-          <p>{f.a}</p>
+          {f.html ? <p set:html={f.html} /> : <p>{f.a}</p>}
         </details>
       ))}
     </div>
