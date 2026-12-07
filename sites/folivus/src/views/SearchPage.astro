@@ -72,8 +72,8 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חיפוש', path 
       const n = r.pages.length + r.qs.length + r.news.length;
       const where = r.city ? ` ב${r.city.n}` : '';
       $('#count').textContent = !any ? 'הקלידו או בחרו תחום ועיר.'
-        : fs.length ? `נמצאו ${fs.length === 1 ? 'משרד אחד' : fs.length + ' משרדים'}${where}${n ? ', וגם ' + n + ' עמודים ושאלות' : ''}. המשרדים מסודרים לפי הדירוג השקוף.`
-        : (n || r.areas.length) ? `לא נמצאו משרדים${where} שמתאימים לחיפוש. ${n ? 'נמצאו ' + n + ' עמודים ושאלות שיכולים לעזור.' : ''}`
+        : fs.length ? `${fs.length === 1 ? 'נמצא משרד אחד' : 'נמצאו ' + fs.length + ' משרדים'}${where}${n ? ', וגם ' + (n === 1 ? 'עמוד אחד' : n + ' עמודים ושאלות') : ''}. המשרדים מסודרים לפי הדירוג השקוף.`
+        : (n || r.areas.length) ? `לא נמצאו משרדים${where} שמתאימים לחיפוש. ${n ? (n === 1 ? 'נמצא עמוד אחד שיכול לעזור.' : 'נמצאו ' + n + ' עמודים ושאלות שיכולים לעזור.') : ''}`
         : 'לא נמצאו תוצאות. אפשר לנסות מילה אחרת, או לבחור תחום ועיר.';
       const fx = $('#fixed'); fx.hidden = !(any && r.fixed.length); fx.textContent = r.fixed.length ? 'חיפשנו גם: ' + r.fixed.join(', ') : '';
     }
