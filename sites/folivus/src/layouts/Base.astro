@@ -136,10 +136,10 @@ const year = new Date().getFullYear();
   <footer class="foot on-dark">
     <div class="wrap foot-in">
       <div class="foot-grid show-lg">
-        <div class="foot-col" style="gap:var(--sp-14)"><Logo /><p style="max-width:300px">{BRAND.short} האתר עצמאי ואינו קשור לאף משרד עורכי דין.</p><FootSeal /></div>
+        <div class="foot-col" style="gap:var(--sp-14)"><Logo /><p style="max-width:300px">{BRAND.short} האתר מופעל בידי {BRAND.legalName}.</p><FootSeal /></div>
         {FOOT.map((c) => <nav class="foot-col" aria-label={c.t}><strong>{c.t}</strong>{c.l.map((x) => <a href={x.h}>{x.x}</a>)}</nav>)}
       </div>
-      <div class="hide-lg stack gp16"><Logo /><p>{BRAND.short} האתר עצמאי ואינו קשור לאף משרד עורכי דין.</p><FootSeal /></div>
+      <div class="hide-lg stack gp16"><Logo /><p>{BRAND.short} האתר מופעל בידי {BRAND.legalName}.</p><FootSeal /></div>
       <div class="facc hide-lg">
         {FOOT.map((c) => <details><summary><span>{c.t}</span><Icon name="chevd" size={18} /></summary><div class="lst">{c.l.map((x) => <a href={x.h}>{x.x}</a>)}</div></details>)}
       </div>
