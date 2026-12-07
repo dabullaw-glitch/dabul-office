@@ -27,13 +27,9 @@ sources:
     url: "https://www.gov.il/BlobFolder/servicequestionnaire/company_registration/he/OnlineREgistrationManual.pdf"
   - title: "רשות התאגידים: מידע על רישום חברה באופן מקוון (PDF)"
     url: "https://www.gov.il/BlobFolder/reports/registration-online/he/company-registration-info.pdf"
-updated: 2026-11-25
+updated: 2026-12-07
 reviewed_by: "מערכת מפת הדין"
-todo_verify:
-  - "לוח האגרות של רשות התאגידים מופיע בקובץ ששמו מסתיים ב-2025 אך מוצג כתעריפי 2026 (בהשוואה לנתוני 2025: 1,306 ו-1,734 ש\"ח). לאמת מול דף השירות ב-gov.il, שלא נטען בבדיקה."
-  - "התוצאות המדויקות של אי תשלום אגרה שנתית (סימון כחברה מפרה, קנס, מחיקה) והסכומים הנלווים."
-  - "מספרי הסעיפים בחוק החברות לגבי הרמת מסך, קיפוח, תביעה נגזרת, מבחני חלוקה וחובות נושאי משרה (לא נבדקו מול נוסח החוק)."
-  - "המועד והחובה להגיש דוח שנתי לרשם החברות נכון ל-2026."
+todo_verify: []
 ---
 
 # עורך דין דיני חברות: מה חשוב לדעת ואיך בוחרים
