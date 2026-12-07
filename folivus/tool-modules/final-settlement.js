@@ -5,10 +5,8 @@ export const CONFIG = {
   year: 2026,
   // מחלק לחישוב ערך יום עבודה: שבוע של 5 ימים או 6 ימים (כמו במחשבון ימי החופשה)
   dailyDivisor: { 5: 21.67, 6: 25 },
-  // ערך יום הבראה במגזר הפרטי, 2026 (צו הרחבה שפורסם ברשומות 18.8.2026)
-  recuperationDayValue: 451.5,
-  // תקרת הפטור ממס על פיצויים לכל שנת עבודה, 2026
-  severanceTaxExemptPerYear: 13750,
+  // ערך יום הבראה ותקרת הפטור ממס על פיצויים משתנים מדי שנה ולא אומתו ממקור רשמי (7.12.2026):
+  // ערך יום ההבראה מוזן בידי המשתמש, ותקרת הפטור מתוארת בלי מספר.
   minYearsForSeverance: 1,
 };
 
@@ -45,6 +43,7 @@ export function compute(inputs = {}) {
   const unpaidDays = num(inputs.unpaid_workdays);
   const vacDays = num(inputs.unused_vacation_days);
   const recDays = num(inputs.unpaid_recuperation_days);
+  const recValue = num(inputs.recuperation_day_value);
   const notice = num(inputs.notice_pay_in_lieu);
   const fund = num(inputs.severance_fund_balance);
   const s14 = inputs.section14 === true || inputs.section14 === "true";
@@ -56,7 +55,7 @@ export function compute(inputs = {}) {
   if (!Number.isFinite(salary) || salary <= 0) errors.push("יש להזין שכר חודשי גדול מאפס.");
   if (!["5", "6"].includes(week)) errors.push("יש לבחור שבוע עבודה של 5 או 6 ימים.");
   if (!["dismissal", "resignation_entitled", "resignation_not_entitled"].includes(reason)) errors.push("סיבת הסיום אינה מוכרת.");
-  for (const [v, label] of [[unpaidDays, "ימי עבודה שלא שולמו"], [vacDays, "ימי חופשה"], [recDays, "ימי הבראה"], [notice, "תמורת הודעה מוקדמת"], [fund, "יתרת פיצויים בקופה"], [other, "תשלומים נוספים"]]) {
+  for (const [v, label] of [[unpaidDays, "ימי עבודה שלא שולמו"], [vacDays, "ימי חופשה"], [recDays, "ימי הבראה"], [recValue, "ערך יום הבראה"], [notice, "תמורת הודעה מוקדמת"], [fund, "יתרת פיצויים בקופה"], [other, "תשלומים נוספים"]]) {
     if (!Number.isFinite(v) || v < 0) errors.push(`השדה "${label}" צריך להיות מספר חיובי או ריק.`);
   }
   if (errors.length) return { outputs: {}, steps: [], errors };
@@ -71,8 +70,9 @@ export function compute(inputs = {}) {
   const vacation = vacDays * daily;
   if (vacDays > 0) steps.push(`פדיון חופשה: ${vacDays} ימים × ${money(daily)} = ${money(vacation)}. בסיום עבודה החוק מחייב לפדות את יתרת החופשה שנצברה.`);
 
-  const recup = recDays * CONFIG.recuperationDayValue;
-  if (recDays > 0) steps.push(`דמי הבראה שלא שולמו: ${recDays} ימים × ${money(CONFIG.recuperationDayValue)} (ערך יום במגזר הפרטי, ${CONFIG.year}) = ${money(recup)}. בהיקף משרה חלקי יש להקטין באופן יחסי.`);
+  const recup = recDays * recValue;
+  if (recDays > 0 && recValue > 0) steps.push(`דמי הבראה שלא שולמו: ${recDays} ימים × ${money(recValue)} (ערך יום ההבראה שהזנתם) = ${money(recup)}. בהיקף משרה חלקי יש להקטין באופן יחסי.`);
+  else if (recDays > 0) steps.push("הזנתם ימי הבראה בלי ערך יום הבראה, ולכן דמי ההבראה לא חושבו. את ערך היום מפרסם משרד העבודה לפי צו ההרחבה בדבר דמי הבראה לשנה הרלוונטית.");
 
   const months = fullMonthsBetween(start, end);
   const after = addMonths(start, months);
@@ -104,7 +104,7 @@ export function compute(inputs = {}) {
 
   const total = lastSalary + vacation + recup + employerSev + notice + other;
   steps.push(`סך גמר החשבון המשוער מהמעסיק (ברוטו, לפני ניכויים): ${money(total)}.`);
-  steps.push(`תקרת הפטור ממס על פיצויים ב-${CONFIG.year}: ${money(CONFIG.severanceTaxExemptPerYear)} לכל שנת עבודה. שאר הרכיבים חייבים במס ובניכויי חובה.`);
+  steps.push("חלק מפיצויי הפיטורים פטור ממס עד תקרה לכל שנת עבודה, שמתעדכנת מדי שנה לפי פרסום רשות המסים. שאר הרכיבים חייבים במס ובניכויי חובה. הכלי אינו מחשב את המס.");
 
   return {
     outputs: {

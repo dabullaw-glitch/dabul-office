@@ -26,8 +26,8 @@ function splitParentsLine(share, i, heirs, steps, allowParents) {
   if (!fatherPresent && !motherPresent) return false;
   let fShare = fatherPresent && motherPresent ? div(share, 2) : fatherPresent ? share : F(0);
   let mShare = fatherPresent && motherPresent ? div(share, 2) : motherPresent ? share : F(0);
-  if (fatherPresent && !motherPresent) steps.push("לצד האם אין יורשים (האם אינה בחיים ואין לה צאצאים מלבד המנוח), ולכן כל החלק עובר לצד האב.");
-  if (motherPresent && !fatherPresent) steps.push("לצד האב אין יורשים (האב אינו בחיים ואין לו צאצאים מלבד המנוח), ולכן כל החלק עובר לצד האם.");
+  if (fatherPresent && !motherPresent) steps.push("לצד האם אין יורשים (האם אינה בחיים ואין לה צאצאים מלבד המנוח). לפי סעיפים 12 עד 14 לחוק, היורשים בדרגה זו הם ההורים וצאצאיהם, ולכן כל החלק עובר לצד האב.");
+  if (motherPresent && !fatherPresent) steps.push("לצד האב אין יורשים (האב אינו בחיים ואין לו צאצאים מלבד המנוח). לפי סעיפים 12 עד 14 לחוק, היורשים בדרגה זו הם ההורים וצאצאיהם, ולכן כל החלק עובר לצד האם.");
   const perSib = {};
   const addSib = (key, f) => { perSib[key] = perSib[key] ? add(perSib[key], f) : f; };
   if (fShare.n) {

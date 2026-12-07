@@ -1,13 +1,12 @@
 // סיכום זכויות עובד זר בסיעוד - מפת הדין. מודול טהור, ללא תלויות וללא רשת.
-// נתונים לפי חוברת הזכויות של רשות האוכלוסין וההגירה לשנת 2026. ראו foreign-caregiver-rights.json.
+// נתונים לפי חוברת הזכויות של רשות האוכלוסין וההגירה לשנת 2026, והסכומים המרביים לניכוי לפי הזנת המשתמש (עודכנו 7.12.2026). ראו foreign-caregiver-rights.json.
 
 export const CONFIG = {
   year: 2026,
   minimumMonthlyWage: 6443.85, // מ-1.4.2026
-  housingMaxByRegion: { tel_aviv: 578.36, jerusalem: 508.62, haifa: 385.61, center: 385.61, south: 342.8, north: 315.41 },
-  employerOwnedHousingFactor: 0.5,
-  utilitiesMax: 94.34,
-  medicalInsuranceMax: 168.8, // או מחצית עלות הביטוח למעסיק, הנמוך מביניהם
+  // הסכומים המרביים לניכוי (מגורים, ביטוח רפואי, הוצאות נלוות) מוזנים בידי המשתמש: הם עודכנו ב-1.9.2026
+  // (משרד העבודה) ומתעדכנים ב-1 בינואר בכל שנה. ביטוח רפואי: מחצית מעלות הביטוח למעסיק, עד התקרה שהוזנה.
+  medicalShareOfCost: 0.5,
   totalDeductionCapRate: 0.25,
   weeklyRestHours: 25,
   holidaysPerYear: 9,
@@ -27,7 +26,6 @@ export const CONFIG = {
   },
 };
 
-const REGIONS = { tel_aviv: "תל אביב", jerusalem: "ירושלים", haifa: "חיפה", center: "מרכז", south: "דרום", north: "צפון" };
 const r2 = (x) => Math.round(x * 100) / 100;
 const money = (x) => r2(x).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ₪";
 const opt = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
@@ -35,14 +33,17 @@ const opt = (v) => (v === undefined || v === null || v === "" ? null : Number(v)
 export function compute(inputs = {}) {
   const errors = [];
   const gross = Number(inputs.gross_monthly);
-  const region = inputs.region || "center";
-  const owned = inputs.employer_owned_housing === true || inputs.employer_owned_housing === "true";
+  const housingMax = opt(inputs.housing_max);
+  const medicalMax = opt(inputs.medical_max);
+  const utilitiesMax = opt(inputs.utilities_max);
   const insCost = opt(inputs.employer_insurance_cost);
   const year = inputs.seniority_year === undefined || inputs.seniority_year === "" || inputs.seniority_year === null ? 1 : Number(inputs.seniority_year);
   const claimed = opt(inputs.total_deductions_claimed);
 
   if (!Number.isFinite(gross) || gross <= 0) errors.push("יש להזין שכר חודשי ברוטו גדול מאפס.");
-  if (!REGIONS[region]) errors.push("יש לבחור אזור מגורים.");
+  for (const [v, label] of [[housingMax, "הסכום המרבי למגורים"], [medicalMax, "הסכום המרבי לביטוח רפואי"], [utilitiesMax, "הסכום המרבי להוצאות נלוות"]]) {
+    if (v !== null && (!Number.isFinite(v) || v < 0)) errors.push(`השדה "${label}" צריך להיות מספר חיובי או ריק.`);
+  }
   if (insCost !== null && (!Number.isFinite(insCost) || insCost < 0)) errors.push("עלות הביטוח הרפואי צריכה להיות מספר חיובי.");
   if (!Number.isInteger(year) || year < 1 || year > 60) errors.push("שנת העבודה צריכה להיות מספר שלם מ-1 ומעלה.");
   if (claimed !== null && (!Number.isFinite(claimed) || claimed < 0)) errors.push("סך הניכויים צריך להיות מספר חיובי.");
@@ -54,16 +55,23 @@ export function compute(inputs = {}) {
   steps.push(`שכר מינימום חודשי ל-${CONFIG.year} (מ-1.4.2026): ${money(CONFIG.minimumMonthlyWage)}. השכר שהוזן ${minOk ? "אינו נמוך ממנו" : "נמוך ממנו"}.`);
   if (!minOk) warnings.push("השכר נמוך משכר המינימום למשרה מלאה.");
 
-  const housing = CONFIG.housingMaxByRegion[region] * (owned ? CONFIG.employerOwnedHousingFactor : 1);
-  steps.push(`ניכוי מרבי למגורים באזור ${REGIONS[region]}: ${money(housing)}${owned ? " (מחצית, כי הדירה בבעלות המעסיק)" : ""}.`);
-  const medical = insCost !== null ? Math.min(CONFIG.medicalInsuranceMax, insCost / 2) : CONFIG.medicalInsuranceMax;
-  steps.push(`ניכוי מרבי לביטוח רפואי: ${money(medical)} (מחצית מעלות הביטוח למעסיק או ${money(CONFIG.medicalInsuranceMax)}, הנמוך מביניהם).`);
-  steps.push(`ניכוי מרבי להוצאות נלוות (מים, חשמל, ארנונה): ${money(CONFIG.utilitiesMax)}.`);
-  const itemsTotal = housing + medical + CONFIG.utilitiesMax;
+  const housing = housingMax;
+  if (housing !== null) steps.push(`ניכוי מרבי למגורים לפי הסכום שהזנתם: ${money(housing)}.`);
+  else steps.push("לא הוזן הסכום המרבי לניכוי בעד מגורים. מ-1.9.2026, במבנה קבע: ירושלים 1,095 ₪, תל אביב 1,257 ₪, מרכז 1,030 ₪, חיפה, דרום וצפון 999 ₪ (משרד העבודה). הסכומים מתעדכנים ב-1 בינואר בכל שנה.");
+  let medical = null;
+  if (insCost !== null && medicalMax !== null) medical = Math.min(medicalMax, insCost * CONFIG.medicalShareOfCost);
+  else if (insCost !== null) medical = insCost * CONFIG.medicalShareOfCost;
+  else if (medicalMax !== null) medical = medicalMax;
+  if (medical !== null) steps.push(`ניכוי מרבי לביטוח רפואי: ${money(medical)} (מחצית מעלות הביטוח למעסיק${medicalMax !== null ? `, ולא יותר מ-${money(medicalMax)} שהזנתם` : ", ולא יותר מהסכום המרבי שמפרסמת רשות האוכלוסין וההגירה"}).`);
+  else steps.push("לא הוזנו עלות הביטוח הרפואי או הסכום המרבי לניכוי בעדו, ולכן הניכוי לביטוח רפואי לא חושב.");
+  const utilities = utilitiesMax;
+  if (utilities !== null) steps.push(`ניכוי מרבי להוצאות נלוות לפי הסכום שהזנתם: ${money(utilities)}.`);
+  const itemsTotal = (housing || 0) + (medical || 0) + (utilities || 0);
   const cap = gross * CONFIG.totalDeductionCapRate;
-  const permitted = Math.min(itemsTotal, cap);
-  steps.push(`סך הניכויים לא יעלה על 25% מהשכר (${money(cap)}), למעט בחודש העבודה האחרון. המרבי המותר כאן: ${money(permitted)}.`);
-  if (claimed !== null && claimed > permitted + 0.5) warnings.push(`הניכויים בתלוש (${money(claimed)}) גבוהים מהמרבי המותר לפי הנתונים (${money(permitted)}).`);
+  const permitted = itemsTotal > 0 ? Math.min(itemsTotal, cap) : null;
+  steps.push(`סך הניכויים בעד מגורים ובעד ביטוח רפואי לא יעלה על 25% מהשכר החודשי (${money(cap)}), לפי משרד העבודה.${permitted !== null ? ` סך הניכויים המרבי לפי הסכומים שהוזנו: ${money(permitted)}.` : ""}`);
+  if (housing === null || medical === null) warnings.push("חלק מהסכומים המרביים לא הוזנו, ולכן סך הניכויים המרבי חלקי.");
+  if (claimed !== null && permitted !== null && claimed > permitted + 0.5) warnings.push(`הניכויים בתלוש (${money(claimed)}) גבוהים מהמרבי המותר לפי הנתונים (${money(permitted)}).`);
 
   const vac = CONFIG.vacationDays(year);
   const rec = CONFIG.recuperationDays(year);
@@ -74,10 +82,10 @@ export function compute(inputs = {}) {
   return {
     outputs: {
       minimum_wage_ok: minOk,
-      max_housing_deduction: r2(housing),
-      max_medical_deduction: r2(medical),
-      max_utilities_deduction: CONFIG.utilitiesMax,
-      max_total_deductions: r2(permitted),
+      max_housing_deduction: housing === null ? null : r2(housing),
+      max_medical_deduction: medical === null ? null : r2(medical),
+      max_utilities_deduction: utilities === null ? null : r2(utilities),
+      max_total_deductions: permitted === null ? null : r2(permitted),
       vacation_days: vac,
       recuperation_days: rec,
       warnings,

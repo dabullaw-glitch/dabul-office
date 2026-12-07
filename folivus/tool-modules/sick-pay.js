@@ -48,7 +48,7 @@ export function compute(inputs = {}) {
   if (breakdown.half) steps.push(`הימים השני והשלישי: 50% מהשכר היומי (${breakdown.half} ימים כפול ${r2(daily * 0.5)} ₪).`);
   if (breakdown.full) steps.push(`מהיום הרביעי: 100% מהשכר היומי (${breakdown.full} ימים כפול ${r2(daily)} ₪).`);
   if (breakdown.noBalance) steps.push(`${breakdown.noBalance} ימים לא משולמים כי יתרת ימי המחלה נגמרה.`);
-  steps.push(`סך דמי מחלה משוערים: ${r2(pay)} ₪ ברוטו. יתרה אחרי תקופה זו: ${r2(remaining)} ימים (בהנחה שרק ימים משולמים נגרעים מהיתרה).`);
+  steps.push(`סך דמי מחלה משוערים: ${r2(pay)} ₪ ברוטו. יתרה אחרי תקופה זו: ${r2(remaining)} ימים (לפי סעיף 4(א) לחוק, נגרעים מהיתרה רק ימים שבעדם שולמו דמי מחלה).`);
   steps.push("ימי מחלה שלא נוצלו אינם נפדים בכסף בסיום העבודה, אלא אם נקבע אחרת בהסכם.");
 
   return {
