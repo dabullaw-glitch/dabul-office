@@ -23,6 +23,8 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   const topicDay = (t: { lastAnswer: string | null; published: string }) => ymd(t.lastAnswer) || ymd(t.published);
   const newsDay = newest(L.news.map((n) => ymd(n.published)));
   const pub = L.cycles.filter((c) => c.phase === 'published');
+  const firmIds = new Set(fs.map((f) => f.id));
+  const answered = new Set(L.answers.filter((a) => firmIds.has(a.firm)).map((a) => a.topic));
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },
@@ -36,7 +38,8 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
       ...L.cycles.map((c) => ({ path: P.rankKit(c.year), title: `ערכת הנבחרים ${c.year}` })),
     ],
     forums: L.forums.filter((f) => areas().some((a) => a.slug === f.area)).map((f) => ({ path: P.forum(fh(f.area)), lastmod: newest(L.topics.filter((t) => t.forum === f.slug).map(topicDay)), title: f.name })),
-    questions: L.topics.filter((t) => L.forums.some((f) => f.slug === t.forum)).map((t) => ({ path: P.topic(t.slug), lastmod: topicDay(t), title: t.title })),
+    // a question goes to the sitemap only once a lawyer answered it (an open question alone is a thin page)
+    questions: L.topics.filter((t) => L.forums.some((f) => f.slug === t.forum) && answered.has(t.id)).map((t) => ({ path: P.topic(t.slug), lastmod: topicDay(t), title: t.title })),
     news: L.news.map((n) => ({ path: P.newsItem(n.slug), lastmod: ymd(n.published), title: n.title })),
     sponsored: (await sponsoredAll()).map((s) => ({ path: P.sponsoredItem(s.slug), lastmod: ymd(s.published), title: s.title })),
     // an area page with no published guide and only a few firms is noindex (AreaPage), so it stays out of here too

@@ -50,7 +50,7 @@ export const article = (a: Article, path: string) => ({
   datePublished: isoDate(a.published), dateModified: modified(a.published, a.updated), author: person(a.author),
   ...(a.reviewer ? { reviewedBy: person(a.reviewer) } : {}), publisher: { '@id': orgId() }, wordCount: a.words,
   ...(a.sources.length ? { citation: a.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })) } : {}),
-  image: abs('og/default.png'),
+  image: abs('covers/' + a.slug + '.png'), // the article's own cover (src/lib/coverlist.ts draws one per article)
 });
 
 export const guide = (area: Area, path: string) => area.guide ? ({
