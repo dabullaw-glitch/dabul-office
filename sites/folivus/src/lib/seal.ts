@@ -232,4 +232,10 @@ export const SEAL_VARIANTS = ['medal-dark', 'medal-light', 'strip-dark', 'strip-
 export function sealSize(v: string) { return v.startsWith('medal') ? { w: 160, h: 200 } : { w: 300, h: 100 }; }
 export const drawSeal = (v: string, year: number) => (v.startsWith('medal') ? medal(year, v.endsWith('dark')) : strip(year, v.endsWith('dark')));
 /** the seal year: from November the next year's seal is out */
-export const sealYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 10 ? 1 : 0);
+// 7.12.2026: from November the seal moves to next year, except while this year's "נבחרי השנה" list exists and is not
+// published yet: then it waits for the publication (pass the rank cycles; sealYearNow() in lib/data does it).
+export const sealYear = (d = new Date(), cycles: { year: number; phase: string }[] = []) => {
+  const y = d.getFullYear(); if (d.getMonth() < 10) return y;
+  const c = cycles.find((x) => x.year === y);
+  return c && c.phase !== 'published' ? y : y + 1;
+};

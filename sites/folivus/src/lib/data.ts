@@ -1,6 +1,7 @@
 // Build-time data. Content (guides, articles, courts, tools) comes from the content/ folder, which
 // scripts/sync-content.mjs fills from the writers' folder. Firms come from Supabase (fol_firms) when FOL_DB=1 and the
 // tables exist; otherwise from the sample file. Everything is read once per build and cached.
+import { sealYear } from './seal';
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
@@ -390,6 +391,23 @@ export async function layer3() {
     entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier, kit: e.kit || null })),
   };
   return _l3;
+}
+// lawyers of a firm (7.12.2026): what the firm's owner entered in the firm area. Only published lawyers of published
+// firms, and only public columns (no license number), read with the public key at build time.
+export type Lawyer = { id: string; firm: string; name: string; role: string; areas: string[]; languages: string[]; photo: string | null; sort: number };
+let _lawyers: Map<string, Lawyer[]> | null = null;
+export async function firmLawyers(firmId: string): Promise<Lawyer[]> {
+  if (!_lawyers) {
+    _lawyers = new Map();
+    const rows = process.env.FOL_DB === '1' || process.env.FOL_L3_FIXTURE ? await pub('fol_firm_lawyers?select=id,firm_id,full_name,role,areas,languages,photo,sort&order=sort.asc,full_name.asc&limit=20000') : [];
+    for (const r of rows as any[]) { const l: Lawyer = { id: r.id, firm: r.firm_id, name: r.full_name, role: r.role, areas: r.areas || [], languages: r.languages || [], photo: r.photo || null, sort: r.sort || 0 }; _lawyers.set(l.firm, [...(_lawyers.get(l.firm) || []), l]); }
+  }
+  return _lawyers.get(firmId) || [];
+}
+// the "אתר מומלץ" seal year: next year from November, but not before this year's "נבחרי השנה" list is published
+export async function sealYearNow(d = new Date()): Promise<number> {
+  const l = await layer3();
+  return sealYear(d, l.cycles.map((c) => ({ year: c.year, phase: c.phase })));
 }
 export const NEWS_KIND: Record<string, string> = { news: 'עדכון', ruling: 'פסיקה', law: 'חקיקה', regulation: 'תקנות', procedure: 'נוהל' };
 

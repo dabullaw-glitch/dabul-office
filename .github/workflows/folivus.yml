@@ -53,6 +53,7 @@ jobs:
           BASE: /
           PREVIEW: ${{ steps.cfg.outputs.live == 'true' && '0' || '1' }}
           FOL_DB: '1'
+          FOL_FORMS: '1' # 7.12.2026: the contact form sends in the production build (fol_submit + alert and confirmation mail)
         run: |
           rm -rf dist && npm run build
           if [ "$PREVIEW" != "0" ]; then printf '/*\n  X-Robots-Tag: noindex\n' >> dist/_headers; fi
