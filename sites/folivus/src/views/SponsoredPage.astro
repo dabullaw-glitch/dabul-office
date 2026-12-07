@@ -7,20 +7,19 @@ import Crumbs from '../components/Crumbs.astro';
 import ArticleAside from '../components/ArticleAside.astro';
 import { P, u } from '../config/routes';
 import { BRAND } from '../config/brand';
-import { areas, cities } from '../lib/data';
+import { areas } from '../lib/data';
 import { GROUPS } from '../lib/covers';
 import '../styles/commerce.css';
 import '../styles/articles.css';
 const { path } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תוכן ממומן', path }];
-// names for the sponsor box and the cover, so the script needs no other request
+// area names for the notice and the cover, so the script needs no other request
 const AR = Object.fromEntries(areas().map((a) => [a.slug, [a.name, Math.max(0, GROUPS.indexOf(a.group)), a.he, a.title]]));
-const CT = Object.fromEntries(cities().map((c) => [c.slug, c.name]));
 ---
 <Base title="תוכן ממומן" description="מאמרים בחסות משרדים, מסומנים תוכן ממומן." path={path} noindex>
   <div class="wrap"><Crumbs items={crumbs} /></div>
-  <div class="wrap cols art-cols" id="sponsored" data-firm-base={u(P.firm('__slug__'))} data-self={u(P.page('sponsored'))} data-editorial={u(P.page('editorial'))}
-    data-item={u(P.sponsoredItem('__slug__'))} data-area-base={u(P.area('__he__'))} data-covers={u('covers/')} data-brand={BRAND.name} data-ar={JSON.stringify(AR)} data-ct={JSON.stringify(CT)}>
+  <div class="wrap cols art-cols" id="sponsored" data-self={u(P.page('sponsored'))} data-editorial={u(P.page('editorial'))}
+    data-item={u(P.sponsoredItem('__slug__'))} data-area-base={u(P.area('__he__'))} data-covers={u('covers/')} data-brand={BRAND.name} data-ar={JSON.stringify(AR)}>
     <div class="art" data-out><h1 class="h1 art-h1" data-title>תוכן ממומן</h1><p class="muted">טוען...</p></div>
     <ArticleAside />
   </div>

@@ -425,3 +425,20 @@ export async function sponsoredAll(): Promise<Sponsored[]> {
   }
   return (_sp = out);
 }
+
+// ---------- the "אתר מומלץ" seal (owner, 7.12.2026): valid only for firms with a paid package (an active placement, or a
+// paid kit, rank or card order within its period). fol_public_seal returns their slugs. Read once per build; on any
+// error the set is empty, so no profile claims a valid seal it may not have.
+let _seal: Set<string> | null = null;
+export async function sealFirms(): Promise<Set<string>> {
+  if (_seal) return _seal;
+  let l: any[] = [];
+  if (process.env.FOL_L3_FIXTURE) { const fx = JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')); l = fx['rpc/fol_public_seal'] || []; }
+  else if (process.env.FOL_DB === '1') {
+    try {
+      const r = await fetch(`${DB.url}/rest/v1/rpc/fol_public_seal`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}`, 'content-type': 'application/json' }, body: JSON.stringify({ p_test: false }) });
+      const j = r.ok ? await r.json() : []; l = Array.isArray(j) ? j : [];
+    } catch { l = []; }
+  }
+  return (_seal = new Set(l.filter((x) => typeof x === 'string')));
+}

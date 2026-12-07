@@ -13,7 +13,8 @@ import Rating from '../components/Rating.astro';
 import PromoLabel from '../components/PromoLabel.astro';
 import FirmTrack from '../components/FirmTrack.astro';
 import { P, u } from '../config/routes';
-import { firms, areaBySlug, cityBySlug, hasExtended, isPaid, fmtDate, DAYS, rankFor } from '../lib/data';
+import { firms, areaBySlug, cityBySlug, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms } from '../lib/data';
+import { sealYear } from '../lib/seal';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
 import { scoreOf, ratingWord } from '../lib/ui';
 import { SETTINGS } from '../config/brand';
@@ -51,6 +52,10 @@ if (showOthers) {
 const tabs = ext ? [['about', 'סקירה'], ['areas', 'תחומים'], ['reviews', count ? `ביקורות (${count})` : 'ביקורות'], ['where', 'מיקום ושעות']] : [];
 const dist = [5, 4, 3, 2, 1].map((s) => { const k = f.reviews.filter((r) => Math.round(r.rating) === s).length; return { s, k, w: f.reviews.length ? Math.round(k / f.reviews.length * 100) : 0 }; });
 const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
+// the "אתר מומלץ" seal links here (?seal=1). Valid only while the firm has a paid package (lib/data sealFirms); otherwise
+// the page shows nothing, and a visitor who came from a seal link (?seal=1) is told it is not valid for this firm.
+const sealOk = (await sealFirms()).has(f.slug);
+const SY = sealYear();
 ---
 <Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd(f, path, c?.name || '', ars.map((a) => a.name))]}>
   <section class="phead">
@@ -64,7 +69,9 @@ const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
               {isPaid(f) && ext && <PromoLabel />}
               <span class="cap">{ext ? 'פרופיל מורחב' : 'פרופיל בסיסי · פרטים ממקורות ציבוריים'}{f.claimed ? ' · המשרד אישר את הפרטים' : ''}</span>
               {f.isSample && <span class="sample-b">נתוני דוגמה</span>}
+              {sealOk && <span class="seal-ok">החותם בתוקף לשנת {SY}</span>}
             </div>
+            {!sealOk && <p class="seal-no" data-seal-no hidden role="status">החותם אינו בתוקף למשרד זה</p>}
             <h1 class="h1" style="font-size:clamp(28px,6vw,46px)">{f.name}</h1>
             <p class="lead" style="font-size:var(--fs-16)">{ext?.tagline ? ext.tagline + ' · ' : ''}{ars.slice(0, 3).map((a) => a.name).join(', ')}{c ? ' · ' + c.name : ''}</p>
           </div>
@@ -208,4 +215,10 @@ const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
     </div>
   )}
   <FirmTrack slug={f.slug} />
+  {!sealOk && <script is:inline>(function(){var n=document.querySelector('[data-seal-no]');if(n&&new URLSearchParams(location.search).get('seal')==='1')n.hidden=false;})();</script>}
 </Base>
+<style>
+  .seal-ok{display:inline-flex;align-items:center;font:600 var(--fs-12)/1 var(--sans);color:var(--brass);border:1px solid var(--brass-line);border-radius:var(--r-sm);padding:var(--sp-4) var(--sp-6) var(--sp-5);white-space:nowrap}
+  .seal-no{margin:0;font:600 var(--fs-14)/1.5 var(--sans);color:var(--text);border-inline-start:3px solid var(--brass-line);padding:var(--sp-2) var(--sp-12)}
+  .seal-no[hidden]{display:none}
+</style>

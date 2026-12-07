@@ -41,6 +41,7 @@ hold/                    the 2.11.2026 list of real offices from public sources:
 LAUNCH.md                what the owner must do before real sales + the decisions taken without the owner
 src/views/OrderPage|PortalPage|ReviewPage|AdminPage|SponsoredPage.astro + src/scripts/commerce/*  the commerce pages (noindex)
 src/components/PaidSlots.astro  live paid slots (court, provider, tool), always labelled; FirmTrack.astro = privacy-safe counters
+../../sql/folivus_v6_seal.sql  fol_public_seal: slugs of firms whose "אתר מומלץ" seal is valid (paid package). APPLIED 7.12.2026.
 ../../sql/folivus_v2.sql the fol_* data model (RLS on every table, column-level read grants, one write function
                          fol_submit with validation + rate limit). NOT APPLIED YET (waits for approval).
 ```

@@ -1,6 +1,6 @@
 // "אתר מומלץ" seal for firms' own websites (same pattern as badges/[year]/[name].svg.ts): plain SVG, no script,
-// no tracking. medal-dark / medal-light (round, with ribbon), strip-dark / strip-light (compact). The embed code on the
-// kit page links the seal to the firm's profile. Drawn in lib/seal.ts.
+// no tracking. medal-dark / medal-light (round, with ribbon), strip-dark / strip-light (compact). The
+// firm area gives a firm with a paid package its personal code, linking to its profile (?seal=1). Drawn in lib/seal.ts.
 import type { APIRoute } from 'astro';
 import { SEAL_VARIANTS, drawSeal, sealYear } from '../../../lib/seal';
 

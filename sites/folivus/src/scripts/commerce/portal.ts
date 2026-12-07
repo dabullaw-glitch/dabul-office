@@ -58,7 +58,7 @@ async function start() {
 
 function firmPanel(x: any): HTMLElement {
   const f = x.firm; const el = document.createElement('section'); el.className = 'cm-panel';
-  const tabs: [string, string][] = [['over', 'סקירה'], ['profile', 'פרופיל'], ['places', 'מיקומים וחידושים'], ['reviews', 'חוות דעת'], ['more', 'הזמנות ותוכן ממומן']];
+  const tabs: [string, string][] = [['over', 'סקירה'], ['profile', 'פרופיל'], ['places', 'מיקומים וחידושים'], ['reviews', 'חוות דעת'], ['seal', 'חותם לאתר'], ['more', 'הזמנות ותוכן ממומן']];
   el.innerHTML = `<h2>${esc(f.name)}</h2><div class="cm-tabs" role="tablist">${tabs.map(([k, t], i) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${i === 0}">${t}</button>`).join('')}</div>${tabs.map(([k], i) => `<div data-pane="${k}" class="${i ? 'cm-hidden' : ''}"></div>`).join('')}<div class="msg" data-fmsg role="status"></div>`;
   $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { $$('[data-tab]', el).forEach((t) => t.setAttribute('aria-selected', String(t === b))); $$('[data-pane]', el).forEach((p) => p.classList.toggle('cm-hidden', p.dataset.pane !== b.dataset.tab)); }));
   const msg = $('[data-fmsg]', el);
@@ -141,11 +141,40 @@ function firmPanel(x: any): HTMLElement {
     const r = await api('reply', { review: b.dataset.reply, text }, true);
     if (r.status === 200) say(msg, 'התגובה פורסמה.', 'ok'); else say(msg, (r.issues || [errText(r)]).join(' '), 'bad');
   }));
+  sealPane($('[data-pane="seal"]', el), x, f);
   // orders and sponsored
   $('[data-pane="more"]', el).innerHTML = `<h3>הזמנות</h3>${x.orders.length ? `<div class="cm-table"><table><thead><tr><th>תאריך</th><th>מוצר</th><th>סכום</th><th>מצב</th></tr></thead><tbody>${x.orders.map((o: any) => `<tr><td>${esc(heDate(o.created_at))}</td><td>${esc(o.plan_id)}</td><td>${esc(ils(o.total_ils))}</td><td>${esc(STATUS[o.status] || o.status)}${o.is_test ? ' (בדיקה)' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p>אין הזמנות.</p>'}
     <h3 class="mt2">תוכן ממומן</h3>${(x.sponsored || []).length ? x.sponsored.map((s: any) => `<p>${esc(s.title || s.brief?.topic || 'מאמר')} · ${esc(STATUS[s.status] || s.status)}</p>`).join('') : '<p>אין.</p>'}`;
   return el;
 }
+// "אתר מומלץ" seal (owner, 7.12.2026): only for a firm with a paid package, the same rule as fol_public_seal: an active
+// placement, or a paid kit, rank or card order within its year. The code links to the firm's profile with ?seal=1;
+// the profile shows "החותם בתוקף" only while the package is active.
+const SEAL = JSON.parse(root.dataset.seal || '{}');
+function sealPaid(x: any) {
+  const now = Date.now();
+  return (x.placements || []).some((p: any) => p.status === 'active' && new Date(p.ends_at).getTime() > now)
+    || (x.orders || []).some((o: any) => o.status === 'paid' && /^(rank-|kit|card-upgrade$)/.test(String(o.plan_id)) && now - new Date(o.paid_at || o.created_at).getTime() < 365 * 86400e3);
+}
+function sealPane(pane: HTMLElement, x: any, f: any) {
+  if (!SEAL.v || !sealPaid(x)) {
+    pane.innerHTML = `<p>החותם "אתר מומלץ" מגיע עם החבילות בתשלום. אחרי רכישה של חבילה, כאן יופיע קוד הטמעה אישי עם הכתובת של המשרד.</p><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">לבחירת חבילה</a>`;
+    return;
+  }
+  const profile = String(SEAL.profile).replace('__slug__', encodeURIComponent(f.slug)) + '?seal=1';
+  const code = (v: any) => `<a href="${profile}" target="_blank" rel="noopener" title="${SEAL.label}">\n  <img src="${v.src}" width="${v.w}" height="${v.h}"\n       alt="${SEAL.label}" loading="lazy">\n</a>\n<a href="${profile}" target="_blank" rel="noopener">לאימות החותם ב${SEAL.brand}</a>`;
+  pane.innerHTML = `<p>המשרד בחבילה פעילה, ולכן אפשר להציג באתר שלכם את החותם "אתר מומלץ ${esc(String(SEAL.year))}". בוחרים גרסה, מעתיקים את הקוד ומדביקים אותו בעמוד הבית, בעמוד אודות או בפוטר. הקוד אישי: הוא מקשר לפרופיל של המשרד, ושם מופיע "החותם בתוקף לשנת ${esc(String(SEAL.year))}" כל עוד החבילה פעילה.</p>
+    <div class="flex" style="flex-wrap:wrap;gap:var(--sp-12)">${SEAL.v.map((v: any, i: number) => `<label class="check" style="flex-direction:column;align-items:center;gap:var(--sp-6)"><img src="${esc(v.src)}" width="${Math.round(v.w * 0.6)}" height="${Math.round(v.h * 0.6)}" alt="${esc(v.name)}"${v.id.endsWith('light') ? ' style="background:var(--ink);padding:4px;border-radius:6px"' : ''} /><span><input type="radio" name="seal-${esc(f.id)}" value="${i}" ${i ? '' : 'checked'} /> ${esc(v.name)}</span></label>`).join('')}</div>
+    <div class="field mt2"><label for="seal-code-${esc(f.id)}">קוד ההטמעה שלכם</label><textarea id="seal-code-${esc(f.id)}" readonly dir="ltr" rows="6" data-seal-code></textarea></div>
+    <button type="button" class="btn btn-pine btn-sm" data-seal-copy>העתקת הקוד</button>
+    <p class="xs muted mt1">אם החבילה מסתיימת, הסימון יורד מהפרופיל, ומי שלוחץ על החותם יראה שהוא אינו בתוקף. אפשר לחדש בלשונית "מיקומים וחידושים".</p>`;
+  const ta = $('[data-seal-code]', pane) as HTMLTextAreaElement;
+  const draw = () => { const r = pane.querySelector<HTMLInputElement>('input[type="radio"]:checked'); ta.value = code(SEAL.v[Number(r?.value || 0)]); };
+  $$('input[type="radio"]', pane).forEach((r) => r.addEventListener('change', draw)); draw();
+  const b = $('[data-seal-copy]', pane);
+  b.addEventListener('click', () => { ta.select(); navigator.clipboard?.writeText(ta.value).then(() => { b.textContent = 'הועתק'; }, () => {}); });
+}
+
 start();
 
 autoLink(document.querySelector('#portal'));

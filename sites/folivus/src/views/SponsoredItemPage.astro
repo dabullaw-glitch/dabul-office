@@ -1,24 +1,22 @@
 ---
 // One sponsored article as a real page (indexable). Layer 4 (7.12.2026): the same layout as the guides (cover, side
 // column, more guides under the text) with one clear notice at the top: "תוכן ממומן", the sponsor's name, the
-// editorial policy, general information. The sponsor box (photo or logo, areas, phone, site, WhatsApp) comes right
-// after the text. Every link inside the text and to the sponsor is marked rel="sponsored", as search engines require.
+// editorial policy, general information. No sponsor box after the text (owner, 7.12.2026: some buyers come from
+// article-selling sites and have no profile here). Every link inside the text is marked rel="sponsored".
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
 import ArticleAside from '../components/ArticleAside.astro';
 import ArticleMore from '../components/ArticleMore.astro';
-import SponsorBox from '../components/SponsorBox.astro';
 import { P, u, abs } from '../config/routes';
 import { BRAND } from '../config/brand';
-import { sponsoredAll, firms, areas, articles, fmtDate } from '../lib/data';
+import { sponsoredAll, areas, articles, fmtDate } from '../lib/data';
 import { render, readMinutes } from '../lib/md';
 import { sponsorArea } from '../lib/coverlist';
 import { breadcrumbs } from '../lib/schema';
 import '../styles/articles.css';
 const { path, item } = Astro.props as any;
 const a = (await sponsoredAll()).find((x) => x.slug === item)!;
-const f = a.firm.slug ? (await firms()).find((x) => x.slug === a.firm.slug) || null : null;
 const area = await sponsorArea(a.firm);
 const A = areas().find((x) => x.slug === area);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תוכן ממומן', path: P.page('sponsored') }, { name: a.title, path }];
@@ -42,12 +40,11 @@ const schema = [breadcrumbs(crumbs), { '@type': 'Article', '@id': abs(path) + '#
       <header class="art-head">
         <p class="art-kick"><span>תוכן ממומן</span>{A && <><span aria-hidden="true">·</span><a href={u(P.area(A.he))}>{A.name}</a></>}</p>
         <h1 class="h1 art-h1" id="art-h">{a.title}</h1>
-        <p class="sp-note"><b>תוכן ממומן</b><span>הכתבה נכתבה בחסות <a href="#sponsor">{a.firm.name}</a> ועברה עריכה לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>. מידע כללי, לא ייעוץ משפטי ולא המלצה על המשרד.</span></p>
+        <p class="sp-note"><b>תוכן ממומן</b><span>הכתבה נכתבה בחסות {a.firm.name} ועברה עריכה לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>. מידע כללי, לא ייעוץ משפטי ולא המלצה על המשרד.</span></p>
         <p class="byline-d">{a.published && <>פורסם <time datetime={a.published}>{fmtDate(a.published)}</time> · </>}{readMinutes(a.body)} דק׳ קריאה</p>
       </header>
       <figure class="art-cover"><img src={u('covers/sp-' + a.slug + '.svg')} width="1200" height="630" alt="" fetchpriority="high" decoding="async" /></figure>
       <div class="prose" set:html={html} />
-      <SponsorBox s={a.firm} f={f} />
       {A && (
         <div class="art-cta on-dark">
           <div><h2 class="h3">משווים לפני שבוחרים</h2><p>כל משרדי {A.name} באינדקס, לפי הסדר השקוף שמפורסם באתר.</p></div>
