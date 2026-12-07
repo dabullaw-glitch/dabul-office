@@ -146,3 +146,4 @@
 .jprev .row-a .btn{flex:1 1 140px}
 @media (min-width:1024px){.cols:has(> .jprev){grid-template-columns:minmax(0,1fr) 420px}}
 .toolbar-o{padding-top:var(--sp-20)}
+.codebox .cap{color:var(--on-ink-muted)}

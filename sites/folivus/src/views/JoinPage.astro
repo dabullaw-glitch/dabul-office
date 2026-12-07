@@ -138,7 +138,7 @@ const cell = (v: string) => v === 'y' ? 'y' : v === 'n' ? 'n' : v;
       <a class="btn btn-s btn-lg btn-block hide-md" href={u(P.page('order'))} style="margin-top:var(--sp-16)"><span>להתחלה</span><Icon name="arrow" size={18} /></a>
     </div>
   </section>
-  <section class="sec" aria-label="שאלות נפוצות"><div class="wrap" style="max-width:860px"><Faq items={faq} /></div></section>
+  <section class="sec"><div class="wrap" style="max-width:860px"><Faq items={faq} /></div></section>
   <script>
     const s = document.getElementById('cmp-p') as HTMLSelectElement | null;
     s?.addEventListener('change', () => document.querySelectorAll<HTMLElement>('[data-cmp-p]').forEach((d) => (d.hidden = d.dataset.cmpP !== s.value)));

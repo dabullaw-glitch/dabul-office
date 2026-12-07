@@ -26,7 +26,7 @@ export function placeholders(src: string) {
 
 export function render(src: string, opts: { dropH1?: boolean } = {}) {
   const toc: Toc = [];
-  let n = 0;
+  let n = 0, tables = 0;
   const m = new Marked({ gfm: true, breaks: false });
   m.use({
     renderer: {
@@ -47,7 +47,8 @@ export function render(src: string, opts: { dropH1?: boolean } = {}) {
       table(token) {
         const head = token.header.map((c) => `<th>${this.parser.parseInline(c.tokens)}</th>`).join('');
         const rows = token.rows.map((r) => '<tr>' + r.map((c) => `<td>${this.parser.parseInline(c.tokens)}</td>`).join('') + '</tr>').join('');
-        return `<div class="tbl" role="region" aria-label="טבלה" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        const cap = token.header.map((c) => c.text).filter(Boolean).slice(0, 2).join(', ');
+        return `<div class="tbl" role="region" aria-label="${'טבלה ' + ++tables + (cap ? ': ' + cap.replace(/["<>&]/g, '') : '')}" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
       },
     },
   });
