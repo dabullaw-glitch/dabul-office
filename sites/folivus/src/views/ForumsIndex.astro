@@ -9,7 +9,10 @@ const { path } = Astro.props as any;
 const L = await layer3();
 const fh = (slug: string) => { const a = areas().find((x) => x.slug === slug); return a ? a.he.replace(/^עורך-דין-/, '') : slug; };
 const count = (f: string) => L.topics.filter((t) => t.forum === f).length;
-const latest = L.topics.slice(0, 12);
+// visitors' questions first, then the editors' common questions (labelled "שאלה נפוצה")
+const latest = [...L.topics.filter((t) => !t.editorial), ...L.topics.filter((t) => t.editorial)].slice(0, 12);
+const firmAnswers = L.answers.filter((a) => !a.editorial && a.firm).length;
+const common = L.topics.filter((t) => t.editorial).length;
 const fname = (f: string) => L.forums.find((x) => x.slug === f)?.name || '';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path }];
 const title = 'שאלו עורך דין: פורומים משפטיים לפי תחום';
@@ -19,15 +22,15 @@ const description = 'שאלה בשפה פשוטה, תשובה מעורך דין 
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">שאלה בשפה פשוטה · תשובה מעורך דין רשום</p>
     <h1 class="h1">שאלו עורך דין</h1>
-    <p class="lead" style="max-width:680px">כותבים שאלה בלי פרטים מזהים, מאמתים במייל, ועורכי דין שאישרו את הפרופיל שלהם באתר עונים בשמם. התשובות הן מידע כללי ואינן ייעוץ משפטי אישי.</p>
-    <p class="facts"><span><b class="num">{L.forums.length}</b> פורומים</span><span aria-hidden="true">·</span><span><b class="num">{L.topics.length}</b> שאלות</span><span aria-hidden="true">·</span><span><b class="num">{L.answers.length}</b> תשובות</span></p>
+    <p class="lead" style="max-width:680px">כותבים שאלה בלי פרטים מזהים, מאמתים במייל, ועורכי דין שאישרו את הפרופיל שלהם באתר עונים בשמם. לצד שאלות הגולשים יש בכל פורום שאלות נפוצות שמערכת האתר ניסחה וענתה עליהן, מסומנות "שאלה נפוצה". התשובות הן מידע כללי ואינן ייעוץ משפטי אישי.</p>
+    <p class="facts"><span><b class="num">{L.forums.length}</b> פורומים</span>{L.topics.length - common > 0 && <><span aria-hidden="true">·</span><span><b class="num">{L.topics.length - common}</b> שאלות גולשים</span></>}{firmAnswers > 0 && <><span aria-hidden="true">·</span><span><b class="num">{firmAnswers}</b> תשובות מעורכי דין</span></>}{common > 0 && <><span aria-hidden="true">·</span><span><b class="num">{common}</b> שאלות נפוצות עם תשובה כללית</span></>}</p>
   </div></div></section>
   <div class="wrap stack" style="gap:var(--sp-40);padding-block:var(--sp-32) var(--sp-56)">
     {latest.length > 0 && (
       <section aria-labelledby="fq-h" class="stack gp12">
         <h2 class="h2" id="fq-h">שאלות אחרונות</h2>
         <div class="qlist">{latest.map((t) => (
-          <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fname(t.forum)} · {fmtDate(t.published)}</span><strong>{t.title}</strong><span class="cap">{t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה'}</span></a>
+          <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{t.editorial ? 'שאלה נפוצה · ' : ''}{fname(t.forum)} · {fmtDate(t.published)}</span><strong>{t.title}</strong><span class="cap">{t.editorial ? 'תשובה כללית של מערכת האתר' : t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה'}</span></a>
         ))}</div>
       </section>
     )}

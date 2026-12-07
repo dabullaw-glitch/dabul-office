@@ -349,7 +349,7 @@ async function pub<T = any>(q: string): Promise<T[]> {
 export type Forum = { slug: string; area: string; name: string; intro: string; moderator: string | null; moderatorUntil: string | null; sort: number };
 // editorial: a common question written and answered by the site's editors (source 'editorial'), shown as "שאלה נפוצה" and
 // signed "מערכת <brand>, מידע כללי". Real questions from visitors and answers from firms have source 'member' / 'firm'.
-export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null; editorial: boolean };
+export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null; editorial: boolean; seoTitle: string | null; seoDescription: string | null };
 export type Answer = { id: string; topic: string; firm: string | null; body: string; helpful: number; published: string; editorial: boolean };
 export type News = { id: string; slug: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
 export type RankCycle = { year: number; phase: string; opens: string | null; closes: string | null; publishOn: string | null; minReviews: number; weights: Record<string, number>; tiers: Record<string, number> };
@@ -359,8 +359,8 @@ export async function layer3() {
   if (_l3) return _l3;
   const [fo, tp, an, nw, cy, en] = await Promise.all([
     pub('fol_forums?select=slug,area_slug,name,intro,moderator_firm_id,moderator_until,sort&order=sort'),
-    pub('fol_forum_topics?select=id,forum_slug,slug,title,body,city_slug,answers_count,views,published_at,last_answer_at&order=published_at.desc&limit=5000'),
-    pub('fol_forum_answers?select=id,topic_id,firm_id,body,helpful,published_at&order=helpful.desc,published_at.asc&limit=20000'),
+    pub('fol_forum_topics?select=id,forum_slug,slug,title,body,city_slug,answers_count,views,published_at,last_answer_at,source,seo_title,seo_description&order=published_at.desc&limit=5000'),
+    pub('fol_forum_answers?select=id,topic_id,firm_id,body,helpful,published_at,source&order=helpful.desc,published_at.asc&limit=20000'),
     pub('fol_news?select=id,slug,kind,title,summary,body_md,source_name,source_url,area_slugs,published_at&order=published_at.desc&limit=2000'),
     pub('fol_rank_cycles?select=year,phase,opens,closes,publish_on,min_reviews,weights,tiers&order=year.desc'),
     pub('fol_rank_entries?select=year,firm_id,area_slug,region,tier,selected,kit'),
@@ -368,7 +368,7 @@ export async function layer3() {
   const today = new Date().toISOString().slice(0, 10);
   _l3 = {
     forums: fo.map((f: any) => ({ slug: f.slug, area: f.area_slug, name: f.name, intro: f.intro || '', moderator: f.moderator_until && f.moderator_until >= today ? f.moderator_firm_id : null, moderatorUntil: f.moderator_until, sort: f.sort })),
-    topics: tp.map((t: any) => ({ id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: t.published_at, lastAnswer: t.last_answer_at, editorial: t.source === 'editorial' })),
+    topics: tp.map((t: any) => ({ id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: t.published_at, lastAnswer: t.last_answer_at, editorial: t.source === 'editorial', seoTitle: t.seo_title || null, seoDescription: t.seo_description || null })),
     answers: an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id || null, body: a.body, helpful: a.helpful, published: a.published_at, editorial: a.source === 'editorial' })),
     news: nw.map((n: any) => ({ id: n.id, slug: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
     cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),

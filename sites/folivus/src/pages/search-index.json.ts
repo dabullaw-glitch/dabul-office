@@ -25,7 +25,7 @@ export async function GET() {
       { k: 'מדריך', n: 'כמה עולה עורך דין', d: 'איך נקבע שכר הטרחה בכל תחום, ומה החוק קובע.', h: u(P.page('costs')), a: [] },
     ],
     // forum questions that already have an answer, and legal news
-    qs: L.topics.filter((t) => t.answers > 0).map((t) => ({ k: 'שאלה בפורום', n: t.title, d: clip(t.body, 140), h: u(P.topic(t.slug)), a: [forumArea(t.forum)].filter(Boolean), x: t.answers })),
+    qs: L.topics.filter((t) => t.answers > 0).map((t) => ({ k: t.editorial ? 'שאלה נפוצה' : 'שאלה בפורום', n: t.title, d: clip(t.body, 140), h: u(P.topic(t.slug)), a: [forumArea(t.forum)].filter(Boolean), x: t.answers })),
     news: L.news.slice(0, 300).map((n) => ({ k: 'חדשות', n: n.title, d: clip(n.summary, 140), h: u(P.newsItem(n.slug)), a: n.areas })),
   };
   return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json; charset=utf-8' } });

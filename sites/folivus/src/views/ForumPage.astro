@@ -1,8 +1,12 @@
 ---
 // One forum: the questions in an area, the moderator (a paid, labelled track), and the ask form (verified by email).
+// Visitors' questions are listed first; the editors' common questions (source 'editorial', labelled "שאלה נפוצה", answers signed
+// "מערכת <brand> · מידע כללי") follow as an FAQ with the answers visible, marked up as FAQPage (never QAPage).
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
+import { BRAND } from '../config/brand';
+import Icon from '../components/Icon.astro';
 import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
 import { breadcrumbs, collection, faqPage } from '../lib/schema';
 import Faq from '../components/Faq.astro';
@@ -12,13 +16,20 @@ const L = await layer3();
 const f = L.forums.find((x) => x.slug === forum)!;
 const area = areas().find((a) => a.slug === f.area);
 const list = L.topics.filter((t) => t.forum === f.slug);
-const faq = (area as any)?.guide?.faq || [];
+const asked = list.filter((t) => !t.editorial); // real questions from visitors
+const common = list.filter((t) => t.editorial).map((t) => ({ ...t, answer: L.answers.find((a) => a.topic === t.id && a.editorial)?.body || '', firmCount: L.answers.filter((a) => a.topic === t.id && !a.editorial && a.firm).length }))
+  .filter((t) => t.answer).sort((a, b) => String(a.published).localeCompare(String(b.published)));
+const firmAnswers = L.answers.filter((a) => !a.editorial && a.firm && list.some((t) => t.id === a.topic)).length;
+const sign = `מערכת ${BRAND.name} · מידע כללי`;
+// FAQPage only for what is visible on this page: the editors' common questions, or (when there are none) the area guide FAQ
+const faq = common.length ? [] : ((area as any)?.guide?.faq || []);
+const faqLd = common.length ? common.map((t) => ({ q: t.title, a: t.answer })) : faq;
 const mod = f.moderator ? (await firms()).find((x) => x.id === f.moderator) : null;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path }];
-const title = `${f.name}: שאלות ותשובות מעורכי דין`;
-const description = `שאלות בתחום ${area?.name || ''} עם תשובות של עורכי דין רשומים. אפשר לשאול שאלה חדשה, בלי פרטים מזהים.`;
+const title = firmAnswers ? `${f.name}: שאלות ותשובות מעורכי דין` : `${f.name}: שאלות נפוצות ותשובות`;
+const description = `שאלות ותשובות בתחום ${area?.name || ''}: שאלות נפוצות עם מידע כללי, ותשובות של עורכי דין רשומים לשאלות גולשים. אפשר לשאול שאלה חדשה, בלי פרטים מזהים.`;
 ---
-<Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description), faqPage(faq)]}>
+<Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description), faqPage(faqLd)]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">פורום · {area?.group}</p>
     <h1 class="h1">{f.name}</h1>
@@ -27,10 +38,24 @@ const description = `שאלות בתחום ${area?.name || ''} עם תשובות
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
     <div class="stack gp16" style="min-width:0">
-      <h2 class="h2">{list.length ? `${list.length} שאלות` : 'עוד אין שאלות בפורום'}</h2>
-      <div class="qlist">{list.map((t) => (
+      <h2 class="h2">{list.length ? `${list.length} שאלות ותשובות` : 'עוד אין שאלות בפורום'}</h2>
+      {asked.length > 0 && <div class="qlist">{asked.map((t) => (
         <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fmtDate(t.published)}{t.city ? ' · ' + (cities().find((c) => c.slug === t.city)?.name || '') : ''}</span><strong>{t.title}</strong><span class="cap">{t.answers ? `${t.answers} תשובות` : 'ממתינה לתשובה'}</span></a>
-      ))}</div>
+      ))}</div>}
+      {common.length > 0 && (
+        <section aria-labelledby="fq-common" class="stack gp8">
+          <h2 id="fq-common" class="h3" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">שאלות נפוצות</h2>
+          <p class="cap">שאלות נפוצות בתחום שמערכת {BRAND.name} ניסחה וענתה עליהן כמידע כללי. הן לא נשאלו בידי גולש מסוים, והתשובות אינן של עורך דין או משרד מסוים.</p>
+          <div class="faq">{common.map((t) => (
+            <details id={'q-' + t.slug}>
+              <summary><span><span class="cap" style="display:block;font-weight:600">שאלה נפוצה</span>{t.title}</span><Icon name="chevd" size={18} /></summary>
+              <p>{t.body}</p>
+              <p><strong>{sign}:</strong> {t.answer}</p>
+              <p><a class="tap" href={u(P.topic(t.slug))}>לעמוד השאלה{t.firmCount ? ` (${t.firmCount} תשובות מעורכי דין)` : ''}</a></p>
+            </details>
+          ))}</div>
+        </section>
+      )}
       {faq.length > 0 && <Faq items={faq} title="שאלות נפוצות (נכתבו בידי מערכת האתר)" />}
     </div>
     <aside class="stack gp16" style="min-width:0">
