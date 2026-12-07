@@ -12,10 +12,10 @@ const SORTS = [['rank', 'לפי הדירוג השקוף'], ['reviews', 'מספר
     <button type="button" class="btn btn-s" data-lt-open aria-haspopup="dialog"><Icon name="sort" size={18} /><span data-lt-sortshort>מיון: דירוג</span></button>
   </div>
 </div>
-<div class="toolbar show-lg" data-lt={target}>
+<div class="toolbar-o show-lg" data-lt={target}><div class="wrap toolbar">
   <div class="chips" role="group" aria-label="סינון">{FILTERS.map(([k, n]) => <button type="button" class="chip" aria-pressed="false" data-lt-f={k}>{n}</button>)}</div>
   <div class="field" style="flex-direction:row;align-items:center;gap:var(--sp-8)"><label class="small muted" for={target + '-sort'} style="white-space:nowrap">מיון</label><span class="selw" style="min-width:220px"><select class="inp" id={target + '-sort'} data-lt-sort>{SORTS.map(([k, n]) => <option value={k}>{n}</option>)}</select><Icon name="chevd" size={16} /></span></div>
-</div>
+</div></div>
 <div class="sheet-bg" data-lt-bg={target} hidden></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby={target + '-sh'} data-lt-sheet={target} hidden>
   <div class="sheet-h"><h2 id={target + '-sh'} class="h4">סינון ומיון</h2><button type="button" class="ibtn" aria-label="סגירה" data-lt-close><Icon name="x" size={22} /></button></div>

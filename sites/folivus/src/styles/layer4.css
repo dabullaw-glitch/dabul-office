@@ -116,3 +116,33 @@
 .h-tools a strong{font-size:var(--fs-18);line-height:1.35}
 .h-tools a .cap{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .h-tools-band{background:var(--paper);border-block:1px solid var(--line);padding-block:var(--sp-40)}
+
+/* phones: the featured cards in one swipeable row, the "for lawyers" box lighter */
+@media (max-width:639.98px){
+ .lc-grid{display:flex;gap:var(--sp-12);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--sp-16));padding:var(--sp-2) var(--sp-16) var(--sp-12)}
+ .lc-grid > .lc{flex:0 0 84%;scroll-snap-align:start}
+ .h-join{padding:var(--sp-20);gap:var(--sp-20)}
+ .h-join-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-8)}
+ .h-join-grid a{padding:var(--sp-12)}
+ .h-join-grid a strong{font-size:var(--fs-15)}
+}
+.h-join{border-width:1px;border-color:var(--line-2);border-radius:var(--r-lg)}
+.h-join-grid a{border-radius:var(--r);background:var(--paper);border:1px solid var(--ink-soft)}
+.h-join-grid a:hover{border-color:var(--accent)}
+.h-join-grid a.go{border-color:var(--brass)}
+
+/* firm cards: the facts row adapts to 3 or 4 facts (no lonely cell on a second line) */
+.whyb{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media (max-width:420px){.whyb:has(> div:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--sp-8)}
+ .whyb:has(> div:nth-child(4)) > div:nth-child(3){border-inline-start:0;padding-inline-start:var(--sp-4)}}
+.video{max-width:none;width:100%}
+/* firm list filters (desktop): inside the page width, chips wrap, the sort menu never leaves the screen */
+.toolbar{align-items:flex-start;flex-wrap:nowrap}
+.toolbar .chips{flex:1 1 auto;min-width:0}
+.toolbar > .field{flex:none}
+/* join page: the small preview of a promoted row keeps its buttons inside the card */
+.jprev .row{grid-template-columns:auto minmax(0,1fr)}
+.jprev .row-a{grid-column:1/-1;flex-wrap:wrap;margin-top:var(--sp-10)}
+.jprev .row-a .btn{flex:1 1 140px}
+@media (min-width:1024px){.cols:has(> .jprev){grid-template-columns:minmax(0,1fr) 420px}}
+.toolbar-o{padding-top:var(--sp-20)}

@@ -14,7 +14,9 @@ import { EVENTS } from '../data/life';
 
 const fs = await firms();
 const L = await layer3();
-const featured = await featuredCards(undefined, 6);
+const featuredAll = await featuredCards(undefined, 8);
+// full rows on a four column grid (4 or 8 cards); fewer than 4 are shown as they are
+const featured = featuredAll.length >= 4 ? featuredAll.slice(0, featuredAll.length >= 8 ? 8 : 4) : featuredAll;
 const allSample = featured.length > 0 && featured.every((f) => f.isSample);
 const an = (s: string) => areas().find((a) => a.slug === s);
 const fname = (f: string) => L.forums.find((x) => x.slug === f)?.name || '';
