@@ -64,6 +64,7 @@ export function compute(inputs = {}) {
   steps.push(`שכר יומי ממוצע: ${money(income)} חלקי ${CONFIG.divisor} = ${money(avg)}.`);
   const raw = dailyBenefit(avg, age);
   steps.push(`לפי מדרגות ${age >= 28 ? "גיל 28 ומעלה (80%, 50%, 45%, 30%)" : "צעירים מ-28 (60%, 40%, 35%, 25%)"} על בסיס ${money(CONFIG.baseAmount)}: ${money(raw)} ליום.`);
+  steps.push("הסכום בכל מדרגה מעוגל כלפי מטה לאגורה, כמו בדוגמה שבדף ביטוח לאומי. ייתכנו הפרשים של אגורות בודדות לעומת החישוב בפועל.");
   const first = Math.min(raw, CONFIG.maxDailyFirst125);
   const later = Math.min(raw, CONFIG.maxDailyAfter125);
   if (raw > CONFIG.maxDailyFirst125) steps.push(`בימים 1 עד 125 התשלום מוגבל ל-${money(CONFIG.maxDailyFirst125)} ליום.`);

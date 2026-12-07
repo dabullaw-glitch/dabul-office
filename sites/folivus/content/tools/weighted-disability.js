@@ -3,7 +3,7 @@
 // ראו weighted-disability.json.
 
 export const CONFIG = {
-  // עיגול התוצאה: שבר מעוגל לשלם כלפי מעלה (לפי כל זכות; טעון אימות לכל ענף)
+  // עיגול התוצאה: שבר מעוגל לשלם כלפי מעלה (כפי שמתואר בכל זכות לנכות כללית); התוצאה המדויקת מוצגת גם היא
   rounding: "ceil",
   maxItems: 20,
 };
@@ -34,7 +34,7 @@ export function compute(inputs = {}) {
   const exact = r2(total);
   const rounded = CONFIG.rounding === "ceil" ? Math.ceil(exact - 1e-9) : Math.round(exact);
   const simpleSum = nums.reduce((a, b) => a + b, 0);
-  steps.push(`תוצאה מדויקת: ${exact}%. אחרי עיגול כלפי מעלה: ${rounded}%. לשם השוואה, חיבור פשוט היה נותן ${r2(simpleSum)}%.`);
+  steps.push(`תוצאה מדויקת: ${exact}%. אחרי עיגול כלפי מעלה: ${rounded}%. כלל העיגול עשוי להיות שונה לפי סוג הוועדה, ולכן כדאי לבדוק גם במחשבון של ביטוח לאומי. לשם השוואה, חיבור פשוט היה נותן ${r2(simpleSum)}%.`);
   return {
     outputs: { weighted_exact: exact, weighted_rounded: rounded, simple_sum: r2(simpleSum), order: sorted },
     steps,
