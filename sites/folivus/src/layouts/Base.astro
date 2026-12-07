@@ -16,8 +16,8 @@ import { organization, website, graph } from '../lib/schema';
 
 type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string };
 const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png' } = Astro.props as Props;
-// the brand goes after the title unless that makes it too long for a search result (it would be cut off anyway)
-const t = fullTitle || `${title} | ${BRAND.name}`.length > 70 ? title : `${title} | ${BRAND.name}`;
+// the brand goes after the title unless that makes it longer than about 60 characters (search results cut it off)
+const t = fullTitle || `${title} | ${BRAND.name}`.length > 60 ? title : `${title} | ${BRAND.name}`;
 const canonical = abs(path);
 const isErr = path.startsWith('404'); // the 404 page has no address of its own: no canonical for it
 // preview: closed. A noindex page in the live site still lets crawlers follow its links (to the firm pages).

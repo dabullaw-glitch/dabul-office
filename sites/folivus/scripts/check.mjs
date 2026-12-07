@@ -75,7 +75,7 @@ for (const [k, pg] of pages) {
   if (!pg.canonical && k !== '404.html') fail(`no canonical in ${where}`);
   if (pg.raw) fail(`raw placeholder ${pg.raw} in ${where}`);
   if (pg.h1 !== 1) warn.push(`${pg.h1} H1 tags in ${where}`);
-  if (pg.title.length > 70 && (!LIVE || !/noindex/.test(pg.robots))) warn.push(`title over 70 characters (${pg.title.length}) in ${where}`);
+  if (pg.title.length > 60 && (!LIVE || !/noindex/.test(pg.robots))) warn.push(`title over 60 characters (${pg.title.length}) in ${where}`);
 }
 const seen = new Map();
 for (const [k, pg] of pages) if (!/noindex/.test(pg.robots) || !LIVE) { if (seen.has(pg.title)) warn.push(`same title on /${k} and /${seen.get(pg.title)}`); else seen.set(pg.title, k); }

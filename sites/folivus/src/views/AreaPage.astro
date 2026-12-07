@@ -43,10 +43,12 @@ const h1 = c ? `${a.title} ב${c.name}` : a.title;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומים', path: P.page('areas') }, { name: a.title, path: P.area(a.he) }, ...(c ? [{ name: c.name, path }] : [])];
 // titles and descriptions promise only what the page has: reviews only when there are any, a guide only when it is published
 const nFirms = list.length > 1 ? `${list.length} משרדים` : list.length === 1 ? 'משרד אחד' : 'משרדים';
-const title = c ? `${a.title} ב${c.name}: ${nFirms}${reviews ? ', פרטי קשר וחוות דעת' : ' ופרטי קשר'}`
+// titles stay within about 60 characters (the first option that fits): the main keyword (area, city) always leads
+const fit60 = (...opts: string[]) => opts.find((x) => x.length <= 60) || opts[opts.length - 1];
+const title = c ? fit60(`${a.title} ב${c.name}: ${nFirms}${reviews ? ', פרטי קשר וחוות דעת' : ' ופרטי קשר'}`, `${a.title} ב${c.name}: ${nFirms}`)
   // the area page is first a list of firms (its H1 is the bare area name), so its title says so; the guide's own title
   // (often with a year that goes stale) stays the headline of the guide in the structured data
-  : `${a.title}: ${nFirms} לפי עיר${a.guide ? ' ומדריך לפני שבוחרים' : ''}`;
+  : a.guide ? fit60(`${a.title}: ${nFirms} לפי עיר ומדריך`, `${a.title}: ${nFirms} ומדריך`) : fit60(`${a.title}: ${nFirms} לפי עיר`, `${a.title}: ${nFirms}`);
 const description = c
   ? `${nFirms} בתחום ${a.name} ב${c.name}: כתובת, טלפון ושעות${reviews ? ', וחוות דעת מאומתות' : ''}. ${a.intro}`.slice(0, 158)
   : noYear(a.guide ? a.description || a.intro : a.intro || a.description).slice(0, 158);
