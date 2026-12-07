@@ -404,7 +404,7 @@ export async function firmLawyers(firmId: string): Promise<Lawyer[]> {
   }
   return _lawyers.get(firmId) || [];
 }
-// the "אתר מומלץ" seal year: next year from November, but not before this year's "נבחרי השנה" list is published
+// the "משרד שותף" seal year: next year from November, but not before this year's "נבחרי השנה" list is published
 export async function sealYearNow(d = new Date()): Promise<number> {
   const l = await layer3();
   return sealYear(d, l.cycles.map((c) => ({ year: c.year, phase: c.phase })));
