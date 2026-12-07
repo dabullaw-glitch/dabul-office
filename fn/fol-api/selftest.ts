@@ -223,6 +223,9 @@ export async function selftest(_req: Request, S0: Any): Promise<F.R> {
     ok('a claimed listing cannot be claimed again', cs2 === 409 && csb2.error === 'claimed');
     const { data: clF2 } = await admin().from('fol_firms').insert({ slug: `${tag}-claim2`, name: `בדיקה ${tag} בעלות 2`, phone: phone(), website: `https://${tag}-c2.example.com`, source: 'public', is_test: true }).select('*').single(); track(clF2.id);
     const [, csb3] = await F.claimStart(anon(), { firm: clF2.slug, name: 'עורך דין', email: mail('claim3') }, S); track(csb3.id); emails.push(mail('claim3'));
+    const un3 = await F.approveClaim(S, csb3.id, null);
+    const [sys3] = await F.adminOp(anon(), { op: 'claim_approve', id: csb3.id }, S, true);
+    ok('an unconfirmed claim cannot be approved automatically, and the scheduled automation cannot approve claims', !un3.ok && sys3 === 403 && (await admin().from('fol_claims').select('status').eq('id', csb3.id).single()).data.status === 'new', { un3, sys3 });
     const [cv3, cvb3] = await F.claimVerify(anon(), { id: csb3.id, code: await lastCode(csb3.id) }, S);
     ok('claim from another email: verified, waits for the admin', cv3 === 200 && cvb3.approved === false);
 

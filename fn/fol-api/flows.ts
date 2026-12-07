@@ -411,9 +411,13 @@ export async function claimVerify(req: Request, b: Any, S: Any): Promise<R> {
   await notifyAdmin(S, tplFor(S).admin('בקשת בעלות לאישור', [`משרד: ${f.name}`, `מבקש: ${c.name}`, 'המייל לא בדומיין של אתר המשרד: צריך אימות ידני (מספר רישיון, טלפון המשרד או מסמך).']), `בקשת בעלות לאישור (${f.name})`, id, c.is_test);
   return [200, { ok: true, approved: false }];
 }
+// 7.12.2026 security: only a signed-in human admin (actor set) may approve a claim whose email code was never confirmed
+// (status 'new', e.g. after a manual check by phone or license). Automatic paths (actor null) need status 'verified'.
 export async function approveClaim(S: Any, id: string, actor: string | null, auto = false): Promise<Any> {
+  if (!UUID.test(String(id || ''))) return { ok: false, error: 'id' };
   const { data: c } = await admin().from('fol_claims').select('*').eq('id', id).maybeSingle();
-  if (!c || !['new', 'verified'].includes(c.status)) return { ok: false, error: 'claim' };
+  const allowed = actor ? ['new', 'verified'] : ['verified'];
+  if (!c || !allowed.includes(c.status) || (!actor && !c.verified_at)) return { ok: false, error: 'claim' };
   const uid = await ensureUser(c.email); if (!uid) return { ok: false, error: 'account' };
   await linkOwner(c.firm_id, uid, c.email);
   await admin().from('fol_firms').update({ claimed: true, claimed_at: new Date().toISOString() }).eq('id', c.firm_id);
@@ -738,8 +742,8 @@ export async function monthlyStats(S: Any, now: Date, force = false, onlyFirm?: 
 // ---------- admin (admin role only: fol_admins) ----------
 const SETTABLE = ['test_mode', 'launch', 'mail', 'pay', 'limits', 'notify', 'sales', 'brand'];
 // system = the owner's scheduled automation (cron secret checked in index.ts). It may not change settings, mark money
-// as paid or cancel a paid placement: those stay with a person and are reported as exceptions.
-export const SYSTEM_DENY = ['settings_set', 'order_mark_paid', 'placement_cancel'];
+// as paid, cancel a paid placement or hand a listing to a claimant: those stay with a person and are reported as exceptions.
+export const SYSTEM_DENY = ['settings_set', 'order_mark_paid', 'placement_cancel', 'claim_approve'];
 export async function adminOp(req: Request, b: Any, S: Any, system = false): Promise<R> {
   const u: Any = system ? { id: null } : await userFrom(req); if (!u) return [401, { error: 'login' }];
   if (system ? SYSTEM_DENY.includes(String(b.op || '')) : !(await isAdmin(u.id))) return [403, { error: 'not_admin' }];
