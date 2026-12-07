@@ -33,7 +33,7 @@ export function compute(inputs = {}, cfg = CONFIG) {
   if (!SERVICES[service]) errors.push("יש לבחור סוג שירות.");
   if (!Number.isInteger(qty) || qty < 1) errors.push(service === "translation" ? "יש להזין מספר מילים (מספר שלם)." : "הכמות צריכה להיות מספר שלם 1 ומעלה.");
   if (!Number.isInteger(extra) || extra < 0) errors.push("מספר העותקים הנוספים צריך להיות 0 ומעלה.");
-  if (first === null || !Number.isFinite(first) || first < 0) errors.push("יש להזין את התעריף ליחידה הראשונה מטבלת שכר השירותים לנוטריונים באתר משרד המשפטים.");
+  if (first === null || !Number.isFinite(first) || first < 0) errors.push("יש להזין את התעריף ליחידה הראשונה. את טבלת התעריפים לשנה הנוכחית מוצאים באתר משרד המשפטים (gov.il), בעמוד \"שכר שירותים לנוטריונים\", או ברשומות: הודעת הנוטריונים (שכר שירותים) שמתפרסמת בסוף כל שנה. לשנת 2026: קובץ התקנות 12158 מיום 29.12.2025.");
   for (const [v, name] of [[add, "התעריף ליחידה נוספת"], [above, "התעריף מעל 1,000 מילים"], [copyFee, "התעריף לעותק נוסף"]]) {
     if (v !== null && (!Number.isFinite(v) || v < 0)) errors.push(`${name} צריך להיות מספר 0 ומעלה.`);
   }
