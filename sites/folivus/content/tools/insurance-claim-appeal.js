@@ -3,6 +3,7 @@
 export const CONFIG = {
   paymentDays: 30, // תגמולי ביטוח משולמים תוך 30 ימים מקבלת המידע והמסמכים (חוק חוזה הביטוח)
   limitationYears: 3, // התיישנות תביעה לתגמולי ביטוח (סעיף 31 לחוק חוזה הביטוח)
+  limitationYearsLifeHealth: 5, // ביטוח חיים, מחלות ואשפוז וסיעודי, בפוליסה שנכרתה או חודשה מ-25.11.2020 (סעיף 31, נבדק 7.12.2026)
   defaultDeadlineDays: 30,
 };
 
@@ -21,13 +22,17 @@ export function generate(inputs = {}) {
   const docs = lines(inputs.attached_documents);
   if (!args.length) warnings.push("כדאי לפרט טענות ענייניות נגד נימוק הדחייה, שורה לכל טענה.");
   const days = Number(inputs.deadline_days) > 0 ? Math.round(Number(inputs.deadline_days)) : CONFIG.defaultDeadlineDays;
-  if (inputs.event_date && /^\d{4}-\d{2}-\d{2}$/.test(inputs.event_date)) {
+  const kind = inputs.insurance_kind || "general";
+  if (kind === "disability") {
+    warnings.push("בתביעה בשל נכות ממחלה או מתאונה, תקופת ההתיישנות נמנית מיום שקמה הזכות לתבוע לפי תנאי הפוליסה (סעיף 31 לחוק חוזה הביטוח), ולכן הכלי אינו מחשב תאריך. מכתב אינו עוצר את ההתיישנות; כדאי לבדוק את המועד עם עורך דין.");
+  } else if (inputs.event_date && /^\d{4}-\d{2}-\d{2}$/.test(inputs.event_date)) {
+    const years = kind === "life_health" ? CONFIG.limitationYearsLifeHealth : CONFIG.limitationYears;
     const [y, m, d] = inputs.event_date.split("-").map(Number);
-    const lim = new Date(Date.UTC(y + CONFIG.limitationYears, m - 1, d));
+    const lim = new Date(Date.UTC(y + years, m - 1, d));
     const ref = inputs.letter_date && /^\d{4}-\d{2}-\d{2}$/.test(inputs.letter_date) ? new Date(inputs.letter_date + "T00:00:00Z") : null;
     const limText = lim.toISOString().slice(0, 10).split("-").reverse().join(".");
-    if (ref && (lim - ref) / 86400000 < 120) warnings.push(`תקופת ההתיישנות (3 שנים ממקרה הביטוח) מסתיימת בערך ב-${limText}. מכתב אינו עוצר את ההתיישנות; כדאי לפנות לעורך דין בהקדם.`);
-    else warnings.push(`לתשומת לב: תקופת ההתיישנות לתביעת תגמולי ביטוח היא 3 שנים ממקרה הביטוח (בערך עד ${limText}), ובביטוחים מסוימים נקבעו כללים אחרים.`);
+    if (ref && (lim - ref) / 86400000 < 120) warnings.push(`תקופת ההתיישנות (${years} שנים ממקרה הביטוח${kind === "life_health" ? ", בפוליסה שנכרתה או חודשה מ-25.11.2020" : ""}) מסתיימת בערך ב-${limText}. מכתב אינו עוצר את ההתיישנות; כדאי לפנות לעורך דין בהקדם.`);
+    else warnings.push(`לתשומת לב: תקופת ההתיישנות לתביעה הזו היא ${years} שנים ממקרה הביטוח (בערך עד ${limText})${kind === "life_health" ? ", בפוליסה שנכרתה או חודשה מ-25.11.2020; בפוליסה ישנה יותר התקופה היא 3 שנים" : ". בביטוח חיים, מחלות ואשפוז וסיעוד התקופה ארוכה יותר"}. מסירת התביעה למבטח אינה עוצרת את מניין התקופה.`);
   }
   let n = 0;
   const p = (t) => `<p>${++n}. ${t}</p>`;
@@ -43,7 +48,7 @@ ${p(`ביום ${date(inputs.rejection_date)} קיבלתי את הודעתכם ע
 ${p("אני חולק/ת על הדחייה מהטעמים הבאים:")}
 ${args.length ? `<ul>${args.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : "<p>__________</p>"}
 ${docs.length ? p(`מצורפים למכתב זה: ${docs.map(esc).join("; ")}.`) : ""}
-${p("לפי חוק חוזה הביטוח, על המבטח לברר את חבותו בהקדם, ותגמולי הביטוח משולמים בתוך 30 ימים מהיום שבו היו בידיו המידע והמסמכים הדרושים לבירור. תגמולים שלא שולמו במועד נושאים הפרשי הצמדה וריבית כדין.")}
+${p("לפי סעיפים 23 ו-27 לחוק חוזה הביטוח, התשמ\"א-1981, על המבטח לעשות מיד את הדרוש לבירור חבותו, ותגמולי הביטוח משולמים בתוך 30 ימים מהיום שבו היו בידיו המידע והמסמכים הדרושים לבירור. לפי סעיף 28 לחוק, לתגמולים מתווספים הפרשי הצמדה וריבית כדין.")}
 ${p(`לכן אבקש לבחון מחדש את התביעה ולשלם את תגמולי הביטוח${amount ? ` בסך ${amount}` : ""}, או לחלופין למסור לי בתוך ${days} ימים נימוק מפורט בכתב לכל רכיב שנדחה, כולל הסעיף בפוליסה שעליו אתם נסמכים, והעתק של כל חוות דעת או מסמך ששימשו להחלטה.`)}
 ${p("אם לא תתקבל תשובה עניינית, אשקול להגיש תלונה ליחידת פניות הציבור ברשות שוק ההון, ביטוח וחיסכון, ולפעול בכל דרך חוקית אחרת. אין במכתב זה כדי לגרוע מכל זכות או טענה שלי.")}
 <p>בכבוד רב,<br>${val(inputs.insured_name)}<br>${val(inputs.insured_phone)}<br>${val(inputs.insured_email)}</p>

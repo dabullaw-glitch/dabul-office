@@ -52,7 +52,7 @@ export function generate(inputs = {}) {
 
   const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
   const p = [`<div dir="rtl" lang="he">`, warnBox(warnings)];
-  p.push(`<h1>הודעה לעובד על תנאי העסקה</h1>`, `<p>לפי חוק הודעה לעובד. תאריך מסירה: ${heDate(inputs.notice_date)}</p>`);
+  p.push(`<h1>הודעה לעובד על תנאי העסקה</h1>`, `<p>לפי חוק הודעה לעובד ולמועמד לעבודה (תנאי עבודה והליכי מיון וקבלה לעבודה), התשס"ב-2002. תאריך מסירה: ${heDate(inputs.notice_date)}</p>`);
   p.push(`<table>`);
   p.push(row("המעסיק", `${blank(inputs.employer_name)}, ח.פ./ת"ז ${blank(inputs.employer_id)}, ${blank(inputs.employer_address)}`));
   p.push(row("העובד", `${blank(inputs.employee_name)}, ת"ז ${blank(inputs.employee_id)}, ${blank(inputs.employee_address)}`));
