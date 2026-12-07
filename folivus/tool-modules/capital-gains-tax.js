@@ -47,7 +47,7 @@ export function compute(inputs = {}) {
   let gainBase = real;
   if (inputs.single_apartment === true) {
     if (sell <= SINGLE_CEILING) {
-      steps.push(`סימנתם שזו עשויה להיות דירה יחידה הזכאית לפטור, ושווי המכירה אינו עולה על תקרת הפטור (${fmt(SINGLE_CEILING)} לשנים 2024 עד 2027). אם כל תנאי הפטור מתקיימים, ייתכן שלא יחול מס שבח.`);
+      steps.push(`סימנתם שזו עשויה להיות דירה יחידה הזכאית לפטור, ושווי המכירה אינו עולה על תקרת הפטור (${fmt(SINGLE_CEILING)}, לפי סעיף 49א(א1) לחוק, ללא תיאום בשנים 2025 עד 2027). אם כל תנאי הפטור מתקיימים, ייתכן שלא יחול מס שבח.`);
       return {
         outputs: { nominal_gain: Math.round(nominal), real_gain: Math.round(real), taxable_fraction: 0, taxable_gain: 0, tax: 0 },
         steps,
@@ -55,7 +55,7 @@ export function compute(inputs = {}) {
     }
     const share = (sell - SINGLE_CEILING) / sell;
     gainBase = real * share;
-    steps.push(`שווי המכירה עולה על תקרת הפטור. הערכה: החלק החייב מהשבח הוא היחס שבין השווי העודף לשווי המכירה (${(share * 100).toFixed(2)}%), כלומר ${fmt(gainBase)}.`);
+    steps.push(`שווי המכירה עולה על תקרת הפטור. לפי סעיף 49א(א1), החלק החייב מהשבח הוא היחס שבין השווי העודף לשווי המכירה (${(share * 100).toFixed(2)}%), כלומר ${fmt(gainBase)}.`);
   }
 
   const cut = parse(CUTOFF);
