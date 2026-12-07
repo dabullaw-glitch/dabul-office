@@ -33,7 +33,7 @@ export async function settings(): Promise<Record<string, Any>> {
 export const PREVIEW = 'https://dabullaw-glitch.github.io/dabul-office/folivus/';
 export const okDomain = (d: unknown) => typeof d === 'string' && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d);
 export function siteBase(launch: Any): string { return launch && okDomain(launch.domain) ? `https://${launch.domain}/` : PREVIEW; }
-export const brandName = (S: Any) => (S.brand && typeof S.brand.name === 'string' && S.brand.name) || 'פוליבוס';
+export const brandName = (S: Any) => (S.brand && typeof S.brand.name === 'string' && S.brand.name) || 'מפת הדין';
 // site pages (Hebrew paths, same as sites/folivus/src/config/routes.ts)
 export const PAGE = { order: 'הזמנה', portal: 'אזור-משרדים', review: 'כתיבת-חוות-דעת', admin: 'ניהול-האתר', sponsored: 'תוכן-ממומן', firm: 'משרד', court: 'בתי-משפט', tool: 'כלים' };
 export const pageUrl = (S: Any, k: keyof typeof PAGE, rest = '') => siteBase(S.launch) + encodeURI(PAGE[k] + '/') + rest;

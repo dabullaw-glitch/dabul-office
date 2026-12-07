@@ -1,7 +1,9 @@
 ---
-// Wordmark: the leaf mark (accent colour from tokens) and the name in the heading font. The name comes from src/config/brand.ts only.
+// Wordmark: a map pin with scales of justice (brand green and gold), and the name in the heading font.
+// The name comes from src/config/brand.ts only. The same mark is in public/favicon.svg and the seals.
 import { BRAND } from '../config/brand';
 import { u } from '../config/routes';
+import { MARK } from '../lib/mark';
 const { tagline = false } = Astro.props as { tagline?: boolean };
 ---
-<a class="logo" href={u('')}><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M4 26C4 13 13 4 26 4c0 13-9 22-22 22z" style="fill:var(--accent)"></path><path d="M4 26 18.5 11.5M10.5 19.5h5.5M14.5 15.5V10" style="stroke:var(--paper)" stroke-width="1.9" stroke-linecap="round" fill="none"></path></svg><span class="logo-w">{BRAND.name}</span><span class="sr">, לדף הבית</span>{tagline && <span class="logo-d show-lg">זכויות, חישובים ועורכי דין</span>}</a>
+<a class="logo" href={u('')}><svg class="logo-m" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false" set:html={MARK('var(--logo-pin)', 'var(--logo-mark)')}></svg><span class="logo-w">{BRAND.name}</span><span class="sr">, לדף הבית</span>{tagline && <span class="logo-d show-lg">עורכי דין, מדריכים וכלים</span>}</a>

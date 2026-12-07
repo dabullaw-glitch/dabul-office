@@ -87,7 +87,7 @@
     },
     {
       "id": "shipping_cost",
-      "label": "דמי משלוח (₪, 0 אם חינם)",
+      "label": "דמי משלוח (₪, 0 אם אין)",
       "type": "number",
       "required": false,
       "help": "",

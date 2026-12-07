@@ -14,7 +14,7 @@ export function GET() {
 ${L('כל תחומי המשפט', P.page('areas'))}
 ${L('עורכי דין לפי עיר', P.page('cities'))}
 ${L('מדריכים ומאמרים', P.page('articles'))}
-${L('כלים חינמיים', P.page('tools'))}
+${L('כלים', P.page('tools'))}
 ${L('בתי משפט', P.page('courts'))}
 ${L('איך בנויות הרשימות והדירוג', P.page('method'))}
 ${L('מדיניות עריכה', P.page('editorial'))}

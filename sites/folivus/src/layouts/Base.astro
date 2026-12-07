@@ -2,6 +2,7 @@
 // Page shell: head (title, description, canonical, hreflang, Open Graph, JSON-LD), preview ribbon, header, footer.
 import '../styles/global.css';
 import '../styles/layer3.css';
+import '../styles/layer4.css';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import { REGIONS } from '../lib/data';
@@ -11,8 +12,8 @@ import { P, u, abs } from '../config/routes';
 import { areas, cities, areaGroups, firms } from '../lib/data';
 import { organization, website, graph } from '../lib/schema';
 
-type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean };
-const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false } = Astro.props as Props;
+type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string };
+const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png' } = Astro.props as Props;
 const t = fullTitle ? title : `${title} | ${BRAND.name}`;
 const canonical = abs(path);
 const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
@@ -27,7 +28,7 @@ const NAV = [
   { k: 'tools', href: u(P.page('tools')), label: 'מחשבונים וכלים' },
   { k: 'courts', href: u(P.page('courts')), label: 'בתי משפט' },
 ];
-const MNAV = [{ k: 'areas', href: u(P.page('areas')), label: 'עורכי דין לפי תחום' }, ...NAV, { k: 'life', href: u(P.page('life')), label: 'מה קורה אצלכם' }, { k: 'costs', href: u(P.page('costs')), label: 'כמה עולה עורך דין' }, { k: 'glossary', href: u(P.page('glossary')), label: 'מילון משפטי' }];
+const MNAV = [...NAV, { k: 'life', href: u(P.page('life')), label: 'מה קורה אצלכם' }, { k: 'costs', href: u(P.page('costs')), label: 'כמה עולה עורך דין' }, { k: 'glossary', href: u(P.page('glossary')), label: 'מילון משפטי' }];
 const groups = areaGroups().slice(0, 4);
 const seoAreas = ['real-estate', 'divorce', 'labor-law', 'car-accidents', 'criminal', 'inheritance-wills'].map((s) => areas().find((a) => a.slug === s)).filter(Boolean);
 const allFirms = await firms();
@@ -65,7 +66,7 @@ const year = new Date().getFullYear();
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={abs('og/default.png')} />
+  <meta property="og:image" content={abs(ogImage)} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -76,7 +77,7 @@ const year = new Date().getFullYear();
   <a class="skip" href="#main">דילוג לתוכן</a>
   <SiteTools />
   {PREVIEW && (
-    <aside class="ribbon" aria-label="הודעה על גרסת התצוגה"><div class="wrap"><b>גרסת תצוגה לפני השקה.</b> השם {BRAND.name} זמני, והאתר עדיין לא פתוח לחיפוש בגוגל.</div></aside>
+    <aside class="ribbon" aria-label="הודעה על גרסת התצוגה"><div class="wrap"><b>גרסת תצוגה לפני השקה.</b> האתר עדיין לא פתוח לחיפוש בגוגל.</div></aside>
   )}
   <header class="top">
     <div class="wrap top-in">
@@ -100,6 +101,9 @@ const year = new Date().getFullYear();
           <summary aria-label="תפריט"><Icon name="menu" size={22} /></summary>
           <div class="dd-panel">
             <nav aria-label="ניווט ראשי בנייד" class="stack">
+              <details class="macc"><summary class="mrow"><span>עורכי דין לפי תחום</span><Icon name="chevd" size={18} /></summary>
+                <div class="macc-in">{areaGroups().map((g) => <div><strong>{g.group}</strong>{g.items.map((a) => <a href={u(P.area(a.he))}>{a.name}</a>)}</div>)}<a class="lnk" href={u(P.page('areas'))}>כל התחומים</a></div>
+              </details>
               {MNAV.map((n) => <a class="mrow" href={n.href} aria-current={nav === n.k ? 'page' : undefined}><span>{n.label}</span><Icon name="chev" size={18} /></a>)}
               <a class="mrow" href={u(P.page('portal'))}><span>כניסה למשרדים</span><Icon name="chev" size={18} /></a>
             </nav>
@@ -112,7 +116,7 @@ const year = new Date().getFullYear();
       <div class="wrap">
         <details class="mega" data-dd>
           <summary aria-current={nav === 'areas' ? 'page' : undefined}>עורכי דין לפי תחום <Icon name="chevd" size={16} /></summary>
-          <div class="mega-panel">{areaGroups().map((g) => <div><strong>{g.group}</strong>{g.items.map((a) => <a href={u(P.area(a.he))}>{a.name}</a>)}</div>)}</div>
+          <div class="mega-panel">{areaGroups().map((g) => <div><strong>{g.group}</strong>{g.items.map((a) => <a href={u(P.area(a.he))}>{a.name}</a>)}</div>)}<a class="mega-all" href={u(P.page('areas'))}>כל {areas().length} התחומים</a></div>
         </details>
         {NAV.map((n) => <a href={n.href} class={n.gold ? 'gold' : undefined} aria-current={nav === n.k ? 'page' : undefined}>{n.label}</a>)}
       </div>
@@ -151,13 +155,29 @@ const year = new Date().getFullYear();
     </div>
   </footer>
   <script>
-    // header drop downs: one open at a time, Escape closes, a click outside closes
+    // header drop downs (6.12 bug: on some phones and desktops a tap on the summary did not open them). The toggle is
+    // done here, by hand, for every browser: one open at a time, aria-expanded kept in step, Escape and a click
+    // outside close. On a desktop with a mouse the areas menu also opens on hover. Without JavaScript the <details>
+    // elements still open by themselves.
     const dds = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-dd]'));
-    dds.forEach((d) => d.addEventListener('toggle', () => {
-      if (d.open) { dds.forEach((o) => { if (o !== d) o.open = false; }); d.querySelector<HTMLElement>('input, a.mrow')?.focus({ preventScroll: true }); }
-    }));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((d) => { if (d.open) { d.open = false; d.querySelector('summary')?.focus(); } }); });
-    document.addEventListener('click', (e) => { dds.forEach((d) => { if (d.open && !d.contains(e.target as Node)) d.open = false; }); });
+    const sync = (d: HTMLDetailsElement) => d.querySelector('summary')?.setAttribute('aria-expanded', String(d.open));
+    const setOpen = (d: HTMLDetailsElement, o: boolean, focus = false) => {
+      if (o) dds.forEach((x) => { if (x !== d && x.open) { x.open = false; sync(x); } });
+      d.open = o; sync(d);
+      if (o && focus) d.querySelector<HTMLElement>('input, a.mrow')?.focus({ preventScroll: true });
+    };
+    dds.forEach((d) => {
+      const s = d.querySelector('summary')!; sync(d);
+      let byHover = false; // a click right after the hover opened the menu keeps it open
+      s.addEventListener('click', (e) => { e.preventDefault(); if (d.open && byHover) { byHover = false; return; } byHover = false; setOpen(d, !d.open, true); });
+      if (d.classList.contains('mega') && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let t: number | undefined;
+        d.addEventListener('mouseenter', () => { clearTimeout(t); t = window.setTimeout(() => { if (!d.open) { byHover = true; setOpen(d, true); } }, 120); });
+        d.addEventListener('mouseleave', () => { clearTimeout(t); t = window.setTimeout(() => setOpen(d, false), 220); });
+      }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((d) => { if (d.open) { setOpen(d, false); d.querySelector('summary')?.focus(); } }); });
+    document.addEventListener('click', (e) => { dds.forEach((d) => { if (d.open && !d.contains(e.target as Node)) setOpen(d, false); }); });
   </script>
 </body>
 </html>

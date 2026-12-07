@@ -190,10 +190,10 @@ const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
           <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)">
             <p class="eyebrow">לבעלי המשרד</p>
             <h3 style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">זה המשרד שלכם?</h3>
-            <p class="small" style="color:var(--on-ink-muted)">אפשר לעדכן את הפרטים בחינם. בשדרוג כרטיס מוסיפים לוגו, תמונות, תיאור וקישורים, והבלוק ״משרדים נוספים״ יורד מהכרטיס שלכם.</p>
+            <p class="small" style="color:var(--on-ink-muted)">אפשר לעדכן את הפרטים ללא תשלום. בשדרוג כרטיס מוסיפים לוגו, תמונות, תיאור וקישורים, והבלוק ״משרדים נוספים״ יורד מהכרטיס שלכם.</p>
             <p style="display:flex;align-items:baseline;gap:var(--sp-8)"><b class="num" style="font:var(--serif-w) var(--fs-30)/1 var(--serif)">790 ₪</b><span class="cap">לשנה, לפני מע״מ</span></p>
             <a class="btn btn-w btn-lg" href={u(P.page('order')) + '?plan=card-upgrade'}>שדרוג הכרטיס</a>
-            <a class="btn btn-o" href={u(P.page('claim')) + '?firm=' + f.slug}>עדכון פרטים בחינם</a>
+            <a class="btn btn-o" href={u(P.page('claim')) + '?firm=' + f.slug}>עדכון פרטים ללא עלות</a>
           </div>
         )}
         <div class="aside-box"><h3>תיקון או הסרה</h3><p class="small muted">פרט לא נכון? אפשר לבקש תיקון או הסרה של הפרופיל.</p><a class="more" href={u(P.page('removal')) + '?firm=' + f.slug}><span>לבקשה</span><Icon name="arrow" size={18} /></a></div>

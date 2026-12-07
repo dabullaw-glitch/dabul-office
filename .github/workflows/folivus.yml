@@ -1,5 +1,5 @@
 name: folivus site
-# Lawyers directory (working name; the brand lives in sites/folivus/src/config/brand.ts).
+# Lawyers directory "מפת הדין" (the brand lives in sites/folivus/src/config/brand.ts).
 # - Preview: built on every push to sites/folivus/** and nightly, published to folivus/, which GitHub Pages serves at
 #   https://dabullaw-glitch.github.io/dabul-office/folivus/ (noindex on every page, robots.txt closed).
 # - Production: controlled ONLY by sites/folivus/launch.json. domain "" -> nothing is built for a domain (now).

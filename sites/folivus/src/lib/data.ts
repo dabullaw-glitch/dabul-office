@@ -13,7 +13,7 @@ import authorsRaw from '../data/authors.json';
 import { catName, CAT_ORDER } from './ui';
 
 const ROOT = path.resolve('content');
-// writers use the working name; swap it for the configured brand so a rename needs no content edits
+// older texts (and the scheduled writer's database rows) may still carry the old working name: swap it for the brand
 const read = (p: string) => fs.readFileSync(p, 'utf8').replace(/פוליבוס/g, BRAND.name).replace(/Folivus/g, BRAND.nameLatin);
 const exists = (p: string) => fs.existsSync(p);
 const list = (dir: string, ext: string) =>
@@ -140,13 +140,27 @@ export async function firms(): Promise<Firm[]> {
       console.warn('[data] fol_firms not readable, using the sample list:', r.status);
     } catch (e) { console.warn('[data] database not reachable, using the sample list'); }
   }
-  _firms = (firmsSample as any[]).map((f) => ({
+  _firms = sampleFirms();
+  return _firms;
+}
+/** the sample firms (marked "לדוגמה" everywhere). Also the stand-in cards of the preview while no firm has bought a
+ *  card placement yet; the real site never shows them. */
+export function sampleFirms(): Firm[] {
+  return (firmsSample as any[]).map((f) => ({
     id: f.slug, slug: f.slug, name: f.name, city: f.city, address: f.address, phone: f.phone, website: f.website, areas: f.areas,
     hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: true, source: 'sample', sourceUrl: '', collectedAt: '2026-11-25',
     featuredAreas: f.featured_areas, featuredCities: f.featured_cities, extended: f.extended || {},
     google: { rating: f.google_rating ?? null, count: f.google_reviews_count ?? null, placeId: '', checkedAt: '' }, reviews: SAMPLE_REVIEWS[f.slug] || [],
   }));
-  return _firms;
+}
+/** firms with a paid card for this area (or for the home page when no area): real paid placements first; in the
+ *  preview only, sample cards when there are none yet. isSample marks the stand-ins. */
+export async function featuredCards(area?: string, n = 4): Promise<Firm[]> {
+  const fs = await firms();
+  const paid = area ? rankFor(fs, area).featured : homeFeatured(fs);
+  if (paid.some((f) => !f.isSample) || !PREVIEW) return paid.slice(0, n);
+  const smp = fs.some((f) => f.isSample) ? fs.filter((f) => f.isSample) : sampleFirms();
+  return [...paid, ...smp.filter((f) => !paid.includes(f) && (!area || f.areas.includes(area))), ...smp.filter((f) => !paid.includes(f) && area && !f.areas.includes(area))].slice(0, n);
 }
 export const isPaid = (f: Firm) => f.plan !== 'free';
 export const hasExtended = (f: Firm) => !!f.extendedEnabled || ['local', 'regional', 'national', 'basic', 'pro', 'senior', 'extended'].includes(f.plan) || (f.claimed && !!f.extended?.description);
@@ -331,8 +345,10 @@ async function pub<T = any>(q: string): Promise<T[]> {
   } catch { return []; }
 }
 export type Forum = { slug: string; area: string; name: string; intro: string; moderator: string | null; moderatorUntil: string | null; sort: number };
-export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null };
-export type Answer = { id: string; topic: string; firm: string; body: string; helpful: number; published: string };
+// editorial: a common question written and answered by the site's editors (source 'editorial'), shown as "שאלה נפוצה" and
+// signed "מערכת <brand>, מידע כללי". Real questions from visitors and answers from firms have source 'member' / 'firm'.
+export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null; editorial: boolean };
+export type Answer = { id: string; topic: string; firm: string | null; body: string; helpful: number; published: string; editorial: boolean };
 export type News = { id: string; slug: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
 export type RankCycle = { year: number; phase: string; opens: string | null; closes: string | null; publishOn: string | null; minReviews: number; weights: Record<string, number>; tiers: Record<string, number> };
 export type RankEntry = { year: number; firm: string; area: string; region: string | null; tier: number; kit?: 'digital' | 'full' | null };
@@ -350,8 +366,8 @@ export async function layer3() {
   const today = new Date().toISOString().slice(0, 10);
   _l3 = {
     forums: fo.map((f: any) => ({ slug: f.slug, area: f.area_slug, name: f.name, intro: f.intro || '', moderator: f.moderator_until && f.moderator_until >= today ? f.moderator_firm_id : null, moderatorUntil: f.moderator_until, sort: f.sort })),
-    topics: tp.map((t: any) => ({ id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: t.published_at, lastAnswer: t.last_answer_at })),
-    answers: an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id, body: a.body, helpful: a.helpful, published: a.published_at })),
+    topics: tp.map((t: any) => ({ id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: t.published_at, lastAnswer: t.last_answer_at, editorial: t.source === 'editorial' })),
+    answers: an.map((a: any) => ({ id: a.id, topic: a.topic_id, firm: a.firm_id || null, body: a.body, helpful: a.helpful, published: a.published_at, editorial: a.source === 'editorial' })),
     news: nw.map((n: any) => ({ id: n.id, slug: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
     cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),
     entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier, kit: e.kit || null })),
@@ -366,7 +382,7 @@ export async function trust() {
   const L = await layer3();
   const pub = L.cycles.filter((c) => c.phase === 'published').map((c) => c.year).sort((a, b) => b - a)[0];
   const ranked = new Set(L.entries.filter((e) => e.year === pub).map((e) => e.firm));
-  const answers = new Map<string, number>(); L.answers.forEach((a) => answers.set(a.firm, (answers.get(a.firm) || 0) + 1));
+  const answers = new Map<string, number>(); L.answers.forEach((a) => { if (a.firm) answers.set(a.firm, (answers.get(a.firm) || 0) + 1); });
   return { ranked, answers, year: pub || null };
 }
 

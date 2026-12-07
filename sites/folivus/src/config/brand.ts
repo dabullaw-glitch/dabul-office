@@ -1,12 +1,13 @@
-// THE ONE PLACE for the brand. "פוליבוס" / Folivus is a temporary working name: to rename the site, change this file
-// (and the domain in launch.json when one is bought). Nothing else in the code spells the name or a domain.
+// THE ONE PLACE for the brand (renamed 7.12.2026 to "מפת הדין"). The live address still comes from launch.json / SITE_URL;
+// domainLabel is only the printed address on seals and covers (lawmap.co.il, not bought yet).
 export const BRAND = {
-  name: 'פוליבוס',            // shown in the logo, titles, footer, schema
-  nameLatin: 'Folivus',       // small latin line under the logo, OG image, llms.txt
+  name: 'מפת הדין',           // shown in the logo, titles, footer, schema
+  nameLatin: 'LawMap',        // latin name for schema alternateName and llms.txt
+  domainLabel: 'lawmap.co.il', // printed on seals and covers
   tagline: 'מדריך עורכי הדין והמידע המשפטי בישראל',
-  short: 'מדריך עורכי דין לפי תחום ועיר, מדריכים משפטיים בשפה פשוטה וכלים חינמיים.',
+  short: 'מדריך עורכי דין לפי תחום ועיר, מדריכים משפטיים בשפה פשוטה, מחשבונים ומחוללי מסמכים.',
   description:
-    'מאגר משרדי עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים חינמיים.',
+    'מאגר משרדי עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים לשימוש הציבור.',
   // contact address shown on legal pages; empty until the owner sets a mailbox on the final domain
   email: '',
   foundingYear: 2026,

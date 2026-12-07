@@ -1,4 +1,4 @@
-# Lawyers directory and legal information portal (working name: Folivus / פוליבוס)
+# Lawyers directory and legal information portal "מפת הדין" (LawMap, lawmap.co.il; renamed from the working name on 7.12.2026)
 
 Static Astro site, Hebrew, RTL. Phase 1 = architecture, design system and a working preview with SAMPLE firms only.
 The brand name is temporary: it lives only in `src/config/brand.ts` (+ the domain in `launch.json`). Content files written

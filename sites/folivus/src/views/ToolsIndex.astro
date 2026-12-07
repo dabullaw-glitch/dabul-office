@@ -10,14 +10,14 @@ import { catSlug } from '../lib/ui';
 const { path } = Astro.props as any;
 const all = tools();
 const cats = toolCategories();
-const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'כלים חינמיים', path }];
-const title = 'כלים משפטיים חינמיים: מחשבונים ומחוללי מסמכים';
-const description = `${all.length} מחשבונים ומחוללי מסמכים משפטיים חינמיים, שעובדים בדפדפן בלי הרשמה, עם מקורות ותאריך עדכון לכל כלי.`;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'כלים', path }];
+const title = 'כלים משפטיים: מחשבונים ומחוללי מסמכים';
+const description = `${all.length} מחשבונים ומחוללי מסמכים משפטיים, שעובדים בדפדפן בלי הרשמה, עם מקורות ותאריך עדכון לכל כלי.`;
 const calcs = all.filter((t) => t.type === 'calculator').length;
 ---
 <Base title={title} description={description} path={path} nav="tools" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, all.map((t) => ({ name: t.name, path: P.tool(t.he) })))]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
-    <p class="eyebrow">כלים חינמיים · בלי הרשמה</p>
+    <p class="eyebrow">כלים לשימוש הציבור · בלי הרשמה</p>
     <h1 class="h1">מחשבונים ומחוללי מסמכים</h1>
     <p class="lead" style="max-width:640px">חישוב ראשוני ומסמכים פשוטים, ישר בדפדפן. הנתונים שאתם מקלידים לא נשלחים לשום מקום.</p>
     <p class="facts"><span><b class="num">{calcs}</b> מחשבונים</span><span aria-hidden="true">·</span><span><b class="num">{all.length - calcs}</b> מחוללי מסמכים</span><span aria-hidden="true">·</span><span><b class="num">{cats.length}</b> נושאים</span></p>

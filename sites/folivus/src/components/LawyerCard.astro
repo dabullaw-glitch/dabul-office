@@ -1,0 +1,34 @@
+---
+// A promoted firm as a card (home "עורכי דין נבחרים", article and sponsored sidebars). Paid, so always labelled
+// "מודעה"; a stand-in from the sample list is labelled "לדוגמה". Photo or logo when the firm has one, otherwise the
+// typographic tile. Rating comes from verified reviews only. Phone and site go straight to the firm.
+import Icon from './Icon.astro';
+import FirmTile from './FirmTile.astro';
+import { P, u } from '../config/routes';
+import { areaBySlug, cityBySlug, type Firm } from '../lib/data';
+import { scoreOf, fmtScore } from '../lib/ui';
+const { f, compact = false, area } = Astro.props as { f: Firm; compact?: boolean; area?: string };
+const c = cityBySlug(f.city);
+const first = area && f.areas.includes(area) ? [area, ...f.areas.filter((a) => a !== area)] : f.areas;
+const ars = first.slice(0, compact ? 2 : 3).map((s) => areaBySlug(s)?.name).filter(Boolean);
+const { score, count } = scoreOf(f);
+const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : '';
+const site = /^https?:\/\//.test(f.website || '') && !/example\.com/.test(f.website) ? f.website : '';
+const href = u(P.firm(f.slug));
+---
+<article class={'lc' + (compact ? ' lc-sm' : '')}>
+  <span class="lc-ad">{f.isSample ? 'לדוגמה' : 'מודעה'}</span>
+  <div class="lc-top">
+    <FirmTile f={f} lg={!compact} />
+    <div class="lc-b">
+      <h3 class="lc-n"><a href={href}><span class="sr">{f.isSample ? 'משרד לדוגמה: ' : 'מודעה: '}</span>{f.name}</a></h3>
+      <p class="lc-m">{ars.join(' · ')}</p>
+      <p class="lc-c"><Icon name="pin" size={15} /><span>{c?.name}</span></p>
+    </div>
+  </div>
+  {!compact && <p class="lc-r">{count ? <><span class="score num">{fmtScore(score)}</span><span>{count === 1 ? 'חוות דעת מאומתת אחת' : `${count} חוות דעת מאומתות`}</span></> : <span class="cap">עוד אין חוות דעת מאומתות</span>}</p>}
+  <div class="lc-a">
+    {tel && <a class="btn btn-p btn-sm" href={tel}><Icon name="phone" size={16} />{compact ? <span>התקשרות</span> : <bdi dir="ltr" class="num">{f.phone}</bdi>}<span class="sr"> התקשרות אל {f.name}</span></a>}
+    {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel="sponsored noopener"><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>לפרופיל</a>}
+  </div>
+</article>

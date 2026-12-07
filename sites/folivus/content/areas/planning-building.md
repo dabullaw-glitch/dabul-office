@@ -32,7 +32,7 @@ sources:
   - title: "מינהל התכנון - דברי הסבר לתיקון 139 לחוק התכנון והבנייה (חלופה לתמ״א 38)"
     url: "https://www.gov.il/BlobFolder/legalinfo/tama38_amendment139/he/explanatory_notes_amendment_139-TMA38.pdf"
 updated: 2026-11-25
-reviewed_by: "מערכת פוליבוס"
+reviewed_by: "מערכת מפת הדין"
 todo_verify:
   - "המועד להגשת ערר של מבקש היתר על החלטת רשות הרישוי לוועדת הערר (סעיף 152): לא צוין מספר ימים."
   - "המועד להגשת ערר או בקשה לשמאי מכריע על שומת היטל השבחה: לא צוין מספר ימים."

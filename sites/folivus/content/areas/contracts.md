@@ -40,7 +40,7 @@ sources:
   - title: 'הודעה בדבר סכום תביעה בתביעות קטנות, בתוקף מ-1.1.2026 (הנהלת בתי המשפט)'
     url: 'https://www.gov.il/BlobFolder/guide/fee_guide/he/8869-11-19_fees_scf1126.pdf'
 updated: 2026-11-25
-reviewed_by: 'מערכת פוליבוס'
+reviewed_by: 'מערכת מפת הדין'
 todo_verify: []
 ---
 

@@ -64,7 +64,7 @@ function firmPanel(x: any): HTMLElement {
   const msg = $('[data-fmsg]', el);
   const firmUrl = root.dataset.firmBase!.replace('__slug__', encodeURIComponent(f.slug));
   // overview
-  $('[data-pane="over"]', el).innerHTML = `<div class="cm-kv"><div>חבילה<b>${f.plan === 'free' ? 'חינמית' : esc(f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div><div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div><div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
+  $('[data-pane="over"]', el).innerHTML = `<div class="cm-kv"><div>חבילה<b>${f.plan === 'free' ? 'ללא עלות' : esc(f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div><div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div><div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
     <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}. <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. הנתונים נספרים בלי לשמור פרטים על המבקרים.</p>
     <a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a>`;
   // profile

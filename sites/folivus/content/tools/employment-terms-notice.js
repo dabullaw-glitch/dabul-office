@@ -1,4 +1,4 @@
-// מחולל הודעה לעובד על תנאי העסקה - פוליבוס. מודול טהור, ללא תלויות וללא רשת. נכון ל-2026.
+// מחולל הודעה לעובד על תנאי העסקה - מפת הדין. מודול טהור, ללא תלויות וללא רשת. נכון ל-2026.
 // חוק הודעה לעובד: 30 ימים מתחילת העבודה, 7 ימים לקטין; רשימת הפרטים לפי כל זכות (נבדק 25.11.2026).
 
 export const CONFIG = {
@@ -27,7 +27,7 @@ const money = (x) => (Number(x) > 0 ? Number(x).toLocaleString("en-US", { maximu
 const ul = (arr) => `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const warnBox = (w) => (w.length ? `<div class="warnings"><h3>לבדיקה לפני חתימה או משלוח</h3><ul>${w.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
 const signTable = (parties) => `<table><tr>${parties.map((p) => `<th>${p.role}</th>`).join("")}</tr><tr>${parties.map((p) => `<td>${blank(p.name)}<br>חתימה: __________</td>`).join("")}</tr></table>`;
-const DISCLAIMER = `<p class="disclaimer"><strong>טיוטה כללית, מומלץ להתייעץ עם עורך דין.</strong> המסמך הופק אוטומטית בכלי של פוליבוס לפי הפרטים שהוזנו, ואינו ייעוץ משפטי. כל מקרה שונה, ולכן כדאי שעורך דין יבדוק את הנוסח לפני חתימה או משלוח.</p>`;
+const DISCLAIMER = `<p class="disclaimer"><strong>טיוטה כללית, מומלץ להתייעץ עם עורך דין.</strong> המסמך הופק אוטומטית בכלי של מפת הדין לפי הפרטים שהוזנו, ואינו ייעוץ משפטי. כל מקרה שונה, ולכן כדאי שעורך דין יבדוק את הנוסח לפני חתימה או משלוח.</p>`;
 
 const BASIS = { monthly: "שכר חודשי", hourly: "שכר שעתי", daily: "שכר יומי", piece: "שכר לפי תוצרת" };
 const REST = { saturday: "שבת", friday: "שישי", sunday: "ראשון" };
