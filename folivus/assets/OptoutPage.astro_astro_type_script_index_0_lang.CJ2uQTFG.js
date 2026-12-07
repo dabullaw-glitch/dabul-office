@@ -1,1 +1,0 @@
-import{$ as s,c as o,s as e,b as c}from"./api.CPaZYQMu.js";import"./brand.jDBTITdO.js";const r=s("[data-top]"),a=new URLSearchParams(location.hash.slice(1));(async()=>{const t=await o("optout",{e:a.get("e")||"",t:a.get("t")||""});e(r,t.status===200?"בוצע. לא נשלח אליכם יותר מייל על הדירוג השנתי.":c(t),t.status===200?"ok":"bad")})();
