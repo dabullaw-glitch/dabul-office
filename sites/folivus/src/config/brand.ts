@@ -10,6 +10,11 @@ export const BRAND = {
     'מאגר משרדי עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים לשימוש הציבור.',
   // contact address shown on legal pages; empty until the owner sets a mailbox on the final domain
   email: '',
+  // OWNER DECISION PENDING: the legal name of the seller (the body that issues the invoices), shown in ONE place:
+  // the definition of "מפעיל האתר" in the payments chapter of the terms (StaticPage, terms, section 9.1).
+  // Empty = the line is not shown. Before filling it in, decide how it fits the independence statements
+  // (footer, About, llms.txt say the site is not connected to any law firm).
+  legalName: '',
   foundingYear: 2026,
   // logo colors live in the CSS; the mark is drawn in components/Logo.astro
 };
