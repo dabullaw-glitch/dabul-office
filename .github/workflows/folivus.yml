@@ -32,6 +32,9 @@ jobs:
       - name: Publish to folivus/
         run: |
           rm -rf folivus && cp -r sites/folivus/dist folivus && touch folivus/.nojekyll
+          # after launch the preview only sends visitors and search engines to the same page on the live domain
+          D=$(jq -r '.domain // ""' sites/folivus/launch.json); L=$(jq -r '.live // false' sites/folivus/launch.json)
+          if [ -n "$D" ] && [ "$L" = "true" ]; then node sites/folivus/scripts/preview-redirects.mjs folivus "https://$D"; fi
           git config user.name "site-bot"; git config user.email "site-bot@users.noreply.github.com"
           git add -A folivus
           git commit -qm "folivus: publish preview $(date -u +%FT%TZ)" || echo "preview unchanged"
@@ -54,6 +57,7 @@ jobs:
           rm -rf dist && npm run build
           if [ "$PREVIEW" != "0" ]; then printf '/*\n  X-Robots-Tag: noindex\n' >> dist/_headers; fi
           printf 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n' >> dist/_headers
+          node scripts/indexnow.mjs plan || echo "indexnow plan skipped"   # live only: key file + list of new or changed pages
       - name: Publish to folivus-site branch
         if: steps.cfg.outputs.domain != ''
         run: |
@@ -62,3 +66,7 @@ jobs:
           git config user.name "site-bot"; git config user.email "site-bot@users.noreply.github.com"
           git add -A; git commit -qm "folivus prod $(date -u +%FT%TZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" folivus-site
+      - name: IndexNow (live only)
+        if: steps.cfg.outputs.domain != '' && steps.cfg.outputs.live == 'true'
+        working-directory: sites/folivus
+        run: sleep 120 && node scripts/indexnow.mjs submit || echo "indexnow skipped"

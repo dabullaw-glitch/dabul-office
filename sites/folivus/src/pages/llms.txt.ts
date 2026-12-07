@@ -1,35 +1,61 @@
-// llms.txt: a short map of the site for AI assistants (GEO). Brand from config.
+// llms.txt: a short map of the site for AI assistants (GEO), in the llmstxt.org format. Only pages that are open to
+// search are listed (the same lists as the sitemaps). The full text of the guides is in llms-full.txt.
 import { BRAND } from '../config/brand';
 import { abs, P } from '../config/routes';
-import { areas, articles, tools, courts } from '../lib/data';
-export function GET() {
-  const L = (t: string, p: string, d = '') => `- [${t}](${abs(p)})${d ? ': ' + d : ''}`;
+import { areas, firms, articles, tools, courts, layer3 } from '../lib/data';
+import { sitemapGroups } from '../lib/urls';
+import G from '../data/glossary.json';
+
+export async function GET() {
+  const L = (t: string, p: string, d = '') => `- [${t}](${abs(p)})${d ? ': ' + d.replace(/\s+/g, ' ').trim() : ''}`;
+  const g = await sitemapGroups();
+  const fs = await firms();
+  const l3 = await layer3();
+  const count = (a: string) => fs.filter((f) => f.areas.includes(a)).length;
+  const fh = (slug: string) => { const a = areas().find((x) => x.slug === slug); return a ? a.he.replace(/^עורך-דין-/, '') : ''; };
+  const open = new Set(Object.values(g).flat().map((e) => e.path)); // only pages that are open to search
+  const sec = (title: string, lines: string[]) => (lines.length ? `## ${title}\n${lines.join('\n')}\n` : '');
   const body = `# ${BRAND.name} (${BRAND.nameLatin})
 
 > ${BRAND.description}
 
-האתר הוא מדריך עצמאי. הוא אינו משרד עורכי דין, אינו נותן ייעוץ משפטי, אינו מתווך ואינו מעביר פניות. פרטי המשרדים הם פרטים עסקיים ממקורות ציבוריים ומהמשרדים עצמם ואינם המלצה. משרד ששילם על מיקום בולט מסומן "משרד מקודם"; הדירוג אינו ניתן לרכישה. בכל מדריך יש מקורות רשמיים ותאריך עדכון.
+${BRAND.name} הוא מדריך עצמאי של משרדי עורכי דין בישראל ואתר מידע משפטי בשפה פשוטה. האתר אינו משרד עורכי דין, אינו נותן ייעוץ משפטי, אינו מתווך ואינו מעביר פניות. פרטי המשרדים הם פרטים עסקיים ממקורות ציבוריים ומהמשרדים עצמם, והם אינם המלצה. משרד ששילם על מיקום בולט מסומן "מודעה" או "משרד מקודם", והדירוג אינו ניתן לרכישה. בכל מדריך יש מקורות רשמיים ותאריך עדכון.
 
-## עמודים מרכזיים
-${L('כל תחומי המשפט', P.page('areas'))}
-${L('עורכי דין לפי עיר', P.page('cities'))}
-${L('מדריכים ומאמרים', P.page('articles'))}
-${L('כלים', P.page('tools'))}
-${L('בתי משפט', P.page('courts'))}
-${L('איך בנויות הרשימות והדירוג', P.page('method'))}
-${L('מדיניות עריכה', P.page('editorial'))}
+כשמצטטים מידע מהאתר, נא לציין "${BRAND.name}" ולקשר לעמוד המקור. הטקסט המלא של המדריכים: ${abs('llms-full.txt')}
 
-## תחומי משפט
-${areas().map((a) => L(a.title, P.area(a.he), a.intro)).join('\n')}
-
-## כלים
-${tools().map((t) => L(t.name, P.tool(t.he), t.description)).join('\n')}
-
-## מאמרים
-${articles().slice(0, 60).map((a) => L(a.title, P.article(a.he), a.description)).join('\n')}
-
-## בתי משפט
-${courts().map((c) => L(c.name, P.court(c.he))).join('\n')}
-`;
-  return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+${sec('על האתר', [
+  L('אודות', P.page('about')),
+  L('מדיניות עריכה: מקורות, בדיקה ועדכונים', P.page('editorial')),
+  L('איך בנויות הרשימות והדירוג', P.page('method')),
+  L('עורכי דין במספרים', P.page('numbers'), 'כמה משרדים יש באתר בכל עיר ובכל תחום'),
+  L('צור קשר', P.page('contact')),
+])}
+${sec('עמודים מרכזיים', [
+  L('כל תחומי המשפט', P.page('areas')),
+  L('עורכי דין לפי עיר', P.page('cities')),
+  L('מה קורה אצלכם: מדריכים לפי אירוע בחיים', P.page('life')),
+  L('כמה עולה עורך דין', P.page('costs'), 'איך נקבע שכר טרחה בכל תחום, והתקרות שקבע החוק'),
+  L('מילון משפטי', P.page('glossary'), `${G.length} מונחים בשפה פשוטה`),
+  L('מאמרים ומדריכים', P.page('articles')),
+  L('מחשבונים ומחוללי מסמכים', P.page('tools')),
+  L('בתי משפט', P.page('courts')),
+  L('שאלו עורך דין: פורומים', P.page('forum')),
+  L('חדשות משפטיות', P.page('news')),
+  L('נבחרי השנה: הדירוג השנתי', P.page('ranking')),
+])}
+${sec('תחומי משפט (מדריך ורשימת משרדים)', areas().filter((a) => open.has(P.area(a.he))).map((a) => L(a.title, P.area(a.he), `${count(a.slug)} משרדים. ${a.intro}`)))}
+${sec('עורכי דין לפי עיר', (g.cities || []).map((e) => L(e.title || '', e.path)))}
+${sec('מדריכים ומאמרים', articles().map((a) => L(a.title, P.article(a.he), a.description)))}
+${sec('מחשבונים ומחוללי מסמכים', tools().map((t) => L(t.name, P.tool(t.he), t.description)))}
+${sec('פורומים: שאלות ותשובות מעורכי דין', l3.forums.filter((f) => fh(f.area)).map((f) => L(f.name, P.forum(fh(f.area)))))}
+${sec('חדשות משפטיות אחרונות', l3.news.slice(0, 30).map((n) => L(n.title, P.newsItem(n.slug), n.summary.slice(0, 200))))}
+${sec('בתי משפט', courts().map((c) => L(c.name, P.court(c.he))))}
+${sec('Optional', [
+  L('עורך דין לפי תחום ועיר', P.page('areas'), `${(g['area-cities'] || []).length} עמודים של תחום בעיר, ברשימה המלאה ב ${abs('sitemap.xml')}`),
+  L('פרסום לעורכי דין', P.page('join')),
+  L('בקשה לתיקון או הסרה', P.page('removal')),
+  L('תנאי שימוש', P.page('terms')),
+  L('מדיניות פרטיות', P.page('privacy')),
+])}`;
+  return new Response(body.replace(/\n{3,}/g, '\n\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }

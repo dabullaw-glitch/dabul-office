@@ -1,28 +1,52 @@
-// Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out.
+// Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
+// must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
-import { areas, cities, firms, articles, tools, courts, isoDate, layer3, sponsoredAll } from './data';
+import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll } from './data';
 export type Entry = { path: string; lastmod?: string; title?: string };
+
+/** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
+export const MIN_FIRMS_INDEXED = 3;
+
+const ymd = (x: unknown) => { const s = String(x || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : undefined; };
+const newest = (xs: (string | undefined)[]) => xs.filter(Boolean).sort().pop();
+
 export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   const fs = await firms();
   const now = new Date().toISOString().slice(0, 10);
-  const ac: Entry[] = [];
-  for (const a of areas()) for (const c of cities()) if (fs.filter((f) => f.city === c.slug && f.areas.includes(a.slug)).length >= 3) ac.push({ path: P.areaCity(a.he, c.he), title: `${a.title} ב${c.name}` });
   const L = await layer3();
+  const ac: Entry[] = [];
+  for (const a of areas()) for (const c of cities()) {
+    const here = fs.filter((f) => f.city === c.slug && f.areas.includes(a.slug));
+    if (here.length >= MIN_FIRMS_INDEXED) ac.push({ path: P.areaCity(a.he, c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: `${a.title} ב${c.name}` });
+  }
   const fh = (slug: string) => { const a = areas().find((x) => x.slug === slug); return a ? a.he.replace(/^עורך-דין-/, '') : slug; };
+  const topicDay = (t: { lastAnswer: string | null; published: string }) => ymd(t.lastAnswer) || ymd(t.published);
+  const newsDay = newest(L.news.map((n) => ymd(n.published)));
+  const pub = L.cycles.filter((c) => c.phase === 'published');
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },
-      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'numbers'] as const).map((k) => ({ path: P.page(k) })),
+      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'numbers'] as const)
+        .map((k) => ({ path: P.page(k), ...(k === 'news' && newsDay ? { lastmod: newsDay } : {}) })),
+      // writers with their own page (sample writers are noindex)
+      ...authors().filter((a) => a.type === 'Person' && !a.isSample).map((a) => ({ path: P.author(a.slug), title: a.name })),
     ],
-    forums: L.forums.map((f) => ({ path: P.forum(fh(f.area)), title: f.name })),
-    questions: L.topics.map((t) => ({ path: P.topic(t.slug), lastmod: String(t.lastAnswer || t.published || '').slice(0, 10) || undefined, title: t.title })),
-    news: L.news.map((n) => ({ path: P.newsItem(n.slug), lastmod: String(n.published || '').slice(0, 10) || undefined, title: n.title })),
-    sponsored: (await sponsoredAll()).map((s) => ({ path: P.sponsoredItem(s.slug), lastmod: s.published || undefined, title: s.title })),
-    areas: areas().map((a) => ({ path: P.area(a.he), lastmod: isoDate(a.guide?.updated || null), title: a.title })),
+    ranking: [
+      ...pub.map((c) => ({ path: P.rankYear(c.year), lastmod: ymd(c.publishOn), title: `נבחרי השנה ${c.year}` })),
+      ...L.cycles.map((c) => ({ path: P.rankKit(c.year), title: `ערכת הנבחרים ${c.year}` })),
+    ],
+    forums: L.forums.filter((f) => areas().some((a) => a.slug === f.area)).map((f) => ({ path: P.forum(fh(f.area)), lastmod: newest(L.topics.filter((t) => t.forum === f.slug).map(topicDay)), title: f.name })),
+    questions: L.topics.filter((t) => L.forums.some((f) => f.slug === t.forum)).map((t) => ({ path: P.topic(t.slug), lastmod: topicDay(t), title: t.title })),
+    news: L.news.map((n) => ({ path: P.newsItem(n.slug), lastmod: ymd(n.published), title: n.title })),
+    sponsored: (await sponsoredAll()).map((s) => ({ path: P.sponsoredItem(s.slug), lastmod: ymd(s.published), title: s.title })),
+    // an area page with no published guide and only a few firms is noindex (AreaPage), so it stays out of here too
+    areas: areas().filter((a) => a.guide || fs.filter((f) => f.areas.includes(a.slug)).length >= MIN_FIRMS_INDEXED)
+      .map((a) => ({ path: P.area(a.he), lastmod: isoDate(a.guide?.updated || null), title: a.title })),
     'area-cities': ac,
-    cities: cities().filter((c) => fs.filter((f) => f.city === c.slug).length >= 3).map((c) => ({ path: P.city(c.he), title: 'עורכי דין ב' + c.name })),
-    firms: fs.map((f) => ({ path: P.firm(f.slug), title: f.name })),
-    articles: articles().map((a) => ({ path: P.article(a.he), lastmod: isoDate(a.updated), title: a.title })),
+    cities: cities().map((c) => ({ c, here: fs.filter((f) => f.city === c.slug) })).filter((x) => x.here.length >= MIN_FIRMS_INDEXED)
+      .map(({ c, here }) => ({ path: P.city(c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: 'עורכי דין ב' + c.name })),
+    firms: fs.filter((f) => !f.isSample).map((f) => ({ path: P.firm(f.slug), lastmod: ymd(f.collectedAt), title: f.name })), // sample firms are noindex
+    articles: articles().map((a) => ({ path: P.article(a.he), lastmod: isoDate(a.updated && a.published && +a.updated < +a.published ? a.published : a.updated), title: a.title })),
     tools: tools().map((t) => ({ path: P.tool(t.he), lastmod: isoDate(t.updated), title: t.name })),
     courts: courts().map((c) => ({ path: P.court(c.he), lastmod: isoDate(c.updated), title: c.name })),
   };

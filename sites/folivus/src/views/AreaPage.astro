@@ -37,10 +37,15 @@ const cts = c ? courts().filter((x) => x.city === c.name || x.city === c.slug ||
 const near = c ? cityCounts.filter((x) => x.c.slug !== c.slug && x.c.region === c.region).slice(0, 6) : [];
 const h1 = c ? `${a.title} ב${c.name}` : a.title;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומים', path: P.page('areas') }, { name: a.title, path: P.area(a.he) }, ...(c ? [{ name: c.name, path }] : [])];
-const title = c ? `${a.title} ב${c.name}: משרדים, פרטי קשר וביקורות` : (a.guide?.seoTitle || `${a.title}: משרדים לפי עיר ומדריך מלא`);
+// titles and descriptions promise only what the page has: reviews only when there are any, a guide only when it is published
+const nFirms = list.length > 1 ? `${list.length} משרדים` : list.length === 1 ? 'משרד אחד' : 'משרדים';
+const title = c ? `${a.title} ב${c.name}: ${nFirms}${reviews ? ', פרטי קשר וחוות דעת' : ' ופרטי קשר'}`
+  // the area page is first a list of firms (its H1 is the bare area name), so its title says so; the guide's own title
+  // (often with a year that goes stale) stays the headline of the guide in the structured data
+  : `${a.title}: ${nFirms} לפי עיר${a.guide ? ' ומדריך לפני שבוחרים' : ''}`;
 const description = c
-  ? `${list.length ? list.length + ' משרדים' : 'משרדים'} בתחום ${a.name} ב${c.name}: כתובת, טלפון, שעות וביקורות מאומתות. ${a.intro}`.slice(0, 158)
-  : (a.description || a.intro).slice(0, 158);
+  ? `${nFirms} בתחום ${a.name} ב${c.name}: כתובת, טלפון ושעות${reviews ? ', וחוות דעת מאומתות' : ''}. ${a.intro}`.slice(0, 158)
+  : (a.guide ? a.description || a.intro : a.intro || a.description).slice(0, 158);
 const updated = a.guide?.updated ? fmtDate(a.guide.updated) : '';
 const schema = [breadcrumbs(crumbs), collection(h1, path, description),
   list.length ? itemList(h1, [...featured, ...rest].map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null,
@@ -48,7 +53,7 @@ const schema = [breadcrumbs(crumbs), collection(h1, path, description),
 const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${many}`);
 ---
-<Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={!!c && list.length < 3}>
+<Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={list.length < 3 && (!!c || !a.guide)}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />

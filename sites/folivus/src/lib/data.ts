@@ -139,6 +139,8 @@ export async function firms(): Promise<Firm[]> {
       }
       console.warn('[data] fol_firms not readable, using the sample list:', r.status);
     } catch (e) { console.warn('[data] database not reachable, using the sample list'); }
+    // a live build never falls back to the sample firms: failing keeps the last good version online
+    if (!PREVIEW) throw new Error('[data] fol_firms not readable in a live build: stopping instead of publishing sample firms');
   }
   _firms = sampleFirms();
   return _firms;

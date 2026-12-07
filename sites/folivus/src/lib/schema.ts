@@ -7,14 +7,20 @@ import { DAYS, isoDate } from './data';
 export const orgId = () => abs('') + '#org';
 export const siteId = () => abs('') + '#site';
 
+// one entity everywhere: the Hebrew name, with the Latin name and the printed address as alternate names
+const altNames = () => [...new Set([BRAND.nameLatin, (BRAND as any).domainLabel].filter(Boolean))];
 export const organization = () => ({
-  '@type': 'Organization', '@id': orgId(), name: BRAND.name, alternateName: BRAND.nameLatin, url: abs(''),
-  logo: abs('icon-512.png'), description: BRAND.description, foundingDate: String(BRAND.foundingYear),
+  '@type': 'Organization', '@id': orgId(), name: BRAND.name, alternateName: altNames(), url: abs(''),
+  logo: { '@type': 'ImageObject', '@id': abs('') + '#logo', url: abs('icon-512.png'), width: 512, height: 512, caption: BRAND.name },
+  image: { '@id': abs('') + '#logo' },
+  description: BRAND.description, foundingDate: String(BRAND.foundingYear), areaServed: { '@type': 'Country', name: 'ישראל' },
+  // E-E-A-T: where the site explains how content is written and checked, and how lists and ranking are built
+  publishingPrinciples: abs(P.page('editorial')), ethicsPolicy: abs(P.page('method')),
   ...(BRAND.email ? { email: BRAND.email } : {}),
 });
 
 export const website = () => ({
-  '@type': 'WebSite', '@id': siteId(), url: abs(''), name: BRAND.name, inLanguage: 'he-IL', publisher: { '@id': orgId() },
+  '@type': 'WebSite', '@id': siteId(), url: abs(''), name: BRAND.name, alternateName: altNames(), inLanguage: 'he-IL', publisher: { '@id': orgId() },
   potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: abs(P.page('search')) + '?q={search_term_string}' }, 'query-input': 'required name=search_term_string' },
 });
 
@@ -36,17 +42,22 @@ const person = (a: Author) => a.type === 'Person'
   ? { '@type': 'Person', name: a.name, jobTitle: a.role, url: abs(P.author(a.slug)), ...(a.sameAs.length ? { sameAs: a.sameAs } : {}) }
   : { '@id': orgId() };
 
+// dateModified is never earlier than datePublished (an article can be scheduled after its last edit)
+const modified = (pub: Date | null, upd: Date | null) => isoDate(pub && upd && +upd < +pub ? pub : upd || pub);
 export const article = (a: Article, path: string) => ({
-  '@type': 'Article', headline: a.title, description: a.description, inLanguage: 'he-IL', mainEntityOfPage: abs(path),
-  datePublished: isoDate(a.published), dateModified: isoDate(a.updated || a.published), author: person(a.author),
+  '@type': 'Article', '@id': abs(path) + '#article', headline: a.title, description: a.description, inLanguage: 'he-IL', mainEntityOfPage: abs(path),
+  isPartOf: { '@id': siteId() },
+  datePublished: isoDate(a.published), dateModified: modified(a.published, a.updated), author: person(a.author),
   ...(a.reviewer ? { reviewedBy: person(a.reviewer) } : {}), publisher: { '@id': orgId() }, wordCount: a.words,
   ...(a.sources.length ? { citation: a.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })) } : {}),
   image: abs('og/default.png'),
 });
 
 export const guide = (area: Area, path: string) => area.guide ? ({
-  '@type': 'Article', headline: area.guide.seoTitle || area.title, description: area.description, inLanguage: 'he-IL',
-  mainEntityOfPage: abs(path), dateModified: isoDate(area.guide.updated), author: { '@id': orgId() }, publisher: { '@id': orgId() },
+  '@type': 'Article', '@id': abs(path) + '#guide', headline: area.guide.seoTitle || area.title, description: area.description, inLanguage: 'he-IL',
+  mainEntityOfPage: abs(path), isPartOf: { '@id': siteId() }, image: abs('og/default.png'),
+  ...(area.guide.updated ? { datePublished: isoDate(area.guide.updated), dateModified: isoDate(area.guide.updated) } : {}),
+  author: { '@id': orgId() }, publisher: { '@id': orgId() },
   about: { '@type': 'Thing', name: area.name },
   ...(area.guide.sources.length ? { citation: area.guide.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })) } : {}),
 }) : null;
@@ -57,7 +68,8 @@ export const firm = (f: Firm, path: string, cityName: string, areaNames: string[
     '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[d], opens: v.split('-')[0], closes: v.split('-')[1] })) : [];
   const real = f.reviews.filter((r) => !r.isSample); // demo reviews never go to search engines
   return {
-    '@type': 'LegalService', '@id': abs(path) + '#firm', name: f.name, url: abs(path),
+    // the business's own site is its url; this directory page is the page about it
+    '@type': 'LegalService', '@id': abs(path) + '#firm', name: f.name, url: f.website && /^https?:\/\//.test(f.website) ? f.website : abs(path),
     ...(f.website ? { sameAs: [f.website] } : {}),
     ...(f.phone ? { telephone: f.phone } : {}),
     address: { '@type': 'PostalAddress', ...(f.address ? { streetAddress: f.address } : {}), addressLocality: cityName, addressCountry: 'IL' },
@@ -90,7 +102,7 @@ export const howTo = (t: Tool, path: string) => ({
 });
 
 export const webApp = (t: Tool, path: string) => ({
-  '@type': 'WebApplication', name: t.name, url: abs(path), applicationCategory: 'FinanceApplication', operatingSystem: 'Any',
+  '@type': 'WebApplication', name: t.name, url: abs(path), applicationCategory: t.type === 'generator' ? 'BusinessApplication' : 'FinanceApplication', operatingSystem: 'Any',
   inLanguage: 'he-IL', offers: { '@type': 'Offer', price: '0', priceCurrency: 'ILS' }, isAccessibleForFree: true,
   ...(t.updated ? { dateModified: isoDate(t.updated) } : {}),
 });
@@ -110,12 +122,13 @@ export const graph = (...nodes: any[]) => ({ '@context': 'https://schema.org', '
 export { SEG };
 
 // layer 3: a forum question with lawyer answers (QAPage), a legal news item (NewsArticle)
-export const qaPage = (t: { title: string; body: string; published: string; answers: { body: string; published: string; author: string; url: string; helpful: number }[] }, path: string) => ({
-  '@type': 'QAPage', '@id': abs(path) + '#qa', url: abs(path),
+// QAPage only when the question has at least one answer (Google's rule); each answer links to its own anchor (#a-<id>)
+export const qaPage = (t: { title: string; body: string; published: string; answers: { id?: string; body: string; published: string; author: string; url: string; helpful: number }[] }, path: string) => t.answers.length ? ({
+  '@type': 'QAPage', '@id': abs(path) + '#qa', url: abs(path), inLanguage: 'he-IL', isPartOf: { '@id': siteId() },
   mainEntity: { '@type': 'Question', name: t.title, text: t.body, dateCreated: t.published, answerCount: t.answers.length, author: { '@type': 'Person', name: 'גולש באתר' },
-    ...(t.answers.length ? { suggestedAnswer: t.answers.map((a) => ({ '@type': 'Answer', text: a.body, dateCreated: a.published, upvoteCount: a.helpful, url: abs(path) + '#a', author: { '@type': 'Organization', name: a.author, url: abs(a.url) } })) } : {}) },
-});
+    suggestedAnswer: t.answers.map((a, i) => ({ '@type': 'Answer', text: a.body, dateCreated: a.published, upvoteCount: a.helpful, url: abs(path) + (a.id ? '#a-' + a.id : '#a' + (i + 1)), author: { '@type': 'Organization', name: a.author, url: abs(a.url) } })) },
+}) : null;
 export const newsArticle = (n: { title: string; summary: string; published: string; url: string }, path: string) => ({
   '@type': 'NewsArticle', '@id': abs(path) + '#news', headline: n.title, description: n.summary, datePublished: n.published, dateModified: n.published,
-  mainEntityOfPage: abs(path), publisher: { '@id': orgId() }, isBasedOn: n.url, inLanguage: 'he-IL',
+  mainEntityOfPage: abs(path), author: { '@id': orgId() }, publisher: { '@id': orgId() }, isBasedOn: n.url, inLanguage: 'he-IL', image: abs('og/default.png'),
 });

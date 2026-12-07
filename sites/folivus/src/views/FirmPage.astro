@@ -52,7 +52,7 @@ const tabs = ext ? [['about', 'סקירה'], ['areas', 'תחומים'], ['review
 const dist = [5, 4, 3, 2, 1].map((s) => { const k = f.reviews.filter((r) => Math.round(r.rating) === s).length; return { s, k, w: f.reviews.length ? Math.round(k / f.reviews.length * 100) : 0 }; });
 const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
 ---
-<Base title={title} description={description} path={path} schema={[breadcrumbs(crumbs), firmLd(f, path, c?.name || '', ars.map((a) => a.name))]}>
+<Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd(f, path, c?.name || '', ars.map((a) => a.name))]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />

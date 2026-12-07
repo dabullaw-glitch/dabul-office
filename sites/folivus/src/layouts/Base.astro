@@ -14,9 +14,12 @@ import { organization, website, graph } from '../lib/schema';
 
 type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string };
 const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png' } = Astro.props as Props;
-const t = fullTitle ? title : `${title} | ${BRAND.name}`;
+// the brand goes after the title unless that makes it too long for a search result (it would be cut off anyway)
+const t = fullTitle || `${title} | ${BRAND.name}`.length > 70 ? title : `${title} | ${BRAND.name}`;
 const canonical = abs(path);
-const robots = PREVIEW || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const isErr = path.startsWith('404'); // the 404 page has no address of its own: no canonical for it
+// preview: closed. A noindex page in the live site still lets crawlers follow its links (to the firm pages).
+const robots = PREVIEW ? 'noindex, nofollow' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const ld = graph(organization(), website(), ...schema);
 const topCities = ['tel-aviv', 'jerusalem', 'haifa', 'netanya', 'petah-tikva', 'beer-sheva'].map((s) => cities().find((c) => c.slug === s)).filter(Boolean);
 const NAV = [
@@ -51,9 +54,9 @@ const year = new Date().getFullYear();
   <title>{t}</title>
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
-  <link rel="canonical" href={canonical} />
-  <link rel="alternate" hreflang="he-IL" href={canonical} />
-  <link rel="alternate" hreflang="x-default" href={canonical} />
+  {!isErr && <link rel="canonical" href={canonical} />}
+  {!isErr && !noindex && <link rel="alternate" hreflang="he-IL" href={canonical} />}
+  {!isErr && !noindex && <link rel="alternate" hreflang="x-default" href={canonical} />}
   <meta name="theme-color" content="#F3F4F1" />
   <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
   <link rel="apple-touch-icon" href={u('icon-512.png')} />
@@ -65,10 +68,11 @@ const year = new Date().getFullYear();
   <meta property="og:site_name" content={BRAND.name} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
+  {!isErr && <meta property="og:url" content={canonical} />}
   <meta property="og:image" content={abs(ogImage)} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={title} />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <script is:inline>try{var a=JSON.parse(localStorage.getItem('fol-a11y')||'null'),h=document.documentElement;if(a){if(a.size===1)h.classList.add('a11y-t1');if(a.size===2)h.classList.add('a11y-t2');['hc','ul','rf','nm'].forEach(function(k){if(a[k])h.classList.add('a11y-'+k)})}}catch(e){}</script>
