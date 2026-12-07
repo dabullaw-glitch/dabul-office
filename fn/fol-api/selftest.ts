@@ -225,9 +225,15 @@ export async function selftest(_req: Request, S0: Any): Promise<F.R> {
     const [, csb3] = await F.claimStart(anon(), { firm: clF2.slug, name: 'עורך דין', email: mail('claim3') }, S); track(csb3.id); emails.push(mail('claim3'));
     const un3 = await F.approveClaim(S, csb3.id, null);
     const [sys3] = await F.adminOp(anon(), { op: 'claim_approve', id: csb3.id }, S, true);
-    ok('an unconfirmed claim cannot be approved automatically, and the scheduled automation cannot approve claims', !un3.ok && sys3 === 403 && (await admin().from('fol_claims').select('status').eq('id', csb3.id).single()).data.status === 'new', { un3, sys3 });
+    ok('an unconfirmed claim cannot be approved automatically or by the scheduled automation', !un3.ok && sys3 === 400 && (await admin().from('fol_claims').select('status').eq('id', csb3.id).single()).data.status === 'new', { un3, sys3 });
     const [cv3, cvb3] = await F.claimVerify(anon(), { id: csb3.id, code: await lastCode(csb3.id) }, S);
     ok('claim from another email: verified, waits for the admin', cv3 === 200 && cvb3.approved === false);
+    const { data: clF3 } = await admin().from('fol_firms').insert({ slug: `${tag}-claim3`, name: `בדיקה ${tag} בעלות 3`, phone: phone(), website: `https://${tag}-c3.example.com`, source: 'public', is_test: true }).select('*').single(); track(clF3.id);
+    const [, csb4] = await F.claimStart(anon(), { firm: clF3.slug, name: 'עורכת דין', email: mail('claim4') }, S); track(csb4.id); emails.push(mail('claim4'));
+    await F.claimVerify(anon(), { id: csb4.id, code: await lastCode(csb4.id) }, S);
+    const [sys4] = await F.adminOp(anon(), { op: 'claim_approve', id: csb4.id }, S, true);
+    const { data: c4u } = await admin().from('fol_firm_users').select('user_id').eq('firm_id', clF3.id); c4u?.forEach((x: Any) => users.push(x.user_id));
+    ok('the scheduled automation approves a verified claim', sys4 === 200 && (await admin().from('fol_claims').select('status').eq('id', csb4.id).single()).data.status === 'approved', { sys4 });
 
     // ---- sponsored article: brief -> draft -> firm approval link -> published with the label ----
     const [aq, ab] = await F.checkoutTest(auth(tok1), { plan: 'sponsored-article', firm_slug: firm1.slug, brief: { topic: 'מה בודקים לפני חתימה על חוזה דירה', area: T.areas[0], points: 'נסח טאבו, היתרים' }, contact: contact('buyer1') }, S);

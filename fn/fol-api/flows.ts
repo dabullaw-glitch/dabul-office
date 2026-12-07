@@ -742,8 +742,9 @@ export async function monthlyStats(S: Any, now: Date, force = false, onlyFirm?: 
 // ---------- admin (admin role only: fol_admins) ----------
 const SETTABLE = ['test_mode', 'launch', 'mail', 'pay', 'limits', 'notify', 'sales', 'brand'];
 // system = the owner's scheduled automation (cron secret checked in index.ts). It may not change settings, mark money
-// as paid, cancel a paid placement or hand a listing to a claimant: those stay with a person and are reported as exceptions.
-export const SYSTEM_DENY = ['settings_set', 'order_mark_paid', 'placement_cancel', 'claim_approve'];
+// as paid or cancel a paid placement: those stay with a person and are reported as exceptions. It may approve a claim
+// only once the claimant confirmed the emailed code (status 'verified', verified_at set: enforced in approveClaim).
+export const SYSTEM_DENY = ['settings_set', 'order_mark_paid', 'placement_cancel'];
 export async function adminOp(req: Request, b: Any, S: Any, system = false): Promise<R> {
   const u: Any = system ? { id: null } : await userFrom(req); if (!u) return [401, { error: 'login' }];
   if (system ? SYSTEM_DENY.includes(String(b.op || '')) : !(await isAdmin(u.id))) return [403, { error: 'not_admin' }];
