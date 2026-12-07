@@ -13,7 +13,7 @@ import Rating from '../components/Rating.astro';
 import PromoLabel from '../components/PromoLabel.astro';
 import FirmTrack from '../components/FirmTrack.astro';
 import { P, u } from '../config/routes';
-import { firms, areaBySlug, cityBySlug, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms } from '../lib/data';
+import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms } from '../lib/data';
 import { sealYear } from '../lib/seal';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
 import { scoreOf, ratingWord } from '../lib/ui';
@@ -40,14 +40,17 @@ const faq = [
 // other firms (basic profile only): paid places for the same area and city first (labelled), then the ranked list
 const showOthers = !ext && !f.hideOthers && !!main;
 let others: { f: typeof f; promo: boolean }[] = [];
+// only firms in the same city; when the city has none, firms in the same region, and the heading then says "באזור"
+let othersWhere = c ? ` ב${c.name}` : '';
 if (showOthers) {
-  const sameAreaCity = all.filter((x) => x.slug !== f.slug && x.areas.includes(main!.slug) && x.city === f.city);
-  const sameArea = all.filter((x) => x.slug !== f.slug && x.areas.includes(main!.slug));
-  const r1 = rankFor(sameAreaCity, main!.slug, f.city); const r2 = rankFor(sameArea, main!.slug);
-  const seen = new Set<string>();
-  for (const [x, p] of [...r1.featured.map((x) => [x, true]), ...r2.featured.map((x) => [x, true]), ...r1.rest.map((x) => [x, false]), ...r2.rest.map((x) => [x, false])] as [typeof f, boolean][]) {
-    if (seen.has(x.slug) || others.length >= 3) continue; seen.add(x.slug); others.push({ f: x, promo: p });
+  const inArea = all.filter((x) => x.slug !== f.slug && x.areas.includes(main!.slug));
+  let pool = c ? inArea.filter((x) => x.city === f.city) : [];
+  if (!pool.length && c?.region) {
+    const reg = new Set(cities().filter((x) => x.region === c.region).map((x) => x.slug));
+    pool = inArea.filter((x) => reg.has(x.city)); othersWhere = ` באזור ${c.region === 'ירושלים' ? c.region : 'ה' + c.region}`;
   }
+  const r = rankFor(pool, main!.slug, f.city);
+  others = [...r.featured.map((x) => ({ f: x, promo: true })), ...r.rest.map((x) => ({ f: x, promo: false }))].slice(0, 3);
 }
 const tabs = ext ? [['about', 'סקירה'], ['areas', 'תחומים'], ['reviews', count ? `ביקורות (${count})` : 'ביקורות'], ['where', 'מיקום ושעות']] : [];
 const dist = [5, 4, 3, 2, 1].map((s) => { const k = f.reviews.filter((r) => Math.round(r.rating) === s).length; return { s, k, w: f.reviews.length ? Math.round(k / f.reviews.length * 100) : 0 }; });
@@ -71,7 +74,6 @@ const SY = sealYear();
               {f.isSample && <span class="sample-b">נתוני דוגמה</span>}
               {sealOk && <span class="seal-ok">החותם בתוקף לשנת {SY}</span>}
             </div>
-            {!sealOk && <p class="seal-no" data-seal-no hidden role="status">החותם אינו בתוקף למשרד זה</p>}
             <h1 class="h1" style="font-size:clamp(28px,6vw,46px)">{f.name}</h1>
             <p class="lead" style="font-size:var(--fs-16)">{ext?.tagline ? ext.tagline + ' · ' : ''}{ars.slice(0, 3).map((a) => a.name).join(', ')}{c ? ' · ' + c.name : ''}</p>
           </div>
@@ -170,7 +172,7 @@ const SY = sealYear();
 
       {showOthers && others.length > 0 && (
         <section aria-labelledby="ot-h" class="stack gp12">
-          <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 id="ot-h" class="h3" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">משרדים נוספים בתחום{main ? ` ${main.name}` : ''}{c ? ` ב${c.name}` : ''}</h2><p class="cap">מקומות בתשלום מופיעים ראשונים ומסומנים ״משרד מקודם״. הבלוק הזה לא מוצג בכרטיס מורחב.</p></div></div>
+          <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 id="ot-h" class="h3" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">משרדים נוספים בתחום{main ? ` ${main.name}` : ''}{othersWhere}</h2><p class="cap">מקומות בתשלום מופיעים ראשונים ומסומנים ״משרד מקודם״. הבלוק הזה לא מוצג בכרטיס מורחב.</p></div></div>
           <div class="list">{others.map((o) => <FirmRow f={o.f} promo={o.promo} area={main!.slug} />)}</div>
         </section>
       )}
@@ -215,7 +217,7 @@ const SY = sealYear();
     </div>
   )}
   <FirmTrack slug={f.slug} />
-  {!sealOk && <script is:inline>(function(){var n=document.querySelector('[data-seal-no]');if(n&&new URLSearchParams(location.search).get('seal')==='1')n.hidden=false;})();</script>}
+  {!sealOk && <script is:inline>(function(){if(new URLSearchParams(location.search).get('seal')!=='1')return;var h=document.querySelector('.ptitle h1');if(!h)return;var n=document.createElement('p');n.className='seal-no';n.setAttribute('role','status');n.textContent='\u05d4\u05d7\u05d5\u05ea\u05dd \u05d0\u05d9\u05e0\u05d5 \u05d1\u05ea\u05d5\u05e7\u05e3 \u05dc\u05de\u05e9\u05e8\u05d3 \u05d6\u05d4';h.parentNode.insertBefore(n,h);})();</script>}
 </Base>
 <style>
   .seal-ok{display:inline-flex;align-items:center;font:600 var(--fs-12)/1 var(--sans);color:var(--brass);border:1px solid var(--brass-line);border-radius:var(--r-sm);padding:var(--sp-4) var(--sp-6) var(--sp-5);white-space:nowrap}
