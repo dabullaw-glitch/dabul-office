@@ -23,12 +23,10 @@ faq:
 sources:
   - title: 'כל זכות - הסכם יחסי ממון בין בני זוג נשואים'
     url: 'https://www.kolzchut.org.il/he/%D7%94%D7%A1%D7%9B%D7%9D_%D7%99%D7%97%D7%A1%D7%99_%D7%9E%D7%9E%D7%95%D7%9F_%D7%91%D7%99%D7%9F_%D7%91%D7%A0%D7%99_%D7%96%D7%95%D7%92_%D7%A0%D7%A9%D7%95%D7%90%D7%99%D7%9D'
-  - title: 'חוק יחסי ממון בין בני זוג, תשל"ג-1973 - נוסח מאוחד (תרגום לא רשמי)'
-    url: 'https://israeli-legislation.pages.dev/laws/spouses-property-relations-law-1973/'
+  - title: "חוק יחסי ממון בין בני זוג, התשל\"ג-1973 (רשומות, נוסח מקורי באתר הכנסת)"
+    url: "https://fs.knesset.gov.il/7/law/7_lsr_208084.PDF"
   - title: 'הודעת בית המשפט לענייני משפחה (אגרות), התשפ"ו-2026 (בתוקף מ-1 ביולי 2026)'
     url: 'https://www.gov.il/BlobFolder/guide/fee_guide/he/fees_fcf1726.pdf'
-  - title: 'חוק הירושה, תשכ"ה-1965 - נוסח מאוחד (תרגום לא רשמי)'
-    url: 'https://israeli-legislation.pages.dev/laws/inheritance-law-1965/'
   - title: 'חוק הירושה, תשכ"ה-1965 - נוסח מקורי, אתר הכנסת'
     url: 'https://fs.knesset.gov.il/5/law/5_lsr_208455.pdf'
 updated: 2026-12-07

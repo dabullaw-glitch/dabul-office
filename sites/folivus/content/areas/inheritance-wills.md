@@ -25,8 +25,6 @@ faq:
 sources:
   - title: "חוק הירושה, תשכ\"ה-1965 - נוסח מקורי, אתר הכנסת"
     url: "https://fs.knesset.gov.il/5/law/5_lsr_208455.pdf"
-  - title: "חוק הירושה, תשכ\"ה-1965 - נוסח מאוחד (תרגום לא רשמי)"
-    url: "https://israeli-legislation.pages.dev/laws/inheritance-law-1965/"
   - title: "כל זכות - בקשה לצו ירושה"
     url: "https://www.kolzchut.org.il/he/%D7%91%D7%A7%D7%A9%D7%94_%D7%9C%D7%A6%D7%95_%D7%99%D7%A8%D7%95%D7%A9%D7%94"
   - title: "כל זכות - צוואה"

@@ -29,14 +29,8 @@ sources:
     url: "https://www.gov.il/BlobFolder/guide/fee_guide/he/fees_fcf1726.pdf"
   - title: "כל זכות - בקשה ליישוב סכסוך במשפחה"
     url: "https://www.kolzchut.org.il/he/%D7%91%D7%A7%D7%A9%D7%94_%D7%9C%D7%99%D7%99%D7%A9%D7%95%D7%91_%D7%A1%D7%9B%D7%A1%D7%95%D7%9A_%D7%91%D7%9E%D7%A9%D7%A4%D7%97%D7%94"
-  - title: "חוק לתיקון דיני המשפחה (מזונות), תשי\"ט-1959 - נוסח מאוחד (תרגום לא רשמי)"
-    url: "https://israelilegislation.com/laws/family-law-amendment-maintenance-law-1959/"
-  - title: "חוק שיפוט בתי דין רבניים (נישואין וגירושין), תשי\"ג-1953 - נוסח מאוחד (תרגום לא רשמי)"
-    url: "https://israeli-legislation.pages.dev/laws/rabbinical-courts-jurisdiction-marriage-and-divorce-law-1953/"
   - title: "חוק הירושה, תשכ\"ה-1965 - נוסח מקורי, אתר הכנסת"
     url: "https://fs.knesset.gov.il/5/law/5_lsr_208455.pdf"
-  - title: "מעריב - חוק המזונות החדש אושר בכנסת: בית הדין הרבני יכול לדון במזונות ילדים שנכרכו בתביעת גירושין (18.11.2025)"
-    url: "https://www.maariv.co.il/news/politics/article-1253131"
 updated: 2026-12-07
 reviewed_by: 'מערכת מפת הדין'
 todo_verify: []

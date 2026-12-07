@@ -29,10 +29,8 @@ sources:
     url: 'https://www.gov.il/BlobFolder/guide/fee_guide/he/fees_fcf1726.pdf'
   - title: 'בתי הדין הרבניים - חוברת מידע בנושא גירושין ויישוב סכסוך'
     url: 'https://www.gov.il/BlobFolder/guide/1divorce/he/%D7%97%D7%95%D7%91%D7%A8%D7%AA%20%D7%91%D7%A0%D7%95%D7%A9%D7%90%20%D7%92%D7%99%D7%A8%D7%95%D7%A9%D7%99%D7%9F%20%D7%95%D7%99%D7%99%D7%A9%D7%95%D7%91%20%D7%A1%D7%9B%D7%A1%D7%95%D7%9A%20-%20%D7%92%D7%A8%D7%A1%D7%94%20%D7%A0%D7%92%D7%99%D7%A9%D7%94.pdf'
-  - title: 'חוק שיפוט בתי דין רבניים (נישואין וגירושין), תשי"ג-1953 - נוסח מאוחד (תרגום לא רשמי)'
-    url: 'https://israeli-legislation.pages.dev/laws/rabbinical-courts-jurisdiction-marriage-and-divorce-law-1953/'
-  - title: 'חוק יחסי ממון בין בני זוג, תשל"ג-1973 - נוסח מאוחד (תרגום לא רשמי)'
-    url: 'https://israeli-legislation.pages.dev/laws/spouses-property-relations-law-1973/'
+  - title: "חוק יחסי ממון בין בני זוג, התשל\"ג-1973 (רשומות, נוסח מקורי באתר הכנסת)"
+    url: "https://fs.knesset.gov.il/7/law/7_lsr_208084.PDF"
   - title: 'כל זכות - חזקת הגיל הרך'
     url: 'https://www.kolzchut.org.il/he/%D7%97%D7%96%D7%A7%D7%AA_%D7%94%D7%92%D7%99%D7%9C_%D7%94%D7%A8%D7%9A'
   - title: 'כל זכות - הסכם יחסי ממון בין בני זוג נשואים'

@@ -25,8 +25,6 @@ faq:
 sources:
   - title: "הנהלת בתי המשפט: שאלות ותשובות על תקנות סדר הדין האזרחי, התשע\"ט-2018 (בתוקף מ-1.1.2021)"
     url: "https://www.gov.il/BlobFolder/guide/guide_to_civil_procedure_01012021/he/commonqa.pdf"
-  - title: "נבו: פירושון לתקנות סדר הדין האזרחי, התשע\"ט-2018, פרק כתבי טענות"
-    url: "https://www.nevo.co.il/Content/Pirsumim/Images/sada2021teanot/Teanot.pdf"
   - title: "כל זכות: בקשה לביטול פסק דין שניתן בהיעדר הגנה במעמד צד אחד (30 ימים, תקנה 131)"
     url: "https://www.kolzchut.org.il/he/%D7%91%D7%A7%D7%A9%D7%94_%D7%9C%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A4%D7%A1%D7%A7_%D7%93%D7%99%D7%9F_%D7%A9%D7%A0%D7%99%D7%AA%D7%9F_%D7%91%D7%94%D7%99%D7%A2%D7%93%D7%A8_%D7%94%D7%92%D7%A0%D7%94_%D7%91%D7%9E%D7%A2%D7%9E%D7%93_%D7%A6%D7%93_%D7%90%D7%97%D7%93"
   - title: "כל זכות: פינוי דייר (שוכר) מדירה מושכרת בהליך מהיר ומזורז (כתב הגנה 30 ימים, תקנה 81)"
