@@ -1,5 +1,5 @@
 // Small display helpers shared by the round 4 design components (firm tiles, rating words, group icons, tool categories).
-import type { Firm, Review } from './data';
+import { areaBySlug, type Firm, type Review } from './data';
 
 const GENERIC = new Set(['משרד', 'עורכי', 'עורך', 'דין', "ושות'", 'ושות׳', 'ושות', 'עו"ד', 'עו״ד', 'לדוגמה', 'עורכת', 'ושותפים']);
 /** typographic mark for a firm tile: up to two meaningful words of the name, or [] for a plain building icon */
@@ -13,6 +13,10 @@ export function tileStyle(slug: string): string {
   for (const ch of String(slug)) h = (h * 31 + ch.charCodeAt(0)) % 9973;
   return 'abcd'[h % 4];
 }
+/** firm tile tone (1 to 5) by the group of the main practice area: 1 deep green (real estate), 2 dark navy (civil,
+ business, administrative), 3 brick red (criminal and traffic), 4 mustard (labour, torts), 5 plum (family and inheritance) */
+const TONE: Record<string, number> = { 'נדל"ן ובנייה': 1, 'אזרחי ומסחרי': 2, 'עסקים ומיסים': 2, 'מנהלי והגירה': 2, 'פלילי ותעבורה': 3, 'עבודה וביטוח לאומי': 4, 'נזיקין וביטוח': 4, 'משפחה וירושה': 5 };
+export const toneOf = (area?: string) => TONE[String(areaBySlug(area || '')?.group || '').replace(/״/g, '"')] || 2;
 export const avgOf = (r: Review[]) => (r.length ? Math.round((r.reduce((s, x) => s + x.rating, 0) / r.length) * 10) / 10 : 0);
 /** firm score from verified reviews only (never affected by payment) */
 export function scoreOf(f: Firm): { score: number; count: number } {

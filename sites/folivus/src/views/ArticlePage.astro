@@ -16,7 +16,7 @@ import { BRAND } from '../config/brand';
 import { P, u, abs } from '../config/routes';
 import { articles, areas, fmtDate, noYear } from '../lib/data';
 import { render, readMinutes, dropSection } from '../lib/md';
-import { MARK } from '../lib/mark';
+import { SEAL } from '../lib/mark';
 import { breadcrumbs, article as articleLd, faqPage } from '../lib/schema';
 import '../styles/articles.css';
 const { path, article } = Astro.props as any;
@@ -52,7 +52,7 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
           {a.isSample && <span class="sample-b">מאמר לדוגמה</span>}{a.draft && <span class="draft-b">טיוטה</span>}{a.scheduled && <span class="draft-b">מתוזמן לפרסום, מוצג רק בגרסת התצוגה</span>}</p>
         <h1 class="h1 art-h1" id="art-h">{a.title}</h1>
         <div class="byline">
-          {editorial ? <span class="byline-m" aria-hidden="true"><svg viewBox="0 0 32 32" width="40" height="40" set:html={MARK('var(--accent)', 'var(--brass-line)')} /></span>
+          {editorial ? <span class="byline-m" aria-hidden="true"><svg viewBox="0 0 240 240" width="40" height="40" set:html={SEAL('var(--accent)', '#A9803A', 'var(--card)')} /></span>
             : <span class="lt lt-a" aria-hidden="true"><span>{authorName.split(/\s+/).slice(0, 2).map((w: string) => w[0]).join('')}</span></span>}
           <div class="byline-t">
             <p class="byline-n">{a.author.type === 'Person' ? <a href={u(P.author(a.author.slug))}>{authorName}</a> : authorName}</p>

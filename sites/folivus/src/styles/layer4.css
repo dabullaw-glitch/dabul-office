@@ -1,12 +1,13 @@
 /* Layer 4 (7.12.2026, "מפת הדין"): the new mark, header menus, home additions, the article and sponsored article
    layouts, firm cards and mobile fixes. Same palette and type as the rest of the site; tokens only (tokens.css). */
 
-/* logo: map pin + scales */
-:root{--logo-pin:var(--accent);--logo-mark:var(--brass-line)}
-.logo-m{flex:none;width:30px;height:30px}
-@media (min-width:1024px){.logo-m{width:34px;height:34px}}
-.foot .logo{--logo-pin:var(--brass-line);--logo-mark:var(--foot-bg)}
+/* logo "החותם": outline seal (green rings, brass scales); light gold on the dark footer */
+:root{--logo-fg:var(--accent);--logo-ac:#A9803A;--logo-bg:var(--paper)}
+.logo-m{flex:none;width:36px;height:36px}
+@media (min-width:1024px){.logo-m{width:42px;height:42px}}
+.foot .logo{--logo-fg:var(--on-ink);--logo-ac:var(--brass-line);--logo-bg:var(--foot-bg)}
 .logo-w{letter-spacing:0}
+.top .logo-w{color:var(--logo-fg)}
 
 /* ".row" is the firm list grid; used as a plain flex row it broke layouts (section heads, the ranking timeline).
    With a layout helper class it is a plain row again. */

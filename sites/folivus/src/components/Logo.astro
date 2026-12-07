@@ -1,9 +1,9 @@
 ---
-// Wordmark: a map pin with scales of justice (brand green and gold), and the name in the heading font.
-// The name comes from src/config/brand.ts only. The same mark is in public/favicon.svg and the seals.
+// Logo "החותם": the outline seal (rings, globe and the scales of justice) and the name as live text in the heading font.
+// The name comes from src/config/brand.ts only. Colors: --logo-fg, --logo-ac, --logo-bg (styles/layer4.css).
 import { BRAND } from '../config/brand';
 import { u } from '../config/routes';
-import { MARK } from '../lib/mark';
+import { SEAL } from '../lib/mark';
 const { tagline = false } = Astro.props as { tagline?: boolean };
 ---
-<a class="logo" href={u('')}><svg class="logo-m" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false" set:html={MARK('var(--logo-pin)', 'var(--logo-mark)')}></svg><span class="logo-w">{BRAND.name}</span><span class="sr">, לדף הבית</span>{tagline && <span class="logo-d show-lg">עורכי דין, מדריכים וכלים</span>}</a>
+<a class="logo" href={u('')}><svg class="logo-m" width="40" height="40" viewBox="0 0 240 240" aria-hidden="true" focusable="false" set:html={SEAL('var(--logo-fg)', 'var(--logo-ac)', 'var(--logo-bg)')}></svg><span class="logo-w">{BRAND.name}</span><span class="sr">, לדף הבית</span>{tagline && <span class="logo-d show-lg">עורכי דין, מדריכים וכלים</span>}</a>

@@ -1,0 +1,74 @@
+/* Layer 5 (sketch, 7.12.2026): "livelier, same look". Warm cream ground instead of grey, one deep green band in the
+   middle of the home page, brass (gold) as a consistent second colour, and cover pictures in "today on the site".
+   Tokens first, so every page gets the warm ground; the rest is scoped to the home page classes. */
+
+/* 1. warm cream ground (cards stay white, lines warm up to match) */
+:root{
+ --paper:#F7F2E8;--paper-2:#EFE8DA;--sand:#EFE8DA;--hover-soft:#EFE8DA;--ink-soft:#EAE3D5;
+ --line:#DDD5C5;--line-2:#C3BAA8;--ph-1:#EFE8DA;--ph-2:#E6DECE;--tile-x-bg:#EFE8DA;--map-land:#EFE8DA;
+}
+
+/* 1. one full deep green band in the middle: "מה קורה אצלכם?" (white cards on green, brass top line) */
+.h-green{background:var(--accent);color:var(--on-ink);padding-block:var(--sp-48);margin-top:var(--sp-48)}
+.h-green .h2{color:var(--on-ink)}
+.h-green .shead-l{color:var(--on-ink);text-decoration-color:var(--brass-on-ink)}
+.h-green .shead-l:hover{color:var(--brass-on-ink)}
+.h-green .life-c{border:0;border-top:3px solid var(--brass-line)}
+.h-green .life-c h3{color:var(--text)}
+@media (max-width:639.98px){.h-green{padding-block:var(--sp-40)}}
+
+/* 2. brass as the second colour: marker under "הנכון", a kicker above each section heading, gold score badge */
+.h-mark{background:linear-gradient(var(--brass-line),var(--brass-line)) no-repeat 0 86%/100% .2em;padding-inline:.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.h-hero .eyebrow{color:var(--brass)}
+.skick{font:700 var(--fs-13)/1.3 var(--sans);letter-spacing:.04em;color:var(--brass)}
+.on-dark .skick{color:var(--brass-on-ink)}
+.score,.on-dark .score{background:var(--brass-line);color:var(--tile-c-fg)}
+
+/* 6. covers in "today on the site": picture on top on wide screens, a small picture beside the text on phones */
+.h-today-img a{position:relative}
+.h-cov{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;background:var(--accent);margin-bottom:var(--sp-6)}
+.h-today-img a:hover .h-cov{opacity:.92}
+@media (max-width:899.98px){
+ .h-today-img a{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:var(--sp-14);row-gap:var(--sp-4);align-content:start}
+ .h-today-img .h-cov{grid-row:1/span 3;grid-column:1;margin:0;align-self:start}
+ .h-today-img a > :not(.h-cov){grid-column:2}
+}
+
+/* ===== Variant B ("מלאה") additions ===== */
+
+/* 3. a live map: each area a soft green (two alternating shades), deeper on hover; city dots in gold */
+.hm-a path{stroke:var(--white);stroke-width:.9;stroke-dasharray:none;fill:#E5F0E8}
+.hm-a:nth-child(even) path{fill:#CFE3D6}
+.hm-a:hover path,.hm-a:focus-visible path{fill:#B3D2C0}
+.hm-edge{stroke:#9FB8AA}
+.hm-dots circle{fill:#A8761E;opacity:.75}
+.hm-city circle{fill:#A8761E;stroke:var(--white);stroke-width:1.3}
+.hm-city:hover circle,.hm-city:focus-visible circle{fill:var(--accent)}
+.hm-lbl text{fill:#6E4710}
+/* faint thin contour lines behind the hero, the "map" of the name; never over the text in strength */
+.h-hero-lines{position:relative;isolation:isolate;overflow:hidden}
+.h-contours{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.h-contours path{stroke:var(--accent);stroke-opacity:.065;stroke-width:1;vector-effect:non-scaling-stroke}
+@media (max-width:1023.98px){.h-contours path{stroke-opacity:.06}}
+
+/* 4. firm initials: five fixed muted tones by the main practice area (light text on all five) */
+.lt-p1,.lt-p2,.lt-p3,.lt-p4,.lt-p5{color:#FBF8F1;border-color:transparent}
+.lt-p1{background:#1F4B40}
+.lt-p2{background:#24364C}
+.lt-p3{background:#8A3A2B}
+.lt-p4{background:#8C6714}
+.lt-p5{background:#5B3755}
+
+/* 5. practice areas: a thin line icon (no circle, no box) and a brass top line on hover */
+.h-areas-ic a{position:relative;justify-content:flex-start;gap:var(--sp-14)}
+.h-areas-ic a > .h-ar-ic{display:flex;flex:none;flex-direction:row;color:var(--accent);opacity:.9}
+.h-areas-ic .h-ar-ic svg{stroke-width:1.9}
+.h-areas-ic .h-ar-t{display:flex;flex-direction:column;gap:var(--sp-2);flex:1 1 auto;min-width:0}
+.h-areas-ic a::before{content:"";position:absolute;inset-inline:0;top:-1px;height:3px;background:var(--brass);transform:scaleX(0);transform-origin:right;transition:transform .2s ease}
+.h-areas-ic a:hover::before,.h-areas-ic a:focus-visible::before{transform:scaleX(1)}
+.h-areas-ic a:hover .h-ar-ic{color:var(--brass)}
+
+/* 7. footer: full deep green, lines and muted text tuned for the green */
+:root{--foot-bg:#1F4B40}
+.foot{--ink-line:rgba(243,244,241,.18);--on-ink-muted:#CFD8D2}
+.foot .foot-bot{border-top-color:rgba(243,244,241,.18)}

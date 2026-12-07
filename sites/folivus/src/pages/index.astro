@@ -11,6 +11,8 @@ import { areas, cities, firms, tools, articles, featuredCards, layer3, fmtDate, 
 import { itemList } from '../lib/schema';
 import { readMinutes } from '../lib/md';
 import { EVENTS } from '../data/life';
+import { GROUPS, contours } from '../lib/covers';
+import { groupIcon } from '../lib/ui';
 
 const fs = await firms();
 const L = await layer3();
@@ -30,14 +32,22 @@ const news = L.news.slice(0, 5);
 const qs = [...L.topics.filter((t) => !t.editorial), ...L.topics.filter((t) => t.editorial)].slice(0, 4); // visitors' questions first; editorial ones never show a date
 const answersText = (t: any) => (t.editorial ? 'שאלה נפוצה · תשובת המערכת' : t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה');
 const cyc = L.cycles.find((c) => c.phase === 'published') || L.cycles[0];
+// covers for the "today" cards: the guide's own cover; a question or a news item gets the text-free picture of its area group
+const grpOf = (s?: string) => Math.max(0, GROUPS.indexOf(areas().find((a) => a.slug === s)?.group || 'אזרחי ומסחרי'));
+const pat = (s?: string) => u('covers/pattern-' + grpOf(s) + '.svg');
+const qForumArea = (t: any) => L.forums.find((x) => x.slug === t?.forum)?.area;
+// the news card never repeats the question card's picture: same group, then the scales (civil) picture
+const newsPat = () => { const g = grpOf(news[0]?.areas[0]); return u('covers/pattern-' + (qs[0] && g === grpOf(qForumArea(qs[0])) ? GROUPS.indexOf('אזרחי ומסחרי') : g) + '.svg'); };
+// faint contour lines behind the hero (the "map" of the name): drawn once at build time, coloured in CSS
+const heroLines = contours('hero-map', 300, 400, 13, 44, 1) + contours('hero-corner', 1380, 40, 7, 40, 1);
 const title = `${BRAND.name}: עורכי דין לפי תחום ועיר, שאלות ותשובות ומידע משפטי`;
 const description = BRAND.description;
 ---
 <Base title={title} fullTitle description={description} path="" schema={[itemList('תחומי משפט', TOP.map((a) => ({ name: a!.title, path: P.area(a!.he) })))]}>
-  <section class="h-hero"><div class="wrap h-hero-in">
+  <section class="h-hero h-hero-lines"><svg class="h-contours" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g set:html={heroLines} /></svg><div class="wrap h-hero-in">
     <div class="stack gp20" style="min-width:0">
       <p class="eyebrow">מאגר משרדים · חוות דעת מאומתות · תשובות מעורכי דין</p>
-      <h1 class="h-title">עורך הדין הנכון,<br />וההסבר שלפני הפגישה.</h1>
+      <h1 class="h-title">עורך הדין <span class="h-mark">הנכון</span>,<br />וההסבר שלפני הפגישה.</h1>
       <p class="lead" style="max-width:560px">מחפשים לפי תחום ועיר, קוראים חוות דעת של לקוחות שאומתו, ושואלים שאלה בפורום. בלי תיווך ובלי עמלות: פונים ישירות למשרד.</p>
       <form class="h-search" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
         <label><span>תחום או בעיה</span><input name="q" type="search" placeholder="לדוגמה: מקרקעין" autocomplete="off" /></label>
@@ -49,43 +59,51 @@ const description = BRAND.description;
     <HeroMap />
   </div></section>
 
-  <section class="wrap" aria-label="היום באתר"><div class="h-today">
+  <section class="wrap" aria-label="היום באתר"><div class="h-today h-today-img">
       <div class="h-today-h"><strong>היום באתר</strong><span class="cap">מתעדכן לאורך היום</span></div>
-      {qs[0] ? <a href={u(P.topic(qs[0].slug))}><span class="k ok">{qs[0].editorial ? 'שאלה נפוצה' : 'נשאלה בפורום'} · {fname(qs[0].forum)}</span><strong>{qs[0].title}</strong><span class="cap">{answersText(qs[0])}</span></a>
-        : <a href={u(P.page('forum'))}><span class="k ok">שאלו עורך דין</span><strong>שאלה בשפה פשוטה, תשובה מעורך דין רשום</strong><span class="cap">40 פורומים לפי תחום</span></a>}
-      {news[0] ? <a href={u(P.newsItem(news[0].slug))}><span class="k">חדשות משפטיות · {NEWS_KIND[news[0].kind] || 'עדכון'}</span><strong>{news[0].title}</strong><span class="cap">מקור: {news[0].source} · {fmtDate(news[0].published)}</span></a>
-        : <a href={u(P.page('news'))}><span class="k">חדשות משפטיות</span><strong>עדכונים ממקורות רשמיים בלבד</strong><span class="cap">הרשות השופטת, הכנסת, רשות המסים</span></a>}
-      {lead && <a href={u(P.article(lead.he))}><span class="k ok">מדריך · {an(lead.areas[0])?.name || 'מידע משפטי'}</span><strong>{lead.title}</strong><span class="cap">{readMinutes(lead.body)} דקות קריאה</span></a>}
+      {qs[0] ? <a href={u(P.topic(qs[0].slug))}><img class="h-cov" src={pat(qForumArea(qs[0]))} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">{qs[0].editorial ? 'שאלה נפוצה' : 'נשאלה בפורום'} · {fname(qs[0].forum)}</span><strong>{qs[0].title}</strong><span class="cap">{answersText(qs[0])}</span></a>
+        : <a href={u(P.page('forum'))}><img class="h-cov" src={pat('real-estate')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">שאלו עורך דין</span><strong>שאלה בשפה פשוטה, תשובה מעורך דין רשום</strong><span class="cap">40 פורומים לפי תחום</span></a>}
+      {news[0] ? <a href={u(P.newsItem(news[0].slug))}><img class="h-cov" src={newsPat()} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k">חדשות משפטיות · {NEWS_KIND[news[0].kind] || 'עדכון'}</span><strong>{news[0].title}</strong><span class="cap">מקור: {news[0].source} · {fmtDate(news[0].published)}</span></a>
+        : <a href={u(P.page('news'))}><img class="h-cov" src={pat('administrative')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k">חדשות משפטיות</span><strong>עדכונים ממקורות רשמיים בלבד</strong><span class="cap">הרשות השופטת, הכנסת, רשות המסים</span></a>}
+      {lead && <a href={u(P.article(lead.he))}><img class="h-cov" src={u('covers/' + lead.slug + '.svg')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">מדריך · {an(lead.areas[0])?.name || 'מידע משפטי'}</span><strong>{lead.title}</strong><span class="cap">{readMinutes(lead.body)} דקות קריאה</span></a>}
   </div></section>
 
   <section class="h-band"><div class="wrap stack gp20">
-    <div class="shead"><h2 class="h2">לפי תחום משפטי</h2><a class="shead-l" href={u(P.page('areas'))}>כל {areas().length} התחומים</a></div>
-    <div class="h-areas">{TOP.map((a) => <a href={u(P.area(a!.he))}><span><strong>{a!.name}</strong><span class="cap">{SUB[a!.slug] || ''}</span></span><span class="cap num">{count(a!.slug) || ''}</span></a>)}</div>
+    <div class="shead"><div class="stack gp4"><span class="skick">מוצאים עורך דין</span><h2 class="h2">לפי תחום משפטי</h2></div><a class="shead-l" href={u(P.page('areas'))}>כל {areas().length} התחומים</a></div>
+    <div class="h-areas h-areas-ic">{TOP.map((a) => <a href={u(P.area(a!.he))}><span class="h-ar-ic" set:html={groupIcon(a!.group, 28)} /><span class="h-ar-t"><strong>{a!.name}</strong><span class="cap">{SUB[a!.slug] || ''}</span></span><span class="cap num">{count(a!.slug) || ''}</span></a>)}</div>
   </div></section>
 
   {featured.length > 0 && <section class="wrap stack gp16" style="padding-block:var(--sp-48) var(--sp-8)" aria-labelledby="feat-h">
-    <div class="shead"><div class="stack gp4"><h2 class="h2" id="feat-h">עורכי דין נבחרים</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : 'משרדים שבחרו לקדם את הפרופיל שלהם באתר. הקידום מסומן כמודעה ואינו משפיע על הדירוג.'}</p></div><a class="shead-l" href={u(P.page('join'))}>איך מופיעים כאן</a></div>
+    <div class="shead"><div class="stack gp4"><span class="skick">פרופילים מקודמים</span><h2 class="h2" id="feat-h">עורכי דין נבחרים</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : 'משרדים שבחרו לקדם את הפרופיל שלהם באתר. הקידום מסומן כמודעה ואינו משפיע על הדירוג.'}</p></div><a class="shead-l" href={u(P.page('join'))}>איך מופיעים כאן</a></div>
     <div class="lc-grid">{featured.map((f) => <LawyerCard f={f} />)}</div>
   </section>}
 
-  <section class="wrap stack gp16" style="padding-block:var(--sp-48) 0">
-    <div class="shead"><h2 class="h2">מה קורה אצלכם?</h2><a class="shead-l" href={u(P.page('life'))}>לכל המצבים</a></div>
+  <section class="h-green on-dark"><div class="wrap stack gp16">
+    <div class="shead"><div class="stack gp4"><span class="skick">מדריכים לפי מצב</span><h2 class="h2">מה קורה אצלכם?</h2></div><a class="shead-l" href={u(P.page('life'))}>לכל המצבים</a></div>
     <div class="life life-row">{EVENTS.slice(0, 6).map((e) => { const a = articles().find((x) => x.slug === e.art); return <a class="life-c" href={a ? u(P.article(a.he)) : u(P.page('life'))}><h3 style="font:700 var(--fs-20)/1.25 var(--serif)">{e.t}</h3><p>{e.d}</p><span class="k ok">למדריך</span></a>; })}</div>
-  </section>
+  </div></section>
 
   <section class="wrap h-two" style="padding-block:var(--sp-48)">
     <div class="stack gp12">
-      <div class="shead"><h2 class="h2">חדשות מעולם המשפט</h2><a class="shead-l" href={u(P.page('news'))}>לכל החדשות</a></div>
+      <div class="shead"><div class="stack gp4"><span class="skick">עדכונים רשמיים</span><h2 class="h2">חדשות מעולם המשפט</h2></div><a class="shead-l" href={u(P.page('news'))}>לכל החדשות</a></div>
       <p class="cap">ממקורות רשמיים בלבד, עם קישור למקור בכל ידיעה.</p>
       <div class="qlist">{news.length ? news.map((n) => <a class="qrow" href={u(P.newsItem(n.slug))}><span class="cap"><b>{NEWS_KIND[n.kind]}</b> · {fmtDate(n.published)} · {n.source}</span><strong>{n.title}</strong></a>) : <p class="cap" style="padding-block:var(--sp-14)">הידיעות הראשונות יעלו בקרוב.</p>}</div>
     </div>
     <div class="stack gp12">
-      <div class="shead"><h2 class="h2">שאלו עורך דין</h2><a class="shead-l" href={u(P.page('forum'))}>לפורומים</a></div>
+      <div class="shead"><div class="stack gp4"><span class="skick">פורומים</span><h2 class="h2">שאלו עורך דין</h2></div><a class="shead-l" href={u(P.page('forum'))}>לפורומים</a></div>
       <p class="cap">שאלה בשפה פשוטה, תשובה מעורך דין רשום. התשובות אינן ייעוץ משפטי אישי.</p>
       <div class="qlist">{qs.length ? qs.map((t) => <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fname(t.forum)}</span><strong>{t.title}</strong><span class="cap">{answersText(t)}</span></a>) : <p class="cap" style="padding-block:var(--sp-14)">היו הראשונים לשאול.</p>}</div>
       <a class="btn btn-s" style="align-self:flex-start" href={u(P.page('forum'))}>לשאול שאלה חדשה</a>
     </div>
   </section>
+
+  {arts.length > 0 && <section class="wrap stack gp16" style="padding-block:var(--sp-48)">
+    <div class="shead"><div class="stack gp4"><span class="skick">מידע משפטי</span><h2 class="h2">מאמרים ומדריכים</h2></div><span class="cap shead-c">מאמר חדש בימים א׳, ג׳ ו־ה׳ · מקורות ותאריך עדכון בכל מאמר</span></div>
+    <div class="h-mag">
+      <a class="h-mag-lead" href={u(P.article(lead!.he))}><span class="k ok">{an(lead!.areas[0])?.name || 'מדריך'}</span><strong>{lead!.title}</strong><span class="muted">{lead!.description}</span><span class="cap">{readMinutes(lead!.body)} דקות קריאה · עודכן {fmtDate(lead!.updated)}</span></a>
+      <div class="qlist">{arts.slice(1).map((a) => <a class="qrow" href={u(P.article(a.he))}><span class="cap">{an(a.areas[0])?.name || 'מדריך'}</span><strong>{a.title}</strong><span class="cap">{readMinutes(a.body)} דקות קריאה</span></a>)}</div>
+    </div>
+  </section>}
 
   <section class="rank-hero on-dark"><div class="wrap h-two" style="align-items:center">
     <div class="stack gp16">
@@ -97,16 +115,8 @@ const description = BRAND.description;
     <div class="h-rank">{['real-estate', 'family-law', 'criminal', 'labor-law', 'torts', 'tax'].map(an).filter(Boolean).map((a) => <a href={u(P.page('ranking'))}><strong>{a!.name}</strong><span>{cyc ? 'רשימת ' + cyc.year : ''}</span></a>)}</div>
   </div></section>
 
-  {arts.length > 0 && <section class="wrap stack gp16" style="padding-block:var(--sp-48)">
-    <div class="shead"><h2 class="h2">מאמרים ומדריכים</h2><span class="cap shead-c">מאמר חדש בימים א׳, ג׳ ו־ה׳ · מקורות ותאריך עדכון בכל מאמר</span></div>
-    <div class="h-mag">
-      <a class="h-mag-lead" href={u(P.article(lead!.he))}><span class="k ok">{an(lead!.areas[0])?.name || 'מדריך'}</span><strong>{lead!.title}</strong><span class="muted">{lead!.description}</span><span class="cap">{readMinutes(lead!.body)} דקות קריאה · עודכן {fmtDate(lead!.updated)}</span></a>
-      <div class="qlist">{arts.slice(1).map((a) => <a class="qrow" href={u(P.article(a.he))}><span class="cap">{an(a.areas[0])?.name || 'מדריך'}</span><strong>{a.title}</strong><span class="cap">{readMinutes(a.body)} דקות קריאה</span></a>)}</div>
-    </div>
-  </section>}
-
   {TOOLS.length > 0 && <section class="h-tools-band"><div class="wrap stack gp16">
-    <div class="shead"><h2 class="h2">מחשבונים ומחוללי מסמכים</h2><a class="shead-l" href={u(P.page('tools'))}>לכל הכלים</a></div>
+    <div class="shead"><div class="stack gp4"><span class="skick">כלים לשימוש הציבור</span><h2 class="h2">מחשבונים ומחוללי מסמכים</h2></div><a class="shead-l" href={u(P.page('tools'))}>לכל הכלים</a></div>
     <div class="h-tools">{TOOLS.map((t) => <a href={u(P.tool(t!.he))}><span class="k">{t!.type === 'calculator' ? 'מחשבון' : 'מחולל מסמכים'}</span><strong>{t!.name}</strong><span class="cap">{t!.description}</span></a>)}</div>
   </div></section>}
 

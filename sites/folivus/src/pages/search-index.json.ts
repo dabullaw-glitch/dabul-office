@@ -1,7 +1,7 @@
 // Index for the site search (client side). Public business details, page titles, forum questions and news only.
 import { areas, cities, firms, articles, tools, courts, layer3 } from '../lib/data';
 import { P, u } from '../config/routes';
-import { scoreOf, mono, tileStyle } from '../lib/ui';
+import { scoreOf, mono, toneOf } from '../lib/ui';
 import { AREA_WORDS } from '../data/synonyms';
 import { EVENTS } from '../data/life';
 import glossary from '../data/glossary.json';
@@ -17,7 +17,7 @@ export async function GET() {
     syn: AREA_WORDS,
     areas: areas().map((a) => ({ s: a.slug, n: a.name, t: a.title, h: u(P.area(a.he)), he: a.he })),
     cities: cities().map((c) => ({ s: c.slug, n: c.name, he: c.he })),
-    firms: fs.map((f) => ({ n: f.name, h: u(P.firm(f.slug)), c: f.city, cn: city(f.city)?.name || '', a: f.areas, p: f.phone, promo: f.plan !== 'free', sample: f.isSample, claimed: f.claimed, r: scoreOf(f).score, rc: scoreOf(f).count, m: mono(f.name), ts: tileStyle(f.slug) })),
+    firms: fs.map((f) => ({ n: f.name, h: u(P.firm(f.slug)), c: f.city, cn: city(f.city)?.name || '', a: f.areas, p: f.phone, promo: f.plan !== 'free', sample: f.isSample, claimed: f.claimed, r: scoreOf(f).score, rc: scoreOf(f).count, m: mono(f.name), ts: 'p' + toneOf(f.areas[0]) })),
     pages: [
       ...articles().map((a) => ({ k: 'מדריך', n: a.title, d: clip(a.description, 160), h: u(P.article(a.he)), a: a.areas })),
       ...tools().map((t) => ({ k: 'כלי', n: t.name, d: clip(t.description, 160), h: u(P.tool(t.he)), a: t.area ? [t.area] : [] })),

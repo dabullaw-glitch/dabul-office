@@ -4,7 +4,7 @@
 // line drawing (a building elevation for real estate, a family chart for family law, and so on) over faint map
 // contour lines, the brand's "map". No gradients, no photos, no icons in circles.
 import { line, wrap, measure } from './svgtext';
-import { MARK } from './mark';
+import { SEAL } from './mark';
 import { BRAND } from '../config/brand';
 
 export const C = { bg: '#1F4B40', bg2: '#183D34', gold: '#E3C98F', goldD: '#8C5A16', ink: '#16202A', white: '#F3F4F1', mute: '#BFD0C9', soft: '#3D6A5E' };
@@ -146,7 +146,7 @@ export function coverSvg(o: { title: string; label: string; group: string; area?
     + `<rect x="${R - 64}" y="158" width="64" height="3" fill="${C.gold}"/>`
     + lines.map((l, i) => line(l, { x: R, y: y0 + i * lh + size * 0.9, size, w: 700, fill: C.white, anchor: 'right' })).join('')
     + `<path d="M620 504.5H${R}" stroke="${C.gold}" stroke-opacity=".3"/>`
-    + `<g transform="translate(${mx} ${my}) scale(${markS})">${MARK(C.gold, C.bg)}</g>` + name
+    + `<g transform="translate(${mx} ${my}) scale(${markS / 7.5})">${SEAL(C.gold, C.gold, C.bg)}</g>` + name
     + line(foot, { x: 620, y: 560, size: 21, w: 500, fill: C.mute, anchor: 'left' })
     + `</svg>`;
 }

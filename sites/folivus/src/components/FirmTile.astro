@@ -1,7 +1,7 @@
 ---
 // Typographic firm mark (like a law firm letterhead). The firm's own photo or logo, when it has one, replaces it.
 import Icon from './Icon.astro';
-import { mono, tileStyle } from '../lib/ui';
+import { mono, toneOf } from '../lib/ui';
 import type { Firm } from '../lib/data';
 const { f, lg = false } = Astro.props as { f: Firm; lg?: boolean };
 const m = mono(f.name);
@@ -9,7 +9,8 @@ const ok = (x: any) => typeof x === 'string' && /^https:\/\//.test(x);
 // a photo of the lawyer or the office fills the tile; a logo sits on white without cropping
 const photo = ok(f.photo) ? f.photo! : '';
 const logo = !photo && ok(f.extended?.logo) ? f.extended.logo : '';
-const cls = `lt lt-${m.length ? tileStyle(f.slug) : 'x'}${lg ? ' lt-lg' : ''}`;
+// colour of the tile: one of five fixed muted tones, by the group of the firm's main practice area
+const cls = `lt lt-${m.length ? 'p' + toneOf(f.areas?.[0]) : 'x'}${lg ? ' lt-lg' : ''}`;
 ---
 <span class={cls + (photo || logo ? ' lt-img' : '')} aria-hidden="true" style={logo ? 'background:var(--white);padding:var(--sp-4)' : photo ? 'padding:0' : undefined}>
   {photo ? <img src={photo} alt="" width={lg ? 96 : 56} height={lg ? 96 : 56} style="object-fit:cover;width:100%;height:100%" loading="lazy" decoding="async" /> :
