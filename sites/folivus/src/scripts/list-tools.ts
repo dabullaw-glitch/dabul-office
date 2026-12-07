@@ -13,6 +13,10 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
   const sheet = document.querySelector<HTMLElement>(`[data-lt-sheet="${id}"]`)!; const bg = document.querySelector<HTMLElement>(`[data-lt-bg="${id}"]`)!;
   const all = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-lt="${id}"] ${sel}, [data-lt-sheet="${id}"] ${sel}`));
   const f = new Set<string>(); let sort = 'rank'; let opener: HTMLElement | null = null;
+  // empty state: shown under the list when the chosen filters match no firm
+  const empty = document.createElement('div'); empty.className = 'note lt-empty'; empty.setAttribute('role', 'status'); empty.hidden = true;
+  empty.innerHTML = '<span>אין משרדים שמתאימים לסינון שבחרתם.</span> <button type="button" class="btn btn-s btn-sm" data-lt-empty-clear>ניקוי הסינון</button>';
+  list.insertAdjacentElement('afterend', empty);
   const pass = (r: HTMLElement) => (!f.has('claimed') || r.dataset.claimed === '1') && (!f.has('reviews') || Number(r.dataset.reviews) > 0) && (!f.has('ext') || r.dataset.ext === '1')
     && (!f.has('ranked') || r.dataset.ranked === '1') && (!f.has('zoom') || r.dataset.zoom === '1') && (!f.has('acc') || r.dataset.acc === '1')
     && [...f].filter((k) => k.startsWith('lang-')).every((k) => String(r.dataset.langs || '').split(',').includes(k.slice(5)));
@@ -22,6 +26,7 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
     const sorted = rows.slice().sort((a, b) => sort === 'name' ? String(a.dataset.name).localeCompare(String(b.dataset.name), 'he') : key(a) - key(b));
     sorted.forEach((r) => { list.appendChild(r); r.classList.toggle('rowhide', !pass(r)); });
     const n = rows.filter(pass).length;
+    empty.hidden = !(n === 0 && f.size > 0);
     all('[data-lt-f]').forEach((b) => b.setAttribute('aria-pressed', String(f.has(b.dataset.ltF!))));
     all('[data-lt-s]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ltS === sort)));
     all('[data-lt-sort]').forEach((s) => ((s as unknown as HTMLSelectElement).value = sort));
@@ -47,5 +52,6 @@ document.querySelectorAll<HTMLElement>('[data-lt]').forEach((el) => {
   all('[data-lt-s]').forEach((b) => b.addEventListener('click', () => { sort = b.dataset.ltS!; apply(); }));
   all('[data-lt-sort]').forEach((s) => s.addEventListener('change', () => { sort = (s as unknown as HTMLSelectElement).value; apply(); }));
   all('[data-lt-clear]').forEach((b) => b.addEventListener('click', () => { f.clear(); sort = 'rank'; apply(); }));
+  empty.querySelector('button')!.addEventListener('click', () => { f.clear(); apply(); });
   apply(false);
 });

@@ -66,7 +66,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
         <p class="eyebrow">{a.group}</p>
         <h1 class="h1">{c ? `עורכי דין ל${a.name} ב${c.name}` : h1}</h1>
         {!c && a.description ? <div class="short"><strong>בקצרה</strong><p>{a.description}</p></div> : <p class="lead" style="max-width:640px">{a.intro}</p>}
-        <p class="facts"><span>{list.length === 1 ? <><b class="num">1</b> משרד</> : <><b class="num">{list.length}</b> משרדים</>}</span><span aria-hidden="true">·</span><span>{reviews === 1 ? <>ביקורת מאומתת אחת</> : <><b class="num">{reviews}</b> ביקורות מאומתות</>}</span>{!c && <><span aria-hidden="true">·</span><span><b class="num">{cityCounts.length}</b> ערים</span></>}{updated && <><span aria-hidden="true">·</span><span>המדריך עודכן {updated}</span></>}</p>
+        <p class="facts"><span>{list.length === 1 ? <><b class="num">1</b> משרד</> : <><b class="num">{list.length}</b> משרדים</>}</span>{reviews > 0 && <><span aria-hidden="true">·</span><span>{reviews === 1 ? <>ביקורת מאומתת אחת</> : <><b class="num">{reviews}</b> ביקורות מאומתות</>}</span></>}{!c && <><span aria-hidden="true">·</span><span><b class="num">{cityCounts.length}</b> ערים</span></>}{updated && <><span aria-hidden="true">·</span><span>המדריך עודכן {updated}</span></>}</p>
         {cityCounts.length > 0 && (
           <form class="refine" action={u(P.area(a.he))} data-refine data-base={u(P.area(a.he))}>
             <label class="sr" for="acity">עיר</label>
@@ -77,7 +77,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
       </div>
     </div>
   </section>
-  {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} />}
+  {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} firms={rest} />}
   {related.length > 0 && (
     <div class="wrap" style="padding-top:var(--sp-20)">
       <nav aria-label={`תחומים קרובים ל${a.name}`} class="stack gp8"><p class="cap">תחומים קרובים:</p><div class="chips">{related.map((x) => <a class="chip" href={u(P.area(x.he))}>{x.name}</a>)}</div></nav>

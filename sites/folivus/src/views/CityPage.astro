@@ -33,7 +33,7 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
       <div class="phead-in">
         <p class="eyebrow">אזור {c.region}</p>
         <h1 class="h1">עורכי דין ב{c.name}</h1>
-        <p class="facts"><span>{list.length === 1 ? <><b class="num">1</b> משרד</> : <><b class="num">{list.length}</b> משרדים</>}</span><span aria-hidden="true">·</span><span>{reviews === 1 ? <>ביקורת מאומתת אחת</> : <><b class="num">{reviews}</b> ביקורות מאומתות</>}</span><span aria-hidden="true">·</span><span><b class="num">{counts.length}</b> תחומים</span></p>
+        <p class="facts"><span>{list.length === 1 ? <><b class="num">1</b> משרד</> : <><b class="num">{list.length}</b> משרדים</>}</span>{reviews > 0 && <><span aria-hidden="true">·</span><span>{reviews === 1 ? <>ביקורת מאומתת אחת</> : <><b class="num">{reviews}</b> ביקורות מאומתות</>}</span></>}<span aria-hidden="true">·</span><span><b class="num">{counts.length}</b> תחומים</span></p>
         {counts.length > 0 && (
           <form class="refine" data-refine data-base={u('')} data-city={c.he}>
             <label class="sr" for="carea">תחום</label>
@@ -44,7 +44,7 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
       </div>
     </div>
   </section>
-  {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} />}
+  {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} firms={rest} />}
   <div class="wrap cols" style="padding-top:var(--sp-28);padding-bottom:var(--sp-56)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
       <div class={'res-cols' + (list.length ? ' withmap' : '')}>
