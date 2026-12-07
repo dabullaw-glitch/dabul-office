@@ -73,7 +73,7 @@
 .foot{--ink-line:rgba(243,244,241,.18);--on-ink-muted:#CFD8D2}
 .foot .foot-bot{border-top-color:rgba(243,244,241,.18)}
 
-/* footer: the "אתר מומלץ" seal beside one short line (7.12.2026) */
+/* footer: the "משרד שותף" seal beside one short line (7.12.2026) */
 .foot-seal{display:flex;align-items:center;gap:var(--sp-16);padding-top:var(--sp-8);margin-top:var(--sp-4);border-top:1px solid rgba(243,244,241,.18)}
 .foot-col .foot-seal{max-width:320px}
 .foot-seal img{flex:none;width:112px;height:140px;margin-top:var(--sp-8)}

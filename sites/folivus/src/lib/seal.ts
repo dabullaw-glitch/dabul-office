@@ -1,4 +1,4 @@
-// "אתר מומלץ" seal that firms put on their own websites (layer 4). Design: concept 1 "רוזטה מלכותית", approved by the
+// "משרד שותף" seal that firms put on their own websites (layer 4). Design: concept 1 "רוזטה מלכותית", approved by the
 // owner 7.12.2026: a serrated, pleated gold rosette with a laurel wreath on a deep green (or ivory) enamel face.
 // Plain SVG, no script. Text is drawn as outlines (an <img> cannot load fonts) from the font files in
 // src/assets/seal-fonts (Frank Ruhl Libre for Hebrew, Cinzel for the year and the address; both SIL OFL), right to left
@@ -169,7 +169,7 @@ function glint(pen: Pen, cx: number, cy: number, r: number, a: number, len: numb
 }
 const markAt = (x: number, y: number, size: number, fg: string, ac: string) => `<g transform="translate(${f(x - size / 2)} ${f(y - size / 2)}) scale(${f(size / 32)})">${MARK(fg, ac)}</g>`;
 
-/** the rosette. full: name on the top arc, wreath, mark, "אתר מומלץ", rule, year. small (for the strip): mark, "מומלץ", year */
+/** the rosette. full: name on the top arc, wreath, mark, "משרד שותף", rule, year. small (for the strip): mark, "שותף", year */
 function rosette(pen: Pen, cx: number, cy: number, R: number, dark: boolean, year: number, small = false) {
   const t = theme(dark), s = R / 94; let o = '';
   const edge = serrate(cx, cy, R - 7 * s, R, 72), [pa, pb] = pleats(cx, cy, R, 72);
@@ -187,7 +187,7 @@ function rosette(pen: Pen, cx: number, cy: number, R: number, dark: boolean, yea
     o += `<path d="${A.leaves}${B.leaves}" fill="${lg}" filter="${pen.u('soft')}"/><path d="${A.stem}${B.stem}" fill="none" stroke="${lg}" stroke-width="${f(s)}"/>`;
     o += pen.emboss(arcD(BRAND.name, 'frank700', { cx, cy, r: R - 28.5 * s, size: 18.5 * s, track: 1.4 * s }), pen.u(t.goldText), dark ? 0.5 : 0.1);
     o += markAt(cx, cy - 33 * s, 19 * s, markFg, markAc);
-    o += pen.emboss(textD('אתר מומלץ', 'frank800', { x: cx, y: cy + 3 * s, size: 25 * s }), t.ink, dark ? 0.5 : 0.08);
+    o += pen.emboss(textD('משרד שותף', 'frank800', { x: cx, y: cy + 3 * s, size: 25 * s }), t.ink, dark ? 0.5 : 0.08);
     const ry = cy + 12 * s, half = 26 * s;
     o += `<path d="M${f(cx - half)} ${f(ry)}H${f(cx - 5)}M${f(cx + 5)} ${f(ry)}H${f(cx + half)}" stroke="#D6B160" stroke-width=".9"/><path d="M${cx} ${f(ry - 2.4)}l2.4 2.4-2.4 2.4-2.4-2.4z" fill="${pen.u('gold')}"/>`;
     o += pen.emboss(textD(String(year), 'cinzel700', { x: cx, y: cy + 36 * s, size: 24 * s, track: s }), pen.u(t.goldText), dark ? 0.55 : 0.12);
@@ -196,13 +196,13 @@ function rosette(pen: Pen, cx: number, cy: number, R: number, dark: boolean, yea
     const A = laurel(cx, cy, lr, 192, 300, lo), B = laurel(cx, cy, lr, 168, 60, lo), lg = pen.u('goldV');
     o += `<path d="${A.leaves}${B.leaves}" fill="${lg}"/><path d="${A.stem}${B.stem}" fill="none" stroke="${lg}" stroke-width="${f(1.1 * s)}"/>`;
     o += markAt(cx, cy - 30 * s, 24 * s, markFg, markAc);
-    o += pen.emboss(textD('מומלץ', 'frank800', { x: cx, y: cy + 8 * s, size: 30 * s }), t.ink, dark ? 0.5 : 0.08);
+    o += pen.emboss(textD('שותף', 'frank800', { x: cx, y: cy + 8 * s, size: 30 * s }), t.ink, dark ? 0.5 : 0.08);
     o += pen.emboss(textD(String(year), 'cinzel700', { x: cx, y: cy + 38 * s, size: 25 * s, track: s }), pen.u(t.goldText), dark ? 0.55 : 0.12);
   }
   return o;
 }
 
-const label = (year: number) => `${BRAND.name}: אתר מומלץ ${year}`;
+const label = (year: number) => `${BRAND.name}: משרד שותף ${year}`;
 const pre = (shape: string, year: number, dark: boolean) => `lm${shape}${year % 100}${dark ? 'd' : 'l'}-`;
 
 export function medal(year: number, dark: boolean) {
@@ -217,7 +217,7 @@ export function strip(year: number, dark: boolean) {
   o += `<rect x="6" y="15" width="318" height="100" rx="9" fill="none" stroke="${pen.u('gold')}" stroke-width="2"/>`;
   o += `<rect x="11.5" y="20.5" width="307" height="89" rx="5.5" fill="none" stroke="${pen.u('gold')}" stroke-width=".7" stroke-opacity=".8"/>`;
   // text block, right aligned next to the rosette: a line, the brand name, the address with a hairline before it
-  const right = 248, left = 22, l1 = 'אתר זה מומלץ במדריך עורכי הדין', l3 = BRAND.domainLabel.toUpperCase();
+  const right = 248, left = 22, l1 = 'משרד שותף במדריך עורכי הדין', l3 = BRAND.domainLabel.toUpperCase();
   const s1 = Math.min(17, (right - left) / width(l1, 'frank600', 1));
   o += `<path d="${textD(l1, 'frank600', { x: right, y: 37, size: s1, anchor: 'right' })}" fill="${t.panelInk}"/>`;
   o += pen.emboss(textD(BRAND.name, 'frank800', { x: right, y: 80, size: 44, anchor: 'right', track: 0.6 }), pen.u(dark ? 'goldT' : 'goldDk'), dark ? 0.5 : 0.12, 0.9);

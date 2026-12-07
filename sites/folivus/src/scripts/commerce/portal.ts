@@ -147,7 +147,7 @@ function firmPanel(x: any): HTMLElement {
     <h3 class="mt2">תוכן ממומן</h3>${(x.sponsored || []).length ? x.sponsored.map((s: any) => `<p>${esc(s.title || s.brief?.topic || 'מאמר')} · ${esc(STATUS[s.status] || s.status)}</p>`).join('') : '<p>אין.</p>'}`;
   return el;
 }
-// "אתר מומלץ" seal (owner, 7.12.2026): only for a firm with a paid package, the same rule as fol_public_seal: an active
+// "משרד שותף" seal (owner, 7.12.2026): only for a firm with a paid package, the same rule as fol_public_seal: an active
 // placement, or a paid kit, rank or card order within its year. The code links to the firm's profile with ?seal=1;
 // the profile shows "החותם בתוקף" only while the package is active.
 const SEAL = JSON.parse(root.dataset.seal || '{}');
@@ -158,12 +158,12 @@ function sealPaid(x: any) {
 }
 function sealPane(pane: HTMLElement, x: any, f: any) {
   if (!SEAL.v || !sealPaid(x)) {
-    pane.innerHTML = `<p>החותם "אתר מומלץ" מגיע עם החבילות בתשלום. אחרי רכישה של חבילה, כאן יופיע קוד הטמעה אישי עם הכתובת של המשרד.</p><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">לבחירת חבילה</a>`;
+    pane.innerHTML = `<p>החותם "משרד שותף" מגיע עם החבילות בתשלום. אחרי רכישה של חבילה, כאן יופיע קוד הטמעה אישי עם הכתובת של המשרד.</p><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">לבחירת חבילה</a>`;
     return;
   }
   const profile = String(SEAL.profile).replace('__slug__', encodeURIComponent(f.slug)) + '?seal=1';
   const code = (v: any) => `<a href="${profile}" target="_blank" rel="noopener" title="${SEAL.label}">\n  <img src="${v.src}" width="${v.w}" height="${v.h}"\n       alt="${SEAL.label}" loading="lazy">\n</a>\n<a href="${profile}" target="_blank" rel="noopener">לאימות החותם ב${SEAL.brand}</a>`;
-  pane.innerHTML = `<p>המשרד בחבילה פעילה, ולכן אפשר להציג באתר שלכם את החותם "אתר מומלץ ${esc(String(SEAL.year))}". בוחרים גרסה, מעתיקים את הקוד ומדביקים אותו בעמוד הבית, בעמוד אודות או בפוטר. הקוד אישי: הוא מקשר לפרופיל של המשרד, ושם מופיע "החותם בתוקף לשנת ${esc(String(SEAL.year))}" כל עוד החבילה פעילה.</p>
+  pane.innerHTML = `<p>המשרד בחבילה פעילה, ולכן אפשר להציג באתר שלכם את החותם "משרד שותף ${esc(String(SEAL.year))}". בוחרים גרסה, מעתיקים את הקוד ומדביקים אותו בעמוד הבית, בעמוד אודות או בפוטר. הקוד אישי: הוא מקשר לפרופיל של המשרד, ושם מופיע "החותם בתוקף לשנת ${esc(String(SEAL.year))}" כל עוד החבילה פעילה.</p>
     <div class="flex" style="flex-wrap:wrap;gap:var(--sp-12)">${SEAL.v.map((v: any, i: number) => `<label class="check" style="flex-direction:column;align-items:center;gap:var(--sp-6)"><img src="${esc(v.src)}" width="${Math.round(v.w * 0.6)}" height="${Math.round(v.h * 0.6)}" alt="${esc(v.name)}"${v.id.endsWith('light') ? ' style="background:var(--ink);padding:4px;border-radius:6px"' : ''} /><span><input type="radio" name="seal-${esc(f.id)}" value="${i}" ${i ? '' : 'checked'} /> ${esc(v.name)}</span></label>`).join('')}</div>
     <div class="field mt2"><label for="seal-code-${esc(f.id)}">קוד ההטמעה שלכם</label><textarea id="seal-code-${esc(f.id)}" readonly dir="ltr" rows="6" data-seal-code></textarea></div>
     <button type="button" class="btn btn-pine btn-sm" data-seal-copy>העתקת הקוד</button>

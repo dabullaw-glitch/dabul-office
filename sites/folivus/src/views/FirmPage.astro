@@ -52,7 +52,7 @@ if (showOthers) {
 const tabs = ext ? [['about', 'סקירה'], ['areas', 'תחומים'], ['reviews', count ? `ביקורות (${count})` : 'ביקורות'], ['where', 'מיקום ושעות']] : [];
 const dist = [5, 4, 3, 2, 1].map((s) => { const k = f.reviews.filter((r) => Math.round(r.rating) === s).length; return { s, k, w: f.reviews.length ? Math.round(k / f.reviews.length * 100) : 0 }; });
 const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
-// the "אתר מומלץ" seal links here (?seal=1). Valid only while the firm has a paid package (lib/data sealFirms); otherwise
+// the "משרד שותף" seal links here (?seal=1). Valid only while the firm has a paid package (lib/data sealFirms); otherwise
 // the page shows nothing, and a visitor who came from a seal link (?seal=1) is told it is not valid for this firm.
 const sealOk = (await sealFirms()).has(f.slug);
 const SY = sealYear();
