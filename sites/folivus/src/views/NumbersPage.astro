@@ -19,7 +19,7 @@ const dataset = { '@type': 'Dataset', name: 'משרדי עורכי דין במד
 <Base title="עורכי דין במספרים: כמה משרדים יש בכל עיר ובכל תחום" description="נתוני המדריך: מספר משרדי עורכי הדין לפי אזור, עיר ותחום משפטי, שאלות בפורום וחדשות. מתעדכן בכל עדכון של האתר." path={path} nav="articles" schema={[breadcrumbs(crumbs), dataset]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">נכון ל־{today} · מתעדכן לבד</p><h1 class="h1">עורכי דין במספרים</h1>
-    <p class="facts"><span><b class="num">{real.length}</b> משרדים</span><span aria-hidden="true">·</span><span><b class="num">{byCity.length}</b> ערים</span><span aria-hidden="true">·</span><span><b class="num">{L.topics.length}</b> שאלות בפורום</span><span aria-hidden="true">·</span><span><b class="num">{L.news.length}</b> ידיעות</span></p>
+    <p class="facts"><span><b class="num">{real.length}</b> משרדים</span><span aria-hidden="true">·</span><span><b class="num">{byCity.length}</b> ערים</span><span aria-hidden="true">·</span><span>{L.topics.some((t) => !t.editorial) ? <><b class="num">{L.topics.filter((t) => !t.editorial).length}</b> שאלות גולשים בפורום</> : <><b class="num">{L.topics.length}</b> שאלות נפוצות בפורומים</>}</span><span aria-hidden="true">·</span><span><b class="num">{L.news.length}</b> ידיעות</span></p>
     <p class="cap">המספרים מתארים את המשרדים במדריך הזה, לא את כל עורכי הדין בישראל. המדריך גדל כל שבוע.</p>
   </div></div></section>
   <div class="wrap h-two" style="padding-block:var(--sp-28) var(--sp-56)">

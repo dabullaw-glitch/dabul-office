@@ -16,13 +16,13 @@ const common = L.topics.filter((t) => t.editorial).length;
 const fname = (f: string) => L.forums.find((x) => x.slug === f)?.name || '';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path }];
 const title = 'שאלו עורך דין: פורומים משפטיים לפי תחום';
-const description = 'שאלה בשפה פשוטה, תשובה מעורך דין רשום. פורומים ב־40 תחומי משפט: נדל"ן, משפחה, עבודה, פלילי, ירושה ועוד.';
+const description = 'שאלות ותשובות בשפה פשוטה ב־40 תחומי משפט: נדל"ן, משפחה, עבודה, פלילי, ירושה ועוד. התשובות הן מידע כללי ואינן ייעוץ משפטי.';
 ---
 <Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList('פורומים', L.forums.map((f) => ({ name: f.name, path: P.forum(fh(f.area)) })))]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
-    <p class="eyebrow">שאלה בשפה פשוטה · תשובה מעורך דין רשום</p>
+    <p class="eyebrow">שאלות ותשובות בשפה פשוטה · מידע כללי</p>
     <h1 class="h1">שאלו עורך דין</h1>
-    <p class="lead" style="max-width:680px">כותבים שאלה בלי פרטים מזהים, מאמתים במייל, ועורכי דין שאישרו את הפרופיל שלהם באתר עונים בשמם. לצד שאלות הגולשים יש בכל פורום שאלות נפוצות שמערכת האתר ניסחה וענתה עליהן, מסומנות "שאלה נפוצה". התשובות הן מידע כללי ואינן ייעוץ משפטי אישי.</p>
+    <p class="lead" style="max-width:680px">כותבים שאלה בלי פרטים מזהים ומאמתים במייל. התשובות נכתבות בידי מערכת האתר{firmAnswers > 0 ? ', ותשובות של עורכי דין מופיעות בשם המשרד שכתב אותן' : ''}. בכל פורום יש גם שאלות נפוצות שמערכת האתר ניסחה וענתה עליהן, מסומנות "שאלה נפוצה". התשובות הן מידע כללי ואינן ייעוץ משפטי אישי.</p>
     <p class="facts"><span><b class="num">{L.forums.length}</b> פורומים</span>{L.topics.length - common > 0 && <><span aria-hidden="true">·</span><span><b class="num">{L.topics.length - common}</b> שאלות גולשים</span></>}{firmAnswers > 0 && <><span aria-hidden="true">·</span><span><b class="num">{firmAnswers}</b> תשובות מעורכי דין</span></>}{common > 0 && <><span aria-hidden="true">·</span><span><b class="num">{common}</b> שאלות נפוצות עם תשובה כללית</span></>}</p>
   </div></div></section>
   <div class="wrap stack" style="gap:var(--sp-40);padding-block:var(--sp-32) var(--sp-56)">
@@ -41,7 +41,7 @@ const description = 'שאלה בשפה פשוטה, תשובה מעורך דין 
       </section>
     ))}
     <section class="cm-panel" aria-labelledby="fh-h"><h2 id="fh-h">איך זה עובד</h2>
-      <ol class="stack gp8" style="padding-inline-start:var(--sp-20)"><li>בוחרים פורום וכותבים שאלה, בלי שמות, טלפונים או מספרי תיק.</li><li>מקבלים קוד במייל ומאשרים. המייל לא מתפרסם.</li><li>עורכי דין עונים בשמם, ואפשר לבחור לקבל הודעה אחת כשמגיעה תשובה.</li><li>שאלה שיש בה פרטים מזהים נבדקת ידנית לפני פרסום.</li></ol>
+      <ol class="stack gp8" style="padding-inline-start:var(--sp-20)"><li>בוחרים פורום וכותבים שאלה, בלי שמות, טלפונים או מספרי תיק.</li><li>מקבלים קוד במייל ומאשרים. המייל לא מתפרסם.</li><li>מערכת האתר עונה כמידע כללי, ואפשר לבחור לקבל הודעה אחת כשמגיעה תשובה.</li><li>שאלה שיש בה פרטים מזהים נבדקת ידנית לפני פרסום.</li></ol>
     </section>
   </div>
 </Base>

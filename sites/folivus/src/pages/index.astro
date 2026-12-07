@@ -32,6 +32,10 @@ const news = L.news.slice(0, 5);
 const qs = [...L.topics.filter((t) => !t.editorial), ...L.topics.filter((t) => t.editorial)].slice(0, 4); // visitors' questions first; editorial ones never show a date
 const answersText = (t: any) => (t.editorial ? 'שאלה נפוצה · תשובת המערכת' : t.answers ? `${t.answers} תשובות מעורכי דין` : 'ממתינה לתשובה');
 const cyc = L.cycles.find((c) => c.phase === 'published') || L.cycles[0];
+// until a list is published the tiles say when it will be (no link to a list that does not exist yet)
+const rankLive = cyc?.phase === 'published';
+const dmy = (s: string | null | undefined) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ''; };
+const rankWhen = !rankLive && cyc ? [cyc.opens ? `הגשת המועמדות נפתחת ב־${dmy(cyc.opens)}` : '', cyc.publishOn ? `הרשימה תתפרסם ב־${dmy(cyc.publishOn)}` : ''].filter(Boolean).join(', ') : '';
 // covers for the "today" cards: the guide's own cover; a question or a news item gets the text-free picture of its area group
 const grpOf = (s?: string) => Math.max(0, GROUPS.indexOf(areas().find((a) => a.slug === s)?.group || 'אזרחי ומסחרי'));
 const pat = (s?: string) => u('covers/pattern-' + grpOf(s) + '.svg');
@@ -62,7 +66,7 @@ const description = BRAND.description;
   <section class="wrap" aria-label="היום באתר"><div class="h-today h-today-img">
       <div class="h-today-h"><strong>היום באתר</strong><span class="cap">מתעדכן לאורך היום</span></div>
       {qs[0] ? <a href={u(P.topic(qs[0].slug))}><img class="h-cov" src={pat(qForumArea(qs[0]))} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">{qs[0].editorial ? 'שאלה נפוצה' : 'נשאלה בפורום'} · {fname(qs[0].forum)}</span><strong>{qs[0].title}</strong><span class="cap">{answersText(qs[0])}</span></a>
-        : <a href={u(P.page('forum'))}><img class="h-cov" src={pat('real-estate')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">שאלו עורך דין</span><strong>שאלה בשפה פשוטה, תשובה מעורך דין רשום</strong><span class="cap">40 פורומים לפי תחום</span></a>}
+        : <a href={u(P.page('forum'))}><img class="h-cov" src={pat('real-estate')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">שאלו עורך דין</span><strong>שאלות ותשובות בשפה פשוטה, כמידע כללי</strong><span class="cap">40 פורומים לפי תחום</span></a>}
       {news[0] ? <a href={u(P.newsItem(news[0].slug))}><img class="h-cov" src={newsPat()} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k">חדשות משפטיות · {NEWS_KIND[news[0].kind] || 'עדכון'}</span><strong>{news[0].title}</strong><span class="cap">מקור: {news[0].source} · {fmtDate(news[0].published)}</span></a>
         : <a href={u(P.page('news'))}><img class="h-cov" src={pat('administrative')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k">חדשות משפטיות</span><strong>עדכונים ממקורות רשמיים בלבד</strong><span class="cap">הרשות השופטת, הכנסת, רשות המסים</span></a>}
       {lead && <a href={u(P.article(lead.he))}><img class="h-cov" src={u('covers/' + lead.slug + '.svg')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="k ok">מדריך · {an(lead.areas[0])?.name || 'מידע משפטי'}</span><strong>{lead.title}</strong><span class="cap">{readMinutes(lead.body)} דקות קריאה</span></a>}
@@ -91,7 +95,7 @@ const description = BRAND.description;
     </div>
     <div class="stack gp12">
       <div class="shead"><div class="stack gp4"><span class="skick">פורומים</span><h2 class="h2">שאלו עורך דין</h2></div><a class="shead-l" href={u(P.page('forum'))}>לפורומים</a></div>
-      <p class="cap">שאלה בשפה פשוטה, תשובה מעורך דין רשום. התשובות אינן ייעוץ משפטי אישי.</p>
+      <p class="cap">שאלות ותשובות בשפה פשוטה. התשובות נכתבות בידי מערכת האתר, הן מידע כללי ואינן ייעוץ משפטי.</p>
       <div class="qlist">{qs.length ? qs.map((t) => <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fname(t.forum)}</span><strong>{t.title}</strong><span class="cap">{answersText(t)}</span></a>) : <p class="cap" style="padding-block:var(--sp-14)">היו הראשונים לשאול.</p>}</div>
       <a class="btn btn-s" style="align-self:flex-start" href={u(P.page('forum'))}>לשאול שאלה חדשה</a>
     </div>
@@ -110,9 +114,10 @@ const description = BRAND.description;
       <p class="eyebrow">דירוג שנתי · שיטה שקופה</p>
       <h2 class="h-title" style="font-size:clamp(34px,4vw,46px)">נבחרי השנה{cyc ? ' ' + cyc.year : ''}</h2>
       <p class="lead">רשימות שנתיות לפי תחום, על בסיס חוות דעת מאומתות של לקוחות, תשובות בפורום, ותק ותיק מועמדות. השיטה מפורסמת במלואה, והמיקום לא נמכר.</p>
-      <div class="btnrow"><a class="btn btn-gold" href={u(P.page('ranking'))}>לרשימות ולשיטה</a><a class="btn btn-o-light" href={u(P.page('portal'))}>הגשת מועמדות למשרדים</a></div>
+      {rankWhen && <p class="lead" style="font-size:var(--fs-16)">{rankWhen}.</p>}
+      <div class="btnrow"><a class="btn btn-gold" href={u(P.page('ranking'))}>{rankLive ? 'לרשימות ולשיטה' : 'לשיטה ולמועדים'}</a><a class="btn btn-o-light" href={u(P.page('portal'))}>הגשת מועמדות למשרדים</a></div>
     </div>
-    <div class="h-rank">{['real-estate', 'family-law', 'criminal', 'labor-law', 'torts', 'tax'].map(an).filter(Boolean).map((a) => <a href={u(P.page('ranking'))}><strong>{a!.name}</strong><span>{cyc ? 'רשימת ' + cyc.year : ''}</span></a>)}</div>
+    <div class="h-rank">{['real-estate', 'family-law', 'criminal', 'labor-law', 'torts', 'tax'].map(an).filter(Boolean).map((a) => <a href={u(P.page('ranking'))}><strong>{a!.name}</strong><span>{rankLive ? 'רשימת ' + cyc!.year : cyc?.publishOn ? `תתפרסם ב־${dmy(cyc.publishOn)}` : ''}</span></a>)}</div>
   </div></section>
 
   {TOOLS.length > 0 && <section class="h-tools-band"><div class="wrap stack gp16">
