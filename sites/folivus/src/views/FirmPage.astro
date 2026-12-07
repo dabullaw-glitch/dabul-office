@@ -58,7 +58,7 @@ const hours = (f.extended?.hours && Object.keys(f.extended.hours).length ? f.ext
 // lawyers the owner listed in the firm area (published only; the license number is never shown)
 const lawyers = f.isSample ? [] : await firmLawyers(f.id);
 const areaName = (s: string) => areaBySlug(s)?.name || '';
-// the "משרד שותף" seal links here (?seal=1). Valid only while the firm has a paid package (lib/data sealFirms); otherwise
+// the "אתר מומלץ" seal links here (?seal=1). Valid only while the firm has a paid package (lib/data sealFirms); otherwise
 // the page shows nothing, and a visitor who came from a seal link (?seal=1) is told it is not valid for this firm.
 const sealOk = (await sealFirms()).has(f.slug);
 const SY = (await sealYearNow());

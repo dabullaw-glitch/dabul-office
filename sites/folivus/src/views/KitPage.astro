@@ -29,10 +29,10 @@ const FAQ = [
   { q: 'מה מותר לכתוב על הבחירה?', a: 'נוסח עובדתי: מי בחר, באיזה תחום ובאיזו שנה. הקבצים בערכה כבר כתובים כך.' },
 ];
 const L = await layer3(); void L;
-// "משרד שותף" seal for firms' own sites (layer 4). Owner, 7.12.2026: only firms with a paid package may use it, so this
+// "אתר מומלץ" seal for firms' own sites (layer 4). Owner, 7.12.2026: only firms with a paid package may use it, so this
 // page shows the seal and explains how to get it; the personal embed code is in the firm area (scripts/commerce/portal.ts).
 const SY = (await sealYearNow());
-const SEAL_LABEL = `${BRAND.name}: משרד שותף ${SY}`;
+const SEAL_LABEL = `${BRAND.name}: אתר מומלץ ${SY}`;
 const SV: Record<string, [string, string]> = { 'medal-dark': ['מדליה ירוקה', 'לאתרים עם רקע בהיר.'], 'medal-light': ['מדליה בהירה', 'לאתרים עם רקע כהה.'], 'strip-dark': ['פס ירוק', 'לפוטר, לסרגל צד ולחתימת מייל.'], 'strip-light': ['פס בהיר', 'לפוטר כהה או לרקע צבעוני.'] };
 ---
 <Base title={`ערכת הנבחרים ${year}: חותם לאתר, תעודה וקבצים לרשתות`} description="למשרדים שנבחרו: חותם רשמי לאתר עם עמוד אימות, תעודה להדפסה וקבצים לרשתות. התשלום לא משפיע על הבחירה." path={path} nav="ranking" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
@@ -49,7 +49,7 @@ const SV: Record<string, [string, string]> = { 'medal-dark': ['מדליה ירו
       <div class="kit-vars">{['dark', 'light', 'strip'].map((v) => <figure class="cm-panel"><img src={u(`badges/${year}/sample-${v}.svg`)} alt={`חותם נבחרי השנה, גרסה ${v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'אופקית'}`} loading="lazy" /><figcaption><strong>{v === 'dark' ? 'כהה' : v === 'light' ? 'בהירה' : 'פס אופקי'}</strong><span class="cap">{v === 'dark' ? 'לאתרים עם רקע בהיר.' : v === 'light' ? 'לאתרים עם רקע כהה או צבעוני.' : 'לפוטר, לסרגל צד ולחתימת מייל.'}</span></figcaption></figure>)}</div>
       <div class="codebox"><div class="row between"><strong>קוד ההטמעה לדוגמה</strong><button type="button" class="btn btn-gold btn-sm" data-copy>העתקת הקוד</button></div><pre dir="ltr" data-code>{code}</pre><p class="cap">זו תבנית לדוגמה: התמונה היא חותם הדוגמה, והקישור "שם-המשרד" אינו עמוד אמיתי. כל משרד שנבחר מקבל באזור המשרדים קוד עם הכתובת והחותם שלו.</p></div>
     </section>
-    <section id="seal" class="stack gp16" aria-labelledby="seal-h"><p class="eyebrow">למשרדים עם חבילה בתשלום</p><h2 class="h2" id="seal-h">חותם "משרד שותף {SY}" לאתר המשרד</h2>
+    <section id="seal" class="stack gp16" aria-labelledby="seal-h"><p class="eyebrow">למשרדים עם חבילה בתשלום</p><h2 class="h2" id="seal-h">חותם "אתר מומלץ {SY}" לאתר המשרד</h2>
       <p class="muted" style="max-width:720px">החותם מגיע עם החבילות בתשלום של {BRAND.name}: ערכת הנבחרים, שדרוג כרטיס, מיקום בראש רשימה ושאר החבילות באתר. משרד שרכש חבילה מקבל באזור המשרדים קוד הטמעה אישי. הקוד מקשר לפרופיל של המשרד, ושם מופיע הסימון "החותם בתוקף לשנת {SY}" כל עוד החבילה פעילה. החותם הוא תמונה קלה, בלי סקריפטים ובלי מעקב אחרי הגולשים.</p>
       <div class="seal-vars">{SEAL_VARIANTS.map((v) => { const z = sealSize(v); return <figure class={'seal-v' + (v.endsWith('light') ? ' on-ink' : '')}><img src={u(`seal/${SY}/${v}.svg`)} width={z.w} height={z.h} alt={`${SEAL_LABEL}, ${SV[v][0]}`} loading="lazy" /><figcaption><strong>{SV[v][0]}</strong><span class="cap">{SV[v][1]}</span></figcaption></figure>; })}</div>
       <div class="codebox"><strong>איך מקבלים את החותם</strong><p style="margin:0;color:inherit">בוחרים חבילה ומשלמים בעמוד ההצטרפות. אחרי התשלום נכנסים לאזור המשרדים, ושם מחכה קוד ההטמעה עם הכתובת של המשרד. משרד בלי חבילה פעילה לא מציג את החותם: מי שלוחץ עליו יראה שהחותם אינו בתוקף.</p>

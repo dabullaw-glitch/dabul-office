@@ -101,7 +101,7 @@ details.toc-m{margin-bottom:0}
 .lcov-b{position:absolute;bottom:9%;inset-inline-start:7%;font:700 2.5cqi/1 var(--sans)}
 @media (max-width:639.98px){.lcov{margin-inline:calc(-1 * var(--sp-16));border-radius:0}}
 
-/* "משרד שותף" seal on the kit page: the four versions (the embed code is in the firm area, for paid packages) */
+/* "אתר מומלץ" seal on the kit page: the four versions (the embed code is in the firm area, for paid packages) */
 .seal-vars{display:grid;gap:var(--sp-12);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .seal-v{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--sp-12);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-20) var(--sp-16) var(--sp-16);margin:0;text-align:center}
 .seal-v.on-ink{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}

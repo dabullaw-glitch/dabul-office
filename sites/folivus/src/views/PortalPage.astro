@@ -9,9 +9,9 @@ import { sealYearNow } from '../lib/data';
 import '../styles/commerce.css';
 const { path } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'אזור המשרדים', path }];
-// "משרד שותף" seal (owner, 7.12.2026): the personal embed code, shown only to a firm with a paid package
+// "אתר מומלץ" seal (owner, 7.12.2026): the personal embed code, shown only to a firm with a paid package
 const SY = (await sealYearNow());
-const SEAL = { year: SY, label: `${BRAND.name}: משרד שותף ${SY}`, brand: BRAND.name, profile: abs(P.firm('__slug__')),
+const SEAL = { year: SY, label: `${BRAND.name}: אתר מומלץ ${SY}`, brand: BRAND.name, profile: abs(P.firm('__slug__')),
   v: SEAL_VARIANTS.map((v) => ({ id: v, src: abs(`seal/${SY}/${v}.svg`), ...sealSize(v), name: ({ 'medal-dark': 'מדליה ירוקה', 'medal-light': 'מדליה בהירה', 'strip-dark': 'פס ירוק', 'strip-light': 'פס בהיר' } as Record<string, string>)[v] })) };
 ---
 <Base title="אזור המשרדים" description="כניסה למשרדים: עדכון הפרופיל, חידושים, חוות דעת ונתונים." path={path} noindex>

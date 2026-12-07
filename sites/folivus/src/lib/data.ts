@@ -406,7 +406,7 @@ export async function firmLawyers(firmId: string): Promise<Lawyer[]> {
   }
   return _lawyers.get(firmId) || [];
 }
-// the "משרד שותף" seal year: next year from November, but not before this year's "נבחרי השנה" list is published
+// the "אתר מומלץ" seal year: next year from November, but not before this year's "נבחרי השנה" list is published
 export async function sealYearNow(d = new Date()): Promise<number> {
   const l = await layer3();
   return sealYear(d, l.cycles.map((c) => ({ year: c.year, phase: c.phase })));
@@ -446,7 +446,7 @@ export async function sponsoredAll(): Promise<Sponsored[]> {
   return (_sp = out);
 }
 
-// ---------- the "משרד שותף" seal (owner, 7.12.2026): valid only for firms with a paid package (an active placement, or a
+// ---------- the "אתר מומלץ" seal (owner, 7.12.2026): valid only for firms with a paid package (an active placement, or a
 // paid kit, rank or card order within its period). fol_public_seal returns their slugs. Read once per build; on any
 // error the set is empty, so no profile claims a valid seal it may not have.
 let _seal: Set<string> | null = null;
