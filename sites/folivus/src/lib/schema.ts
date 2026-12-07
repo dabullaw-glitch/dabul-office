@@ -65,7 +65,7 @@ export const guide = (area: Area, path: string) => area.guide ? ({
 }) : null;
 
 const dayMap: Record<string, string> = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
-export const firm = (f: Firm, path: string, cityName: string, areaNames: string[]) => {
+export const firm = (f: Firm, path: string, cityName: string, areaNames: string[], lawyers: { name: string; role: string; areas: string[] }[] = []) => {
   const hours = f.hours ? Object.entries(f.hours).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(v)).map(([d, v]) => ({
     '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[d], opens: v.split('-')[0], closes: v.split('-')[1] })) : [];
   const real = f.reviews.filter((r) => !r.isSample); // demo reviews never go to search engines
@@ -87,6 +87,8 @@ export const firm = (f: Firm, path: string, cityName: string, areaNames: string[
       ...(f.accessible ? [{ '@type': 'LocationFeatureSpecification', name: 'משרד נגיש', value: true }] : []),
     ] } : {}),
     mainEntityOfPage: abs(path),
+    // lawyers the firm listed in its area (7.12.2026): a Person each, working for this firm
+    ...(lawyers.length ? { employee: lawyers.slice(0, 50).map((l) => ({ '@type': 'Person', name: l.name, jobTitle: l.role, worksFor: { '@id': abs(path) + '#firm' }, ...(l.areas.length ? { knowsAbout: l.areas } : {}) })) } : {}),
     // aggregateRating only from verified reviews on this site, and only when there are any
     ...(real.length ? {
       aggregateRating: { '@type': 'AggregateRating', ratingValue: (real.reduce((s, r) => s + r.rating, 0) / real.length).toFixed(1), reviewCount: real.length, bestRating: 5, worstRating: 1 },

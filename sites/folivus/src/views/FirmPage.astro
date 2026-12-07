@@ -13,8 +13,7 @@ import Rating from '../components/Rating.astro';
 import PromoLabel from '../components/PromoLabel.astro';
 import FirmTrack from '../components/FirmTrack.astro';
 import { P, u } from '../config/routes';
-import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms } from '../lib/data';
-import { sealYear } from '../lib/seal';
+import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms, firmLawyers, sealYearNow } from '../lib/data';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
 import { scoreOf, ratingWord } from '../lib/ui';
 import { SETTINGS } from '../config/brand';
@@ -54,13 +53,17 @@ if (showOthers) {
 }
 const tabs = ext ? [['about', 'סקירה'], ['areas', 'תחומים'], ['reviews', count ? `ביקורות (${count})` : 'ביקורות'], ['where', 'מיקום ושעות']] : [];
 const dist = [5, 4, 3, 2, 1].map((s) => { const k = f.reviews.filter((r) => Math.round(r.rating) === s).length; return { s, k, w: f.reviews.length ? Math.round(k / f.reviews.length * 100) : 0 }; });
-const hours = f.hours && Object.keys(f.hours).length ? f.hours : null;
+// hours the owner saved in the firm area (extended.hours) come first; otherwise the public-source hours column
+const hours = (f.extended?.hours && Object.keys(f.extended.hours).length ? f.extended.hours : null) ?? (f.hours && Object.keys(f.hours).length ? f.hours : null);
+// lawyers the owner listed in the firm area (published only; the license number is never shown)
+const lawyers = f.isSample ? [] : await firmLawyers(f.id);
+const areaName = (s: string) => areaBySlug(s)?.name || '';
 // the "משרד שותף" seal links here (?seal=1). Valid only while the firm has a paid package (lib/data sealFirms); otherwise
 // the page shows nothing, and a visitor who came from a seal link (?seal=1) is told it is not valid for this firm.
 const sealOk = (await sealFirms()).has(f.slug);
-const SY = sealYear();
+const SY = (await sealYearNow());
 ---
-<Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd(f, path, c?.name || '', ars.map((a) => a.name))]}>
+<Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd({ ...f, hours }, path, c?.name || '', ars.map((a) => a.name), lawyers.map((l) => ({ name: l.name, role: l.role, areas: l.areas.map(areaName).filter(Boolean) })))]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -106,7 +109,7 @@ const SY = sealYear();
           <div class="factgrid">
             <div><span class="cap">שפות</span><b>{ext.languages?.length ? ext.languages.join(', ') : 'עברית'}</b></div>
             <div><span class="cap">פועל משנת</span><b>{ext.founded || 'לא צוין'}</b></div>
-            <div><span class="cap">עורכי דין במשרד</span><b>{ext.lawyers || 'לא צוין'}</b></div>
+            <div><span class="cap">עורכי דין במשרד</span><b>{lawyers.length || ext.lawyers || 'לא צוין'}</b></div>
             <div><span class="cap">תחומי עיסוק</span><b>{ars.length}</b></div>
           </div>
           {ext.services?.length > 0 && (<div class="stack gp8"><h3 class="h4">שירותים עיקריים</h3><ul class="checks">{ext.services.map((s: string) => <li><Icon name="check" size={18} /><span>{s}</span></li>)}</ul></div>)}
@@ -159,6 +162,14 @@ const SY = sealYear();
         <div class="flex"><a class="btn btn-s" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>
         <p class="cap">הלקוח מאמת את עצמו בקוד חד פעמי, והביקורת עוברת בדיקה לפני פרסום. מוצגות גם ביקורות שליליות.</p>
       </section>
+
+      {lawyers.length > 0 && (
+        <section id="lawyers" aria-labelledby="lw-h" class="stack gp12" style="scroll-margin-top:120px">
+          <h2 id="lw-h" class="h4">עורכי הדין במשרד</h2>
+          <ul class="lawyers">{lawyers.map((l) => <li><b>{l.name}</b><span class="cap">{l.role}{l.areas.length ? ' · ' + l.areas.map(areaName).filter(Boolean).join(', ') : ''}{l.languages.length ? ' · שפות: ' + l.languages.join(', ') : ''}</span></li>)}</ul>
+          <p class="cap">הרשימה נמסרה על ידי המשרד.</p>
+        </section>
+      )}
 
       <section id="where" aria-labelledby="wh-h" class="panel pad" style="scroll-margin-top:120px">
         <h2 id="wh-h" class="h4" style="margin-bottom:var(--sp-8)">מיקום ושעות</h2>
@@ -223,4 +234,6 @@ const SY = sealYear();
   .seal-ok{display:inline-flex;align-items:center;font:600 var(--fs-12)/1 var(--sans);color:var(--brass);border:1px solid var(--brass-line);border-radius:var(--r-sm);padding:var(--sp-4) var(--sp-6) var(--sp-5);white-space:nowrap}
   .seal-no{margin:0;font:600 var(--fs-14)/1.5 var(--sans);color:var(--text);border-inline-start:3px solid var(--brass-line);padding:var(--sp-2) var(--sp-12)}
   .seal-no[hidden]{display:none}
+  .lawyers{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-8);grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .lawyers li{border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-10) var(--sp-12);background:var(--card);display:flex;flex-direction:column;gap:var(--sp-2)}
 </style>
