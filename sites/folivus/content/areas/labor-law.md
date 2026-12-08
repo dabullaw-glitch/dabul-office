@@ -267,7 +267,7 @@ todo_verify: []
 - פתרון סכסוך בהסכמה בלי משפט ארוך: [[area:mediation]]
 - חוזים בין עסקים ונותני שירותים עצמאיים: [[area:contracts]]
 - עובדים זרים והיתרי עבודה: [[area:immigration]]
-- מה מגיע כשמפוטרים: [[article:employee-rights-when-fired|זכויות עובד שפוטר]]
+- [[article:employee-rights-when-fired|מה מגיע לעובד שפוטר]]
 
 ## הערה חשובה
 

@@ -244,7 +244,7 @@ todo_verify: []
 - משפט מנהלי, למשל רישיונות והחלטות של רשויות: [[area:administrative]]
 - הגירה ואזרחות, כשהליך פלילי משפיע על מעמד: [[area:immigration]]
 - נזיקין וליטיגציה אזרחית, לתביעת פיצויים של נפגעי עבירה: [[area:torts]], [[area:civil-litigation]]
-- מה עושים כשמזמנים אתכם לחקירה: [[article:police-interrogation-criminal-lawyer|חקירה במשטרה ועורך דין פלילי]]
+- [[article:police-interrogation-criminal-lawyer|זימנו אתכם לחקירה: מה עושים ואיך בוחרים עורך דין פלילי]]
 
 ## הערה חשובה
 

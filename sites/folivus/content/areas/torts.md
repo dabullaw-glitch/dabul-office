@@ -238,7 +238,7 @@ todo_verify: []
 ## תחומים קשורים
 
 - תאונות דרכים: [[area:car-accidents]]
-- שלבי תביעה אחרי תאונת דרכים: [[article:car-accident-claim-steps|תביעה אחרי תאונת דרכים]]
+- [[article:car-accident-claim-steps|שלבי תביעה אחרי תאונת דרכים]]
 - רשלנות רפואית: [[area:medical-malpractice]]
 - תביעות ביטוח: [[area:insurance]]
 - תאונות עבודה: [[area:work-accidents]]
