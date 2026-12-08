@@ -378,7 +378,14 @@ export type Forum = { slug: string; area: string; name: string; intro: string; m
 // signed "מערכת <brand>, מידע כללי". Real questions from visitors and answers from firms have source 'member' / 'firm'.
 export type Topic = { id: string; forum: string; slug: string; title: string; body: string; city: string | null; answers: number; views: number; published: string; lastAnswer: string | null; editorial: boolean; seq: number; seoTitle: string | null; seoDescription: string | null };
 export type Answer = { id: string; topic: string; firm: string | null; body: string; helpful: number; published: string; editorial: boolean };
-export type News = { id: string; slug: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
+// 8.12.2026: readable news addresses: the Hebrew title words plus the stored id (n-xxxx without "n-"), so the address is
+// unique and stays the same even if two titles match. The old /חדשות/n-xxxx/ addresses redirect (scripts/news-redirects.mjs).
+export function newsSlug(title: string, stored: string) {
+  const words = String(title || '').replace(/["'׳״?!:,.()\[\]]/g, ' ').replace(/[^\u0590-\u05FF0-9a-zA-Z\s-]/g, ' ').trim().split(/[\s-]+/).filter(Boolean).slice(0, 7);
+  const id = String(stored || '').replace(/^n-/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return words.length ? `${words.join('-')}-${id}` : String(stored);
+}
+export type News = { id: string; slug: string; old: string; kind: string; title: string; summary: string; body: string; source: string; url: string; areas: string[]; published: string };
 export type RankCycle = { year: number; phase: string; opens: string | null; closes: string | null; publishOn: string | null; minReviews: number; weights: Record<string, number>; tiers: Record<string, number> };
 export type RankEntry = { year: number; firm: string; area: string; region: string | null; tier: number; kit?: 'digital' | 'full' | null };
 let _l3: { forums: Forum[]; topics: Topic[]; answers: Answer[]; news: News[]; cycles: RankCycle[]; entries: RankEntry[] } | null = null;
@@ -403,7 +410,7 @@ export async function layer3() {
     forums: fo.map((f: any) => ({ slug: f.slug, area: f.area_slug, name: f.name, intro: f.intro || '', moderator: f.moderator_until && f.moderator_until >= today ? f.moderator_firm_id : null, moderatorUntil: f.moderator_until, sort: f.sort })),
     topics: tp.map((t: any) => { const ed = t.source === 'editorial'; return { id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: ed ? '' : t.published_at, lastAnswer: ed ? firmDay(t.id) : t.last_answer_at, editorial: ed, seq: ed ? edOrder.indexOf(String(t.published_at || '')) : 0, seoTitle: t.seo_title || null, seoDescription: t.seo_description || null }; }),
     answers,
-    news: nw.map((n: any) => ({ id: n.id, slug: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
+    news: nw.map((n: any) => ({ id: n.id, slug: newsSlug(n.title, n.slug), old: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
     cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),
     entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier, kit: e.kit || null })),
   };

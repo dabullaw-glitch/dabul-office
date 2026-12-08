@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-content.mjs",
-    "build": "node scripts/pull-db.mjs && astro build && node scripts/check.mjs",
+    "build": "node scripts/pull-db.mjs && astro build && node scripts/news-redirects.mjs && node scripts/check.mjs",
     "dev": "astro dev"
   },
   "dependencies": {
