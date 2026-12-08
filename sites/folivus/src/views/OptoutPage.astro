@@ -11,6 +11,6 @@ const { path } = Astro.props as any;
   <script>
     import { api3, $, say, errText } from '../scripts/commerce/api';
     const top = $('[data-top]'); const h = new URLSearchParams(location.hash.slice(1));
-    (async () => { if (!h.get('e') || !h.get('t')) { say(top, 'הקישור אינו תקין. פתחו את הקישור המלא מהמייל, או כתבו לנו בטופס יצירת הקשר.', 'bad'); return; } const r = await api3('optout', { e: h.get('e') || '', t: h.get('t') || '' }); say(top, r.status === 200 ? 'בוצע. לא נשלח אליכם יותר מייל על הדירוג השנתי.' : errText(r), r.status === 200 ? 'ok' : 'bad'); })();
+    (async () => { if (!h.get('e') || !h.get('t')) { say(top, 'הקישור אינו תקין. פתחו את הקישור המלא מהמייל, או כתבו לנו בטופס יצירת הקשר.', 'bad'); return; } const r = await api3('optout', { e: h.get('e') || '', t: h.get('t') || '' }); say(top, r.status === 200 ? 'בוצע. לא נשלח אליכם יותר מייל על הדירוג השנתי ועל חבילות הפרסום.' : errText(r), r.status === 200 ? 'ok' : 'bad'); })();
   </script>
 </Base>

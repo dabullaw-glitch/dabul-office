@@ -52,6 +52,7 @@ export function say(el: HTMLElement | null, text: string, kind: 'ok' | 'bad' | '
 
 // error codes from the server, in simple Hebrew
 export const ERR: Record<string, string> = {
+  offer_link: 'הקישור מהמייל לא תקף או שפג תוקפו (30 יום). אפשר לבחור חבילה כאן, או לבקש מאיתנו קישור חדש.',
   name: 'נא לכתוב שם מלא.', email: 'כתובת המייל לא נראית תקינה.', phone: 'מספר הטלפון לא נראה תקין.', rate: 'נשלחו יותר מדי בקשות. נסו שוב בעוד שעה.',
   network: 'אין חיבור כרגע. נסו שוב בעוד כמה דקות.', server: 'משהו השתבש אצלנו. נסו שוב בעוד כמה דקות.', test_mode_on: 'האתר במצב בדיקה: אפשר לבצע רכישת בדיקה בלי חיוב.',
   test_mode_off: 'רכישת בדיקה אפשרית רק במצב בדיקה.', no_plan: 'החבילה לא זמינה.', no_price: 'המחיר של המוצר הזה עוד לא נקבע.', slots: 'נא לבחור תחום ועיר.',
