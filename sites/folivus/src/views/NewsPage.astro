@@ -6,11 +6,14 @@ import { areas, layer3, fmtDate, NEWS_KIND } from '../lib/data';
 import { render } from '../lib/md';
 import { breadcrumbs, newsArticle } from '../lib/schema';
 import { BRAND } from '../config/brand';
+import { GROUPS } from '../lib/covers';
 const { path, item } = Astro.props as any;
 const L = await layer3();
 const n = L.news.find((x) => x.slug === item)!;
 const rel = areas().filter((a) => n.areas.includes(a.slug));
 const more = L.news.filter((x) => x.slug !== n.slug && x.areas.some((a) => n.areas.includes(a))).slice(0, 5);
+// a text-free picture of the item's area group (same pictures as the home cards), so the page does not open on text alone
+const cover = u('covers/pattern-' + Math.max(0, GROUPS.indexOf(rel[0]?.group || 'אזרחי ומסחרי')) + '.svg');
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path: P.page('news') }, { name: n.title, path }];
 // <title>: the headline up to about 65 characters (cut at a word), then the brand; the page itself keeps the full headline
 const clip65 = (t: string) => (t.length <= 65 ? t : t.slice(0, 65).replace(/\s+\S*$/, '').replace(/[,:;.\s]+$/, '') + '…');
@@ -23,6 +26,7 @@ const docTitle = `${clip65(n.title.trim())} | ${BRAND.name}`;
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)">
     <article class="prose" style="min-width:0">
+      <img class="news-cover" src={cover} alt="" width="1200" height="420" loading="eager" decoding="async" />
       <p class="lead">{n.summary}</p>
       {n.body && <Fragment set:html={render(n.body).html} />}
       <p class="note">מקור: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב במילים שלנו בידי מערכת האתר, על סמך הידיעה במקור. הוא מידע כללי ואינו ייעוץ משפטי.</p>

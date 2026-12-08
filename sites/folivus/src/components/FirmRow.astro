@@ -24,7 +24,7 @@ const T = await trust();
 const ranked = T.ranked.has(f.id), answers = T.answers.get(f.id) || 0;
 const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
 ---
-<article class={'fr' + (promo ? ' ad' : '')} id={id} data-name={f.name} data-score={String(score)} data-reviews={String(count)} data-claimed={f.claimed ? '1' : ''} data-ext={f.extendedEnabled || (f.extended && f.extended.description) ? '1' : ''} data-rank={rank ? String(rank) : ''} data-km={km == null ? '' : String(km)} data-slug={f.slug} data-zoom={f.zoom ? '1' : ''} data-acc={f.accessible ? '1' : ''} data-ranked={ranked ? '1' : ''} data-langs={(f.languages || []).join(',')}>
+<article class={'fr' + (promo ? ' ad' : '')} id={id} data-name={f.name} data-score={String(score)} data-reviews={String(count)} data-claimed={f.claimed ? '1' : ''} data-ext={f.extendedEnabled || (f.extended && f.extended.description) ? '1' : ''} data-rank={rank ? String(rank) : ''} data-km={km == null ? '' : String(km)} data-slug={f.slug} data-fol-card={f.isSample ? undefined : f.slug} data-zoom={f.zoom ? '1' : ''} data-acc={f.accessible ? '1' : ''} data-ranked={ranked ? '1' : ''} data-langs={(f.languages || []).join(',')}>
   <div class="frt">
     {tile || (!promo && !rank) ? <FirmTile f={f} /> : f.photo || /^https:\/\//.test(String(f.extended?.logo || '')) ? <span class="ftw"><FirmTile f={f} />{(promo || rank) && <span class="ftw-n num" aria-hidden="true">{promo ? 'מ' : rank}</span>}</span> : <span class="no" aria-hidden="true">{promo ? 'מ' : rank ?? ''}</span>}
     <div class="fb">
@@ -53,3 +53,4 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
     {compare && <label class="cmpb"><input type="checkbox" data-cmp-box value={f.slug} /><span>להשוואה</span></label>}
   </div>
 </article>
+<script>import '../scripts/commerce/card-track';</script>

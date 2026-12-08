@@ -8,7 +8,7 @@ if (el) {
   };
   if (!sessionStorage.getItem('fv:' + slug)) { sessionStorage.setItem('fv:' + slug, '1'); send('views'); }
   document.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest('a'); if (!a) return;
+    const a = (e.target as HTMLElement).closest('a'); if (!a || a.closest('[data-fol-card]')) return;
     const h = a.getAttribute('href') || '';
     if (h.startsWith('tel:')) send('phone'); else if (/wa\.me|whatsapp/.test(h)) send('whatsapp'); else if (a.dataset.firmSite !== undefined || (a.target === '_blank' && /^https?:/.test(h) && !h.includes(location.host))) send('website');
   });

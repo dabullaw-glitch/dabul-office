@@ -63,6 +63,7 @@ const description = BRAND.description;
         <label><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
         <button type="submit"><Icon name="search" size={18} /><span>חיפוש משרדים</span></button>
       </form>
+      {!sampleMode && <p class="h-trust num"><span><b>{fs.length.toLocaleString('he-IL')}</b> משרדים במאגר</span><span aria-hidden="true">·</span><span><b>{areas().length}</b> תחומי משפט</span><span aria-hidden="true">·</span><span><b>{new Set(fs.map((f) => f.city)).size}</b> ערים</span></p>}
       <p class="cap h-pop">חיפושים נפוצים: {['real-estate', 'divorce', 'labor-law', 'inheritance-wills', 'traffic'].map(an).filter(Boolean).map((a, i) => <>{i > 0 && ' · '}<a href={u(P.area(a!.he))}>{a!.title}</a></>)}</p>
     </div>
     <HeroMap />

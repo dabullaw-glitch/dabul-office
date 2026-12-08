@@ -22,7 +22,7 @@ const site = /^https?:\/\//.test(f.website || '') && !/example\.com/.test(f.webs
 const built = !f.isSample || (await firms()).some((x) => x.slug === f.slug);
 const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
 ---
-<article class={'lc' + (compact ? ' lc-sm' : '')}>
+<article class={'lc' + (compact ? ' lc-sm' : '')} data-fol-card={f.isSample ? undefined : f.slug}>
   {lab && <span class="lc-ad">{lab}</span>}
   <div class="lc-top">
     <FirmTile f={f} lg={!compact} />
@@ -38,3 +38,4 @@ const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
     {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel={ad && !f.isSample ? "sponsored noopener" : "noopener"}><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>{built ? 'לפרופיל' : 'איך מופיעים כאן'}</a>}
   </div>
 </article>
+<script>import '../scripts/commerce/card-track';</script>
