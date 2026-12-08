@@ -6,6 +6,9 @@ const root = $('#ask'); if (root) {
   let id = '';
   $('[data-send]', root).addEventListener('click', async () => {
     const v = (s: string) => ($(s, root) as HTMLInputElement).value.trim();
+    if (v('#q-title').length < 8) return say(top, 'נא לכתוב כותרת לשאלה.', 'bad');
+    if (v('#q-body').length < 20) return say(top, 'נא לפרט את השאלה בכמה משפטים.', 'bad');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('#q-mail'))) return say(top, 'נא לכתוב כתובת מייל תקינה, כדי שנשלח אליה קוד.', 'bad');
     if (!($('#q-ok', root) as HTMLInputElement).checked) return say(top, errText({ error: 'consent' }), 'bad');
     say(top, 'שולח...', 'info');
     const r = await api3('forum_ask', { forum: root.dataset.forum, title: v('#q-title'), body: v('#q-body'), city: v('#q-city'), email: v('#q-mail'), website_hp: v('#q-hp'), consent: true, notify: ($('#q-notify', root) as HTMLInputElement).checked });

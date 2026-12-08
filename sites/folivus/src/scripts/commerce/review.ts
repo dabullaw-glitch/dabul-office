@@ -10,7 +10,7 @@ let id = '';
   if (!/^[a-z0-9-]{2,80}$/.test(firm)) { say(top, 'לא נבחר משרד. נכנסים לטופס מעמוד המשרד.', 'bad'); $('[data-form]', root).classList.add('cm-hidden'); return; }
   const j = await rest(`fol_firms?slug=eq.${firm}&select=name`);
   if (Array.isArray(j) && j[0]) document.querySelectorAll('[data-firm-name]').forEach((e) => { e.textContent = j[0].name; });
-  if (invite) say(top, 'המשרד הזמין אתכם לכתוב חוות דעת. החוות דעת תסומן "הוזמן על ידי המשרד".', 'info');
+  if (invite) say(top, 'המשרד הזמין אתכם לכתוב חוות דעת. חוות הדעת תסומן "הוזמן על ידי המשרד".', 'info');
 })();
 $('[data-send]', root).addEventListener('click', async () => {
   const v = (s: string) => ($(s) as HTMLInputElement).value;

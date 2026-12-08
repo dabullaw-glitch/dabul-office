@@ -61,7 +61,9 @@ jobs:
           FOL_FORMS: '1' # 7.12.2026: the contact form sends in the production build (fol_submit + alert and confirmation mail)
         run: |
           rm -rf dist && npm run build
-          if [ "$LIVE" != "true" ]; then printf '/*\n  X-Robots-Tag: noindex\n' >> dist/_headers; fi
+          # 8.12.2026: Cloudflare Pages keeps only one block per path, so a second "/*" block replaced the security headers.
+          # The pre-launch noindex goes inside the existing "/*" block instead.
+          if [ "$LIVE" != "true" ]; then awk 'BEGIN{d=0} {print} /^\/\*$/ && !d {print "  X-Robots-Tag: noindex"; d=1}' dist/_headers > dist/_h && mv dist/_h dist/_headers; fi
           printf 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n' >> dist/_headers
           node scripts/indexnow.mjs plan || echo "indexnow plan skipped"   # live only: key file + list of new or changed pages
       - name: Publish to folivus-site branch
