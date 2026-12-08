@@ -959,3 +959,8 @@ body{font-size:var(--fs-17);line-height:1.55}
 .ctlist{display:flex;flex-direction:column}
 .cgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-24)}
 @media (min-width:1024px){.cgrid{grid-template-columns:minmax(0,1fr) 360px;gap:var(--sp-40);align-items:start}.cgrid .cmap{position:sticky;top:84px;order:2}}
+
+/* 8.12.2026 (owner): article text straight on both sides and using the full width on phones */
+.prose p,.prose li{text-align:justify;text-justify:inter-word}
+.prose blockquote p,.prose td p,.prose .note p{text-align:start}
+@media (max-width:640px){.prose h2,.prose h3{text-wrap:pretty}}
