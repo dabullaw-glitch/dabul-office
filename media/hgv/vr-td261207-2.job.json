@@ -1,0 +1,125 @@
+{
+ "id": "vr-td261207-2",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/895ef9e824929dc98446978d83eb011e.mp4?Expires=1797315692&Signature=e7m6p7vy7~UGa9t9Hp2scd4xOxsm~Mib0KyI8SwO8CZ8j86eji063ziV7wbojG~yEcJfcyrjUwqE7sGMbAK0JgVRF4J1rU6cB-rWFxRueGjK28SGR75y8WcA5~buiWKx6H1xYctKJ7eoazk9D5Y-AT5gScmBhhsDCXpxCwzSrPhPqc2oWciPIOXv9ySonIyp4r-i2~X0KxBXW8FpjV8ptr2UiHpHXOEy~YAsRkGeGUqfGaN-Us92SeSVCrSgPMwbhC6kQoRHnEMiu5jaeVVGblH4WggOXEH6zo4muINDpewKCzjAUaNzr72LAne-jcxF99h3pj03U5M8ERvwHaHL5Q__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "מוכרים דירה?\nהקונים כבר בדקו בכמה נמכרו הדירות ברחוב שלכם.\nעכשיו תורכם.\n\nככה קובעים מחיר מתוך עסקאות אמיתיות,\nולא מתוך מודעות.\n\nנכנסים לאתר הנדל״ן הממשלתי.\nמקלידים את הרחוב שלכם.\nומקבלים את העסקאות שדווחו לרשות המסים.\nפותחים עסקה,\nורואים גם את המחיר למטר.\n\nעכשיו שלושה צעדים.\n\nאחד. בוחרים שלוש עד חמש עסקאות דומות.\nאותו אזור, גודל דומה, מהשנה האחרונה.\nורושמים את המחיר למטר של כל אחת.\n\nשתיים. מקבלים טווח.\nמהמחיר למטר הנמוך, ועד הגבוה.\nואז שואלים בכנות:\nהדירה שלנו בתחתית, באמצע, או למעלה?\nשיפוץ, קומה, נוף, חניה.\nזה מה שמזיז אתכם בתוך הטווח.\n\nשלוש. מסתכלים על המגמה.\nבאתר יש גרף של המחירים לאורך זמן.\nעסקה מלפני שנה, בשוק שזז,\nהיא כבר לא בדיוק המחיר של היום.\n\nוזכרו:\nמחיר רחוק מכל העסקאות ברחוב?\nהקונה ישאל למה.\nכדאי שתהיה לכם תשובה.\n\nבשורה התחתונה:\nהמחיר שאתם מבקשים צריך לעמוד מול העסקאות,\nכי הקונה יעמיד אותו מולן.\n\nחושבים למכור? ספרו לי בתגובות אם הטווח הפתיע אתכם,\nותשלחו את זה למי שחושב למכור.",
+ "history": "boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,cinematic-gold,glass",
+ "plan": {
+  "title": "מוכרים דירה? ככה קובעים מחיר מתוך העסקאות האמיתיות",
+  "topic": "מחירי דירות",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "אמיתיות,",
+   "למטר",
+   "טווח.",
+   "המגמה.",
+   "למה.",
+   "העסקאות,"
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "מוכרים דירה",
+    "l1": "ככה קובעים",
+    "l2": "מחיר לדירה"
+   },
+   {
+    "id": "site",
+    "kind": "news",
+    "say": "נכנסים לאתר הנדל״ן הממשלתי.",
+    "until": "מקלידים את הרחוב שלכם.",
+    "img": "media/hgv/assets/vr-td261207-2/1-home.jpg",
+    "h": 545,
+    "tag": "אתר הנדל״ן הממשלתי"
+   },
+   {
+    "id": "deals",
+    "kind": "news",
+    "say": "ומקבלים את העסקאות שדווחו",
+    "until": "שדווחו לרשות המסים.",
+    "img": "media/hgv/assets/vr-td261207-2/2-deals.jpg",
+    "h": 619,
+    "tag": "עסקאות שדווחו לרשות המסים"
+   },
+   {
+    "id": "open",
+    "kind": "news",
+    "say": "פותחים עסקה,",
+    "until": "גם את המחיר למטר.",
+    "img": "media/hgv/assets/vr-td261207-2/3-deal.jpg",
+    "h": 445,
+    "tag": "פותחים עסקה: המחיר למטר"
+   },
+   {
+    "id": "one",
+    "kind": "stack",
+    "say": "אחד. בוחרים שלוש עד חמש",
+    "until": "למטר של כל אחת.",
+    "items": [
+     {
+      "say": "אותו אזור, גודל דומה,",
+      "text": "אותו אזור"
+     },
+     {
+      "say": "גודל דומה, מהשנה האחרונה.",
+      "text": "גודל דומה"
+     },
+     {
+      "say": "מהשנה האחרונה.",
+      "text": "מהשנה האחרונה"
+     }
+    ],
+    "summary": "רושמים מחיר למטר",
+    "summarySay": "ורושמים את המחיר למטר"
+   },
+   {
+    "id": "two",
+    "kind": "term",
+    "say": "שתיים. מקבלים טווח.",
+    "until": "מה שמזיז אתכם בתוך הטווח.",
+    "kicker": "שתיים",
+    "text": "מהנמוך ועד הגבוה",
+    "sub": "בתחתית, באמצע, או למעלה?",
+    "subSay": "הדירה שלנו בתחתית, באמצע,"
+   },
+   {
+    "id": "trend",
+    "kind": "news",
+    "say": "שלוש. מסתכלים על המגמה.",
+    "until": "בדיוק המחיר של היום.",
+    "img": "media/hgv/assets/vr-td261207-2/4-trend.jpg",
+    "h": 530,
+    "tag": "המחירים לאורך זמן"
+   },
+   {
+    "id": "far",
+    "kind": "term",
+    "say": "וזכרו:",
+    "until": "שתהיה לכם תשובה.",
+    "kicker": "וזכרו",
+    "text": "מחיר רחוק מהעסקאות?",
+    "sub": "הקונה ישאל למה",
+    "subSay": "הקונה ישאל למה."
+   },
+   {
+    "id": "bottom",
+    "kind": "stamp",
+    "say": "בשורה התחתונה:",
+    "until": "יעמיד אותו מולן.",
+    "text": "מחיר מול עסקאות",
+    "stampSay": "כי הקונה יעמיד אותו"
+   },
+   {
+    "id": "cta",
+    "kind": "cta",
+    "say": "חושבים למכור? ספרו לי",
+    "until": "למי שחושב למכור.",
+    "text": "09-8613413"
+   }
+  ]
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "id": "vr-td261207-3",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/b325ac58b1e355fc55788fe61776c5ac.mp4?Expires=1797272504&Signature=FVffkOsTxGfROwBSbnzCCJ6xT-fODh114UCejljsbtSz2eO2zVUqY55jI1J1DFH4mAN2kJfN7af~xS8-BSzqa4~6DVWnJa0dHSlJlLBkNqNFj3TvCZ4rFyG-uQr6kHWCsAXhbZSIqftXPQxmsCx1t3sbpLb-yRahIQpI~m0v15Tvkug-hff5F7aJ4YP0I~kyylDr5P59K6ZafGWyTIKkOnzLaMb8awT-yDWcIqtq0HKkXCgpIYvwtzJyOShmYM6AkjpvruH6Aa0-3wQKmInIhuh8eXB319KY9Wod1HABDMR8MzwIbKUDSxClsNUW4JXr3fQUDbyQ8Ru5wGUiF8dibg__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "השוכר הביא לכם שנים עשר צ׳קים.\nמה אם החשבון שלו בכלל מוגבל?\nאת זה אפשר לבדוק מהטלפון, תוך דקה.\n\nתכף אראה לכם איך.\n\nנכנסים לאתר של בנק ישראל.\nפשוט מחפשים בגוגל: חשבונות מוגבלים בנק ישראל.\nבוחרים איתור לפי חשבון.\nמקלידים את מספר הבנק, הסניף והחשבון,\nכמו שהם מודפסים על הצ׳ק.\nומקבלים תשובה: האם החשבון מוגבל, ועד מתי.\n\nאז מה חשוב לדעת?\n\nאחד. חשבון מוגבל זה לא סתם צ׳ק שחזר.\nחשבון נהיה מוגבל כשחזרו בו לפחות עשרה צ׳קים בלי כיסוי, בתוך שנה.\nאז חשבון שלא מוגבל,\nזה עוד לא אומר שכל הצ׳קים יכובדו.\n\nשתיים. בודקים כל חשבון שנתן לכם צ׳ק.\nצ׳קים של ההורים? של שותף? גם אותם.\nוהשם על הצ׳ק הוא לא של השוכר?\nזה משהו לסגור בחוזה, לפני החתימה.\n\nשלוש. צ׳קים הם לא כל ההגנה.\nערבות, ערב, פיקדון.\nמה שמתאים לכם, כותבים בחוזה.\nכל חוזה שונה.\n\nבשורה התחתונה:\nלפני שמכניסים את הצ׳קים למגירה,\nדקה אחת באתר של בנק ישראל.\n\nידעתם שאפשר לבדוק את זה? ספרו לי בתגובות,\nותשלחו את זה למי שמשכיר דירה.",
+ "history": "boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,cinematic-gold,glass",
+ "plan": {
+  "title": "השוכר נתן לכם צ׳קים? בודקים שהחשבון לא מוגבל",
+  "topic": "שכירות",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "מוגבל?",
+   "דקה.",
+   "עשרה",
+   "אותם.",
+   "בחוזה.",
+   "למגירה,"
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "שכירות",
+    "l1": "צ׳קים מהשוכר?",
+    "l2": "בודקים את החשבון"
+   },
+   {
+    "id": "site",
+    "kind": "news",
+    "say": "נכנסים לאתר של בנק ישראל.",
+    "until": "חשבונות מוגבלים בנק ישראל.",
+    "img": "media/hgv/assets/vr-td261207-3/1-boi.jpg",
+    "h": 588,
+    "tag": "בנק ישראל: חשבונות מוגבלים"
+   },
+   {
+    "id": "form",
+    "kind": "news",
+    "say": "בוחרים איתור לפי חשבון.",
+    "until": "החשבון מוגבל, ועד מתי.",
+    "img": "media/hgv/assets/vr-td261207-3/2-form.jpg",
+    "h": 214,
+    "tag": "איתור לפי פרטי חשבון"
+   },
+   {
+    "id": "ten",
+    "kind": "news",
+    "say": "אחד. חשבון מוגבל זה",
+    "until": "שכל הצ׳קים יכובדו.",
+    "img": "media/hgv/assets/vr-td261207-3/3-guide.jpg",
+    "h": 704,
+    "tag": "עשרה צ׳קים בתוך שנה"
+   },
+   {
+    "id": "two",
+    "kind": "stack",
+    "say": "שתיים. בודקים כל חשבון",
+    "until": "בחוזה, לפני החתימה.",
+    "items": [
+     {
+      "say": "צ׳קים של ההורים? של",
+      "text": "צ׳קים של ההורים"
+     },
+     {
+      "say": "של שותף? גם אותם.",
+      "text": "צ׳קים של שותף"
+     },
+     {
+      "say": "והשם על הצ׳ק הוא",
+      "text": "שם אחר? סוגרים בחוזה"
+     }
+    ]
+   },
+   {
+    "id": "three",
+    "kind": "stack",
+    "say": "שלוש. צ׳קים הם לא",
+    "until": "כותבים בחוזה.",
+    "items": [
+     {
+      "say": "ערבות, ערב, פיקדון.",
+      "text": "ערבות"
+     },
+     {
+      "say": "ערב, פיקדון.",
+      "text": "ערב"
+     },
+     {
+      "say": "פיקדון.",
+      "text": "פיקדון"
+     }
+    ],
+    "summary": "כותבים בחוזה",
+    "summarySay": "מה שמתאים לכם, כותבים"
+   },
+   {
+    "id": "bottom",
+    "kind": "stamp",
+    "say": "בשורה התחתונה:",
+    "until": "באתר של בנק ישראל.",
+    "text": "דקה אחת של בדיקה",
+    "stampSay": "דקה אחת באתר"
+   },
+   {
+    "id": "cta",
+    "kind": "cta",
+    "say": "ידעתם שאפשר לבדוק את",
+    "until": "למי שמשכיר דירה.",
+    "text": "09-8613413"
+   }
+  ]
+ }
+}

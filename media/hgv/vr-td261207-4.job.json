@@ -1,0 +1,103 @@
+{
+ "id": "vr-td261207-4",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/7021430d44c118c57adbfb0e30501d7a.mp4?Expires=1797315695&Signature=Ix6~IM-x3E5Mcz1ZU5tJeeH9quTJktlr6D4AK4xFpdqtiyY4HK0g516nwva5aIUwLT3UmIQ4zsEN1fWgdcA6FUYoiZ1SruQI40EJSvXnvhDBRA-uXJzvkrDbr2paQIdebT2tabLPv2y8NueyrrSV14ynqWFpD4IvwbVb7IlVr2an~koD38RH-vaJ-B5tR74hxzafoBwp5KOXzU8r9jgz~~tsqP9T0QjebSEmVZAstDqwMJVBCyLYdaC3DVvtrKpOJUKkE5vNrsSzKSwFy7KlEuRCRRPCxPNmTyuQgkoXPgQb5b3nk6DniiS91mtydRWrWPuVTK3O~BjiIkROS~hpNA__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "נניח שמחר מישהו רושם משהו על הדירה שלכם בטאבו.\nהערת אזהרה, העברת בעלות.\nאיך תדעו?\nיש שירות של המדינה שמודיע לכם, בלי תשלום.\n\nתכף אראה לכם איך נרשמים.\n\nמחפשים בגוגל: טאבו נט התראות.\nנכנסים לעמוד של משרד המשפטים.\nמזדהים בהזדהות הלאומית, כמו בכל שירות ממשלתי.\nמכניסים את הגוש והחלקה של הדירה.\nומקבלים התראה למייל או לנייד,\nכשנרשמת פעולה על הנכס.\n\nאז מה צריך לדעת?\n\nאחד. השירות מיועד לבעלי זכויות שרשומים בטאבו,\nעם תעודת זהות ישראלית.\nוהפרטים שלכם בטאבו צריכים להתאים לפרטים שלכם היום.\nלא מתאים? קודם מעדכנים.\n\nשתיים. כל נכס בנפרד.\nיש לכם שתי דירות? נרשמים פעמיים.\nלא יודעים את הגוש והחלקה?\nהם מופיעים בנסח הטאבו.\n\nשלוש. ההתראה מגיעה כשהפעולה כבר נרשמה.\nאז הגיעה התראה על משהו שאתם לא מכירים?\nלא מחכים.\nפונים מיד ללשכת רישום המקרקעין, ולעורך דין.\n\nבשורה התחתונה:\nכמה דקות של הרשמה,\nואתם יודעים מה נרשם על הדירה שלכם.\n\nנרשמתם כבר? ספרו לי בתגובות,\nותשלחו את זה לכל מי שיש לו דירה.",
+ "history": "boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,cinematic-gold,glass",
+ "plan": {
+  "title": "מישהו רושם משהו על הדירה שלכם בטאבו? ככה מקבלים התראה",
+  "topic": "טאבו",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "בטאבו.",
+   "תדעו?",
+   "התראה",
+   "בנפרד.",
+   "מחכים.",
+   "נרשם"
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "טאבו",
+    "l1": "מישהו רשם",
+    "l2": "על הדירה שלכם?"
+   },
+   {
+    "id": "state",
+    "kind": "term",
+    "say": "יש שירות של המדינה",
+    "until": "שמודיע לכם, בלי תשלום.",
+    "kicker": "שירות של המדינה",
+    "text": "התראה על הדירה שלכם"
+   },
+   {
+    "id": "page",
+    "kind": "news",
+    "say": "מחפשים בגוגל: טאבו נט התראות.",
+    "until": "כמו בכל שירות ממשלתי.",
+    "img": "media/hgv/assets/vr-td261207-4/1-page.jpg",
+    "h": 507,
+    "tag": "טאבו נט: התראות על הנכס"
+   },
+   {
+    "id": "flow",
+    "kind": "news",
+    "say": "מכניסים את הגוש והחלקה",
+    "until": "כשנרשמת פעולה על הנכס.",
+    "img": "media/hgv/assets/vr-td261207-4/2-flow.jpg",
+    "h": 677,
+    "tag": "התראה למייל או לנייד"
+   },
+   {
+    "id": "one",
+    "kind": "term",
+    "say": "אחד. השירות מיועד לבעלי",
+    "until": "קודם מעדכנים.",
+    "kicker": "אחד",
+    "text": "רשומים בטאבו",
+    "sub": "הפרטים צריכים להתאים",
+    "subSay": "והפרטים שלכם בטאבו צריכים"
+   },
+   {
+    "id": "two",
+    "kind": "term",
+    "say": "שתיים. כל נכס בנפרד.",
+    "until": "מופיעים בנסח הטאבו.",
+    "kicker": "שתיים",
+    "text": "כל נכס בנפרד",
+    "sub": "גוש וחלקה: בנסח הטאבו",
+    "subSay": "הם מופיעים בנסח הטאבו."
+   },
+   {
+    "id": "three",
+    "kind": "term",
+    "say": "שלוש. ההתראה מגיעה כשהפעולה",
+    "until": "רישום המקרקעין, ולעורך דין.",
+    "kicker": "שלוש",
+    "text": "ההתראה מגיעה אחרי הרישום",
+    "sub": "לא מכירים? פונים מיד",
+    "subSay": "לא מחכים."
+   },
+   {
+    "id": "bottom",
+    "kind": "stamp",
+    "say": "בשורה התחתונה:",
+    "until": "מה נרשם על הדירה שלכם.",
+    "text": "יודעים מה נרשם",
+    "stampSay": "ואתם יודעים מה נרשם"
+   },
+   {
+    "id": "cta",
+    "kind": "cta",
+    "say": "נרשמתם כבר? ספרו לי",
+    "until": "מי שיש לו דירה.",
+    "text": "09-8613413"
+   }
+  ]
+ }
+}
