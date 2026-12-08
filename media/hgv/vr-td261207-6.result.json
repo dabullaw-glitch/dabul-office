@@ -1,0 +1,97 @@
+{
+ "ok": true,
+ "duration": 72.2,
+ "bytes": 64654174,
+ "style": "v3",
+ "theme": "warm",
+ "build": {
+  "fix": {
+   "r": 0.0,
+   "dx": 0.0,
+   "dy": 0.0,
+   "s": 1.0,
+   "b": 1.0,
+   "why": "none needed"
+  },
+  "style": "v3",
+  "theme": "warm",
+  "clips": 1,
+  "body": 69.32,
+  "total": 72.12,
+  "captions": 71,
+  "sfx": 16,
+  "layout": {
+   "hook": [
+    "band",
+    1.0,
+    0
+   ],
+   "site": [
+    "news",
+    1.0,
+    0
+   ],
+   "deals": [
+    "news",
+    1.0,
+    0
+   ],
+   "rent": [
+    "news",
+    1.0,
+    0
+   ],
+   "calc": [
+    "push",
+    1.0,
+    120
+   ],
+   "gross": [
+    "band",
+    1.0,
+    0
+   ],
+   "costs": [
+    "band",
+    1.0,
+    0
+   ],
+   "three": [
+    "band",
+    1.0,
+    0
+   ],
+   "bottom": [
+    "band",
+    0.936,
+    0
+   ],
+   "cta": [
+    "low",
+    null,
+    null
+   ]
+  }
+ },
+ "align": {
+  "words": 168,
+  "mode": "aligned 153 of 168",
+  "start": 0.0,
+  "end": 68.98
+ },
+ "resolve": {
+  "beats": 10,
+  "missed": [],
+  "keep": [
+   [
+    0.0,
+    69.43
+   ]
+  ]
+ },
+ "warnings": "",
+ "whisper": "model ivrit-ai/whisper-large-v3-turbo-ct2\n34 segments",
+ "at": "2026-12-08T18:50:40Z",
+ "cover": "vr-td261207-6.cover.jpg",
+ "coverSec": 1.0
+}
