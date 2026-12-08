@@ -1,0 +1,130 @@
+{
+ "id": "vr-td261207-6",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/d3eb5e672005bbeebe7854d986527be4.mp4?Expires=1797326500&Signature=a3f2aI3xJ39IbtIfcbkFoNLZHlWWdemIsMg1gGnUMlpFKE69GHh9VahfsDXob9d6F8-bk7uWDHsrKK66RAPRGlzGrquXyqDNBQGeC5UgvKCIv60k0HciekT4fMDau6ocPdJeU87pn5Wxziueqd2pBmxSubzTYScn4tU6EZ5ltTL8aRnDIv-LpwjopVFeGgTcQ7MJ9PfKD5V3DKHj0L2Mytd0KZctQi7rxj4leWGHGsPOm89QLdvcpiweDgRxI-b9PUiFvH~V91am9HM88OL2C6cchAce9-2VOdjpB2Hl307HfwcZLDVelUhzqdn9446DXK7LiiF-XhDgQFBKhvahnA__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "כמה באמת מכניסה דירה להשקעה?\nלא מה שכתוב במודעה.\nמה שיוצא כשבודקים את המספרים של הרחוב.\n\nתכף אראה לכם איך עושים את זה באתר אחד.\n\nנכנסים לאתר הנדל״ן הממשלתי.\nמקלידים את הרחוב או את השכונה.\nבעסקאות רואים בכמה נמכרו דירות דומות.\nובנתוני השכירות רואים כמה משלמים בממוצע בשכונה.\n\nעכשיו החשבון. מספרים עגולים, רק לדוגמה.\nדירה בשני מיליון שקל.\nשכירות של שישה אלף שקל בחודש.\nכפול שתים עשרה, שבעים ושניים אלף בשנה.\nמחלקים בשני מיליון,\nויוצא בערך שלושה וחצי אחוז.\nזו התשואה הגולמית.\n\nולמה גולמית?\nכי היא לא מורידה כלום.\n\nאחד. מה שמשלמים בקנייה.\nמס רכישה, עורך דין, תיווך.\nבדירה להשקעה, מס הרכישה יכול להיות סכום רציני.\n\nשתיים. מה שקורה בדרך.\nחודשים בלי שוכר, תיקונים, תחזוקה, ומס על השכירות.\n\nשלוש. הממוצע הוא של כל השכונה.\nדירה גדולה תושכר ביותר, קטנה בפחות.\nאז משווים דירות דומות, לא ממוצע לעסקה.\n\nבשורה התחתונה:\nהחשבון הזה לא אומר לכם אם לקנות.\nהוא אומר לכם מאיפה להתחיל לבדוק.\n\nעשיתם פעם את החשבון הזה? ספרו לי בתגובות,\nותשלחו את זה למי שחושב על דירה להשקעה.",
+ "history": "boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,cinematic-gold,glass",
+ "plan": {
+  "title": "משקיעים? ככה בודקים תשואה אמיתית ברחוב",
+  "topic": "השקעה",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "במודעה.",
+   "הגולמית.",
+   "כלום.",
+   "רכישה,",
+   "דומות,",
+   "לבדוק."
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "דירה להשקעה",
+    "l1": "כמה באמת",
+    "l2": "מכניסה הדירה?"
+   },
+   {
+    "id": "site",
+    "kind": "news",
+    "say": "נכנסים לאתר הנדל״ן הממשלתי.",
+    "until": "הרחוב או את השכונה.",
+    "img": "media/hgv/assets/vr-td261207-6/1-search.jpg",
+    "h": 433,
+    "tag": "מקלידים רחוב או שכונה"
+   },
+   {
+    "id": "deals",
+    "kind": "news",
+    "say": "בעסקאות רואים בכמה נמכרו",
+    "until": "נמכרו דירות דומות.",
+    "img": "media/hgv/assets/vr-td261207-6/2-deals.jpg",
+    "h": 619,
+    "tag": "בכמה נמכרו דירות"
+   },
+   {
+    "id": "rent",
+    "kind": "news",
+    "say": "ובנתוני השכירות רואים כמה",
+    "until": "בממוצע בשכונה.",
+    "img": "media/hgv/assets/vr-td261207-6/3-rent.jpg",
+    "h": 778,
+    "tag": "כמה משלמים בשכונה"
+   },
+   {
+    "id": "calc",
+    "kind": "stack",
+    "say": "עכשיו החשבון. מספרים עגולים,",
+    "until": "זו התשואה הגולמית.",
+    "items": [
+     {
+      "say": "דירה בשני מיליון שקל.",
+      "text": "דירה: 2 מיליון"
+     },
+     {
+      "say": "שכירות של שישה אלף",
+      "text": "שכירות: 6 אלף בחודש"
+     },
+     {
+      "say": "כפול שתים עשרה, שבעים",
+      "text": "72 אלף בשנה"
+     }
+    ],
+    "summary": "בערך 3.5% גולמי",
+    "summarySay": "ויוצא בערך שלושה וחצי"
+   },
+   {
+    "id": "gross",
+    "kind": "term",
+    "say": "ולמה גולמית?",
+    "until": "לא מורידה כלום.",
+    "kicker": "ולמה גולמית?",
+    "text": "לא מורידה כלום"
+   },
+   {
+    "id": "costs",
+    "kind": "stack",
+    "say": "אחד. מה שמשלמים בקנייה.",
+    "until": "ומס על השכירות.",
+    "items": [
+     {
+      "say": "אחד. מה שמשלמים בקנייה.",
+      "text": "מס רכישה, עורך דין, תיווך"
+     },
+     {
+      "say": "שתיים. מה שקורה בדרך.",
+      "text": "בלי שוכר, תיקונים, מס"
+     }
+    ]
+   },
+   {
+    "id": "three",
+    "kind": "term",
+    "say": "שלוש. הממוצע הוא של",
+    "until": "לא ממוצע לעסקה.",
+    "kicker": "שלוש",
+    "text": "ממוצע של כל השכונה",
+    "sub": "משווים דירות דומות",
+    "subSay": "אז משווים דירות דומות,"
+   },
+   {
+    "id": "bottom",
+    "kind": "stamp",
+    "say": "בשורה התחתונה:",
+    "until": "מאיפה להתחיל לבדוק.",
+    "text": "נקודת התחלה",
+    "stampSay": "מאיפה להתחיל לבדוק."
+   },
+   {
+    "id": "cta",
+    "kind": "cta",
+    "say": "עשיתם פעם את החשבון",
+    "until": "על דירה להשקעה.",
+    "text": "09-8613413"
+   }
+  ]
+ }
+}
