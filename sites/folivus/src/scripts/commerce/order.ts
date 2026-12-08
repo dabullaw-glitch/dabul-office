@@ -20,6 +20,8 @@ const CATS = ['שמאי מקרקעין', 'שמאי רכב', 'חוקר פרטי',
 const kindOf = (p: Plan) => (p.limits && p.limits.card ? 'card' : p.kind);
 
 let plans: Plan[] = [], T: any = { areas: [], cities: [], courts: [], tools: [], forums: [] }, test = true, plan: Plan | null = null, renew = '', myFirms: any[] = [], quote: any = null;
+// a personal link from a card update mail (#offer=...): the server checks it and fills in the firm; it only preselects
+let offer = '', offerPlan = '', offerFirm = '';
 const opt = (list: any[], ph = 'בחרו') => `<option value="">${ph}</option>` + list.map((x) => `<option value="${esc(x.slug)}">${esc(x.name)}</option>`).join('');
 
 const STEP_NAMES = ['מוצר', 'מקומות', 'פרטים', 'סיכום ותשלום'];
@@ -73,6 +75,7 @@ async function load() {
   if (q.get('paid')) return poll(q.get('paid')!);
   if (q.get('failed')) say($('[data-top]', root), 'התשלום לא הושלם. אפשר לנסות שוב.', 'bad');
   if (h.get('renew')) return startRenew(h.get('renew')!);
+  if (h.get('offer')) return startOffer(h.get('offer')!);
   if (q.get('plan')) { const pp = plans.find((x) => x.id === q.get('plan')); if (pp) pick(pp, q.get('target') || ''); }
 }
 
@@ -96,6 +99,7 @@ function renderProducts() {
 async function pick(p: Plan, target = '') { await select(p, target); go(2); }
 async function select(p: Plan, target = '') {
   plan = p; renew = ''; quote = null;
+  if (offer && p.id !== offerPlan) { offer = ''; offerFirm = ''; say($('[data-top]', root), 'בחרתם חבילה אחרת מזו שבקישור, אז ממשיכים בהזמנה רגילה.', 'info'); }
   $$('[data-plan]', root).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.plan === p.id)));
   summary(null);
   const k = kindOf(p); const slots = $('[data-slots]', root);
@@ -151,6 +155,7 @@ function prepareStep3() {
   const adv = k === 'article' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
   $('[data-ad]', root).classList.toggle('cm-hidden', !(k === 'provider' || adv));
   if (k === 'provider' || adv) { choice.innerHTML = ''; fresh.classList.add('cm-hidden'); return; }
+  if (offer) { choice.innerHTML = `<p>ההזמנה היא עבור <strong>${esc(offerFirm)}</strong>, לפי הקישור האישי מהמייל. פרטי הכרטיס לא משתנים בהזמנה.</p>`; fresh.classList.add('cm-hidden'); return; }
   if (k === 'rank' && !myFirms.length) { choice.innerHTML = `<p>הערכה נקנית בחשבון של בעלי הפרופיל. <a href="${esc(root.dataset.portal!)}">היכנסו לאזור המשרדים</a> או <a href="${esc(root.dataset.claim!)}">אשרו בעלות על הפרופיל</a>, וחזרו לכאן.</p>`; fresh.classList.add('cm-hidden'); return; }
   if (myFirms.length) {
     choice.innerHTML = `<div class="field"><label for="f-mine">עבור איזה משרד</label><select id="f-mine">${myFirms.map((f) => `<option value="${esc(f.slug)}">${esc(f.name)}</option>`).join('')}<option value="">משרד חדש שעוד לא באתר</option></select></div>`;
@@ -174,7 +179,8 @@ function body(): any {
   if (k === 'provider') { b.months = Number(($('[data-months]', root) as HTMLSelectElement).value); b.advertiser = { name: val('a-name'), category: val('a-cat'), phone: val('a-phone'), website: val('a-web'), text: val('a-text') }; }
   if (k === 'article') b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value, audience: ($('[data-aud]', root) as HTMLInputElement).value };
   const mine = ($('#f-mine') as HTMLSelectElement | null)?.value;
-  if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
+  if (offer && k !== 'provider' && !adv) b.offer = offer;
+  else if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
   b.installments = Number(val('o-inst')) || 1; b.discount = discount;
   b.auto_renew = ($('#o-auto') as HTMLInputElement).checked; b.auto_renew_consent = ($('#o-auto-ok') as HTMLInputElement).checked;
   return b;
@@ -229,6 +235,23 @@ async function poll(order: string) {
     await new Promise((res) => setTimeout(res, 3000));
   }
   say(top, 'התשלום עוד לא אושר. אם חויבתם, הכול יופעל אוטומטית תוך כמה דקות ותקבלו מייל.', 'info');
+}
+async function startOffer(raw: string) {
+  history.replaceState(null, '', location.pathname + location.search); // the link stays out of the address bar and history
+  const r = await api('offer_info', { offer: raw });
+  if (r.status !== 200) return say($('[data-top]', root), errText(r), 'bad');
+  const p = plans.find((x) => x.id === r.plan); if (!p) return say($('[data-top]', root), 'החבילה מהקישור לא זמינה כרגע. אפשר לבחור חבילה אחרת.', 'bad');
+  await select(p); offer = raw; offerPlan = r.plan; offerFirm = r.firm;
+  // the firm's own area and city, as a starting point that can be changed
+  const rows = $('[data-rows]', root);
+  (r.slots || []).forEach((s: any, i: number) => {
+    if (i > 0) ($('[data-add]', root) as HTMLButtonElement | null)?.click();
+    const row = $$('.cm-row', rows)[i]; if (!row) return;
+    const a = row.querySelector('[data-area]') as HTMLSelectElement | null, c = row.querySelector('[data-city]') as HTMLSelectElement | null;
+    if (a) a.value = s.area || ''; if (c && s.city) c.value = s.city;
+  });
+  say($('[data-top]', root), `הזמנה עבור ${r.firm}: חבילה ${r.plan_name}, ${r.price}. אפשר לשנות את התחום והעיר לפני התשלום.`, 'info');
+  requote(); go(2);
 }
 async function startRenew(raw: string) {
   const r = await api('renew_info', { renew: raw });
