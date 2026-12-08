@@ -29,6 +29,8 @@ if (mode === 'plan') {
   const before = new Map();
   const idx = await get(origin + '/sitemap.xml');
   for (const sm of [...idx.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])) for (const [u, m] of locs(await get(sm))) before.set(u, m);
+  // indexnow-all.flag (one build only): send every address, e.g. on launch day when the pages were online but hidden
+  if (fs.existsSync(path.resolve('indexnow-all.flag'))) { console.log('[indexnow] indexnow-all.flag: sending every address'); before.clear(); }
   const changed = [...now].filter(([u, m]) => !before.has(u) || before.get(u) !== m).map(([u]) => u);
   // pages that left the sitemaps are reported too, so engines re-check them (they now answer 404 or noindex)
   const gone = before.size ? [...before.keys()].filter((u) => !now.has(u)) : [];
