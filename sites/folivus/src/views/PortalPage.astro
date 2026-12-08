@@ -22,10 +22,10 @@ const SEAL = { year: SY, label: `${BRAND.name}: אתר מומלץ ${SY}`, brand:
     <section data-approve class="cm-panel cm-hidden"></section>
     <section data-login class="cm-panel cm-hidden" style="max-width:560px">
       <h2>כניסה</h2>
-      <p class="small muted">כותבים את המייל של המשרד. אם הוא רשום אצלנו, יישלח אליו קישור כניסה וקוד בן 6 ספרות.</p>
+      <p class="small muted">כותבים את המייל של המשרד. אם הוא רשום אצלנו, יישלח אליו קישור כניסה וקוד.</p>
       <div class="field"><label for="l-mail">מייל</label><input id="l-mail" type="email" autocomplete="email" dir="ltr" /></div>
       <button type="button" class="btn btn-pine btn-sm" data-send>שליחת קישור כניסה</button>
-      <div class="field mt2"><label for="l-code">קיבלתם קוד? הקלידו אותו כאן</label><input id="l-code" inputmode="numeric" maxlength="6" dir="ltr" /></div>
+      <div class="field mt2"><label for="l-code">קיבלתם קוד? הקלידו אותו כאן</label><input id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" dir="ltr" /></div>
       <button type="button" class="btn btn-line btn-sm" data-code>כניסה עם קוד</button>
       <div class="msg" data-lmsg role="status"></div>
       <p class="small mt2 mb0">המשרד מופיע באתר ועוד לא אישרתם בעלות? <a data-claim-link>לאישור בעלות</a>. משרד חדש? <a data-order-link>להצטרפות</a>.</p>

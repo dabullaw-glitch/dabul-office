@@ -43,10 +43,10 @@ function only(k: 'login' | 'mfa' | 'app' | 'none') { ['login', 'mfa', 'app'].for
 
 function showLogin() {
   only('login'); const b = box('login');
-  b.innerHTML = `<h2>כניסה לניהול האתר</h2><p class="small muted">שלב 1 מתוך 2: כותבים את המייל של מנהל האתר. נשלח אליו קוד בן 6 ספרות.</p>
+  b.innerHTML = `<h2>כניסה לניהול האתר</h2><p class="small muted">שלב 1 מתוך 2: כותבים את המייל של מנהל האתר. נשלח אליו קוד במייל.</p>
     <div class="field"><label for="a-mail">מייל</label><input id="a-mail" type="email" autocomplete="email" dir="ltr" /></div>
     <button type="button" class="btn btn-pine btn-sm" data-send>שליחת קוד</button>
-    <div class="field mt2"><label for="a-code">הקוד מהמייל</label><input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" /></div>
+    <div class="field mt2"><label for="a-code">הקוד מהמייל</label><input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" dir="ltr" /></div>
     <button type="button" class="btn btn-line btn-sm" data-code>המשך</button><div class="msg" data-lmsg role="status"></div>`;
   const m = $('[data-lmsg]', b);
   $('[data-send]', b).addEventListener('click', async () => { const r = await api('login', { email: ($('#a-mail') as HTMLInputElement).value }); say(m, r.status === 200 ? 'אם המייל רשום, נשלח אליו קוד. כדאי לבדוק גם בספאם.' : errText(r), r.status === 200 ? 'ok' : 'bad'); });
