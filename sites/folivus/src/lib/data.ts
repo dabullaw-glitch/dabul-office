@@ -134,7 +134,8 @@ export async function firms(): Promise<Firm[]> {
   if (process.env.FOL_DB === '1') {
     try {
       const cols = 'id,slug,name,city_slug,address,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
-      const r = await fetch(`${DB.url}/rest/v1/fol_firms?select=${cols}&order=name`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } });
+      const fx = process.env.FOL_L3_FIXTURE ? JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')).fol_firms : null; // local check only
+      const r = fx ? new Response(JSON.stringify(fx)) : await fetch(`${DB.url}/rest/v1/fol_firms?select=${cols}&order=name`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } });
       if (r.ok) {
         const rows: any[] = await r.json();
         _firms = rows.map((f) => ({
@@ -204,6 +205,20 @@ export function rankFor(list: Firm[], area?: string, city?: string) {
 }
 /** the home page block: national packages (plus the legacy sample plan), in daily rotation */
 export const homeFeatured = (list: Firm[]) => list.filter((f) => (f.featuredSlots || []).some((s) => s.home) || f.plan === 'national' || f.plan === 'senior').sort((a, b) => rot(a.slug) - rot(b.slug));
+/** home "משרדים מהמאגר" fill (owner decision 8.12.2026): paid home cards first (labelled), then the owner's office
+ *  pinned, then real firms from the directory in a fair daily rotation, until there are n cards. Unpaid cards carry
+ *  no ad label; the rotation is not a ranking. */
+export const HOME_PIN = 'yakir-dabul-law';
+export async function homeCards(n = 8): Promise<{ f: Firm; ad: boolean }[]> {
+  const fs = await firms();
+  const paid = (await featuredCards(undefined, n)).filter((f) => !f.isSample);
+  const out: { f: Firm; ad: boolean }[] = paid.map((f) => ({ f, ad: true }));
+  const pin = fs.find((f) => f.slug === HOME_PIN && !f.isSample);
+  if (pin && !paid.includes(pin)) out.push({ f: pin, ad: isPaid(pin) });
+  const pool = fs.filter((f) => !f.isSample && !out.some((o) => o.f === f) && f.phone && f.areas.length).sort((a, b) => rot(a.slug) - rot(b.slug));
+  for (const f of pool) { if (out.length >= n) break; out.push({ f, ad: false }); }
+  return out.slice(0, n);
+}
 export const avg = (r: Review[]) => (r.length ? Math.round((r.reduce((s, x) => s + x.rating, 0) / r.length) * 10) / 10 : 0);
 
 // ---------- authors ----------

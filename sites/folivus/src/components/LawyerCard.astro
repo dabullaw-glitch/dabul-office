@@ -7,7 +7,9 @@ import FirmTile from './FirmTile.astro';
 import { P, u } from '../config/routes';
 import { areaBySlug, cityBySlug, firms, type Firm } from '../lib/data';
 import { scoreOf, fmtScore } from '../lib/ui';
-const { f, compact = false, area } = Astro.props as { f: Firm; compact?: boolean; area?: string };
+const { f, compact = false, area, ad = true } = Astro.props as { f: Firm; compact?: boolean; area?: string; ad?: boolean };
+// ad=false: a card from the directory itself (home rotation), not a paid placement, so no ad label and no sponsored rel
+const lab = f.isSample ? 'לדוגמה' : ad ? 'מודעה' : '';
 const c = cityBySlug(f.city);
 const first = area && f.areas.includes(area) ? [area, ...f.areas.filter((a) => a !== area)] : f.areas;
 const ars = first.slice(0, compact ? 2 : 3).map((s) => areaBySlug(s)?.name).filter(Boolean);
@@ -20,11 +22,11 @@ const built = !f.isSample || (await firms()).some((x) => x.slug === f.slug);
 const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
 ---
 <article class={'lc' + (compact ? ' lc-sm' : '')}>
-  <span class="lc-ad">{f.isSample ? 'לדוגמה' : 'מודעה'}</span>
+  {lab && <span class="lc-ad">{lab}</span>}
   <div class="lc-top">
     <FirmTile f={f} lg={!compact} />
     <div class="lc-b">
-      <h3 class="lc-n"><a href={href}><span class="sr">{f.isSample ? 'משרד לדוגמה: ' : 'מודעה: '}</span>{f.name}</a></h3>
+      <h3 class="lc-n"><a href={href}>{lab && <span class="sr">{f.isSample ? 'משרד לדוגמה: ' : 'מודעה: '}</span>}{f.name}</a></h3>
       <p class="lc-m">{ars.join(' · ')}</p>
       <p class="lc-c"><Icon name="pin" size={15} /><span>{c?.name}</span></p>
     </div>
@@ -32,6 +34,6 @@ const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
   {!compact && <p class="lc-r">{count ? <><span class="score num">{fmtScore(score)}</span><span>{count === 1 ? 'חוות דעת מאומתת אחת' : `${count} חוות דעת מאומתות`}</span></> : <span class="cap">עוד אין חוות דעת מאומתות</span>}</p>}
   <div class="lc-a">
     {tel && <a class="btn btn-p btn-sm" href={tel}><Icon name="phone" size={16} />{compact ? <span>התקשרות</span> : <bdi dir="ltr" class="num">{f.phone}</bdi>}<span class="sr"> התקשרות אל {f.name}</span></a>}
-    {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel="sponsored noopener"><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>{built ? 'לפרופיל' : 'איך מופיעים כאן'}</a>}
+    {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel={ad && !f.isSample ? "sponsored noopener" : "noopener"}><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>{built ? 'לפרופיל' : 'איך מופיעים כאן'}</a>}
   </div>
 </article>

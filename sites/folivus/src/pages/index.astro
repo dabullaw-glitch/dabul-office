@@ -7,7 +7,7 @@ import LawyerCard from '../components/LawyerCard.astro';
 import HeroMap from '../components/HeroMap.astro';
 import { BRAND, PREVIEW } from '../config/brand';
 import { P, u } from '../config/routes';
-import { areas, cities, firms, tools, articles, featuredCards, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
+import { areas, cities, firms, tools, articles, featuredCards, homeCards, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
 import { itemList } from '../lib/schema';
 import { readMinutes } from '../lib/md';
 import { EVENTS } from '../data/life';
@@ -17,9 +17,13 @@ import { groupIcon } from '../lib/ui';
 const fs = await firms();
 const L = await layer3();
 const featuredAll = await featuredCards(undefined, 8);
+// preview builds keep the sample cards; a real build fills the block from the directory (homeCards)
+const sampleMode = featuredAll.length > 0 && featuredAll.every((f) => f.isSample);
+const cardsAll = sampleMode ? featuredAll.map((f) => ({ f, ad: true })) : await homeCards(8);
 // full rows on a four column grid (4 or 8 cards); fewer than 4 are shown as they are
-const featured = featuredAll.length >= 4 ? featuredAll.slice(0, featuredAll.length >= 8 ? 8 : 4) : featuredAll;
-const allSample = featured.length > 0 && featured.every((f) => f.isSample);
+const featured = cardsAll.length >= 4 ? cardsAll.slice(0, cardsAll.length >= 8 ? 8 : 4) : cardsAll;
+const allSample = sampleMode;
+const anyAd = featured.some((c) => c.ad && !c.f.isSample);
 const an = (s: string) => areas().find((a) => a.slug === s);
 const fname = (f: string) => L.forums.find((x) => x.slug === f)?.name || '';
 const TOP = ['real-estate', 'family-law', 'labor-law', 'inheritance-wills', 'criminal', 'traffic', 'torts', 'insolvency', 'tax', 'corporate', 'consumer', 'immigration'].map(an).filter(Boolean);
@@ -78,8 +82,8 @@ const description = BRAND.description;
   </div></section>
 
   {featured.length > 0 && <section class="wrap stack gp16" style="padding-block:var(--sp-48) var(--sp-8)" aria-labelledby="feat-h">
-    <div class="shead"><div class="stack gp4"><span class="skick">פרופילים מקודמים</span><h2 class="h2" id="feat-h">עורכי דין נבחרים</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : 'משרדים שבחרו לקדם את הפרופיל שלהם באתר. הקידום מסומן כמודעה ואינו משפיע על הדירוג.'}</p></div><a class="shead-l" href={u(P.page('join'))}>איך מופיעים כאן</a></div>
-    <div class="lc-grid">{featured.map((f) => <LawyerCard f={f} />)}</div>
+    <div class="shead"><div class="stack gp4"><span class="skick">{allSample ? 'פרופילים מקודמים' : 'מהמאגר'}</span><h2 class="h2" id="feat-h">{allSample ? 'עורכי דין נבחרים' : 'משרדי עורכי דין באתר'}</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : anyAd ? 'משרדים מהמאגר. כרטיס של משרד שבחר לקדם את הפרופיל שלו מסומן כמודעה, והקידום אינו משפיע על הדירוג.' : 'מבחר משרדים מהמאגר. הבחירה מתחלפת כל יום ואינה דירוג.'}</p></div><a class="shead-l" href={u(P.page('join'))}>איך מופיעים כאן</a></div>
+    <div class="lc-grid">{featured.map((c) => <LawyerCard f={c.f} ad={c.ad} />)}</div>
   </section>}
 
   <section class="h-green on-dark"><div class="wrap stack gp16">
