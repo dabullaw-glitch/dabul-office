@@ -7,9 +7,10 @@ import FirmTile from './FirmTile.astro';
 import { P, u } from '../config/routes';
 import { areaBySlug, cityBySlug, firms, type Firm } from '../lib/data';
 import { scoreOf, fmtScore } from '../lib/ui';
-const { f, compact = false, area, ad = true } = Astro.props as { f: Firm; compact?: boolean; area?: string; ad?: boolean };
+const { f, compact = false, area, ad = true, label } = Astro.props as { f: Firm; compact?: boolean; area?: string; ad?: boolean; label?: string };
 // ad=false: a card from the directory itself (home rotation), not a paid placement, so no ad label and no sponsored rel
-const lab = f.isSample ? 'לדוגמה' : ad ? 'מודעה' : '';
+// label: set only by the join page mockup (a sample card shown with the real "מודעה" label)
+const lab = label ?? (f.isSample ? 'לדוגמה' : ad ? 'מודעה' : '');
 const c = cityBySlug(f.city);
 const first = area && f.areas.includes(area) ? [area, ...f.areas.filter((a) => a !== area)] : f.areas;
 const ars = first.slice(0, compact ? 2 : 3).map((s) => areaBySlug(s)?.name).filter(Boolean);

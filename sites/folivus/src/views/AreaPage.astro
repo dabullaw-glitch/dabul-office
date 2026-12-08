@@ -14,7 +14,7 @@ import Toc from '../components/Toc.astro';
 import Sources from '../components/Sources.astro';
 import JoinBand from '../components/JoinBand.astro';
 import { P, u } from '../config/routes';
-import { areaBySlug, areas, cities, cityBySlug, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear } from '../lib/data';
+import { areaBySlug, areas, cities, cityBySlug, cityKm, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear, type Court } from '../lib/data';
 import { render, readMinutes } from '../lib/md';
 import { breadcrumbs, itemList, faqPage, guide, collection } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
@@ -37,8 +37,19 @@ const ts = tools().filter((t) => t.area === a.slug).slice(0, 5);
 const L3 = await layer3();
 const forum = L3.forums.find((x) => x.area === a.slug); // the area's forum ("שאלו עורך דין"), linked from the aside
 const forumQs = forum ? L3.topics.filter((t) => t.forum === forum.slug).length : 0;
-const cts = c ? courts().filter((x) => x.city === c.name || x.city === c.slug || x.city.includes(c.name)) : [];
-const near = c ? cityCounts.filter((x) => x.c.slug !== c.slug && x.c.region === c.region).slice(0, 6) : [];
+// area + city page, local section (8.12.2026): only facts from the site's own data. Courts in the city (from the courts
+// pages); when the city has none, the nearest courts of the main kinds, by straight line from the city centre.
+const T_ORDER = ['district', 'magistrate', 'family', 'labor', 'rabbinical', 'local-affairs'];
+const tOrd = (t: string) => { const i = T_ORDER.indexOf(t === 'magistrates' ? 'magistrate' : t); return i < 0 ? 99 : i; };
+const cts = c ? courts().filter((x) => x.city === c.name || x.city === c.slug).sort((x, y) => tOrd(x.type) - tOrd(y.type) || x.name.localeCompare(y.name, 'he')) : [];
+const courtKm = (x: Court) => cityKm(c, x.lat != null && x.lng != null ? { slug: '', he: '', name: '', region: '', lat: x.lat, lng: x.lng } : cities().find((y) => y.name === x.city) || null);
+const nearCts = c && !cts.length ? courts().filter((x) => ['district', 'magistrate', 'family', 'labor'].includes(x.type)).map((x) => ({ x, k: courtKm(x) }))
+  .filter((o): o is { x: Court; k: number } => o.k != null).sort((p, q) => p.k - q.k || tOrd(p.x.type) - tOrd(q.x.type)).slice(0, 4) : [];
+// nearby cities with firms in this area (within 40 km of the city centre; otherwise the same region), with their counts
+const byKm = c ? cityCounts.filter((x) => x.c.slug !== c.slug).map((x) => ({ ...x, k: cityKm(c, x.c) })) : [];
+const nearKm = byKm.filter((x) => x.k != null && x.k <= 40).sort((p, q) => p.k! - q.k! || q.n - p.n).slice(0, 6);
+const near = c ? (nearKm.length ? nearKm : byKm.filter((x) => x.c.region === c.region).slice(0, 6)) : [];
+const hasCombo = (ar: string) => !!c && all.some((f) => f.city === c.slug && f.areas.includes(ar));
 const h1 = c ? `${a.title} ב${c.name}` : a.title;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומים', path: P.page('areas') }, { name: a.title, path: P.area(a.he) }, ...(c ? [{ name: c.name, path }] : [])];
 // titles and descriptions promise only what the page has: reviews only when there are any, a guide only when it is published
@@ -80,11 +91,6 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
     </div>
   </section>
   {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} firms={rest} />}
-  {related.length > 0 && (
-    <div class="wrap" style="padding-top:var(--sp-20)">
-      <nav aria-label={`תחומים קרובים ל${a.name}`} class="stack gp8"><p class="cap">תחומים קרובים:</p><div class="chips">{related.map((x) => <a class="chip" href={u(P.area(x.he))}>{x.name}</a>)}</div></nav>
-    </div>
-  )}
   <div class="wrap cols" style="padding-top:var(--sp-28);padding-bottom:var(--sp-56)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
       {list.length > 0 && <nav class="seg" aria-label="תצוגת התוצאות" data-view-seg><button type="button" aria-pressed="true" data-view-mode="map"><Icon name="pin" size={18} />מפה ורשימה</button><button type="button" aria-pressed="false" data-view-mode="list"><Icon name="menu" size={18} />רשימה בלבד</button></nav>}
@@ -100,19 +106,44 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
 
       {!c && cityCounts.length > 0 && (
         <section aria-labelledby="ac-h" class="stack gp12">
-          <h2 class="h3" id="ac-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{a.title} בעיר שלכם</h2>
-          <div class="linkgrid">{cityCounts.map((x) => <a href={u(P.areaCity(a.he, x.c.he))}><span>{a.title} ב{x.c.name}</span><span class="c">{n(x.n, 'משרד אחד', 'משרדים')}</span></a>)}</div>
+          <h2 class="h3" id="ac-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{a.title} לפי עיר</h2>
+          <p class="cap">בסוגריים: מספר המשרדים בתחום בכל עיר. הערים מסודרות לפי מספר המשרדים.</p>
+          <div class="linkgrid">{cityCounts.map((x) => <a href={u(P.areaCity(a.he, x.c.he))} title={`${a.title} ב${x.c.name}`}><span>{x.c.name}</span><span class="c num">({x.n})</span></a>)}</div>
         </section>
       )}
 
       {c && (
-        <section aria-labelledby="ci-h" class="stack gp12">
-          <h2 class="h3" id="ci-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">לפני שפונים למשרד ב{c.name}</h2>
+        <section aria-labelledby="ci-h" class="stack gp16">
+          <h2 class="h3" id="ci-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{a.name} ב{c.name}: מידע מקומי</h2>
           <div class="prose">
-            <p>{a.intro} כדאי להכין מראש את המסמכים, לכתוב בכמה שורות מה קרה ומה אתם רוצים להשיג, ולשאול בפגישה הראשונה על דרך העבודה, לוחות הזמנים ושכר הטרחה.</p>
-            <p>הסבר מלא על התחום נמצא <a href={u(P.area(a.he)) + '#guide'}>במדריך לתחום {a.name}</a>.</p>
+            <p>באתר {list.length === 1 ? 'מופיע משרד אחד' : `מופיעים ${list.length} משרדים`} בתחום {a.name} ב{c.name}{reviews > 0 ? (reviews === 1 ? ', עם חוות דעת מאומתת אחת' : `, עם ${reviews} חוות דעת מאומתות`) : ''}. בכל הארץ {inArea.length === 1 ? 'מופיע באתר משרד אחד' : `מופיעים באתר ${inArea.length} משרדים`} בתחום, ב{cityCounts.length === 1 ? 'עיר אחת' : `־${cityCounts.length} ערים`}.</p>
           </div>
-          {cts.length > 0 && <div class="linkgrid">{cts.map((x) => <a href={u(P.court(x.he))}><span>{x.name}</span><Icon name="chev" size={16} /></a>)}</div>}
+          {cts.length > 0 && (
+            <div class="stack gp8">
+              <h3 class="h4">בתי משפט ב{c.name}</h3>
+              <div class="linkgrid">{cts.map((x) => <a href={u(P.court(x.he))}><span>{x.name}</span><Icon name="chev" size={16} /></a>)}</div>
+            </div>
+          )}
+          {nearCts.length > 0 && (
+            <div class="stack gp8">
+              <h3 class="h4">בתי משפט קרובים ל{c.name}</h3>
+              <div class="linkgrid">{nearCts.map((o) => <a href={u(P.court(o.x.he))}><span>{o.x.name}</span><span class="c num">{o.k} ק״מ</span></a>)}</div>
+              <p class="cap">המרחק בקו אווירי ממרכז העיר.</p>
+            </div>
+          )}
+          {near.length > 0 && (
+            <div class="stack gp8">
+              <h3 class="h4">{a.title} בערים קרובות</h3>
+              <div class="linkgrid">{near.map((x) => <a href={u(P.areaCity(a.he, x.c.he))}><span>{a.title} ב{x.c.name}</span><span class="c">{n(x.n, 'משרד אחד', 'משרדים')}</span></a>)}</div>
+            </div>
+          )}
+          <div class="stack gp8">
+            <h3 class="h4">מדריך וכלים בתחום</h3>
+            <div class="linkgrid">
+              <a href={u(P.area(a.he)) + (a.guide ? '#guide' : '')}><span>{a.guide ? `המדריך לתחום ${a.name}` : `${a.title} בכל הארץ`}</span><span class="c">{a.guide ? 'מדריך' : n(inArea.length, 'משרד אחד', 'משרדים')}</span></a>
+              {ts.slice(0, 3).map((t) => <a href={u(P.tool(t.he))}><span>{t.name}</span><span class="c">{t.type === 'generator' ? 'מחולל מסמכים' : 'מחשבון'}</span></a>)}
+            </div>
+          </div>
         </section>
       )}
 
@@ -132,22 +163,25 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
         </section>
       )}
       <Faq items={faq} />
+
+      {((!c && ts.length > 0) || arts.length > 0) && (
+        <section aria-labelledby="tg-h" class="stack gp12">
+          <h2 class="h3" id="tg-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{!c && ts.length > 0 ? (arts.length ? 'כלים ומדריכים בתחום' : 'כלים שקשורים לתחום') : 'מדריכים בתחום'}</h2>
+          <div class="linkgrid">
+            {!c && ts.map((t) => <a href={u(P.tool(t.he))}><span>{t.name}</span><span class="c">{t.type === 'generator' ? 'מחולל מסמכים' : 'מחשבון'}</span></a>)}
+            {arts.map((x) => <a href={u(P.article(x.he))}><span>{x.title}</span><span class="c">מדריך</span></a>)}
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <nav aria-label={`תחומים קרובים ל${a.name}`} class="stack gp8"><p class="cap">תחומים קרובים{c ? ` ב${c.name}` : ''}:</p><div class="chips">{related.map((x) => <a class="chip" href={u(hasCombo(x.slug) ? P.areaCity(x.he, c!.he) : P.area(x.he))}>{x.name}</a>)}</div></nav>
+      )}
     </div>
 
-    <aside class="stack gp16" aria-label="כלים ותוכן בתחום">
+    <aside class="stack gp16" aria-label="עוד בתחום">
       {g && <div class="sticky-aside show-lg"><Toc items={g.toc} /></div>}
-      {ts.length > 0 && (
-        <div class="aside-box"><h3>כלים שקשורים לתחום</h3><div class="stack">
-          {ts.map((t, i) => <a class="titem" style={'padding:var(--sp-8) 0;' + (i === 0 ? 'border-top:0' : '')} href={u(P.tool(t.he))}><span class="ac-ic"><Icon name={t.type === 'generator' ? 'doc' : 'calc'} size={18} /></span><span class="tn">{t.name}</span></a>)}
-        </div></div>
-      )}
-      {arts.length > 0 && (
-        <div class="aside-box"><h3>מדריכים בתחום</h3><div class="stack">
-          {arts.map((x, i) => <a class="titem" style={'padding:var(--sp-8) 0;' + (i === 0 ? 'border-top:0' : '')} href={u(P.article(x.he))}><span class="ac-ic"><Icon name="book" size={18} /></span><span class="tn">{x.title}</span></a>)}
-        </div></div>
-      )}
       {forum && <div class="aside-box"><h3>שאלות ותשובות ב{a.name}</h3><p class="small">{forumQs ? `${forumQs} שאלות ותשובות בפורום התחום.` : 'פורום התחום פתוח לשאלות.'} אפשר לשאול שאלה חדשה בלי פרטים מזהים.</p><a class="more" href={u(P.forum(a.he.replace(/^עורך-דין-/, '')))}><span>ל{forum.name}</span><Icon name="arrow" size={18} /></a></div>}
-      {near.length > 0 && <div class="aside-box"><h3>בערים סמוכות</h3><div class="linkgrid one">{near.map((x) => <a href={u(P.areaCity(a.he, x.c.he))}><span>{a.title} ב{x.c.name}</span><span class="c">{x.n}</span></a>)}</div></div>}
       {c && <div class="aside-box"><h3>{a.title} בכל הארץ</h3><a class="more" href={u(P.area(a.he))}><span>לכל משרדי {a.name}</span><Icon name="arrow" size={18} /></a></div>}
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)">
         <h3>המשרד שלכם {c ? `ב${c.name}` : `בתחום ${a.name}`}?</h3>

@@ -8,6 +8,11 @@
 .foot .logo{--logo-fg:var(--on-ink);--logo-ac:var(--brass-line);--logo-bg:var(--foot-bg)}
 .logo-w{letter-spacing:0}
 .top .logo-w{color:var(--logo-fg)}
+/* 8.12.2026: the name never breaks into two lines in the header; on narrow phones (390px) the mark and the name get a
+   little smaller so the logo, "כלים", search and menu fit on one row */
+.logo-w{white-space:nowrap}
+.top .logo{flex:none;min-width:0}
+@media (max-width:420px){.top .logo{gap:var(--sp-6)}.top .logo-m{width:32px;height:32px}.top .logo-w{font-size:var(--fs-26)}.top .hl{padding:0 var(--sp-6)}}
 
 /* ".row" is the firm list grid; used as a plain flex row it broke layouts (section heads, the ranking timeline).
    With a layout helper class it is a plain row again. */

@@ -1,21 +1,25 @@
 {
- "note": "Mirrors table fol_plans (prices approved by the owner 25.11.2026, before VAT). The checkout reads live prices from the database; this file is only for the static join page.",
+ "note": "Mirrors table fol_plans (prices approved by the owner 25.11.2026, before VAT). The checkout reads live prices from the database; this file is only for the static join page. includes: what the join page comparison table shows (extended card, promoted area+city slots, the national area page, the home page block).",
  "plans": [
   {"id": "free", "name": "פרופיל ללא עלות", "tier": 0, "price_year": 0, "price_note": "ללא עלות", "is_final": true,
+   "includes": {"extended": false, "area_city": 0, "national_area": 0, "home": false},
    "pitch": "לכל משרד שמופיע במאגר.",
    "features": ["אישור בעלות על הפרופיל ועדכון הפרטים", "תחומי עיסוק, כתובת, שעות וטלפון", "קבלת חוות דעת מאומתות ותגובה להן", "הופעה ברשימות לפי תחום ועיר"]},
   {"id": "local", "name": "מקומית", "tier": 1, "price_year": 990, "price_note": "לשנה, לפני מע\"מ", "is_final": true,
+   "includes": {"extended": true, "area_city": 1, "national_area": 0, "home": false},
    "pitch": "למשרד שרוצה להיראות בעיר שלו.",
    "features": ["כל מה שבפרופיל הבסיסי", "הצגה בראש עמוד של תחום אחד בעיר אחת, עם תווית משרד מקודם", "פרופיל מורחב: לוגו, תיאור, תמונות, סרטון ווואטסאפ", "נתונים חודשיים: צפיות ולחיצות"]},
   {"id": "regional", "name": "אזורית", "tier": 2, "price_year": 1990, "price_note": "לשנה, לפני מע\"מ", "is_final": true, "highlight": true,
+   "includes": {"extended": true, "area_city": 3, "national_area": 0, "home": false},
    "pitch": "למשרד שפועל בכמה ערים או תחומים.",
    "features": ["כל מה שבמקומית", "הצגה בראש עד 3 עמודים של תחום ועיר", "סדר מתחלף כל יום בין המשרדים המקודמים באותו עמוד", "נתונים חודשיים: צפיות ולחיצות"]},
   {"id": "national", "name": "ארצית", "tier": 3, "price_year": 3290, "price_note": "לשנה, לפני מע\"מ", "is_final": true,
+   "includes": {"extended": true, "area_city": 0, "national_area": 1, "home": true},
    "pitch": "לנוכחות בכל הארץ בתחום אחד.",
    "features": ["כל מה שבמקומית", "הצגה בראש העמוד הארצי של תחום אחד", "הצגה בבלוק המשרדים בעמוד הבית", "נתונים חודשיים: צפיות ולחיצות"]}
  ],
  "addons": [
-  {"id": "card-upgrade", "name": "שדרוג כרטיס", "text": "פרופיל מורחב בלי מיקום בראש הרשימה. בעמוד המשרד לא מוצגים משרדים אחרים.", "price_note": "790 ₪ לשנה + מע\"מ"},
+  {"id": "card-upgrade", "name": "שדרוג כרטיס", "price_year": 790, "includes": {"extended": true, "area_city": 0, "national_area": 0, "home": false}, "text": "פרופיל מורחב בלי מיקום בראש הרשימה. בעמוד המשרד לא מוצגים משרדים אחרים.", "price_note": "790 ₪ לשנה + מע\"מ"},
   {"id": "court-page", "name": "חסות על עמוד בית משפט", "text": "הצגת המשרד בעמוד של בית משפט אחד, עד 3 משרדים בעמוד, מסומנת מודעה.", "price_note": "1,900 ₪ לשנה + מע\"מ"},
   {"id": "tool-sponsor", "name": "חסות על כלי", "text": "משרד אחד לכל מחשבון או מחולל מסמכים, מסומן מודעה.", "price_note": "1,500 ₪ לשנה + מע\"מ"},
   {"id": "sponsored-article", "name": "מאמר ממומן", "text": "מאמר מקצועי בשם המשרד, עובר עריכה ואישור שלכם, מסומן תוכן ממומן.", "price_note": "1,500 ₪ למאמר + מע\"מ"},

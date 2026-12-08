@@ -5,14 +5,18 @@ import { P, u } from '../config/routes';
 import { areas, layer3, fmtDate, NEWS_KIND } from '../lib/data';
 import { render } from '../lib/md';
 import { breadcrumbs, newsArticle } from '../lib/schema';
+import { BRAND } from '../config/brand';
 const { path, item } = Astro.props as any;
 const L = await layer3();
 const n = L.news.find((x) => x.slug === item)!;
 const rel = areas().filter((a) => n.areas.includes(a.slug));
 const more = L.news.filter((x) => x.slug !== n.slug && x.areas.some((a) => n.areas.includes(a))).slice(0, 5);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path: P.page('news') }, { name: n.title, path }];
+// <title>: the headline up to about 65 characters (cut at a word), then the brand; the page itself keeps the full headline
+const clip65 = (t: string) => (t.length <= 65 ? t : t.slice(0, 65).replace(/\s+\S*$/, '').replace(/[,:;.\s]+$/, '') + '…');
+const docTitle = `${clip65(n.title.trim())} | ${BRAND.name}`;
 ---
-<Base title={n.title} description={n.summary.slice(0, 158)} path={path} nav="news" ogType="article" schema={[breadcrumbs(crumbs), newsArticle(n, path)]}>
+<Base title={docTitle} fullTitle description={n.summary.slice(0, 158)} path={path} nav="news" ogType="article" schema={[breadcrumbs(crumbs), newsArticle(n, path)]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">{NEWS_KIND[n.kind] || 'עדכון'} · {fmtDate(n.published)}</p>
     <h1 class="h1">{n.title}</h1>

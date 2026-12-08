@@ -29,8 +29,11 @@ const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\
 const site = /^https?:\/\/[^\s"<>]+$/i.test(f.website || '') ? f.website : ''; // only a real web address becomes a link (never javascript: or data:)
 const main = ars[0];
 const crumbs = [{ name: 'דף הבית', path: '' }, ...(main ? [{ name: main.title, path: P.area(main.he) }] : []), ...(main && c && all.some((x) => x.city === c.slug && x.areas.includes(main.slug)) ? [{ name: c.name, path: P.areaCity(main.he, c.he) }] : []), { name: f.name, path }];
-const title = `${f.name}${c ? ', ' + c.name : ''}: פרטי קשר ותחומי עיסוק`;
-const description = `${f.name}${c ? ' ב' + c.name : ''}. תחומים: ${ars.slice(0, 4).map((a) => a.name).join(', ')}. כתובת, טלפון, שעות${count ? ' וביקורות מאומתות' : ''}.`.slice(0, 158);
+// title: "<name>: עורך דין <main area> ב<city> | טלפון, כתובת ושעות", within about 70 characters: the tail goes first,
+// then the city (the firm's name and main area always stay). The brand is added by Base only when it still fits.
+const fit70 = (...opts: string[]) => opts.find((x) => x.length <= 70) || opts[opts.length - 1];
+const what = main ? main.title : 'משרד עורכי דין';
+const title = fit70(`${f.name}: ${what}${c ? ' ב' + c.name : ''} | טלפון, כתובת ושעות`, `${f.name}: ${what}${c ? ' ב' + c.name : ''}`, `${f.name}: ${what}`);
 const faq = [
   ...(c ? [{ q: 'איפה נמצא המשרד?', a: `${f.address || c.name}.` }] : []),
   { q: 'באילו תחומים המשרד עוסק?', a: ars.map((a) => a.name).join(', ') + '.' },
@@ -62,6 +65,20 @@ const areaName = (s: string) => areaBySlug(s)?.name || '';
 // the page shows nothing, and a visitor who came from a seal link (?seal=1) is told it is not valid for this firm.
 const sealOk = (await sealFirms()).has(f.slug);
 const SY = (await sealYearNow());
+// meta description (about 110 to 158 characters): only what the page really shows, in whole sentences. The firm's name,
+// main area and city lead; the other sentences are added in order while they fit.
+const onPage = [f.phone && 'טלפון', hours && 'שעות פעילות', site && 'קישור לאתר המשרד', count && 'חוות דעת מאומתות'].filter(Boolean) as string[];
+const descMore = [
+  ars.length > 1 ? `תחומים: ${ars.slice(0, 4).map((a) => a.name).join(', ')}.` : '',
+  f.address ? `כתובת: ${f.address}.` : '',
+  onPage.length ? `בדף: ${onPage.length > 1 ? onPage.slice(0, -1).join(', ') + ' ו' + onPage[onPage.length - 1] : onPage[0]}.` : '',
+  others.length ? `בהמשך: עורכי דין נוספים בתחום ${main!.name}${othersWhere}.` : '',
+  'פונים ישירות למשרד, בלי תיווך ובלי עמלה.',
+].filter(Boolean);
+let description = `${f.name}${c ? ' ב' + c.name : ''}: ${what}.`;
+for (const x of descMore) if ((description + ' ' + x).length <= 158) description += ' ' + x;
+// directions to the office (plain links, no embedded map: the site's CSP blocks frames)
+const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' + c.name : '') : '';
 ---
 <Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd({ ...f, hours }, path, c?.name || '', ars.map((a) => a.name), lawyers.map((l) => ({ name: l.name, role: l.role, areas: l.areas.map(areaName).filter(Boolean) })))]}>
   <section class="phead">
@@ -79,18 +96,21 @@ const SY = (await sealYearNow());
             </div>
             <h1 class="h1" style="font-size:clamp(28px,6vw,46px)">{f.name}</h1>
             <p class="lead" style="font-size:var(--fs-16)">{ext?.tagline ? ext.tagline + ' · ' : ''}{ars.slice(0, 3).map((a) => a.name).join(', ')}{c ? ' · ' + c.name : ''}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--sp-8) var(--sp-20);align-items:center">
+              <Rating score={score} count={count} />
+              <span class="facts">{ext?.founded && <span>פועל משנת {ext.founded}</span>}{ext?.languages?.length > 0 && <span>שפות: {ext.languages.join(', ')}</span>}
+                {SETTINGS.show_google_ratings && f.google.rating != null && <span>דירוג מגוגל {Number(f.google.rating).toFixed(1)} ({(f.google.count || 0).toLocaleString('he-IL')})</span>}</span>
+            </div>
+            {(f.phone || site || wa) && (
+              <div class="no-print" style="display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-4)">
+                {f.phone && <a class="btn btn-w btn-lg" href={'tel:' + tel} data-firm-phone><Icon name="phone" size={18} /><span>{f.phone}</span></a>}
+                {site && <a class="btn btn-o btn-lg" href={site} data-firm-site target="_blank" rel="noopener nofollow"><Icon name="globe" size={18} /><span>לאתר המשרד</span></a>}
+                {wa && <a class="btn btn-o btn-lg" href={wa} target="_blank" rel="noopener nofollow" data-firm-wa><Icon name="chat" size={18} /><span>וואטסאפ</span></a>}
+                {f.google.placeId && <a class="btn btn-o btn-lg show-lg" href={'https://www.google.com/maps/place/?q=place_id:' + f.google.placeId} target="_blank" rel="noopener nofollow"><Icon name="link" size={18} /><span>לביקורות בגוגל</span></a>}
+              </div>
+            )}
+            {navTo && <p class="small no-print fnav">ניווט למשרד: <a class="lnk" href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(navTo)} target="_blank" rel="noopener">גוגל מפות</a><span aria-hidden="true"> · </span><a class="lnk" href={'https://waze.com/ul?q=' + encodeURIComponent(navTo)} target="_blank" rel="noopener">וייז</a></p>}
           </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:var(--sp-8) var(--sp-20);align-items:center">
-          <Rating score={score} count={count} />
-          <span class="facts">{ext?.founded && <span>פועל משנת {ext.founded}</span>}{ext?.languages?.length > 0 && <span>שפות: {ext.languages.join(', ')}</span>}
-            {SETTINGS.show_google_ratings && f.google.rating != null && <span>דירוג מגוגל {Number(f.google.rating).toFixed(1)} ({(f.google.count || 0).toLocaleString('he-IL')})</span>}</span>
-        </div>
-        <div class="show-lg no-print" style="display:flex;gap:var(--sp-8);flex-wrap:wrap">
-          {f.phone && <a class="btn btn-w btn-lg" href={'tel:' + tel} data-firm-phone><Icon name="phone" size={18} /><span>{f.phone}</span></a>}
-          {wa && <a class="btn btn-o btn-lg" href={wa} target="_blank" rel="noopener nofollow" data-firm-wa><Icon name="chat" size={18} /><span>וואטסאפ</span></a>}
-          {site && <a class="btn btn-o btn-lg" href={site} data-firm-site target="_blank" rel="noopener nofollow"><Icon name="globe" size={18} /><span>לאתר המשרד</span></a>}
-          {f.google.placeId && <a class="btn btn-o btn-lg" href={'https://www.google.com/maps/place/?q=place_id:' + f.google.placeId} target="_blank" rel="noopener nofollow"><Icon name="link" size={18} /><span>לביקורות בגוגל</span></a>}
         </div>
       </div>
     </div>
@@ -235,5 +255,9 @@ const SY = (await sealYearNow());
   .seal-no{margin:0;font:600 var(--fs-14)/1.5 var(--sans);color:var(--text);border-inline-start:3px solid var(--brass-line);padding:var(--sp-2) var(--sp-12)}
   .seal-no[hidden]{display:none}
   .lawyers{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-8);grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .fnav{margin:0;color:var(--muted)}
+  /* phones and tablets: room under the last line, so the round accessibility button (it sits just above the sticky
+     call bar) never covers the end of the page content */
+  @media (max-width:1023.98px){ .sbar{margin-top:64px} }
   .lawyers li{border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-10) var(--sp-12);background:var(--card);display:flex;flex-direction:column;gap:var(--sp-2)}
 </style>

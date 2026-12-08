@@ -62,7 +62,11 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חיפוש', path 
       const area = D.areas.find((a: any) => a.he === sa.value), city = D.cities.find((c: any) => c.he === sc.value);
       const any = !!(q.value.trim() || area || city);
       const r = S(q.value, area?.s, city?.s);
-      put('areas', any ? r.areas.slice(0, 6).map((a: any) => ({ k: 'תחום', n: a.t, h: a.h })) : [], link);
+      // with a city (chosen or written in the query), an area links to its page in that city when that page exists
+      // (the site builds an area + city page for every pair with at least one firm)
+      const cty = r.city;
+      const inCity = (s: string) => !!cty && D.firms.some((f: any) => f.c === cty.s && f.a.includes(s));
+      put('areas', any ? r.areas.slice(0, 6).map((a: any) => (cty && inCity(a.s) ? { k: 'תחום ועיר', n: `${a.t} ב${cty.n}`, h: a.h + cty.he + '/' } : { k: 'תחום', n: a.t, h: a.h })) : [], link);
       put('pages', any ? r.pages : [], link);
       put('qs', any ? r.qs.map((x: any) => ({ ...x, k: x.x === 1 ? 'תשובה אחת' : x.x + ' תשובות' })) : [], link);
       put('news', any ? r.news : [], link);

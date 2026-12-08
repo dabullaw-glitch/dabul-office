@@ -6,6 +6,9 @@ export type Entry = { path: string; lastmod?: string; title?: string };
 
 /** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
 export const MIN_FIRMS_INDEXED = 5;
+/** an area + city page is indexed from 3 firms (owner's decision 8.12.2026): it also carries a local section built from
+ *  the site's own data (counts, courts in or near the city, nearby cities, the area guide and tools) */
+export const MIN_FIRMS_AREA_CITY = 3;
 
 /** An area + city page that lists exactly the same firms as another area's page in the same city would compete with it.
  *  The page of the area with more firms nationwide is kept (a tie goes to the area listed first in AREAS.json);
@@ -32,7 +35,7 @@ export function areaCityDuplicate(area: string, city: string, fs: Firm[]): boole
 }
 /** whether an area + city page is indexed (AreaPage's noindex and the sitemap use this one rule) */
 export const areaCityIndexable = (area: string, city: string, fs: Firm[]) =>
-  fs.filter((f) => f.city === city && f.areas.includes(area)).length >= MIN_FIRMS_INDEXED && !areaCityDuplicate(area, city, fs);
+  fs.filter((f) => f.city === city && f.areas.includes(area)).length >= MIN_FIRMS_AREA_CITY && !areaCityDuplicate(area, city, fs);
 
 const ymd = (x: unknown) => { const s = String(x || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : undefined; };
 const newest = (xs: (string | undefined)[]) => xs.filter(Boolean).sort().pop();
