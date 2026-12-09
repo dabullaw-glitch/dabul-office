@@ -16,7 +16,7 @@ import { P, u } from '../config/routes';
 import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms, firmLawyers, sealYearNow } from '../lib/data';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
 import { scoreOf, ratingWord } from '../lib/ui';
-import { SETTINGS } from '../config/brand';
+import { SETTINGS, PLACES_KEY } from '../config/brand';
 const { path, firm } = Astro.props as any;
 const all = await firms();
 const f = all.find((x) => x.slug === firm)!;
@@ -99,7 +99,8 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
             <div style="display:flex;flex-wrap:wrap;gap:var(--sp-8) var(--sp-20);align-items:center">
               <Rating score={score} count={count} />
               <span class="facts">{ext?.founded && <span>פועל משנת {ext.founded}</span>}{ext?.languages?.length > 0 && <span>שפות: {ext.languages.join(', ')}</span>}
-                {SETTINGS.show_google_ratings && f.google.rating != null && <span>דירוג מגוגל {Number(f.google.rating).toFixed(1)} ({(f.google.count || 0).toLocaleString('he-IL')})</span>}</span>
+                </span>
+              {f.google.placeId && PLACES_KEY && <span class="g-rate" data-gplace={f.google.placeId} hidden></span>}
             </div>
             {(f.phone || site || wa) && (
               <div class="no-print" style="display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-4)">
@@ -245,6 +246,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
     </div>
   )}
   <FirmTrack slug={f.slug} />
+  <script>import '../scripts/google-rating';</script>
   {!sealOk && <script is:inline>(function(){if(new URLSearchParams(location.search).get('seal')!=='1')return;var h=document.querySelector('.ptitle h1');if(!h)return;var n=document.createElement('p');n.className='seal-no';n.setAttribute('role','status');n.textContent='\u05d4\u05d7\u05d5\u05ea\u05dd \u05d0\u05d9\u05e0\u05d5 \u05d1\u05ea\u05d5\u05e7\u05e3 \u05dc\u05de\u05e9\u05e8\u05d3 \u05d6\u05d4';h.parentNode.insertBefore(n,h);})();</script>}
 </Base>
 <style>

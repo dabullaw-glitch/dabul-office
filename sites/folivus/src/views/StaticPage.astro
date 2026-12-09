@@ -10,8 +10,8 @@ const { path, page } = Astro.props as any;
 const N = BRAND.name;
 const L = (k: any, t: string) => `<a href="${u(P.page(k))}">${t}</a>`;
 const today = '25 בנובמבר 2026';
-const termsUpdated = '7 בדצמבר 2026';
-const policyUpdated = '7 בדצמבר 2026'; // privacy, cookies and the accessibility statement (rewritten 7.12.2026)
+const termsUpdated = '9 בדצמבר 2026';
+const policyUpdated = '9 בדצמבר 2026'; // privacy, cookies and the accessibility statement (rewritten 7.12.2026)
 const MAIL = `<a href="mailto:${BRAND.email}" dir="ltr">${BRAND.email}</a>`;
 const TEL = `<a href="tel:${BRAND.phone.replace(/[^0-9]/g, '')}" dir="ltr">${BRAND.phone}</a>`;
 // seller identity: one definition line in the terms (9.1), from BRAND.legalName (owner decision 7.12.2026)
@@ -72,6 +72,7 @@ const PAGES: Record<string, { title: string; h1: string; description: string; dr
 <p>${N} הוא מדריך של משרדי עורכי דין ואתר מידע משפטי כללי. האתר אינו משרד עורכי דין, אינו נותן ייעוץ משפטי, אינו מתווך בין לקוחות לעורכי דין, אינו מעביר פניות למשרדים ואינו גובה עמלה על פנייה או על תיק.</p>
 <h2>2. המידע על המשרדים</h2>
 <p>הפרטים על משרדים הם פרטים עסקיים שנאספו ממקורות ציבוריים או שהמשרדים מסרו בעצמם: שם המשרד, כתובת, טלפון, אתר ותחומי עיסוק. הופעה באתר אינה המלצה ואינה אישור לכישורים של משרד. לפני התקשרות כדאי לבדוק את פרטי עורך הדין בפנקס של לשכת עורכי הדין. משרד יכול לבקש תיקון או הסרה ב${L('removal', 'עמוד הבקשות')}.</p>
+<p>בעמודים של חלק מהמשרדים מוצג דירוג מגוגל מפות, שנטען ישירות מגוגל בזמן הצפייה. השימוש בתוכן הזה כפוף ל<a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">תנאי השימוש של גוגל מפות</a> ול<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">מדיניות הפרטיות של גוגל</a>. הדירוג הזה נפרד מחוות הדעת שנכתבות באתר.</p>
 <h2>3. פרסום ותוכן ממומן</h2>
 <p>משרד ששילם על מיקום בולט מסומן "משרד מקודם" או "מודעה", ותוכן בחסות מסומן "תוכן ממומן". תשלום אינו משפיע על הדירוג או על חוות הדעת.</p>
 <h2>4. מידע משפטי וכלים</h2>
@@ -282,6 +283,7 @@ const PAGES: Record<string, { title: string; h1: string; description: string; dr
 <li><strong>גופנים:</strong> נטענים מהאתר עצמו. אין פנייה לשירותי גופנים חיצוניים.</li>
 <li><strong>טפסים והזמנות:</strong> כששולחים טופס, הפרטים נשמרים במסד הנתונים של האתר אצל ספק ענן (Supabase). דף התשלום הוא של Morning (חשבונית ירוקה), עם מדיניות משלו.</li>
 <li><strong>קישורים יוצאים:</strong> קישורים למפות, לוואטסאפ, לאתרי משרדים או לאתרים ממשלתיים פותחים אתר אחר, עם מדיניות משלו.</li>
+<li><strong>דירוג מגוגל:</strong> בעמוד של משרד שיש לו דירוג בגוגל, הדפדפן שלכם פונה ישירות לגוגל כדי להציג את הדירוג ואת מספר הביקורות. האתר לא שומר את הדירוג. על הפנייה הזאת חלים <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">תנאי השימוש של גוגל מפות</a> ו<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">מדיניות הפרטיות של גוגל</a>.</li>
 <li><strong>אחסון האתר:</strong> ספק האחסון (Cloudflare) עשוי לרשום פרטים טכניים של כל פנייה לשרת (כמו כתובת רשת), לצורכי אבטחה ותפעול.</li>
 </ul>
 <h2>איך מוחקים</h2>

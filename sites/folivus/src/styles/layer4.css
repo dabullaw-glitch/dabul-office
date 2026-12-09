@@ -158,3 +158,6 @@
 .h-trust b{color:var(--text);font-weight:700}
 /* news item: the area group's picture above the summary */
 .prose .news-cover{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1200/420;object-fit:cover;border-radius:var(--r);margin:0 0 var(--sp-16)}
+/* firm page: live Google rating with Google's attribution (text form, not mixed with our own reviews) */
+.g-rate{font-size:var(--fs-15);color:var(--text-2)}
+.g-rate .g-attr{font-family:Roboto,Arial,sans-serif;font-weight:500;color:#5e5e5e}

@@ -34,6 +34,12 @@ export const SETTINGS = {
 
 // Supabase (shared project). Public key only; tables are protected by row level security and writes go through
 // the database function fol_submit. FORMS_LIVE stays false until the fol_ migration is applied and approved.
+// Google rating on firm pages (owner decision 9.12.2026). Google's terms let us store only the place ID; the rating is
+// read live from Google in the visitor's browser and shown with Google's attribution, never stored. This is a browser key:
+// public by design, restricted in Google Cloud (project lawmap-ratings) to https://lawmap.co.il/* and to Places API (New),
+// with a daily cap of 30 rating reads (inside Google's free monthly allowance), so it cannot cost money.
+export const PLACES_KEY = '';
+
 export const DB = {
   url: 'https://mgjmnvpnovkewvqevjmz.supabase.co',
   key: 'sb_publishable_VlbYeA-oSqVs28QSWXtwJA_VoMt8p6j',
