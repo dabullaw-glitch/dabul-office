@@ -1,0 +1,131 @@
+<style>
+.dmag{--ink:#141414;--g1:#E7CD96;--g2:#C5A25A;--g3:#A88A4C;--bg:#F8F8FD;--mut:#54595F;--line:#E7E7F1;
+ color:var(--ink);font-family:inherit;font-size:17px;line-height:1.7;max-width:1192px;margin:0 auto;padding:24px 16px 64px}
+.dmag *{box-sizing:border-box}
+.dmag h1,.dmag h2,.dmag h3{margin:0;font-weight:800;color:inherit;text-wrap:balance}
+.dmag a{text-decoration:none}
+html,body{overflow-x:clip}
+.dmag .hero{position:relative;overflow:hidden;border-radius:0;background:radial-gradient(120% 140% at 85% 0%,#2a2620 0%,#141414 50%,#0B0B0B 100%);color:#fff;width:100vw;max-width:100vw;margin:-24px calc(50% - 50vw) 0;padding:64px max(24px,calc(50vw - 564px)) 68px}
+.dmag .hero:before{content:"";position:absolute;inset:0;background:var(--heroimg) center 62%/cover no-repeat;opacity:.34;filter:grayscale(.2)}
+.dmag .hero>*{position:relative}
+.dmag .kick{color:var(--g2);font-weight:700;letter-spacing:.06em;font-size:15px;display:flex;align-items:center;gap:12px}
+.dmag .kick:after{content:"";width:110px;height:2px;background:linear-gradient(to left,var(--g2),transparent)}
+.dmag .hero h1{font-size:clamp(40px,6vw,72px);line-height:1.1;margin:12px 0 14px;color:var(--g1)}
+.dmag .hero p{font-size:clamp(17px,2vw,21px);line-height:1.6;max-width:720px;color:#DCE2EC;margin:0}
+.dmag .badges{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.dmag .badge{border:1.5px solid rgba(231,205,150,.6);color:#fff;border-radius:40px;padding:7px 16px;font-size:15px;font-weight:500}
+.dmag .badge:hover{background:rgba(231,205,150,.12)}
+.dmag .st{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:800;color:var(--g3);letter-spacing:.06em;margin:52px 0 18px}
+.dmag .st:after{content:"";flex:1;height:1px;background:var(--line)}
+.dmag .latest{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:48px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 10px 30px rgba(20,20,20,.06)}
+.dmag .cover{position:relative;display:block}
+.dmag .cover img{width:100%;height:auto;border-radius:8px;display:block;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.dmag .new{position:absolute;top:-12px;right:-12px;background:var(--g1);color:var(--ink);font-weight:800;font-size:14px;border-radius:30px;padding:5px 14px}
+.dmag .meta{font-size:15px;color:var(--mut);font-weight:500}
+.dmag .latest h2{font-size:clamp(26px,3.2vw,40px);line-height:1.2;margin:8px 0 16px}
+.dmag ul.heads{list-style:none;display:grid;gap:10px;margin:0 0 26px;padding:0}
+.dmag ul.heads li{font-size:18px;display:flex;gap:12px;align-items:baseline}
+.dmag ul.heads li:before{content:"";width:9px;height:9px;background:var(--g2);transform:rotate(45deg);flex:none;margin-top:8px}
+.dmag .btns{display:flex;gap:10px;flex-wrap:wrap}
+.dmag .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;padding:12px 22px;font-weight:700;font-size:16px;border:1.5px solid var(--ink)}
+.dmag .btn.pri{background:var(--ink);color:var(--g1)}
+.dmag .btn.sec{color:var(--ink);background:#fff}
+.dmag .btn.sm{padding:8px 14px;font-size:14.5px}
+.dmag #archive{scroll-margin-top:120px}
+.dmag .pager{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:28px 0 0}
+.dmag .pager button{font:inherit;font-weight:700;font-size:16px;min-width:44px;height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.dmag .pager button:hover{border-color:var(--g2)}
+.dmag .pager button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--g1)}
+.dmag .pager button:disabled{opacity:.35;cursor:default}
+.dmag .pager .cnt{width:100%;text-align:center;font-size:14px;color:var(--mut);margin-top:2px}
+.dmag .inside{margin-top:36px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 32px}
+.dmag .inside h2{font-size:26px;margin-bottom:4px}
+.dmag .inside .sub{color:var(--mut);font-size:15px;margin:0 0 14px}
+.dmag .story{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.dmag .story .n{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--g1);display:flex;align-items:center;justify-content:center;font-weight:800}
+.dmag .story h3{font-size:19px;margin-bottom:4px;line-height:1.4}
+.dmag .story p{font-size:16px;line-height:1.65;color:#3a3f45;margin:0}
+.dmag .story p b{color:var(--ink)}
+.dmag .author{margin-top:36px;display:flex;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-right:4px solid var(--g2);border-radius:16px;padding:24px 28px}
+.dmag .author img{width:96px!important;height:96px!important;border-radius:50%;object-fit:cover;flex:none}
+.dmag .author b{font-size:20px;display:block}
+.dmag .author .role{color:var(--g3);font-weight:700;font-size:15px;margin:2px 0 6px}
+.dmag .author p{font-size:15.5px;color:#3a3f45;line-height:1.6;margin:0}
+.dmag .author .upd{font-size:13.5px;color:var(--mut);margin-top:6px}
+.dmag .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.dmag .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.dmag .card img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
+.dmag .card .b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dmag .card .no{font-size:14px;color:var(--g3);font-weight:800}
+.dmag .card .dt{align-self:flex-start;margin-top:-4px;font-size:13.5px;color:var(--mut);font-weight:500;white-space:nowrap;unicode-bidi:isolate}
+.dmag .meta .dt{white-space:nowrap;unicode-bidi:isolate}
+.dmag .card h3{font-size:19px;line-height:1.35}
+.dmag .card p{font-size:15px;color:var(--mut);line-height:1.55;flex:1;margin:0 0 8px}
+.dmag .cta{margin-top:52px;background:var(--ink);color:#fff;border-radius:16px;padding:30px 36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.dmag .cta b{font-size:23px;display:block}
+.dmag .cta span{display:block;color:#C9D1DD;font-size:16.5px;margin-top:4px}
+.dmag .cta .btn{background:var(--g1);color:var(--ink);border-color:var(--g1)}
+.dmag .disc{font-size:14px;color:var(--mut);margin-top:18px}
+.dmag .story h3 a{color:inherit}
+.dmag .srcname{font-size:14px;color:var(--mut);margin-top:6px}
+.dmag .more{display:inline-block;margin-top:8px;font-weight:700;color:var(--g3);font-size:15px}
+.dmag .toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 28px;margin-top:28px}
+.dmag .toc b{display:block;font-size:17px;margin-bottom:8px}
+.dmag .toc ol{margin:0;padding:0 22px 0 0;display:grid;gap:6px}
+.dmag .toc a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--g2);text-underline-offset:3px}
+.dmag .art{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 32px 28px}
+.dmag .art section{padding-top:26px;scroll-margin-top:110px}
+.dmag .art section+section{border-top:1px solid var(--line);margin-top:22px}
+.dmag .art h2{font-size:clamp(22px,2.6vw,28px);line-height:1.3;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.dmag .art h2 .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--g1);display:inline-flex;align-items:center;justify-content:center;font-size:16px;margin-top:2px}
+.dmag .art p{margin:0 0 12px;font-size:17px;line-height:1.8;color:#2b2f34}
+.dmag .art p a{color:var(--g3);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.dmag .means{background:var(--bg);border-right:4px solid var(--g2);border-radius:10px;padding:14px 18px;font-size:16.5px;line-height:1.7}
+.dmag .means b{color:var(--g3)}
+.dmag .faq{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 32px}
+.dmag .faq h2{font-size:24px;margin-bottom:8px}
+.dmag .faq h3{font-size:18px;margin:16px 0 4px}
+.dmag .faq p{margin:0;font-size:16.5px;color:#3a3f45}
+.dmag .pn{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.dmag .crumbs{font-size:14px;color:#C9D1DD;margin-bottom:6px}
+.dmag .crumbs a{color:var(--g1)}
+.dmag .hero.small h1{font-size:clamp(30px,4.4vw,52px)}
+@media (max-width:767px){
+ .dmag .art{padding:4px 18px 20px}
+ .dmag .art p{font-size:16px}
+ .dmag .toc,.dmag .faq{padding:18px}
+}
+@media (max-width:767px){
+ .dmag{padding:12px 12px 48px}
+ .dmag .hero{padding:40px 20px 44px;border-radius:0;width:100vw;max-width:100vw;margin:-12px calc(50% - 50vw) 0}
+ .dmag .latest{grid-template-columns:1fr;gap:24px;padding:20px}
+ .dmag .cover{width:78%;margin:0 auto}
+ .dmag ul.heads li{font-size:16.5px}
+ .dmag .latest .btn{flex:1}
+ .dmag .inside{padding:20px}
+ .dmag .story{grid-template-columns:34px minmax(0,1fr);gap:10px}
+ .dmag .story .n{width:32px;height:32px;font-size:14px}
+ .dmag .story p{font-size:15px}
+ .dmag .author{flex-direction:column;text-align:center;padding:20px}
+ .dmag .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .dmag .card .b{padding:12px}
+ .dmag .card h3{font-size:15.5px}
+ .dmag .card p{display:none}
+ .dmag .card .btns{flex-direction:column}
+ .dmag .cta{padding:22px}
+ .dmag .cta .btn{width:100%}
+}
+</style>
+<div class="dmag" style="--heroimg:url(https://dabullaw.co.il/wp-content/uploads/2026/10/magazine-hero-buildings.jpg)">
+<header class="hero small"><div class="crumbs"><a href="https://dabullaw.co.il/magazine/">מגזין הנדל״ן</a> · גיליון #8 · <span dir="ltr" style="unicode-bidi:isolate">3-9.12.2026</span></div><h1>מגזין הנדל״ן, גיליון 8: פינוי בינוי בפתח תקווה: דירה חדשה בגודל הישנה</h1>
+<p>פתח תקווה קבעה שבפינוי בינוי בעלי הדירות יקבלו בדרך כלל דירה חדשה בגודל הדירה הישנה, בית המשפט המחוזי בחיפה קבע שבעל שעזב את הדירה המשותפת יקבל דמי שימוש, קרקע בחדרה שנרשמה בטעות על שם אחר חזרה לבעלים, משרד הבינוי והשיכון מתכנן הגרלה של לפחות 5,000 דירות בהנחה בסוף דצמבר, ובקריית חיים מתכננים 3,500 דירות במקום 650. אלה החדשות של השבוע 3 עד 9 בדצמבר 2026, ומה הן אומרות לכם.</p>
+<div class="badges"><a class="badge" href="" target="_blank" rel="noopener">צפייה במגזין המלא</a><a class="badge" href="" download>הורדה כקובץ PDF</a><a class="badge" href="https://dabullaw.co.il/magazine/#archive">כל הגיליונות</a></div></header>
+<nav class="toc" aria-label="תוכן הגיליון"><b>בגיליון הזה</b><ol><li><a href="#s1">פתח תקווה: דירת תמורה בגודל הדירה הישנה</a></li><li><a href="#s2">עזב את הדירה המשותפת, ויקבל דמי שימוש</a></li><li><a href="#s3">חדרה: טעות בטאבו ושם זהה, והקרקע חזרה לבעלים</a></li><li><a href="#s4">דירה בהנחה: הגרלה של 5,000 דירות בסוף דצמבר</a></li><li><a href="#s5">קריית חיים: 3,500 דירות במקום 650</a></li></ol></nav>
+<article class="art"><section id="s1"><h2><span class="n">1</span><span>פתח תקווה: דירת תמורה בגודל הדירה הישנה</span></h2><p>לפי מרכז הנדל״ן, ועדת המשנה לתכנון ובנייה בפתח תקווה אישרה ב־3 בדצמבר 2026 מדיניות חדשה להתחדשות עירונית. בפינוי בינוי בעלי הדירות יקבלו בדרך כלל דירה חדשה בגודל הדירה הקיימת, לפי השטח בהיתר הבנייה. עד היום המדיניות אפשרה תוספת של עד 12 מ״ר לדירת התמורה, כולל הממ״ד. אם התכנון והכדאיות מאפשרים, אפשר להוסיף מרפסת שמש של עד 12 מ״ר ומחסן של עד 6 מ״ר. הוועדה המקומית יכולה לאשר גודל אחר אם מהנדס העיר ממליץ על כך כדי שהפרויקט יהיה כדאי.</p><p>המדיניות צפויה לחול מ־1 במאי 2027, ובכל מקרה לפחות חמישה חודשים אחרי האישור. בקשות שכבר נדונו בצוות המקצועי או אושרו בוועדה המקומית לפני המועד יישארו לפי המדיניות הקודמת. היזם יצטרך להגיש דוח שמאי לפי תקן 21, והרווח המקובל ליזם נקבע על כ־16%. מה בודקים בדוח כזה הסברנו בעמוד <a href="https://dabullaw.co.il/takan-21-economic-feasibility-pinui-binui-guide/">תקן 21 בפינוי בינוי</a>.</p><p>התגובות בענף היו קשות. מנכ״ל חברת יזמות אמר שבעלי דירות רבים יתקשו לקבל את התנאים החדשים, ועורך דין אחד אמר שהמשרד שלו שוקל עתירה. גם בנתניה עלתה שאלה דומה: ביולי 2026 הורה בית המשפט המחוזי לוועדת הערר לדון בטענות דיירים ברמת ידידים נגד הגבלה של דירת התמורה לגודל הקיים ועוד 12 מ״ר ומרפסת. מי שעומד לחתום מול יזם יכול להיעזר ב<a href="https://dabullaw.co.il/calculators/pinui-binui-signing-checklist/">רשימת הבדיקה לפני חתימה על פינוי בינוי</a>.</p><div class="means"><b>מה זה אומר לכם:</b> מי שגר בפתח תקווה ומנהל משא ומתן עם יזם צריך לבדוק באיזה שלב הבניין שלו. פרויקטים שכבר נדונו או אושרו לפני המועד נשארים לפי המדיניות הקודמת.</div><div class="srcname">מקור: מרכז הנדל״ן 7.12.2026</div></section><section id="s2"><h2><span class="n">2</span><span>עזב את הדירה המשותפת, ויקבל דמי שימוש</span></h2><p>לפי ביזפורטל, בני הזוג קנו דירה בתוכנית מחיר למשתכן ב־1.25 מיליון ש״ח, עם משכנתא. הבעל עזב את הדירה בנובמבר 2023, האישה נשארה לגור בה, ובמאי 2024 החליפה את המנעול. שמאי שמינה בית המשפט העריך את הדירה בכ־1.73 מיליון ש״ח ואת דמי השימוש הראויים ב־4,600 ש״ח בחודש.</p><p>בית המשפט לענייני משפחה דחה את הבקשה לדמי שימוש, אבל בית המשפט המחוזי בחיפה קיבל את הערעור. השופטים הסתמכו על סעיף 33 בחוק המקרקעין, שלפיו שותף שמשתמש בנכס המשותף חייב לשלם לשאר השותפים דמי שימוש ראויים. הם קבעו שעזיבה של הבית לא מוותרת לבדה על הזכויות, ושביטול דמי השימוש רק בגלל העזיבה יעודד מריבות ארוכות. בית המשפט שקל גם את העובדה שהבעל שילם לבד את כל המשכנתא.</p><p>האישה תשלם 2,300 ש״ח בחודש מאפריל 2024 ועד שהדירה תימסר לקונים, והסכום ירד מחלקה בכסף מהמכירה. היא גם תשלם 10,000 ש״ח הוצאות. השאלה אם לקזז את תשלומי המשכנתא תיבדק בחשבון הסופי. איך מוכרים דירה כששותף מעכב הסברנו בעמוד <a href="https://dabullaw.co.il/forced-sale-partition-co-owner-guide/">כפיית מכירה בפירוק שיתוף</a>.</p><div class="means"><b>מה זה אומר לכם:</b> מי שעזב דירה משותפת לא ויתר בגלל זה על הזכויות שלו. מי שנשאר לגור בה צריך לחשב מראש חוב אפשרי של דמי שימוש עד המכירה.</div><div class="srcname">מקור: ביזפורטל 4.12.2026</div></section><section id="s3"><h2><span class="n">3</span><span>חדרה: טעות בטאבו ושם זהה, והקרקע חזרה לבעלים</span></h2><p>לפי מרכז הנדל״ן, בעל הקרקע קנה זכויות בשתי חלקות בחדרה ב־1973. ב־2012 עברו החלקות איחוד וחלוקה. הוא נרשם כבעלים של החלקה החדשה, אבל הערת אזהרה שהייתה רשומה לא הועברה לנסח החדש. המדינה הודתה שזו הייתה טעות בתום לב של לשכת הרישום.</p><p>ב־2013 נפטר בישראל אדם אחר עם אותו שם. בתו קיבלה צו ירושה, ואחרי הליך זיהוי נרשמה הקרקע על שמה ב־2019. היא חתמה עסקה עם יזם, שביטל אותה אחרי שגילה עסקה ישנה בקרקע, ואחר כך מכרה את הקרקע לחברה אחרת. החברה שילמה 3.4 מיליון ש״ח מראש, אף שהיזם הראשון הזהיר אותה. הטעות התגלתה ב־2021, כשמודד בדק את הקרקע עבור רוכשים.</p><p>השופטת קבעה שהחברה לא יכולה להסתמך על הרישום, כי התעלמה מסימני אזהרה רבים: רישומים מהירים אחד אחרי השני, ביטול העסקה הקודמת ומחיר נמוך בהרבה משווי השוק. הרישום בוטל, הקרקע תחזור לבעלים, והמוכרת תשלם לחברה 5.64 מיליון ש״ח ועוד הפרשי הצמדה וריבית. על ההגנה שנותנת הערה בנסח כתבנו בעמוד <a href="https://dabullaw.co.il/%d7%94%d7%a2%d7%a8%d7%aa-%d7%90%d7%96%d7%94%d7%a8%d7%94-%d7%91%d7%98%d7%90%d7%91%d7%95/">הערת אזהרה בטאבו</a>.</p><div class="means"><b>מה זה אומר לכם:</b> רישום נקי בטאבו לא תמיד מספיק. מי שקונה צריך לשים לב להרבה רישומים בזמן קצר ולמחיר נמוך מדי, ומי שהקרקע שלו עברה איחוד וחלוקה צריך לבדוק שההערות עברו לנסח החדש.</div><div class="srcname">מקור: מרכז הנדל״ן 2.12.2026</div></section><section id="s4"><h2><span class="n">4</span><span>דירה בהנחה: הגרלה של 5,000 דירות בסוף דצמבר</span></h2><p>לפי מאקו, ההגרלה הבאה של דירה בהנחה צפויה להתפרסם בסוף דצמבר, עם כ־5,000 דירות. בין הערים שצפויות להשתתף: רחובות, לוד, נהריה, שדרות, אופקים ונתיבות. הרשימה עוד כפופה לאישורים, ולכן היא עשויה להשתנות.</p><p>מנכ״ל משרד הבינוי והשיכון, יהודה מורגנשטרן, אמר במרכז הנדל״ן שההגרלה תכלול לפחות 5,000 דירות, ושהמספר יכול לגדול לפי תוצאות מכרזי מחיר מטרה שיפורסמו עד סוף השנה. כמו בהגרלה הקודמת, כמחצית מהדירות מיועדות למשרתי מילואים.</p><p>מי שזוכה בהגרלה עובר שלבים של בחירת דירה וחתימה מול הקבלן. מה בודקים מהזכייה ועד החתימה הסברנו בעמוד <a href="https://dabullaw.co.il/target-price-lottery-winners-guide/">זכיתם בהגרלת מחיר מטרה</a>, ואת המגבלות על מכירה והשכרה של דירה כזו פירטנו בעמוד <a href="https://dabullaw.co.il/price-for-occupant-resale-guide/">מחיר למשתכן ודירה בהנחה: מגבלות מכירה והשכרה</a>.</p><div class="means"><b>מה זה אומר לכם:</b> מי שמתכנן להירשם כדאי שיבדוק עכשיו שהוא עומד בתנאי הזכאות. מי שזוכה צריך לדעת לפני החתימה מה מותר לעשות בדירה בשנים הראשונות.</div><div class="srcname">מקור: מאקו 30.11.2026 · מרכז הנדל״ן 17.11.2026</div></section><section id="s5"><h2><span class="n">5</span><span>קריית חיים: 3,500 דירות במקום 650</span></h2><p>לפי מעריב, תוכנית פינוי בינוי גדולה מתוכננת במתחם בן צבי וזייטלין במזרח קריית חיים בחיפה. במקום כ־650 הדירות של היום יוקמו 3,500 דירות חדשות, על שטח של 102 דונם, ליד תחנת הרכבת קריית חיים וקווי המטרונית.</p><p>התוכנית כוללת בית ספר יסודי של 24 כיתות, 21 כיתות גן ו־12 כיתות מעון, מועדון נוער וארבעה בתי כנסת. לאורך שדרות בן צבי מתוכננים חנויות ושטחים לתעסוקה, ויותר מ־220 עצים בוגרים יישמרו.</p><p>התוכנית עומדת להיות מוגשת למוסדות התכנון, ולכן היא עוד לא אושרה. בכתבה לא פורסם מה יקבלו בעלי הדירות. בפרויקט בהיקף כזה עוברות שנים מהתכנון ועד המפתח, ולפני חתימה עם יזם כדאי לבדוק את לוחות הזמנים ואת הערבויות שבהסכם.</p><div class="means"><b>מה זה אומר לכם:</b> התוכנית עוד לא אושרה. בפרויקט גדול כזה הדרך ארוכה, ולפני חתימה עם יזם כדאי לבדוק לוחות זמנים וערבויות.</div><div class="srcname">מקור: מעריב 6.12.2026</div></section></article>
+<section class="faq"><h2>שאלות קצרות על הגיליון</h2><h3>מה השתנה בפינוי בינוי בפתח תקווה?</h3><p>לפי המדיניות שאושרה ב־3 בדצמבר 2026, בעלי הדירות יקבלו בדרך כלל דירה חדשה בגודל הדירה הקיימת, ואם אפשר גם מרפסת של עד 12 מ״ר ומחסן של עד 6 מ״ר. המדיניות צפויה לחול מ־1 במאי 2027, ופרויקטים שנדונו או אושרו לפני כן נשארים לפי המדיניות הקודמת.</p><h3>אם עזבתי דירה שבבעלות משותפת, מגיעים לי דמי שימוש?</h3><p>לפי סעיף 33 בחוק המקרקעין, שותף שמשתמש בנכס המשותף חייב לשלם לשאר השותפים דמי שימוש ראויים. בפסק הדין מחיפה נקבע שעזיבה של הבית לא מוותרת לבדה על הזכות הזו. כל מקרה נבחן לפי הנסיבות שלו.</p><h3>מתי ההגרלה הבאה של דירה בהנחה?</h3><p>לפי משרד הבינוי והשיכון, ההגרלה צפויה להתפרסם בסוף דצמבר 2026, עם לפחות 5,000 דירות, וכמחצית מהן מיועדות למשרתי מילואים.</p></section>
+<aside class="author"><img src="https://dabullaw.co.il/wp-content/uploads/2026/10/magazine-author-yakir.jpg" alt="עו״ד יקיר דבול" width="96" height="96" loading="lazy"><div><b>עו״ד יקיר דבול</b><div class="role">יקיר דבול - משרד עורכי דין</div>
+<p>מלווה יותר מ־100 עסקאות נדל״ן בשנה בשרון. חבר בחמש ועדות של לשכת עורכי הדין, מחוז מרכז, ובהן ועדת התחדשות עירונית וועדת מקרקעין. התראיין בחדשות 13, ישראל היום, וואלה נדל״ן וביזפורטל.</p><div class="upd">עודכן לאחרונה: 11.12.2026</div></div></aside>
+<div class="pn"><a class="btn sec" href="https://dabullaw.co.il/magazine/issue-7/">→ גיליון #7</a><a class="btn pri" href="https://dabullaw.co.il/magazine/#archive">כל הגיליונות</a></div>
+<div class="cta"><div><b>יש לכם שאלה על עסקה שראיתם במגזין?</b><span>השאירו פרטים ונחזור אליכם.</span></div><a class="btn" href="https://dabullaw.co.il/%d7%a6%d7%a8%d7%95-%d7%a7%d7%a9%d7%a8/">השארת פרטים</a></div>
+<p class="disc">המידע במגזין כללי ואינו ייעוץ משפטי. לפני החלטה בעסקה, כדאי להתייעץ עם עורך דין.</p></div>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NewsArticle", "@id": "https://dabullaw.co.il/magazine/issue-8/#article", "headline": "מגזין הנדל״ן, גיליון 8: פינוי בינוי בפתח תקווה: דירה חדשה בגודל הישנה", "description": "החדשות של 3-9.12.2026 בשפה פשוטה: התמורה בפינוי בינוי בפתח תקווה, דמי שימוש בדירה משותפת, טעות בטאבו בחדרה והגרלת דירה בהנחה.", "inLanguage": "he", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "image": "", "url": "https://dabullaw.co.il/magazine/issue-8/", "mainEntityOfPage": "https://dabullaw.co.il/magazine/issue-8/", "author": {"@type": "Person", "@id": "https://dabullaw.co.il/#yakir", "name": "עו״ד יקיר דבול", "jobTitle": "עורך דין", "url": "https://dabullaw.co.il/%d7%90%d7%95%d7%93%d7%95%d7%aa-%d7%94%d7%9e%d7%a9%d7%a8%d7%93/", "image": "https://dabullaw.co.il/wp-content/uploads/2026/10/magazine-author-yakir.jpg"}, "publisher": {"@type": "Organization", "name": "יקיר דבול - משרד עורכי דין", "url": "https://dabullaw.co.il/"}, "isPartOf": {"@type": "PublicationIssue", "issueNumber": "8", "isPartOf": {"@type": "Periodical", "@id": "https://dabullaw.co.il/magazine/#periodical", "name": "מגזין הנדל״ן", "url": "https://dabullaw.co.il/magazine/"}}, "articleSection": ["פתח תקווה: דירת תמורה בגודל הדירה הישנה", "עזב את הדירה המשותפת, ויקבל דמי שימוש", "חדרה: טעות בטאבו ושם זהה, והקרקע חזרה לבעלים", "דירה בהנחה: הגרלה של 5,000 דירות בסוף דצמבר", "קריית חיים: 3,500 דירות במקום 650"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://dabullaw.co.il/"}, {"@type": "ListItem", "position": 2, "name": "מגזין הנדל״ן", "item": "https://dabullaw.co.il/magazine/"}, {"@type": "ListItem", "position": 3, "name": "גיליון 8", "item": "https://dabullaw.co.il/magazine/issue-8/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "מה השתנה בפינוי בינוי בפתח תקווה?", "acceptedAnswer": {"@type": "Answer", "text": "לפי המדיניות שאושרה ב־3 בדצמבר 2026, בעלי הדירות יקבלו בדרך כלל דירה חדשה בגודל הדירה הקיימת, ואם אפשר גם מרפסת של עד 12 מ״ר ומחסן של עד 6 מ״ר. המדיניות צפויה לחול מ־1 במאי 2027, ופרויקטים שנדונו או אושרו לפני כן נשארים לפי המדיניות הקודמת."}}, {"@type": "Question", "name": "אם עזבתי דירה שבבעלות משותפת, מגיעים לי דמי שימוש?", "acceptedAnswer": {"@type": "Answer", "text": "לפי סעיף 33 בחוק המקרקעין, שותף שמשתמש בנכס המשותף חייב לשלם לשאר השותפים דמי שימוש ראויים. בפסק הדין מחיפה נקבע שעזיבה של הבית לא מוותרת לבדה על הזכות הזו. כל מקרה נבחן לפי הנסיבות שלו."}}, {"@type": "Question", "name": "מתי ההגרלה הבאה של דירה בהנחה?", "acceptedAnswer": {"@type": "Answer", "text": "לפי משרד הבינוי והשיכון, ההגרלה צפויה להתפרסם בסוף דצמבר 2026, עם לפחות 5,000 דירות, וכמחצית מהן מיועדות למשרתי מילואים."}}]}]}</script>
