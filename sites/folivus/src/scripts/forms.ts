@@ -1,6 +1,5 @@
 // All site forms post to the database function fol_submit (validated, rate limited). In the preview the forms are
 // not connected (data-live="0") and say so instead of sending.
-import './he-validity';
 const ERR: Record<string, string> = {
   name: 'נא לכתוב שם מלא.', phone: 'מספר הטלפון לא נראה תקין.', email: 'כתובת המייל לא נראית תקינה.',
   consent: 'צריך לאשר את מדיניות הפרטיות.', contact: 'נא להשאיר טלפון או מייל.', rate: 'נשלחו יותר מדי בקשות. נסו שוב בעוד שעה.',
