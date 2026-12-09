@@ -1,0 +1,116 @@
+{
+ "id": "vr-td261207-5",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/39b10f300a96aee6dcfaef5d678e6f72.mp4?Expires=1797348260&Signature=Ydqgw2Gwidad1XuBnq0Oq~V6forwhBtMdLgRyRkMXGvE-78XFbMnwmEOn4bDai2RS18yvIhNhwKXYMUD0dgpXEwiQsZY4nFPD-BZwbU9V-LabcDoDS5KimrnnjEzpZUm3f-Pz2yYbcB7z9nQnfr4Tr6ZC3MRIQfLsjcQRZqDujKNsoGaNBjk2mGCJ45NMr4-ed~nVAoC1v0oQRAZwAadCUnR1hwY8mXNifseZFA26-vLFaq6f~IAef6rvN6t~EFeQlCvo8-5Z49N92NFSVnEOSa4UWwzGiYAHtVz1CrTJ~FB7-l5H9DwvvhyfiiZvBz1U~rrjArKXlEZs1DgDXatNA__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "אתם רוצים לקנות דירה.\nאבל בכמה הם קנו אותה?\nיש סיכוי טוב שהתשובה מחכה לכם באתר ממשלתי.\n\nתכף אראה לכם איך בודקים.\n\nנכנסים לאתר הנדל״ן הממשלתי.\nמקלידים את הכתובת המלאה של הבניין.\nומקבלים את העסקאות שדווחו בבניין הזה:\nתאריך, קומה, חדרים, שטח,\nוהמחיר שהוצהר.\n\nאז מה עושים עם זה?\n\nאחד. מוצאים את הדירה המדויקת.\nלוקחים מנסח הטאבו את הגוש, החלקה ותת החלקה,\nאו מבקשים אותם מבעלי הדירה.\nמוצאים באתר את העסקה עם אותם מספרים.\nפותחים אותה, ורואים גם עסקאות קודמות לנכס.\n\nשתיים. מחיר שנראה נמוך מדי?\nלפעמים נמכר רק חלק מהדירה.\nלפעמים זו עסקה בתוך המשפחה.\nולא מוצאים עסקה בכלל?\nאולי הדירה עברה בירושה או במתנה.\nבנסח הטאבו רואים איך היא עברה.\n\nשלוש. מה שהם שילמו לא קובע את המחיר היום.\nאבל זה נותן לכם הקשר.\nכמה זמן עבר, ומה קרה מאז בשוק וברחוב.\nעם זה נכנסים למשא ומתן רגועים יותר.\n\nבשורה התחתונה:\nהמחיר של אז הוא לא המחיר של היום.\nאבל עדיף לדעת אותו לפני שמציעים.\n\nבדקתם פעם דירה ככה? ספרו לי בתגובות,\nותשלחו את זה למי שמחפש דירה.",
+ "history": "v3,v3,v3,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "navy-gold,mono,paper",
+ "plan": {
+  "title": "בכמה הם קנו את הדירה שאתם רוצים לקנות?",
+  "topic": "קניית דירה",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "אותה?",
+   "שהוצהר.",
+   "המדויקת.",
+   "בירושה",
+   "הקשר.",
+   "שמציעים."
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "קונים דירה",
+    "l1": "בכמה הם",
+    "l2": "קנו אותה?"
+   },
+   {
+    "id": "site",
+    "kind": "news",
+    "say": "נכנסים לאתר הנדל״ן הממשלתי.",
+    "until": "המלאה של הבניין.",
+    "img": "media/hgv/assets/vr-td261207-5/1-home.jpg",
+    "h": 545,
+    "tag": "אתר הנדל״ן הממשלתי"
+   },
+   {
+    "id": "deals",
+    "kind": "news",
+    "say": "ומקבלים את העסקאות שדווחו",
+    "until": "והמחיר שהוצהר.",
+    "img": "media/hgv/assets/vr-td261207-5/2-deals.jpg",
+    "h": 619,
+    "tag": "העסקאות שדווחו"
+   },
+   {
+    "id": "one",
+    "kind": "term",
+    "say": "אחד. מוצאים את הדירה המדויקת.",
+    "until": "אותם מבעלי הדירה.",
+    "kicker": "אחד",
+    "text": "גוש, חלקה ותת חלקה",
+    "sub": "מנסח הטאבו",
+    "subSay": "לוקחים מנסח הטאבו את"
+   },
+   {
+    "id": "prev",
+    "kind": "news",
+    "say": "מוצאים באתר את העסקה",
+    "until": "עסקאות קודמות לנכס.",
+    "img": "media/hgv/assets/vr-td261207-5/3-prev.jpg",
+    "h": 445,
+    "tag": "עסקאות קודמות לנכס"
+   },
+   {
+    "id": "two",
+    "kind": "stack",
+    "say": "שתיים. מחיר שנראה נמוך",
+    "until": "רואים איך היא עברה.",
+    "items": [
+     {
+      "say": "לפעמים נמכר רק חלק",
+      "text": "רק חלק מהדירה"
+     },
+     {
+      "say": "לפעמים זו עסקה בתוך",
+      "text": "עסקה במשפחה"
+     },
+     {
+      "say": "אולי הדירה עברה בירושה",
+      "text": "ירושה או מתנה"
+     }
+    ],
+    "summary": "בודקים בנסח הטאבו",
+    "summarySay": "בנסח הטאבו רואים"
+   },
+   {
+    "id": "three",
+    "kind": "term",
+    "say": "שלוש. מה שהם שילמו",
+    "until": "למשא ומתן רגועים יותר.",
+    "kicker": "שלוש",
+    "text": "לא המחיר של היום",
+    "sub": "אבל נותן הקשר",
+    "subSay": "אבל זה נותן לכם הקשר."
+   },
+   {
+    "id": "bottom",
+    "kind": "stamp",
+    "say": "בשורה התחתונה:",
+    "until": "לפני שמציעים.",
+    "text": "בודקים לפני שמציעים",
+    "stampSay": "אבל עדיף לדעת"
+   },
+   {
+    "id": "cta",
+    "kind": "cta",
+    "say": "בדקתם פעם דירה ככה?",
+    "until": "למי שמחפש דירה.",
+    "text": "09-8613413"
+   }
+  ]
+ }
+}
