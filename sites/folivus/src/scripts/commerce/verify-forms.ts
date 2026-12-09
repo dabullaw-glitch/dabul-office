@@ -1,4 +1,5 @@
 // Claim and removal forms: send -> code by email -> verify. Claim on the firm's own email domain signs in at once.
+import '../he-validity';
 import { api, setSession, say, errText } from './api';
 document.querySelectorAll<HTMLFormElement>('form[data-cm-form]').forEach((form) => {
   const kind = form.dataset.cmForm!; const msg = form.querySelector<HTMLElement>('[data-msg]')!;

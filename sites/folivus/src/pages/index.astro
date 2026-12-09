@@ -59,7 +59,8 @@ const description = BRAND.description;
       <h1 class="h-title">עורך הדין <span class="h-mark">הנכון</span>,<br />וההסבר שלפני הפגישה.</h1>
       <p class="lead" style="max-width:560px">מחפשים לפי תחום ועיר, קוראים חוות דעת של לקוחות שאומתו, ושואלים שאלה בפורום. בלי תיווך ובלי עמלות: פונים ישירות למשרד.</p>
       <form class="h-search" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
-        <label><span>תחום או בעיה</span><input name="q" type="search" placeholder="לדוגמה: מקרקעין" autocomplete="off" /></label>
+        <label><span>תחום או בעיה</span><input name="q" type="search" placeholder="לדוגמה: מקרקעין" autocomplete="off" list="h-areas" /></label>
+        <datalist id="h-areas">{areas().map((a) => <option value={a.name} />)}</datalist>
         <label><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
         <button type="submit"><Icon name="search" size={18} /><span>חיפוש משרדים</span></button>
       </form>
