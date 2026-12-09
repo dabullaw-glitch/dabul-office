@@ -124,5 +124,19 @@
   "date": "2026-12-02",
   "guide": "azhara-hotzaa-lapoal",
   "lesson": "4-hotzaa"
+ },
+ {
+  "id": "hefter-ma-nimchak",
+  "title": "הפטר מחובות: מה נמחק ומה נשאר",
+  "description": "מה זה הפטר, מתי מקבלים אותו, אילו חובות ככלל לא נמחקים ואיך שומרים על ההפטר, בפחות מדקה.",
+  "src": "video/hefter-ma-nimchak.mp4",
+  "poster": "video/hefter-ma-nimchak.jpg",
+  "captions": "video/hefter-ma-nimchak.vtt",
+  "w": 1080,
+  "h": 1920,
+  "duration": "PT39S",
+  "date": "2026-12-09",
+  "guide": "hefter",
+  "lesson": "6-hadlut"
  }
 ]

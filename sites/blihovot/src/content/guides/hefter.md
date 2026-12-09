@@ -5,6 +5,7 @@ description: "הפטר הוא הפטור מיתרת החובות בסוף הלי
 hub: hadlut-piraon
 published: 2026-10-08
 updated: 2026-11-23
+video: hefter-ma-nimchak
 order: 5
 summary:
   - "<b>הפטר</b> הוא פטור מיתרת החובות שנכללו בהליך. מקבלים אותו מי שעמד בתנאי הצו לשיקום כלכלי."
