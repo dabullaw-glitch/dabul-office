@@ -1,7 +1,7 @@
 {
  "ok": true,
- "duration": 72.2,
- "bytes": 64654174,
+ "duration": 75.1,
+ "bytes": 69209333,
  "style": "v3",
  "theme": "warm",
  "build": {
@@ -15,9 +15,9 @@
   },
   "style": "v3",
   "theme": "warm",
-  "clips": 1,
-  "body": 69.32,
-  "total": 72.12,
+  "clips": 2,
+  "body": 72.181,
+  "total": 74.98,
   "captions": 71,
   "sfx": 16,
   "layout": {
@@ -42,9 +42,9 @@
     0
    ],
    "calc": [
-    "push",
-    1.0,
-    120
+    "band",
+    0.909,
+    0
    ],
    "gross": [
     "band",
@@ -63,7 +63,7 @@
    ],
    "bottom": [
     "band",
-    0.936,
+    1.0,
     0
    ],
    "cta": [
@@ -75,9 +75,9 @@
  },
  "align": {
   "words": 168,
-  "mode": "aligned 153 of 168",
+  "mode": "aligned 152 of 168",
   "start": 0.0,
-  "end": 68.98
+  "end": 72.18
  },
  "resolve": {
   "beats": 10,
@@ -85,13 +85,13 @@
   "keep": [
    [
     0.0,
-    69.43
+    72.63
    ]
   ]
  },
  "warnings": "",
  "whisper": "model ivrit-ai/whisper-large-v3-turbo-ct2\n34 segments",
- "at": "2026-12-08T18:50:40Z",
+ "at": "2026-12-09T07:22:29Z",
  "cover": "vr-td261207-6.cover.jpg",
  "coverSec": 1.0
 }
