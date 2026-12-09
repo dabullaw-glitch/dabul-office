@@ -146,8 +146,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
           <dl class="dl">
             <div><dt>תחומים</dt><dd>{ars.map((a) => a.name).join(', ')}</dd></div>
             {f.address && <div><dt>כתובת</dt><dd>{f.address}</dd></div>}
-            {f.phone && <div><dt>טלפון</dt><dd class="num"><a class="lnk" href={'tel:' + tel} data-firm-phone>{f.phone}</a></dd></div>}
-            {site && <div><dt>אתר</dt><dd><a class="lnk" href={site} data-firm-site target="_blank" rel="noopener nofollow">{site.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></dd></div>}
           </dl>
           <p class="note" style="margin-top:var(--sp-12)"><Icon name="info" size={18} /><span>אין כאן תיאור, תמונות או קישורים נוספים כי המשרד עוד לא עדכן את הכרטיס.</span></p>
         </section>
@@ -196,7 +194,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
         <dl class="dl">
           {f.address && <div><dt>כתובת</dt><dd>{f.address}</dd></div>}
           {c && <div><dt>עיר</dt><dd>{c.name}</dd></div>}
-          {f.phone && <div><dt>טלפון</dt><dd class="num"><a class="lnk" href={'tel:' + tel} data-firm-phone>{f.phone}</a></dd></div>}
         </dl>
         {hours && <table class="hours" style="margin-top:var(--sp-8)"><caption class="sr">שעות פעילות</caption><tbody>{DAYS.map(([k, he]) => <tr><td>יום {he}</td><td>{hours[k] || 'סגור'}</td></tr>)}</tbody></table>}
       </section>
