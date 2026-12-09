@@ -38,7 +38,7 @@ export const SETTINGS = {
 // read live from Google in the visitor's browser and shown with Google's attribution, never stored. This is a browser key:
 // public by design, restricted in Google Cloud (project lawmap-ratings) to https://lawmap.co.il/* and to Places API (New),
 // with a daily cap of 30 rating reads (inside Google's free monthly allowance), so it cannot cost money.
-export const PLACES_KEY = '';
+export const PLACES_KEY = 'AIzaSyBOFoqAzGxwMLjWaTPVMywqzdD25JrhoTM';
 
 export const DB = {
   url: 'https://mgjmnvpnovkewvqevjmz.supabase.co',
