@@ -30,6 +30,7 @@ const description = 'בתי משפט ובתי דין בישראל, כולל בת
       <button type="button" class="chip" aria-pressed="true" data-ct="all">הכול <span class="c">{cs.length}</span></button>
       {groups.map((g) => <button type="button" class="chip" aria-pressed="false" data-ct={g.t}>{g.plural} <span class="c">{g.items.length}</span></button>)}
     </div>
+    <p class="small" style="margin-top:var(--sp-12)">מחפשים לשכת הוצאה לפועל או לשכת רישום מקרקעין (טאבו)? <a class="lnk" href={u(P.page('offices'))}>לכל הלשכות</a></p>
   </div>
   <div class="wrap cgrid" style="padding-top:var(--sp-24);padding-bottom:var(--sp-56)">
     <div class="cmap"><PointsMap points={pts} caption="כל נקודה היא בית משפט. הסינון למעלה משנה גם את המפה." /></div>
