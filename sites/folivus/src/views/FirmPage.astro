@@ -178,6 +178,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
             ))}</div>
           </>
         ) : <div class="empty">עדיין אין ביקורות מאומתות על המשרד.</div>}
+        {f.google.placeId && PLACES_KEY && <p class="g-rate g-rate-rv" data-gplace={f.google.placeId} data-gplace-label="גם ב" hidden></p>}
         <div class="flex"><a class="btn btn-s" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>
         <p class="cap">הלקוח מאמת את עצמו בקוד חד פעמי, והביקורת עוברת בדיקה לפני פרסום. מוצגות גם ביקורות שליליות.</p>
       </section>

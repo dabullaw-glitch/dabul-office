@@ -35,7 +35,8 @@ export const SEG = {
   glossary: 'מילון-משפטי',        // short definitions of legal terms
   costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
   life: 'מה-קורה-אצלכם',          // guides by life event
-  numbers: 'עורכי-דין-במספרים',    // the directory in numbers, rebuilt with every build
+  numbers: 'עורכי-דין-במספרים',
+  firmsAz: 'משרדים-לפי-א-ב',        // every firm, A to Z by Hebrew letter (one plain link per firm, for visitors and crawlers)    // the directory in numbers, rebuilt with every build
 } as const;
 
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';

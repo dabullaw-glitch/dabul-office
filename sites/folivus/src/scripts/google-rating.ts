@@ -3,7 +3,9 @@
 // link to the reviews on Google, and never saved. Robots do not trigger it (each read counts against a daily cap).
 // Any failure (cap reached, no rating) simply leaves the slot hidden.
 import { PLACES_KEY } from '../config/brand';
-const el = document.querySelector<HTMLElement>('[data-gplace]');
+// 10.12.2026: a page can hold two slots (header, and the reviews section); one fetch fills both.
+const els = [...document.querySelectorAll<HTMLElement>('[data-gplace]')];
+const el = els[0];
 const bot = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent) || (navigator as any).webdriver;
 if (el && PLACES_KEY && !bot && el.parentElement) {
   const io = new IntersectionObserver(async (entries) => {
@@ -25,10 +27,14 @@ if (el && PLACES_KEY && !bot && el.parentElement) {
       a.textContent = `★ ${rating.toFixed(1)} · ${count.toLocaleString('he-IL')} ביקורות`;
       const src = document.createElement('span');
       src.className = 'g-attr'; src.lang = 'en'; src.dir = 'ltr'; src.textContent = 'Google Maps';
-      el.replaceChildren(document.createTextNode('דירוג ב'), src, document.createTextNode(': '), a);
-      el.hidden = false;
+      for (const slot of els) {
+        const link = a.cloneNode(true) as HTMLAnchorElement;
+        if (slot !== el) link.textContent = `${count.toLocaleString('he-IL')} ביקורות, דירוג ★ ${rating.toFixed(1)}`;
+        slot.replaceChildren(document.createTextNode(slot.dataset.gplaceLabel || 'דירוג ב'), src.cloneNode(true), document.createTextNode(': '), link);
+        slot.hidden = false;
+      }
     } catch { /* leave hidden */ }
   });
-  io.observe(el.parentElement);
+  els.forEach((x) => x.parentElement && io.observe(x.parentElement));
 }
 export {};

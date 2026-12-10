@@ -97,7 +97,7 @@ const description = BRAND.description;
   <section class="wrap h-two" style="padding-block:var(--sp-48)">
     <div class="stack gp12">
       <div class="shead"><div class="stack gp4"><span class="skick">עדכונים רשמיים</span><h2 class="h2">חדשות מעולם המשפט</h2></div><a class="shead-l" href={u(P.page('news'))}>לכל החדשות</a></div>
-      <p class="cap">ממקורות רשמיים בלבד, עם קישור למקור בכל ידיעה.</p>
+      <p class="cap">מפסיקה, מחקיקה, מהודעות רשמיות ומכלי תקשורת, עם קישור למקור בכל ידיעה.</p>
       <div class="qlist">{news.length ? news.map((n) => <a class="qrow" href={u(P.newsItem(n.slug))}><span class="cap"><b>{NEWS_KIND[n.kind]}</b> · {fmtDate(n.published)} · {n.source}</span><strong>{n.title}</strong></a>) : <p class="cap" style="padding-block:var(--sp-14)">הידיעות הראשונות יעלו בקרוב.</p>}</div>
     </div>
     <div class="stack gp12">

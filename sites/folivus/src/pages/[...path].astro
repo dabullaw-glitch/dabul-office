@@ -39,6 +39,7 @@ import GlossaryPage from '../views/GlossaryPage.astro';
 import CostsPage from '../views/CostsPage.astro';
 import LifePage from '../views/LifePage.astro';
 import NumbersPage from '../views/NumbersPage.astro';
+import FirmsAzPage from '../views/FirmsAzPage.astro';
 
 export async function getStaticPaths() {
   const out: { params: { path: string }; props: any }[] = [];
@@ -81,7 +82,7 @@ export async function getStaticPaths() {
   const pub = new Set(L.cycles.filter((c) => c.phase === 'published').map((c) => c.year)); const done = new Set<string>();
   for (const e of L.entries) { if (!pub.has(e.year)) continue; const f = fs.find((x) => x.id === e.firm); if (!f || done.has(e.year + f.slug)) continue; done.add(e.year + f.slug); add(P.rankVerify(e.year, f.slug), 'verify', { year: e.year, firm: f.slug }); }
   add(P.page('optout'), 'optout');
-  add(P.page('glossary'), 'glossary'); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); add(P.page('numbers'), 'numbers');
+  add(P.page('glossary'), 'glossary'); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz');
   return out;
 }
 const props = Astro.props as any;
@@ -90,7 +91,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
-  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, costs: CostsPage, life: LifePage, numbers: NumbersPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage,
 };
 const View = V[props.view];
 ---

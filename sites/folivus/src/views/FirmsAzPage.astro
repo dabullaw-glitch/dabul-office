@@ -1,0 +1,37 @@
+---
+// Every firm in the directory, A to Z by the first Hebrew letter (10.12.2026, Yakir approved). One plain link per firm,
+// so visitors and crawlers reach every profile without search or "load more". Rebuilt with every build.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { cities, firms } from '../lib/data';
+import { breadcrumbs, collection } from '../lib/schema';
+const { path } = Astro.props as any;
+const fs = (await firms()).filter((f) => !f.isSample).sort((a, b) => a.name.localeCompare(b.name, 'he'));
+const cityName = (s: string) => cities().find((c) => c.slug === s)?.name || '';
+const letterOf = (name: string) => {
+  const ch = (name.replace(/^(משרד|עו"ד|עו״ד|עורכי דין|עורך דין)\s+/, '').trim()[0] || '#');
+  return /[א-ת]/.test(ch) ? ch.replace('ך', 'כ').replace('ם', 'מ').replace('ן', 'נ').replace('ף', 'פ').replace('ץ', 'צ') : '#';
+};
+const groups = new Map<string, typeof fs>();
+for (const f of fs) { const l = letterOf(f.name); groups.set(l, [...(groups.get(l) || []), f]); }
+const letters = [...groups.keys()].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b, 'he')));
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'משרדים לפי א״ב', path }];
+const title = 'כל משרדי עורכי הדין לפי א״ב';
+const description = `רשימת כל ${fs.length} משרדי עורכי הדין במדריך לפי סדר א״ב, עם העיר של כל משרד וקישור לפרופיל.`;
+---
+<Base title={title} description={description} path={path} nav="cities" schema={[breadcrumbs(crumbs), collection(title, path, description)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <h1 class="h1">{title}</h1>
+    <p class="lead" style="max-width:640px">{fs.length} משרדים. אפשר לקפוץ לאות, או לחפש לפי <a href={u(P.page('areas'))}>תחום</a> ולפי <a href={u(P.page('cities'))}>עיר</a>.</p>
+    <nav aria-label="אותיות" class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">{letters.map((l) => <a class="btn btn-s" href={'#l-' + (l === '#' ? 'x' : l)}>{l === '#' ? 'אחר' : l}</a>)}</nav>
+  </div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
+    {letters.map((l) => (
+      <section aria-labelledby={'l-' + (l === '#' ? 'x' : l)} class="stack gp12">
+        <h2 class="h3" id={'l-' + (l === '#' ? 'x' : l)} style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{l === '#' ? 'אחר' : l}</h2>
+        <div class="linkgrid">{groups.get(l)!.map((f) => <a href={u(P.firm(f.slug))}><span>{f.name}</span><span class="c">{cityName(f.city)}</span></a>)}</div>
+      </section>
+    ))}
+  </div>
+</Base>

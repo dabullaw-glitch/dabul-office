@@ -16,7 +16,10 @@ const AI_BOTS = [
 ];
 
 // data files that only the site's own scripts read; nothing for a search result there
-const PRIVATE = ['/search-index.json', '/commerce-targets.json', '/admin-articles.json'];
+const PRIVATE = ['/search-index.json', '/commerce-targets.json', '/admin-articles.json',
+  // 10.12.2026: the per-firm copies of the form pages (order, review, removal, profile: ?firm=<slug>) took most AI crawler
+  // requests (Cloudflare AI Crawl Control, 7 days). The form pages themselves stay open and keep their noindex tag.
+  '/*?firm='];
 
 export function GET() {
   const rules = ['Allow: /', ...PRIVATE.map((p) => 'Disallow: ' + p)].join('\n');
