@@ -23,7 +23,7 @@ const PARTS: [string, string, string][] = [
   ['tenure', 'ותק והתמקדות', 'שנות פעילות המשרד, ומידת ההתמקדות בתחום.'],
   ['articles', 'מאמרים מקצועיים', 'מאמרים בתחום שנכתבו בשם המשרד ונבדקו לפני פרסום.'],
   ['profile', 'פרופיל מאומת ומלא', 'בעלות מאושרת על הפרופיל, אתר שעונה, כתובת, שעות ותיאור.'],
-  ['application', 'תיק מועמדות', 'מועמדות שהוגשה ואושרה, עם תיאור של עד שלושה תיקים מייצגים.'],
+  ['application', 'תיק מועמדות (רשות)', 'תיק שהוגש ואושר, עם תיאור של עד שלושה תיקים מייצגים. משרד יכול להיבחר גם בלעדיו.'],
 ];
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, ...(year ? [{ name: String(year), path }] : [])];
 const title = shownYear ? `נבחרי השנה ${shownYear}: משרדי עורכי דין לפי תחום` : 'נבחרי השנה: דירוג שנתי שקוף של משרדי עורכי דין';
@@ -35,7 +35,8 @@ const description = 'רשימות שנתיות לפי תחום, שנבנות מ�
     <p class="eyebrow">דירוג שנתי · שיטה שקופה{cyc?.publishOn ? ` · פרסום ב־${fmtDate(cyc.publishOn)}` : ''}</p>
     <h1 class="h1">{shownYear ? `נבחרי השנה ${shownYear}` : 'נבחרי השנה'}</h1>
     <p class="lead" style="max-width:720px">רשימות לפי תחום, שנבנות כל שנה ממידע שנאסף באתר. השיטה מפורסמת במלואה, החישוב אוטומטי, וכל חריג נבדק בידי אדם לפני הפרסום. תשלום לא משפיע על הבחירה ולא על המיקום.</p>
-    <div class="row gp12 wrap-r"><a class="btn btn-gold" href={u(P.page('portal'))}>הגשת מועמדות (למשרדים)</a>{cyc && <a class="btn btn-o-light" href={u(P.rankKit(cyc.year))}>ערכת הנבחרים</a>}</div>
+    <p class="lead" style="max-width:720px;font-size:var(--fs-16)">כל משרד במאגר נבדק, בלי צורך להירשם. התנאי היחיד הוא {cyc?.minReviews || 5} חוות דעת מאומתות בתחום. תיק מועמדות הוא רשות ומוסיף עד {W.application ?? 10} נקודות.</p>
+    <div class="row gp12 wrap-r"><a class="btn btn-gold" href={u(P.page('portal'))}>תיק מועמדות (רשות, למשרדים)</a>{cyc && <a class="btn btn-o-light" href={u(P.rankKit(cyc.year))}>ערכת הנבחרים</a>}</div>
   </div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-32) var(--sp-56)">
     <div class="stack gp24" style="min-width:0">
@@ -48,19 +49,19 @@ const description = 'רשימות שנתיות לפי תחום, שנבנות מ�
           ))}
         </section>
       )) : (
-        <section class="cm-panel"><h2>הרשימה הראשונה בדרך</h2><p>{cyc ? `הגשת המועמדות לשנת ${cyc.year} נפתחת ב־${fmtDate(cyc.opens)} ונסגרת ב־${fmtDate(cyc.closes)}. הרשימות יתפרסמו ב־${fmtDate(cyc.publishOn)}.` : 'לוח הזמנים יפורסם בקרוב.'} בינתיים כל חוות דעת מאומתת וכל תשובה בפורום כבר נספרות.</p></section>
+        <section class="cm-panel"><h2>הרשימה הראשונה בדרך</h2><p>{cyc ? `כל המשרדים במאגר ייבדקו לשנת ${cyc.year}, גם בלי להירשם. מי שרוצה יכול לצרף תיק מועמדות (רשות) מ־${fmtDate(cyc.opens)} עד ${fmtDate(cyc.closes)}. הרשימות יתפרסמו ב־${fmtDate(cyc.publishOn)}.` : 'לוח הזמנים יפורסם בקרוב.'} בינתיים כל חוות דעת מאומתת וכל תשובה בפורום כבר נספרות.</p></section>
       )}
     </div>
     <aside class="stack gp16" style="min-width:0">
-      <section class="cm-panel"><h2>איך נבחרים</h2><p class="cap">ציון מ־0 עד 100 לכל משרד בכל תחום. סף כניסה: לפחות {cyc?.minReviews || 5} חוות דעת מאומתות. דרגה ראשונה מ־{cyc?.tiers?.['1'] || 80} נקודות, שנייה מ־{cyc?.tiers?.['2'] || 65}.</p>
+      <section class="cm-panel"><h2>איך נבחרים</h2><p class="cap">ציון מ־0 עד 100 לכל משרד בכל תחום. כל משרד במאגר נבדק, בלי הרשמה. התנאי היחיד: לפחות {cyc?.minReviews || 5} חוות דעת מאומתות בתחום. דרגה ראשונה מ־{cyc?.tiers?.['1'] || 80} נקודות, שנייה מ־{cyc?.tiers?.['2'] || 65}.</p>
         <div class="stack gp12">{PARTS.map(([k, n, d]) => (
           <div class="stack gp4"><span class="row between"><strong>{n}</strong><span class="num">{W[k] ?? ''}</span></span><span class="bar" aria-hidden="true"><span style={`width:${Math.round(((W[k] || 0) / 40) * 100)}%`}></span></span><span class="cap">{d}</span></div>
         ))}</div>
         <a href={u(P.page('method'))}>לשיטה המלאה</a>
       </section>
       {cyc && <section class="cm-panel"><h2>לוח הזמנים</h2><div class="stack gp8 tl">
-        <span class="row between"><span>נפתחת הגשת מועמדות</span><b class="num">{fmtDate(cyc.opens)}</b></span>
-        <span class="row between"><span>נסגרת ההגשה</span><b class="num">{fmtDate(cyc.closes)}</b></span>
+        <span class="row between"><span>נפתחת הגשת תיק מועמדות (רשות)</span><b class="num">{fmtDate(cyc.opens)}</b></span>
+        <span class="row between"><span>נסגרת הגשת התיקים</span><b class="num">{fmtDate(cyc.closes)}</b></span>
         <span class="row between"><span>סריקה ובדיקת חריגים</span><b>חודש אחרי הסגירה</b></span>
         <span class="row between"><span>פרסום והודעה למשרדים</span><b class="num">{fmtDate(cyc.publishOn)}</b></span></div></section>}
       {pubYears.length > 1 && <nav class="stack gp8" aria-label="שנים קודמות"><strong>שנים קודמות</strong>{pubYears.map((y) => <a href={u(P.rankYear(y))}>נבחרי השנה {y}</a>)}</nav>}

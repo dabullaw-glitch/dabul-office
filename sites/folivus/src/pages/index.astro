@@ -109,7 +109,7 @@ const description = BRAND.description;
       <div class="stack gp16">
         <p class="eyebrow">לעורכי דין ולמשרדים</p>
         <h2 class="h-title" style="font-size:clamp(30px,3.6vw,42px)">המשרד שלכם כבר כאן?</h2>
-        <p class="lead">פרופיל בסיסי ללא עלות. אפשר לעדכן פרטים, לענות בפורום, לפרסם מאמר ולהגיש מועמדות לנבחרי השנה{cyc ? ' ' + cyc.year : ''}. כל קידום מסומן בבירור כמודעה.</p>
+        <p class="lead">פרופיל בסיסי ללא עלות. אפשר לעדכן פרטים, לענות בפורום ולפרסם מאמר. כל משרד במאגר נבדק לנבחרי השנה{cyc ? ' ' + cyc.year : ''} גם בלי להירשם. כל קידום מסומן בבירור כמודעה.</p>
         <div class="btnrow"><a class="btn btn-gold" href={u(P.page('claim'))}>לניהול הפרופיל</a><a class="btn btn-o-light" href={u(P.page('ranking'))}>נבחרי השנה</a></div>
       </div>
       <div class="h-rank">{['real-estate', 'family-law', 'criminal', 'labor-law', 'torts', 'tax'].map(an).filter(Boolean).map((a) => <a href={u(P.page('ranking'))}><strong>{a!.name}</strong><span>{rankLive ? 'רשימת ' + cyc!.year : cyc?.publishOn ? `תתפרסם ב־${dmy(cyc.publishOn)}` : ''}</span></a>)}</div>
