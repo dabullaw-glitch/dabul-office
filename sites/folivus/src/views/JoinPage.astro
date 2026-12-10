@@ -74,16 +74,21 @@ const faq = [
   </section>
 
   <section class="sec" aria-labelledby="pv-h" style="padding-bottom:0">
-    <div class="wrap cols" style="align-items:center">
-      <div class="stack gp8"><p class="eyebrow">תצוגה מקדימה</p><h2 class="h2" id="pv-h">כך תופיעו בדף ״עורך דין מקרקעין בנתניה״</h2><p class="small muted">מקום מקודם בראש הרשימה, עם התווית ״משרד מקודם״. מתחתיו: כל המשרדים, לפי הדירוג השקוף.</p></div>
-      <div class="stack gp16" style="min-width:0">
-        <div class="list jprev" aria-label="תצוגה מקדימה">
-          <div class="row promo"><span class="lt lt-b" aria-hidden="true"><span>המשרד</span><i></i><span>שלכם</span></span><div class="row-b"><div class="row-top"><PromoLabel /></div><p class="row-n">המשרד שלכם</p><p class="row-m">נתניה · מקרקעין, התחדשות עירונית</p></div><div class="row-a" aria-hidden="true"><span class="btn btn-p">לפרופיל המשרד</span><span class="btn btn-s"><Icon name="phone" size={16} /><span>התקשרות</span></span></div></div>
-          <div class="row"><span class="lt lt-x" aria-hidden="true"><Icon name="building" size={22} /></span><div class="row-b"><p class="row-n">1. משרדים לפי הדירוג השקוף</p><p class="row-m">מתחת למשרדים המקודמים</p></div></div>
-        </div>
-        <figure class="stack gp8 jcard" style="margin:0">
-          <figcaption class="small muted"><span class="sample-b">דוגמה</span> כך נראה כרטיס מקודם בדף הבית ובצד המאמרים, עם התווית ״מודעה״:</figcaption>
-          <div inert aria-hidden="true" style="max-width:380px"><LawyerCard f={SAMPLE} ad label="מודעה" /></div>
+    <div class="wrap">
+      <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">תצוגה מקדימה</p><h2 class="h2" id="pv-h">כך המשרד שלכם ייראה באתר</h2><p class="small muted">כל מקום בתשלום מסומן בבירור, והדירוג עצמו לא משתנה.</p></div></div>
+      <div class="jpv">
+        <figure class="jpv-f">
+          <figcaption><b>בדף התחום והעיר</b><span class="small muted">למשל בדף ״עורך דין מקרקעין בנתניה״: מקום בראש הרשימה, עם התווית ״משרד מקודם״. מתחתיו כל המשרדים לפי הדירוג.</span></figcaption>
+          <div class="list jprev" inert aria-hidden="true">
+            <div class="jpv-bar"><span>עורך דין מקרקעין בנתניה</span><span class="sample-b">דוגמה</span></div>
+            <div class="row promo"><span class="lt lt-p1"><span>המשרד</span><i></i><span>שלכם</span></span><div class="row-b"><div class="row-top"><PromoLabel /></div><p class="row-n">המשרד שלכם</p><p class="row-m">נתניה · מקרקעין, התחדשות עירונית</p></div><div class="row-a"><span class="btn btn-p">לפרופיל המשרד</span><span class="btn btn-s"><Icon name="phone" size={16} /><span>התקשרות</span></span></div></div>
+            <div class="row jpv-dim"><span class="lt lt-x"><Icon name="building" size={20} /></span><div class="row-b"><p class="row-n">מקום 1 בדירוג</p><p class="row-m">לפי ביקורות מאומתות, התאמה לתחום ולעיר</p></div></div>
+            <div class="row jpv-dim"><span class="lt lt-x"><Icon name="building" size={20} /></span><div class="row-b"><p class="row-n">מקום 2 בדירוג</p><p class="row-m">לפי ביקורות מאומתות, התאמה לתחום ולעיר</p></div></div>
+          </div>
+        </figure>
+        <figure class="jpv-f">
+          <figcaption><b>בדף הבית ובצד המאמרים</b><span class="small muted">כרטיס משרד מלא, עם התווית ״מודעה״.</span></figcaption>
+          <div class="jpv-card" inert aria-hidden="true"><LawyerCard f={SAMPLE} ad label="מודעה" /></div>
         </figure>
       </div>
     </div>
