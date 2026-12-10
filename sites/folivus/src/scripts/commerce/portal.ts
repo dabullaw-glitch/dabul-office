@@ -1,5 +1,5 @@
 // Firm area logic. Every change goes through fol-api with the signed-in session; the server checks ownership and rules.
-import { api, session, setSession, esc, ils, heDate, $, $$, say, errText, mdLite, LANGS, DAYS } from './api';
+import { api, rpc, session, setSession, esc, ils, heDate, $, $$, say, errText, mdLite, LANGS, DAYS } from './api';
 import { autoLink } from './api';
 
 const root = $('#portal');
@@ -72,6 +72,19 @@ function firmPanel(x: any): HTMLElement {
   $('[data-pane="over"]', el).innerHTML = `<div class="cm-kv"><div>חבילה<b>${f.plan === 'free' ? 'ללא עלות' : esc(f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div><div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div><div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
     <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}. <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. הנתונים נספרים בלי לשמור פרטים על המבקרים.</p>
     <a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a>`;
+  // "נבחרי השנה": where the firm stands (10.12.2026). Every firm is scanned without registering; this shows the
+  // public counts the yearly scan uses (fol_rank_status), so the firm sees what is missing.
+  const rk = document.createElement('div'); rk.className = 'mt2'; $('[data-pane="over"]', el).appendChild(rk);
+  rpc('fol_rank_status', { p_firm: f.id }).then((s: any) => {
+    if (!s || !s.year) return;
+    const an = (a: string) => TG.areas.find((t: any) => t.slug === a)?.name || a;
+    const P: [string, string][] = [['claimed', 'אישור בעלות על הפרופיל'], ['site', 'אתר שעונה'], ['address', 'כתובת'], ['hours', 'שעות פעילות'], ['phone', 'טלפון'], ['about', 'תיאור המשרד']];
+    const miss = P.filter(([k]) => !s.profile?.[k]).map(([, t]) => t);
+    rk.innerHTML = `<h3>נבחרי השנה ${esc(s.year)}: איפה אתם עומדים</h3>
+      <p class="small">כל משרד במאגר נבדק, בלי צורך להירשם. התנאי היחיד הוא ${esc(s.minReviews)} חוות דעת מאומתות בתחום. תיק מועמדות הוא רשות, ואפשר לצרף אותו מ־${esc(heDate(s.opens))} עד ${esc(heDate(s.closes))}. הרשימות יתפרסמו ב־${esc(heDate(s.publishOn))}.</p>
+      <div class="cm-table"><table><thead><tr><th>תחום</th><th>חוות דעת מאומתות</th><th>תשובות בפורום (שנה)</th><th>מאמרים (שנה)</th></tr></thead><tbody>${(s.areas || []).map((a: any) => `<tr><td>${esc(an(a.area))}</td><td>${esc(a.reviews)} מתוך ${esc(s.minReviews)}${a.reviews >= s.minReviews ? ' (עומד בתנאי)' : ''}</td><td>${esc(a.answers)}</td><td>${esc(a.articles)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small mt2">${miss.length ? `חסר בפרופיל: ${esc(miss.join(', '))}.` : 'הפרופיל מלא.'} חוות דעת מאומתות אפשר לבקש מלקוחות בלשונית "חוות דעת".</p>`;
+  }).catch(() => {});
   // profile
   const d = (x.draft && x.draft.data) || f.extended || {};
   // the firm's basic details: the saved draft if there is one, else what the site shows now
