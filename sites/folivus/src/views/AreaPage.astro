@@ -37,6 +37,8 @@ const ts = tools().filter((t) => t.area === a.slug).slice(0, 5);
 const L3 = await layer3();
 const forum = L3.forums.find((x) => x.area === a.slug); // the area's forum ("שאלו עורך דין"), linked from the aside
 const forumQs = forum ? L3.topics.filter((t) => t.forum === forum.slug).length : 0;
+// area + city page (10.12.2026): forum questions in this area, the city's own questions first, then the most answered
+const fQs = c && forum ? L3.topics.filter((t) => t.forum === forum.slug).sort((x, y) => Number(y.city === c.slug) - Number(x.city === c.slug) || (y.answers || 0) - (x.answers || 0)).slice(0, 4) : [];
 // area + city page, local section (8.12.2026): only facts from the site's own data. Courts in the city (from the courts
 // pages); when the city has none, the nearest courts of the main kinds, by straight line from the city centre.
 const T_ORDER = ['district', 'magistrate', 'family', 'labor', 'rabbinical', 'local-affairs'];
@@ -138,10 +140,17 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
               <div class="linkgrid">{near.map((x) => <a href={u(P.areaCity(a.he, x.c.he))}><span>{a.title} ב{x.c.name}</span><span class="c">{n(x.n, 'משרד אחד', 'משרדים')}</span></a>)}</div>
             </div>
           )}
+          {fQs.length > 0 && (
+            <div class="stack gp8">
+              <h3 class="h4">שאלות מהפורום בתחום {a.name}</h3>
+              <div class="linkgrid">{fQs.map((t) => <a href={u(P.topic(t.slug))}><span>{t.title}</span><span class="c">{t.city === c.slug ? c.name : (t.answers ? n(t.answers, 'תשובה אחת', 'תשובות') : 'שאלה')}</span></a>)}</div>
+            </div>
+          )}
           <div class="stack gp8">
             <h3 class="h4">מדריך וכלים בתחום</h3>
             <div class="linkgrid">
               <a href={u(P.area(a.he)) + (a.guide ? '#guide' : '')}><span>{a.guide ? `המדריך לתחום ${a.name}` : `${a.title} בכל הארץ`}</span><span class="c">{a.guide ? 'מדריך' : n(inArea.length, 'משרד אחד', 'משרדים')}</span></a>
+              <a href={u(P.page('costs'))}><span>כמה עולה עורך דין: איך נקבע שכר הטרחה</span><span class="c">מדריך</span></a>
               {ts.slice(0, 3).map((t) => <a href={u(P.tool(t.he))}><span>{t.name}</span><span class="c">{t.type === 'generator' ? 'מחולל מסמכים' : 'מחשבון'}</span></a>)}
             </div>
           </div>

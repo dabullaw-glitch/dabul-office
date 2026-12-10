@@ -8,7 +8,9 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
 import { BRAND } from '../config/brand';
-import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
+import { areas, cities, firms, layer3, fmtDate, cityBySlug, cityKm } from '../lib/data';
+import FirmTile from '../components/FirmTile.astro';
+import Icon from '../components/Icon.astro';
 import { breadcrumbs, qaPage } from '../lib/schema';
 import '../styles/commerce.css';
 const { path, topic } = Astro.props as any;
@@ -26,6 +28,12 @@ const ans = all.filter((a) => !a.editorial && a.firmRow).sort((a, b) => Number(b
 const eds = all.filter((a) => a.editorial); // the editors' general answer, always after the firms' answers
 const sign = `מערכת ${BRAND.name} · מידע כללי`;
 const city = t.city ? cities().find((c) => c.slug === t.city) : null;
+// next to the question (10.12.2026): 3 firms in the forum's area. With a city, the nearest first (city level, straight
+// line); without one, a fair daily rotation. Not a ranking, and labelled so; paid placement plays no part here.
+const day = new Date().toISOString().slice(0, 10);
+const rotk = (s: string) => { let h = 2166136261; for (const ch of s + day + t.slug) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const kmTo = (x: any) => { if (!city) return 0; const k = cityKm(cityBySlug(x.city), city); return k == null ? 999 : k; };
+const nearFirms = area ? fs.filter((x) => !x.isSample && x.areas.includes(area.slug)).sort((p, q) => kmTo(p) - kmTo(q) || rotk(p.slug) - rotk(q.slug)).slice(0, 3) : [];
 const related = L.topics.filter((x) => x.forum === t.forum && x.slug !== t.slug).slice(0, 6);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path: P.forum(fh) }, { name: t.title, path }];
 const description = t.seoDescription || (t.body.length > 150 ? t.body.slice(0, 147) + '...' : t.body).replace(/\s+/g, ' ');
@@ -70,8 +78,19 @@ const qa = t.editorial ? null : qaPage({ title: t.title, body: t.body, published
     <aside class="stack gp16" style="min-width:0">
       <a class="btn btn-p btn-block" href={u(P.forum(fh)) + '#ask'}>לשאול שאלה חדשה</a>
       {related.length > 0 && <nav class="stack gp8" aria-label="שאלות דומות"><strong>שאלות דומות</strong>{related.map((r) => <a class="qrow sm" href={u(P.topic(r.slug))}><span>{r.title}</span><span class="cap">{r.editorial ? 'שאלה נפוצה · תשובה כללית' : r.answers ? `${r.answers} תשובות` : 'ממתינה לתשובה'}</span></a>)}</nav>}
+      {nearFirms.length > 0 && area && (
+        <section class="tfirms" aria-labelledby="tf-h">
+          <h2 id="tf-h" class="h4">{area.title}{city ? ' באזור ' + city.name : ''}</h2>
+          <ul>{nearFirms.map((x) => { const xc = cityBySlug(x.city); const tel = x.phone ? 'tel:' + x.phone.replace(/[^0-9+]/g, '') : ''; return (
+            <li data-fol-card={x.slug}><FirmTile f={x} /><div class="tf-b"><a href={u(P.firm(x.slug))}><strong>{x.name}</strong></a><span class="cap">{xc?.name}</span></div>{tel && <a class="btn btn-s btn-ic" href={tel} aria-label={`התקשרות אל ${x.name}`}><Icon name="phone" size={18} /></a>}</li>
+          ); })}</ul>
+          <p class="cap">{city ? 'לפי מרחק מהעיר שצוינה בשאלה.' : 'בסדר מתחלף.'} זו לא המלצה ולא דירוג.</p>
+          <a class="more" href={u(city && fs.some((x) => x.city === city.slug && x.areas.includes(area.slug)) ? P.areaCity(area.he, city.he) : P.area(area.he))}><span>לכל המשרדים</span></a>
+        </section>
+      )}
       {area && <a class="cm-panel" href={u(P.area(area.he))}><strong>{area.title}</strong><span class="cap">רשימת משרדים עם חוות דעת מאומתות</span></a>}
     </aside>
   </div>
   <script>import '../scripts/forum-topic';</script>
+  <script>import '../scripts/commerce/card-track';</script>
 </Base>

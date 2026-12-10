@@ -15,10 +15,24 @@ if (el && PLACES_KEY && !bot && el.parentElement) {
       const id = el.dataset.gplace || '';
       if (!/^[A-Za-z0-9_-]{10,300}$/.test(id)) return;
       const r = await fetch(`https://places.googleapis.com/v1/places/${id}?languageCode=he`, {
-        headers: { 'X-Goog-Api-Key': PLACES_KEY, 'X-Goog-FieldMask': 'rating,userRatingCount,googleMapsUri' },
+        headers: { 'X-Goog-Api-Key': PLACES_KEY, 'X-Goog-FieldMask': document.querySelector('[data-ghours]') ? 'rating,userRatingCount,googleMapsUri,regularOpeningHours' : 'rating,userRatingCount,googleMapsUri' },
       });
       if (!r.ok) return;
       const p = await r.json();
+      // 10.12.2026: opening hours from the same read (same price tier, no extra call), shown live and never stored
+      const hb = document.querySelector<HTMLElement>('[data-ghours]');
+      const days: unknown = p.regularOpeningHours?.weekdayDescriptions;
+      if (hb && Array.isArray(days) && days.length === 7) {
+        const order = [6, 0, 1, 2, 3, 4, 5]; // Google lists Monday first; Israeli week starts on Sunday
+        const tb = document.createElement('table'); tb.className = 'hours';
+        for (const i of order) {
+          const [d, ...rest] = String(days[i]).split(':');
+          const tr = tb.insertRow(); tr.insertCell().textContent = d.trim(); tr.insertCell().textContent = rest.join(':').replace(/[\u2013\u2014]/g, '-').replace(/[\u2009\u202f]/g, ' ').trim();
+        }
+        const cap = document.createElement('p'); cap.className = 'cap';
+        cap.append('השעות לפי ', Object.assign(document.createElement('span'), { lang: 'en', dir: 'ltr', textContent: 'Google Maps' }), '. כדאי לוודא בטלפון לפני שמגיעים.');
+        hb.replaceChildren(tb, cap); hb.hidden = false;
+      }
       const rating = Number(p.rating), count = Number(p.userRatingCount) || 0;
       if (!(rating > 0) || !count) return;
       const uri = typeof p.googleMapsUri === 'string' && /^https:\/\/(maps\.google\.com|www\.google\.com|maps\.app\.goo\.gl)\//.test(p.googleMapsUri) ? p.googleMapsUri : `https://www.google.com/maps/place/?q=place_id:${id}`;

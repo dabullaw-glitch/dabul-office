@@ -15,6 +15,7 @@ const fitArea = area && f.areas.includes(area) ? areaBySlug(area) : areaBySlug(f
 const others = f.areas.filter((a) => a !== fitArea?.slug).slice(0, 2).map((s) => areaBySlug(s)?.name).filter(Boolean);
 const { score, count } = scoreOf(f);
 const href = u(P.firm(f.slug));
+const wa = f.extended?.whatsapp ? 'https://wa.me/972' + String(f.extended.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '') : '';
 const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : '';
 const H = level === 2 ? 'h2' : 'h3';
 const km = here && c ? (here.slug === c.slug ? 0 : cityKm(here, c)) : null;
@@ -43,8 +44,9 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
     </div>
   </div>
   <div class="fra">
-    <a class="btn btn-p" href={href}>לפרופיל</a>
-    {tel && <a class="btn btn-s btn-ic" href={tel} aria-label={`התקשרות אל ${f.name}`}><Icon name="phone" size={20} /></a>}
+    {tel && <a class="btn btn-call" href={tel} aria-label={`התקשרות אל ${f.name}, ${f.phone}`}><Icon name="phone" size={18} /><span class="show-lg num" dir="ltr">{f.phone}</span><span class="hide-lg">התקשרות</span></a>}
+    {wa && <a class="btn btn-s btn-ic" href={wa} target="_blank" rel="noopener nofollow" aria-label={`וואטסאפ אל ${f.name}`}><Icon name="chat" size={18} /></a>}
+    <a class={tel ? 'btn btn-s' : 'btn btn-p'} href={href}>לפרופיל</a>
     {compare && <label class="cmpb"><input type="checkbox" data-cmp-box value={f.slug} /><span>להשוואה</span></label>}
   </div>
 </article>

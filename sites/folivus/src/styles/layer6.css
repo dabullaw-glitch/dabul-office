@@ -172,3 +172,19 @@
 /* article covers: navy instead of old green */
 .art-cover,.am-card img,.lcov{background-color:#142338}
 :root{--foot-bg:#0E1A2B}
+/* 10.12.2026: call button in firm rows */
+.btn-call{background:var(--gold,#C6A059);color:var(--navy-2,#0E1A2B);border:1px solid var(--gold,#C6A059);font-weight:700;gap:8px}
+.btn-call:hover{background:#B88F45;border-color:#B88F45;color:var(--navy-2,#0E1A2B)}
+.frs .fra{gap:8px}
+@media (max-width:639.98px){.frs .fra .btn-call{flex:1}.frs .fra .btn-p,.frs .fra .btn-s:not(.btn-ic){flex:1}}
+/* forum question: firms in the area */
+.tfirms{border:1px solid var(--line,#E1E4EA);border-radius:10px;padding:16px;background:#FFFFFF;display:flex;flex-direction:column;gap:10px}
+.tfirms ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tfirms li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#E1E4EA)}
+.tfirms li:first-child{border-top:0}
+.tfirms .tf-b{display:flex;flex-direction:column;min-width:0}
+.tfirms .tf-b a{color:var(--text,#121A26);text-decoration:none}
+.tfirms .tf-b a:hover{text-decoration:underline}
+.tfirms li > span[aria-hidden]{width:44px;height:44px;font-size:11px;flex:none}
+.tfirms .btn-ic{width:40px;height:40px;padding:0;min-height:40px}
+.g-hours{margin-top:8px}
