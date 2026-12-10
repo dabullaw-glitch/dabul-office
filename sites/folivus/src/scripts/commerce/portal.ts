@@ -160,11 +160,22 @@ function firmPanel(x: any): HTMLElement {
   }));
   // reviews
   const rv = $('[data-pane="reviews"]', el);
-  rv.innerHTML = `<p><button type="button" class="btn btn-line btn-sm" data-invite>יצירת קישור הזמנה לחוות דעת</button></p><p class="small muted">שולחים את הקישור ללקוח. הוא מאמת את עצמו בקוד במייל, וחוות הדעת מסומנת "הוזמן על ידי המשרד".</p><div data-invite-out></div>
+  const pubN = x.reviews.filter((r: any) => r.status === 'published').length;
+  rv.innerHTML = `<p class="small"><strong>${pubN >= 5 ? 'יש למשרד 5 חוות דעת מאומתות ומעלה: המשרד עומד בתנאי הסף של נבחרי השנה.' : `${pubN} מתוך 5 חוות דעת מאומתות שנדרשות לבדיקה בנבחרי השנה.`}</strong></p><p><button type="button" class="btn btn-line btn-sm" data-invite>יצירת קישור הזמנה לחוות דעת</button></p><p class="small muted">שולחים את הקישור ללקוח. הוא מאמת את עצמו בקוד במייל, וחוות הדעת מסומנת "הוזמן על ידי המשרד".</p><div data-invite-out></div>
     ${x.reviews.map((r: any) => `<div class="cm-slot"><strong>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ${esc(r.title || '')}</strong><p class="small">${esc(r.body)}</p><p class="xs muted">${esc(r.author_display)} · ${esc(STATUS[r.status] || r.status)}</p>${r.status === 'published' ? (r.firm_reply ? `<p class="small"><strong>תגובת המשרד:</strong> ${esc(r.firm_reply)}</p>` : `<div class="field"><textarea data-reply-text="${esc(r.id)}" maxlength="1000" placeholder="תגובה עניינית בלי פרטים מזהים"></textarea></div><button type="button" class="btn btn-line btn-sm" data-reply="${esc(r.id)}">פרסום תגובה</button>`) : ''}</div>`).join('') || '<p>אין עדיין חוות דעת.</p>'}`;
   $('[data-invite]', rv).addEventListener('click', async () => {
     const r = await api('invite_create', { firm: f.id }, true);
-    $('[data-invite-out]', rv).innerHTML = r.status === 200 ? `<div class="field"><label>הקישור (תקף 60 יום, לשימוש אחד)</label><input readonly dir="ltr" value="${esc(r.link)}" onclick="this.select()" /></div>` : `<p>${esc(errText(r))}</p>`;
+    if (r.status !== 200) { $('[data-invite-out]', rv).innerHTML = `<p>${esc(errText(r))}</p>`; return; }
+    // 10.12.2026: a ready message to send to the client, with copy, WhatsApp and email buttons (one link per client)
+    const text = `שלום, תודה שבחרתם במשרד ${f.name}. נשמח אם תכתבו חוות דעת כנה וקצרה על השירות שקיבלתם. זה לוקח כדקה. הקישור אישי ותקף 60 יום: ${r.link}`;
+    $('[data-invite-out]', rv).innerHTML = `<div class="field"><label>ההודעה ללקוח (הקישור תקף 60 יום, לשימוש אחד)</label><textarea readonly rows="4" data-inv-text>${esc(text)}</textarea></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-p btn-sm" data-inv-copy>העתקת ההודעה</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">שליחה בוואטסאפ</a><a class="btn btn-line btn-sm" href="mailto:?subject=${encodeURIComponent('חוות דעת על ' + f.name)}&body=${encodeURIComponent(text)}">שליחה במייל</a></p>
+      <p class="xs muted">לכל לקוח יוצרים קישור חדש. אסור לבקש חוות דעת חיובית דווקא, ואסור לתת הטבה תמורת חוות דעת.</p>`;
+    const ta = $('[data-inv-text]', rv) as HTMLTextAreaElement;
+    $('[data-inv-copy]', rv).addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'הועתק'; } catch { ta.select(); b.textContent = 'סמנו והעתיקו'; }
+    });
   });
   $$('[data-reply]', rv).forEach((b) => b.addEventListener('click', async () => {
     const text = ($(`[data-reply-text="${b.dataset.reply}"]`, rv) as HTMLTextAreaElement).value;
