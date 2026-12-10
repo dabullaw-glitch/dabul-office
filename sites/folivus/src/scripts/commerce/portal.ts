@@ -79,7 +79,7 @@ function firmPanel(x: any): HTMLElement {
     if (!s || !s.year) return;
     const an = (a: string) => TG.areas.find((t: any) => t.slug === a)?.name || a;
     const P: [string, string][] = [['claimed', 'אישור בעלות על הפרופיל'], ['site', 'אתר שעונה'], ['address', 'כתובת'], ['hours', 'שעות פעילות'], ['phone', 'טלפון'], ['about', 'תיאור המשרד']];
-    const miss = P.filter(([k]) => !s.profile?.[k]).map(([, t]) => t);
+    const miss = P.filter(([k]) => s.profile?.[k] === false).map(([, t]) => t); // null = not checked yet, not missing
     rk.innerHTML = `<h3>נבחרי השנה ${esc(s.year)}: איפה אתם עומדים</h3>
       <p class="small">כל משרד במאגר נבדק, בלי צורך להירשם. התנאי היחיד הוא ${esc(s.minReviews)} חוות דעת מאומתות בתחום. תיק מועמדות הוא רשות, ואפשר לצרף אותו מ־${esc(heDate(s.opens))} עד ${esc(heDate(s.closes))}. הרשימות יתפרסמו ב־${esc(heDate(s.publishOn))}.</p>
       <div class="cm-table"><table><thead><tr><th>תחום</th><th>חוות דעת מאומתות</th><th>תשובות בפורום (שנה)</th><th>מאמרים (שנה)</th></tr></thead><tbody>${(s.areas || []).map((a: any) => `<tr><td>${esc(an(a.area))}</td><td>${esc(a.reviews)} מתוך ${esc(s.minReviews)}${a.reviews >= s.minReviews ? ' (עומד בתנאי)' : ''}</td><td>${esc(a.answers)}</td><td>${esc(a.articles)}</td></tr>`).join('')}</tbody></table></div>
