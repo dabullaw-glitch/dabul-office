@@ -1,1 +1,0 @@
-const t=document.querySelector("[data-copy]"),e=document.querySelector("[data-code]");t?.addEventListener("click",()=>{navigator.clipboard?.writeText(e?.textContent||"").then(()=>{t.textContent="הועתק"},()=>{})});
