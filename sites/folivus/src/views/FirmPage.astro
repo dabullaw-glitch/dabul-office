@@ -146,7 +146,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
           <h2 id="pd-h" class="h4" style="margin-bottom:var(--sp-8)">פרטים ממקורות ציבוריים</h2>
           <dl class="dl">
             <div><dt>תחומים</dt><dd>{ars.map((a) => a.name).join(', ')}</dd></div>
-            {f.address && <div><dt>כתובת</dt><dd>{f.address}</dd></div>}
           </dl>
           <p class="note" style="margin-top:var(--sp-12)"><Icon name="info" size={18} /><span>אין כאן תיאור, תמונות או קישורים נוספים כי המשרד עוד לא עדכן את הכרטיס.</span></p>
         </section>
@@ -177,9 +176,9 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
               </div>
             ))}</div>
           </>
-        ) : <div class="empty">עדיין אין ביקורות מאומתות על המשרד.</div>}
+        ) : <div class="rv-empty"><span>עדיין אין ביקורות מאומתות על המשרד. לקוחות של המשרד יכולים להיות הראשונים לכתוב.</span><a class="btn btn-p" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>}
         {f.google.placeId && PLACES_KEY && <p class="g-rate g-rate-rv" data-gplace={f.google.placeId} data-gplace-label="גם ב" hidden></p>}
-        <div class="flex"><a class="btn btn-s" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>
+        {count > 0 && <div class="flex"><a class="btn btn-s" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>}
         <p class="cap">הלקוח מאמת את עצמו בקוד חד פעמי, והביקורת עוברת בדיקה לפני פרסום. מוצגות גם ביקורות שליליות.</p>
       </section>
 

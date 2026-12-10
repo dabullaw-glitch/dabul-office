@@ -38,7 +38,7 @@ const description = `שאלות ותשובות בתחום ${area?.name || ''}: �
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
     <div class="stack gp16" style="min-width:0">
-      <h2 class="h2">{list.length ? `${list.length} שאלות ותשובות` : 'עוד אין שאלות בפורום'}</h2>
+      <h2 class="h2">{list.length === 1 ? "שאלה אחת בפורום" : list.length ? `${list.length} שאלות ותשובות` : 'עוד אין שאלות בפורום'}</h2>
       {asked.length > 0 && <div class="qlist">{asked.map((t) => (
         <a class="qrow" href={u(P.topic(t.slug))}><span class="cap">{fmtDate(t.published)}{t.city ? ' · ' + (cities().find((c) => c.slug === t.city)?.name || '') : ''}</span><strong>{t.title}</strong><span class="cap">{t.answers ? `${t.answers} תשובות` : 'ממתינה לתשובה'}</span></a>
       ))}</div>}

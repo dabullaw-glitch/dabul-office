@@ -2,6 +2,7 @@
 // "נבחרי השנה": the yearly lists by area (published years), the method with the cycle's own weights, the yearly timeline.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
+import Faq from '../components/Faq.astro';
 import { P, u } from '../config/routes';
 import { areas, cities, firms, layer3, fmtDate } from '../lib/data';
 import { breadcrumbs, collection, itemList } from '../lib/schema';
@@ -25,6 +26,14 @@ const PARTS: [string, string, string][] = [
   ['profile', 'פרופיל מאומת ומלא', 'בעלות מאושרת על הפרופיל, אתר שעונה, כתובת, שעות ותיאור.'],
   ['application', 'תיק מועמדות (רשות)', 'תיק שהוגש ואושר, עם תיאור של עד שלושה תיקים מייצגים. משרד יכול להיבחר גם בלעדיו.'],
 ];
+const ACount = areas().map((a) => ({ a, n: fs.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+const maxN = ACount[0]?.n || 1;
+const FAQ = [
+  { q: 'צריך להירשם כדי להיכנס לרשימה?', a: `לא. כל משרד במאגר נבדק בכל תחום שבו הוא פעיל. התנאי היחיד הוא לפחות ${cyc?.minReviews || 5} חוות דעת מאומתות בתחום.` },
+  { q: 'אפשר לשלם כדי להיכנס לרשימה?', a: 'לא. תשלום לא משפיע על הבחירה ולא על המיקום. חבילות פרסום מסומנות בנפרד ואינן חלק מהדירוג.' },
+  { q: 'מה זה תיק מועמדות?', a: `תיק רשות שמשרד יכול להגיש, עם תיאור של עד שלושה תיקים מייצגים. הוא מוסיף עד ${W.application ?? 10} נקודות, ומשרד יכול להיבחר גם בלעדיו.` },
+  { q: 'איך מאמתים חוות דעת?', a: 'כל חוות דעת מאומתת במייל של הכותב לפני פרסום. חוות דעת שלא אומתה לא נספרת בדירוג.' },
+];
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'נבחרי השנה', path: P.page('ranking') }, ...(year ? [{ name: String(year), path }] : [])];
 const title = shownYear ? `נבחרי השנה ${shownYear}: משרדי עורכי דין לפי תחום` : 'נבחרי השנה: דירוג שנתי שקוף של משרדי עורכי דין';
 const description = 'רשימות שנתיות לפי תחום, שנבנות ממידע שנאסף באתר לאורך השנה: חוות דעת מאומתות, תשובות בפורום, ותק ותיק מועמדות. תשלום לא משפיע על הבחירה.';
@@ -38,6 +47,7 @@ const description = 'רשימות שנתיות לפי תחום, שנבנות מ�
     <p class="lead" style="max-width:720px;font-size:var(--fs-16)">כל משרד במאגר נבדק, בלי צורך להירשם. התנאי היחיד הוא {cyc?.minReviews || 5} חוות דעת מאומתות בתחום. תיק מועמדות הוא רשות ומוסיף עד {W.application ?? 10} נקודות.</p>
     <div class="row gp12 wrap-r"><a class="btn btn-gold" href={u(P.page('portal'))}>תיק מועמדות (רשות, למשרדים)</a>{cyc && <a class="btn btn-o-light" href={u(P.rankKit(cyc.year))}>ערכת הנבחרים</a>}</div>
   </div></section>
+  {byArea.length ? (
   <div class="wrap fgrid" style="padding-block:var(--sp-32) var(--sp-56)">
     <div class="stack gp24" style="min-width:0">
       {byArea.length ? byArea.map((x) => (
@@ -67,4 +77,41 @@ const description = 'רשימות שנתיות לפי תחום, שנבנות מ�
       {pubYears.length > 1 && <nav class="stack gp8" aria-label="שנים קודמות"><strong>שנים קודמות</strong>{pubYears.map((y) => <a href={u(P.rankYear(y))}>נבחרי השנה {y}</a>)}</nav>}
     </aside>
   </div>
+  ) : (
+  <>
+    <section class="sec" style="padding-bottom:0"><div class="wrap stack gp16">
+      <div class="rk-cnt"><div><b class="num">{fs.length.toLocaleString('he-IL')}</b><span>משרדים נבדקים</span></div><div><b class="num">{ACount.length}</b><span>תחומים</span></div><div><b class="num">{cyc ? fmtDate(cyc.publishOn) : 'בקרוב'}</b><span>פרסום הרשימה</span></div></div>
+      <div class="sec-head" style="margin-bottom:0"><div class="sec-head-t"><p class="eyebrow">איך זה עובד</p><h2 class="h2">שלושה שלבים, בלי הרשמה</h2></div></div>
+      <ol class="rk-steps">
+        <li><b>שלב 1</b><h3>סריקה של כל המאגר</h3><p>המערכת בודקת כל משרד בכל תחום שבו הוא פעיל. אין צורך להירשם.</p></li>
+        <li><b>שלב 2</b><h3>ניקוד לפי שישה מדדים</h3><p>חוות דעת מאומתות, תשובות בפורום, ותק, מאמרים, פרופיל מלא ותיק מועמדות (רשות).</p></li>
+        <li><b>שלב 3</b><h3>בדיקה ופרסום</h3><p>חריגים נבדקים בידי אדם, והרשימות מתפרסמות{cyc ? ` ב־${fmtDate(cyc.publishOn)}` : ''}.</p></li>
+      </ol>
+    </div></section>
+    <section class="sec"><div class="wrap stack gp16">
+      <div class="sec-head" style="margin-bottom:0"><div class="sec-head-t"><p class="eyebrow">מי נבדק</p><h2 class="h2">התחומים שנבדקים השנה</h2><p class="small muted">מספר המשרדים במאגר שנבדקים בכל תחום.</p></div><a class="more" href={u(P.page('areas'))}><span>כל התחומים</span></a></div>
+      <div class="rk-areas">{ACount.slice(0, 16).map((x) => <a href={u(P.area(x.a.he))}><b>{x.a.name}</b><span class="cap">{x.n} משרדים נבדקים</span><i aria-hidden="true"><em style={`width:${Math.max(6, Math.round((x.n / maxN) * 100))}%`}></em></i></a>)}</div>
+    </div></section>
+    <section class="sec sec-alt"><div class="wrap fgrid">
+      <div class="stack gp16" style="min-width:0">
+        <div class="sec-head" style="margin-bottom:0"><div class="sec-head-t"><p class="eyebrow">השיטה</p><h2 class="h2">טבלת הניקוד</h2><p class="small muted">ציון מ־0 עד 100 לכל משרד בכל תחום. דרגה ראשונה מ־{cyc?.tiers?.['1'] || 80} נקודות, שנייה מ־{cyc?.tiers?.['2'] || 65}.</p></div></div>
+        <div class="panel" style="overflow:hidden"><table class="ctable rk-tbl"><caption class="sr">טבלת הניקוד</caption><thead><tr><th scope="col" style="text-align:right">מדד</th><th scope="col" style="text-align:right">מה נבדק</th><th scope="col">נקודות</th></tr></thead><tbody>{PARTS.map(([k, n, d]) => <tr><th scope="row">{n}</th><td class="small muted" style="text-align:right">{d}</td><td><b class="num">{W[k] ?? ''}</b></td></tr>)}</tbody></table></div>
+        <a class="lnk" href={u(P.page('method'))}>לשיטה המלאה</a>
+      </div>
+      <aside class="stack gp16" style="min-width:0">
+        <div class="rk-box"><h3>למשרדים</h3><p>באזור המשרדים אפשר לראות איפה אתם עומדים בכל תחום, ומה חסר כדי לעבור את התנאי.</p><a class="btn btn-gold" href={u(P.page('portal'))}>לאזור המשרדים</a>{cyc && <a class="lnk-light" href={u(P.rankKit(cyc.year))}>ערכת הנבחרים</a>}</div>
+      </aside>
+    </div></section>
+    {cyc && <section class="sec"><div class="wrap stack gp16">
+      <div class="sec-head" style="margin-bottom:0"><div class="sec-head-t"><p class="eyebrow">לוח הזמנים</p><h2 class="h2">מתי מה קורה</h2></div></div>
+      <ol class="rk-tl">
+        <li><b class="num">{fmtDate(cyc.opens)}</b><span>נפתחת הגשת תיק מועמדות (רשות)</span></li>
+        <li><b class="num">{fmtDate(cyc.closes)}</b><span>נסגרת הגשת התיקים</span></li>
+        <li><b>חודש אחרי הסגירה</b><span>סריקה ובדיקת חריגים</span></li>
+        <li><b class="num">{fmtDate(cyc.publishOn)}</b><span>פרסום והודעה למשרדים</span></li>
+      </ol>
+    </div></section>}
+    <section class="sec sec-alt"><div class="wrap" style="max-width:860px"><Faq items={FAQ} /></div></section>
+  </>
+  )}
 </Base>

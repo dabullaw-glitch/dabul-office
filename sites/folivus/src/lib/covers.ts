@@ -7,7 +7,7 @@ import { line, wrap, measure } from './svgtext';
 import { SEAL } from './mark';
 import { BRAND } from '../config/brand';
 
-export const C = { bg: '#1F4B40', bg2: '#183D34', gold: '#E3C98F', goldD: '#8C5A16', ink: '#16202A', white: '#F3F4F1', mute: '#BFD0C9', soft: '#3D6A5E' };
+export const C = { bg: '#142338', bg2: '#0E1A2B', gold: '#E3C98F', goldD: '#8C5A16', ink: '#16202A', white: '#F3F4F1', mute: '#B9C2D0', soft: '#2C4262' };
 export const GROUPS = ['נדל"ן ובנייה', 'משפחה וירושה', 'עבודה וביטוח לאומי', 'נזיקין וביטוח', 'פלילי ותעבורה', 'אזרחי ומסחרי', 'עסקים ומיסים', 'מנהלי והגירה'];
 
 /** small deterministic random from a string */

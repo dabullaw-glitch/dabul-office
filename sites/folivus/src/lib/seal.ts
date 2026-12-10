@@ -118,11 +118,11 @@ const GRAD: Record<string, string> = {
   goldV: `<linearGradient id="#goldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0BC"/><stop offset=".3" stop-color="#EBC871"/><stop offset=".55" stop-color="#C08F37"/><stop offset=".78" stop-color="#E5C273"/><stop offset="1" stop-color="#9A6B22"/></linearGradient>`,
   goldT: `<linearGradient id="#goldT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2C2"/><stop offset=".45" stop-color="#EDCB78"/><stop offset=".7" stop-color="#D2A24A"/><stop offset="1" stop-color="#F2D88E"/></linearGradient>`,
   goldDk: `<linearGradient id="#goldDk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C6E22"/><stop offset=".5" stop-color="#7A5216"/><stop offset="1" stop-color="#5E3D0E"/></linearGradient>`,
-  green: `<radialGradient id="#green" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#2D6858"/><stop offset=".55" stop-color="#1F4B40"/><stop offset="1" stop-color="#0F2C25"/></radialGradient>`,
+  green: `<radialGradient id="#green" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#2C4262"/><stop offset=".55" stop-color="#142338"/><stop offset="1" stop-color="#0B1624"/></radialGradient>`,
   ivory: `<radialGradient id="#ivory" cx=".42" cy=".36" r=".78"><stop offset="0" stop-color="#FFFEF9"/><stop offset=".6" stop-color="#F7F2E8"/><stop offset="1" stop-color="#E6DAC0"/></radialGradient>`,
-  ribbon: `<linearGradient id="#ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12352C"/><stop offset=".35" stop-color="#245A4C"/><stop offset=".6" stop-color="#1D4A3F"/><stop offset="1" stop-color="#0F2A23"/></linearGradient>`,
+  ribbon: `<linearGradient id="#ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E1A2B"/><stop offset=".35" stop-color="#1F3350"/><stop offset=".6" stop-color="#192B45"/><stop offset="1" stop-color="#0B1624"/></linearGradient>`,
   shade: `<linearGradient id="#shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".55"/><stop offset=".35" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-opacity=".15"/></linearGradient>`,
-  panel: `<linearGradient id="#panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#245748"/><stop offset=".55" stop-color="#1A4136"/><stop offset="1" stop-color="#11302A"/></linearGradient>`,
+  panel: `<linearGradient id="#panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3350"/><stop offset=".55" stop-color="#172840"/><stop offset="1" stop-color="#0E1A2B"/></linearGradient>`,
   panelL: `<linearGradient id="#panelL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F3ECDD"/></linearGradient>`,
   glint: `<radialGradient id="#glint"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#FFF8DC" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
   drop: `<filter id="#drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-opacity=".38"/></filter>`,
@@ -131,7 +131,7 @@ const GRAD: Record<string, string> = {
 };
 const theme = (dark: boolean) => dark
   ? { face: 'green', ink: '#FFFFFF', goldText: 'goldT', panel: 'panel', panelInk: '#FFFFFF', panelSub: '#E3D6B6' }
-  : { face: 'ivory', ink: '#163A31', goldText: 'goldDk', panel: 'panelL', panelInk: '#163A31', panelSub: '#6B5326' };
+  : { face: 'ivory', ink: '#0E1A2B', goldText: 'goldDk', panel: 'panelL', panelInk: '#0E1A2B', panelSub: '#6B5326' };
 
 /** one drawing: ids get the prefix p; embossed text goes to <defs> once and is painted twice with <use> (shadow + fill) */
 class Pen {
@@ -179,7 +179,7 @@ function rosette(pen: Pen, cx: number, cy: number, R: number, dark: boolean, yea
   o += glint(pen, cx, cy, R - 4 * s, -48, 16 * s, 3.2 * s, R - 3 * s, R - 7 * s) + glint(pen, cx, cy, R - 10.5 * s, 132, 10 * s, 2.4 * s, R - 8 * s, R - 13 * s);
   o += `<circle cx="${cx}" cy="${cy}" r="${f(R - 13 * s)}" fill="${pen.u(t.face)}" filter="${pen.u('inset')}"/>`;
   o += `<circle cx="${cx}" cy="${cy}" r="${f(R - 17 * s)}" fill="none" stroke="${pen.u('gold')}" stroke-width="${f(0.8 * s)}"/>`;
-  const markFg = dark ? '#E7C978' : '#1F4B40', markAc = dark ? '#163A31' : '#E7C978';
+  const markFg = dark ? '#E7C978' : '#142338', markAc = dark ? '#0E1A2B' : '#E7C978';
   if (!small) {
     // wreath from the bottom up both sides, the top stays free for the name
     const lr = R - 24 * s, lo = { n: 11, L: 14 * s, W: 5.6 * s, tilt: 30 };

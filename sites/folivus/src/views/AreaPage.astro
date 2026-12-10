@@ -107,8 +107,9 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
       {!c && cityCounts.length > 0 && (
         <section aria-labelledby="ac-h" class="stack gp12">
           <h2 class="h3" id="ac-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{a.title} לפי עיר</h2>
-          <p class="cap">בסוגריים: מספר המשרדים בתחום בכל עיר. הערים מסודרות לפי מספר המשרדים.</p>
-          <div class="linkgrid">{cityCounts.map((x) => <a href={u(P.areaCity(a.he, x.c.he))} title={`${a.title} ב${x.c.name}`}><span>{x.c.name}</span><span class="c num">({x.n})</span></a>)}</div>
+          <p class="cap">ליד כל עיר: מספר המשרדים בתחום. הערים מסודרות לפי מספר המשרדים.</p>
+          <div class="cchips">{cityCounts.slice(0, 24).map((x) => <a href={u(P.areaCity(a.he, x.c.he))} title={`${a.title} ב${x.c.name}`}><span>{x.c.name}</span><span class="c num">{x.n}</span></a>)}</div>
+          {cityCounts.length > 24 && <details class="cmore"><summary>כל {cityCounts.length} הערים</summary><div class="cchips">{cityCounts.slice(24).map((x) => <a href={u(P.areaCity(a.he, x.c.he))} title={`${a.title} ב${x.c.name}`}><span>{x.c.name}</span><span class="c num">{x.n}</span></a>)}</div></details>}
         </section>
       )}
 
@@ -181,7 +182,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
 
     <aside class="stack gp16" aria-label="עוד בתחום">
       {g && <div class="sticky-aside show-lg"><Toc items={g.toc} /></div>}
-      {forum && <div class="aside-box"><h3>שאלות ותשובות ב{a.name}</h3><p class="small">{forumQs ? `${forumQs} שאלות ותשובות בפורום התחום.` : 'פורום התחום פתוח לשאלות.'} אפשר לשאול שאלה חדשה בלי פרטים מזהים.</p><a class="more" href={u(P.forum(a.he.replace(/^עורך-דין-/, '')))}><span>ל{forum.name}</span><Icon name="arrow" size={18} /></a></div>}
+      {forum && <div class="aside-box"><h3>שאלות ותשובות ב{a.name}</h3><p class="small">{forumQs === 1 ? "שאלה אחת בפורום התחום." : forumQs ? `${forumQs} שאלות ותשובות בפורום התחום.` : 'פורום התחום פתוח לשאלות.'} אפשר לשאול שאלה חדשה בלי פרטים מזהים.</p><a class="more" href={u(P.forum(a.he.replace(/^עורך-דין-/, '')))}><span>ל{forum.name}</span><Icon name="arrow" size={18} /></a></div>}
       {c && <div class="aside-box"><h3>{a.title} בכל הארץ</h3><a class="more" href={u(P.area(a.he))}><span>לכל משרדי {a.name}</span><Icon name="arrow" size={18} /></a></div>}
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)">
         <h3>המשרד שלכם {c ? `ב${c.name}` : `בתחום ${a.name}`}?</h3>

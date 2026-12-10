@@ -12,7 +12,7 @@ import { P, abs } from '../../../config/routes';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const F = "font-family=\"'IBM Plex Sans Hebrew','Arial Hebrew',Arial,sans-serif\"";
-const INK = '#16202A', GREEN = '#1F4B40', BRASS = '#8C5A16', BRASS_L = '#E3C98F', MUTED = '#5B6470';
+const INK = '#16202A', GREEN = '#142338', BRASS = '#8C5A16', BRASS_L = '#E3C98F', MUTED = '#5B6470';
 type Props = { v: string; year: number; area: string; tier: string; firm: string; verify: string; date: string };
 
 /** splits a long name into at most two lines, at the space nearest the middle */
@@ -31,7 +31,7 @@ function seal(v: string, year: number, area: string, tier: string) {
     + `<text x="266" y="26" text-anchor="start" direction="rtl" ${F} font-size="12" font-weight="600" fill="${BRASS}">נבחרי השנה · ${esc(BRAND.name)}</text>`
     + `<text x="266" y="48" text-anchor="start" direction="rtl" ${F} font-size="${area.length > 18 ? 13 : 15}" font-weight="700" fill="${INK}">${esc(area)}</text></svg>`;
   const dark = v === 'dark';
-  const bg = dark ? GREEN : '#FFFFFF', ink = dark ? '#FFFFFF' : INK, acc = dark ? BRASS_L : BRASS, sub = dark ? '#BFD0C9' : MUTED, line = dark ? '#3D6A5E' : INK;
+  const bg = dark ? GREEN : '#FFFFFF', ink = dark ? '#FFFFFF' : INK, acc = dark ? BRASS_L : BRASS, sub = dark ? '#B9C2D0' : MUTED, line = dark ? '#2C4262' : INK;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="220" viewBox="0 0 180 220" role="img" aria-label="${label}"><rect x="1" y="1" width="178" height="218" fill="${bg}" stroke="${line}" stroke-width="2"/><rect x="62" y="22" width="56" height="3" fill="${acc}"/><text x="90" y="52" text-anchor="middle" direction="rtl" ${F} font-size="14" font-weight="600" fill="${acc}">נבחרי השנה</text><text x="90" y="106" text-anchor="middle" ${F} font-size="52" font-weight="700" fill="${ink}">${year}</text><text x="90" y="138" text-anchor="middle" direction="rtl" ${F} font-size="${area.length > 14 ? 14 : 17}" font-weight="700" fill="${ink}">${esc(area)}</text><text x="90" y="160" text-anchor="middle" direction="rtl" ${F} font-size="12" fill="${sub}">${esc(tier)}</text><rect x="16" y="176" width="148" height="1" fill="${line}"/><text x="90" y="202" text-anchor="middle" direction="rtl" ${F} font-size="13" font-weight="700" fill="${ink}">${esc(BRAND.name)} · מאומת</text></svg>`;
 }
 
@@ -75,7 +75,7 @@ function post(p: Props) {
     + `<rect x="${cx - 60}" y="410" width="120" height="3" fill="${BRASS_L}"/>`
     + nameSvg
     + `<text x="${cx}" y="${y0}" text-anchor="middle" direction="rtl" ${F} font-size="38" font-weight="600" fill="#DCE7E2">${esc(p.area)}</text>`
-    + `<text x="${cx}" y="${y0 + 52}" text-anchor="middle" direction="rtl" ${F} font-size="30" fill="#BFD0C9">${esc(p.tier)}</text>`
+    + `<text x="${cx}" y="${y0 + 52}" text-anchor="middle" direction="rtl" ${F} font-size="30" fill="#B9C2D0">${esc(p.tier)}</text>`
     + `<text x="${cx}" y="${S - 110}" text-anchor="middle" direction="rtl" ${F} font-size="30" font-weight="700" fill="#FFFFFF">${esc(BRAND.name)} · מאומת</text>`
     + `</svg>`;
 }

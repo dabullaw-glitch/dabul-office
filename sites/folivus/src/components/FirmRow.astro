@@ -1,5 +1,5 @@
 ---
-// One firm as a numbered card (direction ג). The number is the place in the published order; a paid card is shown
+// One firm as a short numbered row (design 10.12.2026: no repeated fact strip; rating and distance inline). The number is the place in the published order; a paid card is shown
 // apart, numbered "מ" and labelled "מודעה". The three facts behind the order are on the card: fit to the area,
 // verified reviews, distance (city level). Visitors contact the firm directly; the site does not pass on inquiries.
 import Icon from './Icon.astro';
@@ -29,7 +29,8 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
     {tile || (!promo && !rank) ? <FirmTile f={f} /> : f.photo || /^https:\/\//.test(String(f.extended?.logo || '')) ? <span class="ftw"><FirmTile f={f} />{(promo || rank) && <span class="ftw-n num" aria-hidden="true">{promo ? 'מ' : rank}</span>}</span> : <span class="no" aria-hidden="true">{promo ? 'מ' : rank ?? ''}</span>}
     <div class="fb">
       <H><a href={href}>{promo ? <span class="sr">מודעה: </span> : ''}{f.name}</a></H>
-      <p class="m">{c?.name}{others.length > 0 && ' · ' + [fitArea?.name, ...others].filter(Boolean).join(', ')}</p>
+      <p class="m">{c?.name}{' · ' + [fitArea?.name, ...others].filter(Boolean).join(', ')}{km != null && km > 0 ? ` · כ־${km} ק״מ` : ''}</p>
+      {(g || count > 0 || answers > 0) && <p class="frf">{g && <span class="frs"><b class="num">★ {g}</b>{f.google.count ? <span class="num"> · {f.google.count} ביקורות בגוגל</span> : <span> בגוגל</span>}</span>}{count > 0 && <span class="frs"><b class="num">{fmtScore(score)}</b><span class="num"> · {count} חוות דעת מאומתות</span></span>}{answers > 0 && <span class="num">{answers} תשובות בפורום</span>}</p>}
       {(f.isSample || f.claimed || f.licenseChecked || ranked || langs.length > 0 || f.zoom || f.accessible) && <span class="badges">
         {f.isSample && <span class="smp">משרד לדוגמה</span>}
         {f.licenseChecked && <span class="smp ok">רישיון נבדק{f.licenseYear ? ' · ' + f.licenseYear : ''}</span>}
@@ -41,14 +42,8 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
       </span>}
     </div>
   </div>
-  <div class="whyb">
-    <div>תחום<b>{fitArea?.name || 'כללי'}</b></div>
-    <div>{g ? 'גוגל' : 'ביקורות'}<b class="num">{g || (count ? `${fmtScore(score)} (${count})` : 'אין עדיין')}</b></div>
-    {answers > 0 && <div>פורום<b class="num">{answers} תשובות</b></div>}
-    <div>{km == null ? 'עיר' : 'מרחק'}<b class="num">{km == null ? c?.name || '' : km === 0 ? 'באותה עיר' : `כ־${km} ק״מ`}</b></div>
-  </div>
   <div class="fra">
-    <a class="btn btn-p" href={href}>לפרופיל המשרד</a>
+    <a class="btn btn-p" href={href}>לפרופיל</a>
     {tel && <a class="btn btn-s btn-ic" href={tel} aria-label={`התקשרות אל ${f.name}`}><Icon name="phone" size={20} /></a>}
     {compare && <label class="cmpb"><input type="checkbox" data-cmp-box value={f.slug} /><span>להשוואה</span></label>}
   </div>

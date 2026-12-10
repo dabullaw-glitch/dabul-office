@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { line } from '../src/lib/svgtext.ts';
 import { SEAL } from '../src/lib/mark.ts';
 import { BRAND } from '../src/config/brand.ts';
-const GREEN = '#1F4B40', GOLD = '#E3C98F', PAPER = '#F3F4F1', IVORY = '#F7F3EA', SOFT = '#C9D6D0';
+const GREEN = '#142338', GOLD = '#E3C98F', PAPER = '#F3F4F1', IVORY = '#F7F3EA', SOFT = '#C9D6D0';
 const W = 1200, H = 630, R = W - 110;
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
   + `<rect width="${W}" height="${H}" fill="${GREEN}"/>`
