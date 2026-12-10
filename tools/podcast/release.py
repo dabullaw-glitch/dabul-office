@@ -80,7 +80,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     h = sub.add_parser('hold'); h.add_argument('--ep', required=True); h.add_argument('--release', required=True)
-    h.add_argument('--lead', type=int, default=90)
+    h.add_argument('--lead', type=int, default=1440)  # 10.12.2026: a day ahead (GitHub schedules can run hours late)
     r = sub.add_parser('restore'); r.add_argument('--ep'); r.add_argument('--now', action='store_true')
     a = ap.parse_args()
     if a.cmd == 'hold':

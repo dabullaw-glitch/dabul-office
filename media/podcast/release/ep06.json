@@ -1,7 +1,7 @@
 {
  "ep": "ep06",
  "release": "2026-12-16T19:00:00+02:00",
- "restoreFrom": "2026-12-16T17:30:00+02:00",
+ "restoreFrom": "2026-12-15T19:00:00+02:00",
  "heldAt": "2026-12-04T12:19:31+00:00",
  "files": [
   {
@@ -19,5 +19,6 @@
    "commit": "0bf7fc901da2671b7a99d041024ad554807d2543"
   }
  ],
- "note": "held off GitHub Pages until release (tools/podcast/release.py); restored by .github/workflows/podcast-release.yml"
+ "note": "held off GitHub Pages until release (tools/podcast/release.py); restored by .github/workflows/podcast-release.yml",
+ "restoreNote": "10.12.2026: a day before the release (GitHub ran the 17:35 restore of ep05 only the next morning, so its YouTube upload failed)"
 }
