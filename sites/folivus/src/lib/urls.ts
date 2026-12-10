@@ -2,6 +2,7 @@
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
 import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, type Firm } from './data';
+import { OFFICES, officeSlug } from '../data/offices';
 export type Entry = { path: string; lastmod?: string; title?: string };
 
 /** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
@@ -81,6 +82,6 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
     firms: fs.filter((f) => !f.isSample).map((f) => ({ path: P.firm(f.slug), lastmod: ymd(f.collectedAt), title: f.name })), // sample firms are noindex
     articles: articles().map((a) => ({ path: P.article(a.he), lastmod: isoDate(a.updated && a.published && +a.updated < +a.published ? a.published : a.updated), title: a.title })),
     tools: tools().map((t) => ({ path: P.tool(t.he), lastmod: isoDate(t.updated), title: t.name })),
-    courts: courts().map((c) => ({ path: P.court(c.he), lastmod: isoDate(c.updated), title: c.name })),
+    courts: [...courts().map((c) => ({ path: P.court(c.he), lastmod: isoDate(c.updated), title: c.name })), { path: P.page('offices'), lastmod: '2026-12-10', title: 'לשכות הוצאה לפועל ורישום מקרקעין' }, ...OFFICES.map((o) => ({ path: P.office(officeSlug(o)), lastmod: '2026-12-10', title: o.name }))],
   };
 }

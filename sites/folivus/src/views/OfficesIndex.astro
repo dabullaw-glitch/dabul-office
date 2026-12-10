@@ -1,0 +1,38 @@
+---
+// All execution offices and land registry offices (10.12.2026), with addresses from official sources.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { OFFICES, OFFICE_SOURCES, officeSlug } from '../data/offices';
+import { breadcrumbs } from '../lib/schema';
+const { path } = Astro.props as any;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'לשכות הוצאה לפועל וטאבו', path }];
+const byName = (a: any, b: any) => a.city.localeCompare(b.city, 'he');
+const groups = [
+  { id: 'exec', h: 'לשכות ההוצאה לפועל', note: 'את רוב הפעולות עושים באזור האישי באתר ההוצאה לפועל. קבלת קהל בלשכות בזימון תור.', list: OFFICES.filter((o) => o.kind === 'execution').sort(byName), src: OFFICE_SOURCES.execution },
+  { id: 'land', h: 'לשכות רישום המקרקעין (טאבו)', note: 'הלשכה שמטפלת בנכס נקבעת לפי מיקום הנכס, ושמה מופיע בנסח הרישום. נסח מזמינים באינטרנט.', list: OFFICES.filter((o) => o.kind === 'land').sort(byName), src: OFFICE_SOURCES.land },
+];
+---
+<Base title="לשכות הוצאה לפועל ורישום מקרקעין: כתובות" description="כל לשכות ההוצאה לפועל ולשכות רישום המקרקעין (טאבו) בישראל: כתובות ממקורות רשמיים, מוקדים טלפוניים, ומה אפשר לעשות באינטרנט." path={path} nav="courts" schema={[breadcrumbs(crumbs)]}>
+  <section class="phead">
+    <div class="wrap">
+      <Crumbs items={crumbs} />
+      <div class="phead-in">
+        <h1 class="h1">לשכות הוצאה לפועל ורישום מקרקעין</h1>
+        <p class="lead" style="max-width:620px">כתובות ממקורות רשמיים, נבדקו ב-6.12.2026. לפני הגעה כדאי לבדוק באתר הממשלה ולקבוע תור.</p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap stack" style="gap:var(--sp-40);padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
+    {groups.map((g) => (
+      <section aria-labelledby={'g-' + g.id} class="stack gp12">
+        <h2 id={'g-' + g.id} class="h3">{g.h}</h2>
+        <p class="small muted">{g.note} מוקד טלפוני: <bdi class="num">{g.src.phone}</bdi>. <a class="lnk" href={g.src.list} target="_blank" rel="noopener">הרשימה הרשמית</a></p>
+        <div class="linkgrid">
+          {g.list.map((o) => <a href={u(P.office(officeSlug(o)))}><span>{o.name}</span><span class="c">{o.address || 'הכתובת באתר הממשלה'}</span></a>)}
+        </div>
+      </section>
+    ))}
+    <p><a class="more" href={u(P.page('courts'))}><span>לכל בתי המשפט</span></a></p>
+  </div>
+</Base>

@@ -15,6 +15,9 @@ import ToolsIndex from '../views/ToolsIndex.astro';
 import ToolPage from '../views/ToolPage.astro';
 import CourtsIndex from '../views/CourtsIndex.astro';
 import CourtPage from '../views/CourtPage.astro';
+import OfficePage from '../views/OfficePage.astro';
+import OfficesIndex from '../views/OfficesIndex.astro';
+import { OFFICES, officeSlug } from '../data/offices';
 import JoinPage from '../views/JoinPage.astro';
 import ClaimPage from '../views/ClaimPage.astro';
 import RemovalPage from '../views/RemovalPage.astro';
@@ -64,6 +67,8 @@ export async function getStaticPaths() {
   for (const t of tools()) add(P.tool(t.he), 'tool', { tool: t.slug });
   add(P.page('courts'), 'courts');
   for (const c of courtsAll()) add(P.court(c.he), 'court', { court: c.slug });
+  add(P.page('offices'), 'offices');
+  for (const o of OFFICES) add(P.office(officeSlug(o)), 'office', { office: officeSlug(o) });
   add(P.page('join'), 'join');
   add(P.page('claim'), 'claim');
   add(P.page('removal'), 'removal');
@@ -90,7 +95,7 @@ const props = Astro.props as any;
 const V: Record<string, any> = {
   areas: AreasIndex, cities: CitiesIndex, area: AreaPage, city: CityPage, firm: FirmPage, search: SearchPage,
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
-  courts: CourtsIndex, court: CourtPage, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
+  courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
   forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
 };

@@ -2,7 +2,7 @@
 // Courts, execution offices and land registry offices near a city, with addresses from official sources.
 // Distances are straight lines between city centres, so they are shown as "about N km".
 import { courtPlaces } from '../lib/data';
-import { OFFICES, OFFICE_SOURCES, nearest } from '../data/offices';
+import { OFFICES, OFFICE_SOURCES, nearest, officeSlug } from '../data/offices';
 import { P, u } from '../config/routes';
 const { city } = Astro.props as { city: { name: string; lat: number | null; lng: number | null } };
 const here = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
@@ -13,7 +13,7 @@ if (here) {
   const court = (type: string, n: number) => nearest(here, places.filter((p) => p.type === type), n)
     .map(({ x, d }) => ({ name: x.name, address: x.address, d, official: x.official, officialLabel: 'הדף באתר הרשות השופטת', page: x.page ? u(P.court(x.he)) : undefined }));
   const office = (kind: 'execution' | 'land', n: number) => nearest(here, OFFICES.filter((o) => o.kind === kind), n)
-    .map(({ x, d }) => ({ name: x.name, address: x.address, d, official: OFFICE_SOURCES[kind].list, officialLabel: x.address ? 'רשימת הלשכות באתר הממשלה' : 'הכתובת באתר הממשלה', phone: OFFICE_SOURCES[kind].phone }));
+    .map(({ x, d }) => ({ name: x.name, address: x.address, d, page: u(P.office(officeSlug(x))), official: OFFICE_SOURCES[kind].list, officialLabel: x.address ? 'רשימת הלשכות באתר הממשלה' : 'הכתובת באתר הממשלה', phone: OFFICE_SOURCES[kind].phone }));
   groups = [
     { h: 'בתי משפט', id: 'courts', rows: [...court('magistrate', 1), ...court('family', 1), ...court('district', 1)],
       note: 'בית המשפט שמוסמך לדון בעניין נקבע לפי סוג ההליך ולפי מקום האירוע או מגורי הצדדים, ולכן הוא לא תמיד הקרוב אליכם.' },
@@ -39,7 +39,7 @@ const km = (d: number) => (d < 2 ? 'בעיר' : `כ ${Math.round(d)} ק״מ`);
               {r.address ? <p class="no-a">{r.address}</p> : <p class="no-a muted">הכתובת המעודכנת מופיעה באתר הממשלה</p>}
               <p class="no-l">
                 {r.phone && <span>מוקד טלפוני <bdi class="num">{r.phone}</bdi></span>}
-                {r.page && <a href={r.page}>מידע על בית המשפט</a>}
+                {r.page && <a href={r.page}>{g.id === 'courts' ? 'מידע על בית המשפט' : 'מידע על הלשכה'}</a>}
                 <a href={r.official} rel="noopener" target="_blank">{r.officialLabel}</a>
               </p>
             </li>

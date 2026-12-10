@@ -1,0 +1,130 @@
+---
+// Execution office or land registry office page (10.12.2026). Address from official sources (src/data/offices.ts,
+// checked on gov.il 6.12.2026); what people do there, nearby courts and offices, and firms in the city that handle
+// the matching area (execution, or real estate for the land registry). Same look as the court pages.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import FirmTile from '../components/FirmTile.astro';
+import { P, u } from '../config/routes';
+import { cities, firms, areaBySlug, rankFor, courtPlaces } from '../lib/data';
+import { OFFICES, OFFICE_SOURCES, officeBySlug, officeSlug, nearest } from '../data/offices';
+import { breadcrumbs, faqPage } from '../lib/schema';
+const { path, office } = Astro.props as any;
+const o = officeBySlug(office)!;
+const ex = o.kind === 'execution';
+const src = OFFICE_SOURCES[o.kind];
+const kindName = ex ? 'לשכת הוצאה לפועל' : o.branch ? 'שלוחת רישום מקרקעין' : 'לשכת רישום מקרקעין (טאבו)';
+const city = cities().find((c) => c.name === o.city) || cities().find((c) => c.name.startsWith(o.city) || o.city.startsWith(c.name));
+const area = areaBySlug(ex ? 'enforcement' : 'real-estate');
+const all = await firms();
+const local = city ? all.filter((f) => f.city === city.slug && !f.isSample) : [];
+const inArea = area ? local.filter((f) => f.areas.includes(area.slug)) : [];
+const r = rankFor(inArea.length >= 3 ? inArea : local, area?.slug, city?.slug);
+const shown = [...r.rest].slice(0, 6);
+const here = { lat: o.lat, lng: o.lng };
+const nearCourts = nearest(here, courtPlaces().filter((p) => p.type === 'magistrate' || p.type === 'district'), 3);
+const sameKind = nearest(here, OFFICES.filter((x) => x.kind === o.kind && x !== o), 3);
+const map = o.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.name + ' ' + o.address)}` : '';
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'לשכות הוצאה לפועל וטאבו', path: P.page('offices') }, { name: o.name, path }];
+const km = (d: number) => (d < 2 ? 'באותה עיר' : `כ ${Math.round(d)} ק״מ`);
+const faq = ex ? [
+  { q: 'חייבים להגיע ללשכה כדי לפתוח תיק או להגיש בקשה?', a: 'לרוב לא. את רוב הפעולות, כמו פתיחת תיק, עיון בתיק, הגשת בקשות ותשלום, עושים באזור האישי באתר ההוצאה לפועל. קבלת קהל בלשכה היא בזימון תור.' },
+  { q: 'קיבלתי אזהרה מההוצאה לפועל. מה עושים?', a: 'קוראים בעיון את האזהרה ואת המועדים שמופיעים בה. אפשר לשלם, להגיש התנגדות כשהתיק נפתח על שטר כמו צ׳ק, או לבקש צו תשלומים. כדאי להתייעץ עם עורך דין מהר, כי המועדים קצרים.' },
+  { q: 'איזו לשכה מטפלת בתיק שלי?', a: 'התיק מתנהל בלשכה שבה נפתח, ושמה מופיע במסמכי התיק ובאזור האישי. אפשר לבקש להעביר תיק ללשכה אחרת בתנאים מסוימים.' },
+] : [
+  { q: 'צריך להגיע ללשכה כדי להוציא נסח טאבו?', a: 'לא. נסח רישום מזמינים באתר הממשלה ומקבלים מיד בקובץ. ההגעה ללשכה נדרשת בעיקר להגשת שטרות ובקשות שלא מוגשים באינטרנט, וקבלת קהל היא בזימון תור.' },
+  { q: 'איזו לשכה מטפלת בנכס שלי?', a: 'הלשכה נקבעת לפי מיקום הנכס (הגוש והחלקה), ולא לפי מקום המגורים. את שם הלשכה רואים בנסח הרישום של הנכס.' },
+  { q: 'מה רושמים בלשכת רישום המקרקעין?', a: 'העברת בעלות במכר, מתנה או ירושה, הערות אזהרה, משכנתאות, רישום בית משותף ותיקון רישומים. ברוב העסקאות עורך הדין של הקונה מגיש את המסמכים.' },
+];
+const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים בלשכה, מה אפשר לעשות באינטרנט בלי להגיע, מוקד טלפוני ועורכי דין ב${o.city}.`.slice(0, 158);
+---
+<Base title={`${o.name}: כתובת ומידע`} description={desc} path={path} nav="courts" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+  <section class="phead">
+    <div class="wrap">
+      <Crumbs items={crumbs} />
+      <div class="phead-in">
+        <p class="eyebrow">{kindName}</p>
+        <h1 class="h1">{o.name}</h1>
+        <p class="lead" style="max-width:620px">{ex ? 'כתובת, מוקד טלפוני, ומה אפשר לעשות באינטרנט בלי להגיע ללשכה.' : 'כתובת, מוקד טלפוני, ומה רושמים בלשכה ומה עושים באינטרנט.'}</p>
+        <div class="flex">
+          {map && <a class="btn btn-w btn-lg" href={map} target="_blank" rel="noopener"><Icon name="pin" size={18} /><span>ניווט ללשכה</span></a>}
+          <a class="btn btn-o btn-lg" href={src.list} target="_blank" rel="noopener"><Icon name="link" size={18} /><span>לרשימה הרשמית</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap cols" style="padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
+    <div class="stack" style="gap:var(--sp-40);min-width:0">
+      <section aria-labelledby="oi-h" class="panel pad">
+        <h2 id="oi-h" class="h4" style="margin-bottom:var(--sp-8)">פרטי הלשכה</h2>
+        <dl class="dl">
+          <div><dt>כתובת</dt><dd>{o.address || <span>הכתובת המעודכנת מופיעה <a class="lnk" href={src.list} target="_blank" rel="noopener">ברשימה הרשמית באתר הממשלה</a></span>}</dd></div>
+          <div><dt>מוקד טלפוני</dt><dd class="num"><a class="lnk" dir="ltr" href={'tel:' + src.phone}>{src.phone}</a><span class="cap" style="display:block;font-weight:400">{ex ? 'המוקד הארצי של רשות האכיפה והגבייה' : 'המוקד הארצי של רשות המקרקעין לרישום'}</span></dd></div>
+          <div><dt>קבלת קהל</dt><dd>בזימון תור מראש. את השעות המעודכנות כדאי לבדוק ברשימה הרשמית לפני הגעה.</dd></div>
+          {o.branch && <div><dt>סוג</dt><dd>שלוחה של לשכת רישום, עם מגוון שירותים מצומצם יותר. כדאי לבדוק מראש שהשירות שאתם צריכים ניתן בה.</dd></div>}
+        </dl>
+      </section>
+
+      <section aria-labelledby="ow-h" class="stack gp12">
+        <h2 id="ow-h" class="h3">{ex ? 'מה עושים בהוצאה לפועל' : 'מה עושים בלשכת רישום המקרקעין'}</h2>
+        {ex ? (
+          <div class="prose">
+            <p>ההוצאה לפועל, שהיא חלק מרשות האכיפה והגבייה, אוכפת חיובים כספיים ואחרים: פסקי דין, צ׳קים ושטרי חוב שלא כובדו, מזונות ומשכנתאות. מי שזכה בכסף פותח תיק, והחייב מקבל אזהרה עם מועד לתשלום או לתגובה.</p>
+            <p><b>לזוכה:</b> פתיחת תיק, בקשות לעיקול ולהליכים נוספים, ומעקב אחר התשלומים.</p>
+            <p><b>לחייב:</b> תשלום, התנגדות לביצוע שטר, בקשה לצו תשלומים לפי היכולת, ואיחוד תיקים כשיש כמה חובות.</p>
+            <p>את רוב הפעולות עושים באזור האישי באתר ההוצאה לפועל, בלי להגיע ללשכה. כשיש מועד קצר בתיק, כדאי לפנות לעורך דין מהר.</p>
+          </div>
+        ) : (
+          <div class="prose">
+            <p>לשכת רישום המקרקעין, שמוכרת בשם ״טאבו״, מנהלת את פנקסי המקרקעין: מי הבעלים של כל נכס רשום, ומה רשום עליו. כל שינוי בבעלות או בזכויות נרשם כאן.</p>
+            <p><b>מה רושמים:</b> העברת בעלות במכר, מתנה או ירושה, הערות אזהרה, משכנתאות, רישום בית משותף ותקנון, ותיקון טעויות ברישום.</p>
+            <p><b>מה עושים באינטרנט:</b> הזמנת נסח רישום, מעקב אחר בקשה שהוגשה וחלק מההגשות. ברוב עסקאות הדירות עורך הדין של הקונה מגיש את השטרות.</p>
+            <p>הלשכה המטפלת נקבעת לפי מיקום הנכס, ואת שמה רואים בנסח הרישום.</p>
+          </div>
+        )}
+      </section>
+
+      {shown.length > 0 && area && (
+        <section aria-labelledby="of-h" class="stack gp12">
+          <h2 id="of-h" class="h3">{area.title} ב{city?.name}</h2>
+          <ul class="tfirms-list">
+            {shown.map((f) => (
+              <li data-fol-card={f.slug}><FirmTile f={f} /><div><a href={u(P.firm(f.slug))}><strong>{f.name}</strong></a><span class="cap" style="display:block">{city?.name}</span></div></li>
+            ))}
+          </ul>
+          <p class="cap">הסדר לפי שיטת הדירוג של האתר. זו לא המלצה.</p>
+          {city && <a class="more" href={u(P.areaCity(area.he, city.he))}><span>לכל המשרדים ב{city.name}</span></a>}
+        </section>
+      )}
+
+      <Faq items={faq} />
+
+      <section class="small muted">
+        <p>מקורות: <a class="lnk" href={src.list} target="_blank" rel="noopener">רשימת הלשכות באתר הממשלה</a>{ex && <span>, <a class="lnk" href={OFFICE_SOURCES.execution.report} target="_blank" rel="noopener">הדוח השנתי של רשות האכיפה והגבייה לשנת 2025</a></span>}. הכתובת נבדקה ב-6.12.2026. המידע כללי ואינו ייעוץ משפטי.</p>
+      </section>
+    </div>
+
+    <aside class="stack" style="gap:var(--sp-24);align-content:start">
+      <section class="panel pad stack gp8" aria-labelledby="on-h">
+        <h2 id="on-h" class="h4">בתי משפט קרובים</h2>
+        <ul class="no-list">
+          {nearCourts.map(({ x, d }) => (
+            <li><div class="no-top"><b>{x.page ? <a href={u(P.court(x.he))}>{x.name}</a> : x.name}</b><span class="no-d">{km(d)}</span></div>{x.address && <p class="no-a">{x.address}</p>}</li>
+          ))}
+        </ul>
+      </section>
+      <section class="panel pad stack gp8" aria-labelledby="ok-h">
+        <h2 id="ok-h" class="h4">{ex ? 'לשכות הוצאה לפועל קרובות' : 'לשכות רישום קרובות'}</h2>
+        <ul class="no-list">
+          {sameKind.map(({ x, d }) => (
+            <li><div class="no-top"><b><a href={u(P.office(officeSlug(x)))}>{x.name}</a></b><span class="no-d">{km(d)}</span></div>{x.address && <p class="no-a">{x.address}</p>}</li>
+          ))}
+        </ul>
+        <a class="more" href={u(P.page('offices'))}><span>לכל הלשכות</span></a>
+      </section>
+    </aside>
+  </div>
+  <script>import '../scripts/commerce/card-track';</script>
+</Base>

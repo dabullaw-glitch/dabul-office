@@ -68,3 +68,7 @@ export const km = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 };
 export const nearest = <T extends { lat: number; lng: number }>(from: { lat: number; lng: number }, list: T[], n: number) =>
   list.map((x) => ({ x, d: km(from, x) })).sort((a, b) => a.d - b.d).slice(0, n);
+
+/** page slug for an office (10.12.2026: every execution and land registry office has its own page) */
+export const officeSlug = (o: Office) => o.name.replace(/[׳״'"]/g, '').trim().replace(/\s+/g, '-');
+export const officeBySlug = (slug: string) => OFFICES.find((o) => officeSlug(o) === slug);

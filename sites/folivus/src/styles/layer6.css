@@ -188,3 +188,12 @@
 .tfirms li > span[aria-hidden]{width:44px;height:44px;font-size:11px;flex:none}
 .tfirms .btn-ic{width:40px;height:40px;padding:0;min-height:40px}
 .g-hours{margin-top:8px}
+/* office pages (10.12.2026) */
+.tfirms-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.tfirms-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,#E1E4EA);border-radius:10px;background:#FFFFFF}
+.tfirms-list li > span[aria-hidden]{width:40px;height:40px;font-size:11px}
+.tfirms-list a{color:var(--text,#121A26);text-decoration:none}
+aside .no-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+aside .no-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+aside .no-d{flex:none;font-size:12px;color:var(--muted,#5B6472)}
+aside .no-a{margin:2px 0 0;font-size:13px;color:var(--muted,#5B6472)}

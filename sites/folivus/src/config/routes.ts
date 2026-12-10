@@ -10,6 +10,7 @@ export const SEG = {
   authors: 'כותבים',
   tools: 'כלים',
   courts: 'בתי-משפט',
+  offices: 'לשכות-הוצאה-לפועל-וטאבו', // /לשכות-הוצאה-לפועל-וטאבו/<office>/ (10.12.2026)
   join: 'הצטרפות-משרדים',
   claim: 'ניהול-פרופיל',
   removal: 'בקשת-הסרה',
@@ -55,6 +56,7 @@ export const P = {
   author: (slug: string) => j(SEG.authors, slug),
   tool: (slug: string) => j(SEG.tools, slug),
   court: (slug: string) => j(SEG.courts, slug),
+  office: (slug: string) => j(SEG.offices, slug),
   forum: (areaHe: string) => j(SEG.forum, areaHe),
   topic: (slug: string) => j(SEG.forum, 'שאלה', slug),
   newsItem: (slug: string) => j(SEG.news, slug),
