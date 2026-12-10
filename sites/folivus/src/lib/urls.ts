@@ -58,7 +58,7 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },
-      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'numbers', 'firmsAz'] as const)
+      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'numbers', 'firmsAz', 'report2026'] as const)
         .map((k) => ({ path: P.page(k), ...(k === 'news' && newsDay ? { lastmod: newsDay } : {}) })),
       // writers with their own page (sample writers are noindex)
       ...authors().filter((a) => a.type === 'Person' && !a.isSample).map((a) => ({ path: P.author(a.slug), title: a.name })),

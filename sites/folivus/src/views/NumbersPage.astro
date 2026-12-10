@@ -23,7 +23,7 @@ const dataset = { '@type': 'Dataset', name: 'משרדי עורכי דין במד
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">נכון ל־{today} · מתעדכן לבד</p><h1 class="h1">עורכי דין במספרים</h1>
     <p class="facts"><span><b class="num">{real.length}</b> משרדים</span><span aria-hidden="true">·</span><span><b class="num">{byCity.length}</b> ערים</span><span aria-hidden="true">·</span><span>{L.topics.some((t) => !t.editorial) ? <><b class="num">{L.topics.filter((t) => !t.editorial).length}</b> שאלות גולשים בפורום</> : <><b class="num">{L.topics.length}</b> שאלות נפוצות בפורומים</>}</span><span aria-hidden="true">·</span><span><b class="num">{L.news.length}</b> ידיעות</span></p>
-    <p class="cap">המספרים מתארים את המשרדים במדריך הזה, לא את כל עורכי הדין בישראל. המדריך גדל כל שבוע.</p>
+    <p class="cap">המספרים מתארים את המשרדים במדריך הזה, לא את כל עורכי הדין בישראל. המדריך גדל כל שבוע. לנתונים עם תאריך קבוע, לציטוט: <a href={u(P.page('report2026'))}>מפת הדין 2026 במספרים</a>.</p>
   </div></div></section>
   <div class="wrap h-two" style="padding-block:var(--sp-28) var(--sp-56)">
     <section class="stack gp12"><h2 class="h2">לפי תחום</h2>

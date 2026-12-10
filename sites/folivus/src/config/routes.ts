@@ -36,6 +36,7 @@ export const SEG = {
   costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
   life: 'מה-קורה-אצלכם',          // guides by life event
   numbers: 'עורכי-דין-במספרים',
+  report2026: 'מפת-הדין-2026-במספרים', // the yearly report with fixed numbers (10.12.2026)
   firmsAz: 'משרדים-לפי-א-ב',        // every firm, A to Z by Hebrew letter (one plain link per firm, for visitors and crawlers)    // the directory in numbers, rebuilt with every build
 } as const;
 

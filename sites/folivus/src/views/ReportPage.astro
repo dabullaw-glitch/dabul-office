@@ -1,0 +1,72 @@
+---
+// "מפת הדין 2026 במספרים" (owner approved 10.12.2026): a yearly report with fixed numbers, read from a snapshot of
+// the directory taken on its date (src/data/report-2026.json), so it can be quoted and linked. The live, always
+// updated counts stay on "עורכי דין במספרים".
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u, abs } from '../config/routes';
+import { areas, cities, REGIONS } from '../lib/data';
+import { breadcrumbs, orgId } from '../lib/schema';
+import { BRAND } from '../config/brand';
+import R from '../data/report-2026.json';
+import '../styles/commerce.css';
+const { path } = Astro.props as any;
+const N = R.firms; const pct = (n: number) => Math.round((n / N) * 100);
+const A = (s: string) => areas().find((a) => a.slug === s);
+const C = (s: string) => cities().find((c) => c.slug === s);
+const byArea = R.byArea.map((x) => ({ a: A(x.slug)!, n: x.n })).filter((x) => x.a);
+const byCity = R.byCity.map((x) => ({ c: C(x.slug)!, n: x.n })).filter((x) => x.c);
+const byRegion = REGIONS.map((r) => ({ r, n: byCity.filter((x) => x.c.region === r).reduce((s, x) => s + x.n, 0) })).sort((a, b) => b.n - a.n);
+const B = R.breadth as Record<string, number>;
+const breadth = [['1', 'תחום אחד'], ['2', '2 תחומים'], ['3', '3 תחומים'], ['4', '4 תחומים'], ['5', '5 תחומים'], ['6', 'שישה ומעלה']].map(([k, t]) => ({ t, n: B[k] || 0 }));
+const reA = A('real-estate')!;
+const reCity = R.realEstateByCity.map((x) => ({ c: C(x.slug)!, n: x.n })).filter((x) => x.c).slice(0, 10);
+const six = B['6'] || 0; const focused = (B['1'] || 0) + (B['2'] || 0);
+const top3 = byCity.slice(0, 3).reduce((s, x) => s + x.n, 0);
+const mx = (l: { n: number }[]) => Math.max(1, ...l.map((x) => x.n));
+const dmy = (s: string) => { const [y, m, d] = s.split('-'); return `${+d}.${+m}.${y}`; };
+const asOf = dmy(R.asOf);
+const title = `מפת הדין ${R.year} במספרים: משרדי עורכי דין לפי תחום, עיר ואזור`;
+const description = `דוח שנתי של מפת הדין, נכון ל־${asOf}: ${N} משרדי עורכי דין במאגר, לפי תחום משפטי, עיר ואזור, וכמה תחומים משרד אחד מציין.`;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: `מפת הדין ${R.year} במספרים`, path }];
+const dataset = { '@type': 'Dataset', name: `מפת הדין ${R.year} במספרים`, description, url: abs(path), datePublished: R.asOf, dateModified: R.asOf, temporalCoverage: R.asOf, inLanguage: 'he-IL', isAccessibleForFree: true,
+  creator: { '@type': 'Organization', '@id': orgId(), name: BRAND.name, url: abs('') }, license: abs(P.page('terms')) };
+---
+<Base title={title} description={description} path={path} nav="articles" schema={[breadcrumbs(crumbs), dataset]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">דוח שנתי · נכון ל־{asOf}</p><h1 class="h1">מפת הדין {R.year} במספרים</h1>
+    <p class="facts"><span><b class="num">{N}</b> משרדים</span><span aria-hidden="true">·</span><span><b class="num">{byCity.length}</b> ערים</span><span aria-hidden="true">·</span><span><b class="num">{byArea.length}</b> תחומי משפט</span></p>
+    <p class="cap">הנתונים מתארים את המשרדים שבמאגר מפת הדין, ולא את כל עורכי הדין בישראל. כל מספר כאן נכון לתאריך שבראש הדוח. המספרים המתעדכנים כל יום נמצאים בעמוד <a href={u(P.page('numbers'))}>עורכי דין במספרים</a>.</p>
+  </div></div></section>
+  <div class="wrap stack gp32" style="padding-block:var(--sp-28) var(--sp-56)">
+    <section class="cm-panel stack gp8"><h2 class="h2">עיקרי הממצאים</h2>
+      <ul class="stack gp8" style="margin:0;padding-inline-start:20px">
+        <li><b>{byArea[0].a.name}</b> הוא התחום הנפוץ במאגר: <span class="num">{byArea[0].n}</span> משרדים, שהם <span class="num">{pct(byArea[0].n)}%</span> מהמשרדים.</li>
+        <li>{byCity.slice(0, 3).map((x) => x.c.name).join(', ')}, שלוש הערים עם מספר המשרדים הגבוה במאגר, מרכזות <span class="num">{pct(top3)}%</span> מהמשרדים.</li>
+        <li><span class="num">{pct(six)}%</span> מהמשרדים מציינים שישה תחומים או יותר, ורק <span class="num">{pct(focused)}%</span> מתמקדים בתחום אחד או שניים.</li>
+        <li>לכרטיס של <span class="num">{R.googleLinked}</span> משרדים כבר חובר הכרטיס שלהם בגוגל, והחיבור נמשך.</li>
+      </ul>
+    </section>
+    <div class="h-two">
+      <section class="stack gp12"><h2 class="h2">לפי תחום</h2>
+        <div class="bars">{byArea.slice(0, 15).map((x) => <a href={u(P.area(x.a.he))}><span>{x.a.name}</span><span class="bar"><span style={`width:${Math.round(x.n / mx(byArea) * 100)}%`}></span></span><b class="num">{x.n}</b></a>)}</div>
+        <a href={u(P.page('areas'))}>לכל התחומים</a></section>
+      <section class="stack gp12"><h2 class="h2">לפי עיר</h2>
+        <div class="bars">{byCity.slice(0, 15).map((x) => <a href={u(P.city(x.c.he))}><span>{x.c.name}</span><span class="bar"><span style={`width:${Math.round(x.n / mx(byCity) * 100)}%`}></span></span><b class="num">{x.n}</b></a>)}</div>
+        <a href={u(P.page('cities'))}>לכל הערים</a></section>
+    </div>
+    <div class="h-two">
+      <section class="stack gp12"><h2 class="h2">כמה תחומים משרד אחד מציין</h2>
+        <div class="bars">{breadth.map((x) => <a href={u(P.page('areas'))}><span>{x.t}</span><span class="bar"><span style={`width:${Math.round(x.n / mx(breadth) * 100)}%`}></span></span><b class="num">{x.n}</b></a>)}</div>
+        <p class="cap">לפי התחומים שהמשרד מציג באתר שלו.</p></section>
+      <section class="stack gp12"><h2 class="h2">משרדי מקרקעין לפי עיר</h2>
+        <div class="bars">{reCity.map((x) => <a href={u(P.areaCity(reA.he, x.c.he))}><span>{x.c.name}</span><span class="bar"><span style={`width:${Math.round(x.n / mx(reCity) * 100)}%`}></span></span><b class="num">{x.n}</b></a>)}</div></section>
+    </div>
+    <section class="stack gp12"><h2 class="h2">לפי אזור</h2>
+      <div class="qlist">{byRegion.map((x) => <div class="qrow"><strong>אזור {x.r}</strong><span class="cap num">{x.n} משרדים · {pct(x.n)}%</span></div>)}</div></section>
+    <section class="cm-panel stack gp8"><h2 class="h2">איך נאספו הנתונים</h2>
+      <p>המאגר נבנה מהפרטים שכל משרד מפרסם באתר שלו: שם, עיר, תחומים, טלפון וכתובת. משרד שאישר בעלות על הכרטיס יכול לעדכן את הפרטים. משרד שביקש להסיר את הכרטיס לא נספר. נתונים שקיימים רק לחלק קטן מהמשרדים, כמו שפות או פגישה בזום, לא מוצגים כאחוזים עד שיהיה להם בסיס מספיק.</p>
+      <p class="cap">לציטוט: מפת הדין, "מפת הדין {R.year} במספרים", נכון ל־{asOf}. מותר לצטט עם קישור לעמוד.</p>
+    </section>
+  </div>
+</Base>

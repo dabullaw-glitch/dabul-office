@@ -1,0 +1,694 @@
+{
+ "year": 2026,
+ "asOf": "2026-12-10",
+ "note": "Snapshot of the directory on 10.12.2026 (owner approved the yearly report 10.12.2026). Fixed numbers: do not regenerate.",
+ "firms": 631,
+ "byArea": [
+  {
+   "slug": "real-estate",
+   "n": 282
+  },
+  {
+   "slug": "inheritance-wills",
+   "n": 210
+  },
+  {
+   "slug": "family-law",
+   "n": 141
+  },
+  {
+   "slug": "civil-litigation",
+   "n": 132
+  },
+  {
+   "slug": "enduring-poa",
+   "n": 130
+  },
+  {
+   "slug": "torts",
+   "n": 127
+  },
+  {
+   "slug": "notary",
+   "n": 120
+  },
+  {
+   "slug": "insolvency",
+   "n": 108
+  },
+  {
+   "slug": "divorce",
+   "n": 107
+  },
+  {
+   "slug": "enforcement",
+   "n": 104
+  },
+  {
+   "slug": "labor-law",
+   "n": 100
+  },
+  {
+   "slug": "national-insurance",
+   "n": 100
+  },
+  {
+   "slug": "car-accidents",
+   "n": 97
+  },
+  {
+   "slug": "corporate",
+   "n": 94
+  },
+  {
+   "slug": "criminal",
+   "n": 82
+  },
+  {
+   "slug": "prenup",
+   "n": 82
+  },
+  {
+   "slug": "traffic",
+   "n": 77
+  },
+  {
+   "slug": "medical-malpractice",
+   "n": 75
+  },
+  {
+   "slug": "work-accidents",
+   "n": 74
+  },
+  {
+   "slug": "insurance",
+   "n": 69
+  },
+  {
+   "slug": "mediation",
+   "n": 64
+  },
+  {
+   "slug": "urban-renewal",
+   "n": 60
+  },
+  {
+   "slug": "tax",
+   "n": 50
+  },
+  {
+   "slug": "alimony",
+   "n": 49
+  },
+  {
+   "slug": "military",
+   "n": 49
+  },
+  {
+   "slug": "contracts",
+   "n": 45
+  },
+  {
+   "slug": "administrative",
+   "n": 34
+  },
+  {
+   "slug": "planning-building",
+   "n": 34
+  },
+  {
+   "slug": "guardianship",
+   "n": 33
+  },
+  {
+   "slug": "defamation",
+   "n": 32
+  },
+  {
+   "slug": "white-collar",
+   "n": 29
+  },
+  {
+   "slug": "construction-defects",
+   "n": 27
+  },
+  {
+   "slug": "banking",
+   "n": 26
+  },
+  {
+   "slug": "immigration",
+   "n": 19
+  },
+  {
+   "slug": "leases",
+   "n": 15
+  },
+  {
+   "slug": "condominium",
+   "n": 14
+  },
+  {
+   "slug": "ip",
+   "n": 13
+  },
+  {
+   "slug": "tech",
+   "n": 11
+  },
+  {
+   "slug": "consumer",
+   "n": 6
+  },
+  {
+   "slug": "foreign-citizenship",
+   "n": 6
+  }
+ ],
+ "byCity": [
+  {
+   "slug": "haifa",
+   "n": 77
+  },
+  {
+   "slug": "tel-aviv",
+   "n": 57
+  },
+  {
+   "slug": "jerusalem",
+   "n": 42
+  },
+  {
+   "slug": "ramat-gan",
+   "n": 37
+  },
+  {
+   "slug": "petah-tikva",
+   "n": 27
+  },
+  {
+   "slug": "ashdod",
+   "n": 23
+  },
+  {
+   "slug": "netanya",
+   "n": 23
+  },
+  {
+   "slug": "beer-sheva",
+   "n": 22
+  },
+  {
+   "slug": "rishon-lezion",
+   "n": 20
+  },
+  {
+   "slug": "bnei-brak",
+   "n": 19
+  },
+  {
+   "slug": "afula",
+   "n": 17
+  },
+  {
+   "slug": "hadera",
+   "n": 16
+  },
+  {
+   "slug": "ashkelon",
+   "n": 15
+  },
+  {
+   "slug": "herzliya",
+   "n": 15
+  },
+  {
+   "slug": "kfar-saba",
+   "n": 14
+  },
+  {
+   "slug": "holon",
+   "n": 12
+  },
+  {
+   "slug": "modiin",
+   "n": 11
+  },
+  {
+   "slug": "nahariya",
+   "n": 10
+  },
+  {
+   "slug": "rehovot",
+   "n": 10
+  },
+  {
+   "slug": "raanana",
+   "n": 9
+  },
+  {
+   "slug": "beit-shemesh",
+   "n": 8
+  },
+  {
+   "slug": "kiryat-ata",
+   "n": 8
+  },
+  {
+   "slug": "karmiel",
+   "n": 8
+  },
+  {
+   "slug": "kiryat-bialik",
+   "n": 8
+  },
+  {
+   "slug": "hod-hasharon",
+   "n": 7
+  },
+  {
+   "slug": "ramla",
+   "n": 6
+  },
+  {
+   "slug": "bat-yam",
+   "n": 6
+  },
+  {
+   "slug": "rosh-haayin",
+   "n": 6
+  },
+  {
+   "slug": "akko",
+   "n": 6
+  },
+  {
+   "slug": "kiryat-gat",
+   "n": 5
+  },
+  {
+   "slug": "ness-ziona",
+   "n": 5
+  },
+  {
+   "slug": "kfar-yona",
+   "n": 5
+  },
+  {
+   "slug": "nazareth",
+   "n": 4
+  },
+  {
+   "slug": "ramat-hasharon",
+   "n": 4
+  },
+  {
+   "slug": "tiberias",
+   "n": 4
+  },
+  {
+   "slug": "kiryat-motzkin",
+   "n": 4
+  },
+  {
+   "slug": "eilat",
+   "n": 4
+  },
+  {
+   "slug": "mevaseret-zion",
+   "n": 3
+  },
+  {
+   "slug": "caesarea",
+   "n": 3
+  },
+  {
+   "slug": "tirat-carmel",
+   "n": 3
+  },
+  {
+   "slug": "pardes-hanna",
+   "n": 3
+  },
+  {
+   "slug": "lod",
+   "n": 3
+  },
+  {
+   "slug": "dimona",
+   "n": 3
+  },
+  {
+   "slug": "kiryat-ono",
+   "n": 3
+  },
+  {
+   "slug": "tzfat",
+   "n": 3
+  },
+  {
+   "slug": "kiryat-shmona",
+   "n": 3
+  },
+  {
+   "slug": "netivot",
+   "n": 2
+  },
+  {
+   "slug": "gan-yavne",
+   "n": 2
+  },
+  {
+   "slug": "zichron-yaakov",
+   "n": 2
+  },
+  {
+   "slug": "sderot",
+   "n": 2
+  },
+  {
+   "slug": "yavne",
+   "n": 2
+  },
+  {
+   "slug": "or-yehuda",
+   "n": 2
+  },
+  {
+   "slug": "maale-adumim",
+   "n": 2
+  },
+  {
+   "slug": "nesher",
+   "n": 2
+  },
+  {
+   "slug": "nof-hagalil",
+   "n": 2
+  },
+  {
+   "slug": "kiryat-malachi",
+   "n": 1
+  },
+  {
+   "slug": "givatayim",
+   "n": 1
+  },
+  {
+   "slug": "kadima-zoran",
+   "n": 1
+  },
+  {
+   "slug": "taibe",
+   "n": 1
+  },
+  {
+   "slug": "yokneam",
+   "n": 1
+  },
+  {
+   "slug": "umm-al-fahm",
+   "n": 1
+  },
+  {
+   "slug": "ofakim",
+   "n": 1
+  },
+  {
+   "slug": "shoham",
+   "n": 1
+  },
+  {
+   "slug": "ariel",
+   "n": 1
+  },
+  {
+   "slug": "even-yehuda",
+   "n": 1
+  },
+  {
+   "slug": "kiryat-yam",
+   "n": 1
+  },
+  {
+   "slug": "gedera",
+   "n": 1
+  }
+ ],
+ "breadth": {
+  "0": 1,
+  "1": 39,
+  "2": 62,
+  "3": 75,
+  "4": 65,
+  "5": 76,
+  "6": 313
+ },
+ "realEstateByCity": [
+  {
+   "slug": "haifa",
+   "n": 26
+  },
+  {
+   "slug": "jerusalem",
+   "n": 22
+  },
+  {
+   "slug": "tel-aviv",
+   "n": 18
+  },
+  {
+   "slug": "netanya",
+   "n": 15
+  },
+  {
+   "slug": "ashdod",
+   "n": 11
+  },
+  {
+   "slug": "beer-sheva",
+   "n": 11
+  },
+  {
+   "slug": "rishon-lezion",
+   "n": 9
+  },
+  {
+   "slug": "hadera",
+   "n": 9
+  },
+  {
+   "slug": "ramat-gan",
+   "n": 9
+  },
+  {
+   "slug": "petah-tikva",
+   "n": 8
+  },
+  {
+   "slug": "herzliya",
+   "n": 8
+  },
+  {
+   "slug": "nahariya",
+   "n": 7
+  },
+  {
+   "slug": "beit-shemesh",
+   "n": 6
+  },
+  {
+   "slug": "modiin",
+   "n": 6
+  },
+  {
+   "slug": "afula",
+   "n": 6
+  },
+  {
+   "slug": "holon",
+   "n": 6
+  },
+  {
+   "slug": "kfar-saba",
+   "n": 6
+  },
+  {
+   "slug": "rehovot",
+   "n": 5
+  },
+  {
+   "slug": "raanana",
+   "n": 5
+  },
+  {
+   "slug": "kfar-yona",
+   "n": 5
+  },
+  {
+   "slug": "bnei-brak",
+   "n": 5
+  },
+  {
+   "slug": "ashkelon",
+   "n": 4
+  },
+  {
+   "slug": "kiryat-ata",
+   "n": 4
+  },
+  {
+   "slug": "karmiel",
+   "n": 4
+  },
+  {
+   "slug": "akko",
+   "n": 4
+  },
+  {
+   "slug": "nazareth",
+   "n": 3
+  },
+  {
+   "slug": "ramat-hasharon",
+   "n": 3
+  },
+  {
+   "slug": "bat-yam",
+   "n": 3
+  },
+  {
+   "slug": "pardes-hanna",
+   "n": 3
+  },
+  {
+   "slug": "kiryat-bialik",
+   "n": 3
+  },
+  {
+   "slug": "ramla",
+   "n": 3
+  },
+  {
+   "slug": "kiryat-motzkin",
+   "n": 3
+  },
+  {
+   "slug": "rosh-haayin",
+   "n": 3
+  },
+  {
+   "slug": "tzfat",
+   "n": 3
+  },
+  {
+   "slug": "mevaseret-zion",
+   "n": 2
+  },
+  {
+   "slug": "ness-ziona",
+   "n": 2
+  },
+  {
+   "slug": "hod-hasharon",
+   "n": 2
+  },
+  {
+   "slug": "lod",
+   "n": 2
+  },
+  {
+   "slug": "or-yehuda",
+   "n": 2
+  },
+  {
+   "slug": "maale-adumim",
+   "n": 2
+  },
+  {
+   "slug": "nesher",
+   "n": 2
+  },
+  {
+   "slug": "kiryat-gat",
+   "n": 2
+  },
+  {
+   "slug": "kiryat-shmona",
+   "n": 2
+  },
+  {
+   "slug": "kiryat-malachi",
+   "n": 1
+  },
+  {
+   "slug": "givatayim",
+   "n": 1
+  },
+  {
+   "slug": "kadima-zoran",
+   "n": 1
+  },
+  {
+   "slug": "netivot",
+   "n": 1
+  },
+  {
+   "slug": "zichron-yaakov",
+   "n": 1
+  },
+  {
+   "slug": "tirat-carmel",
+   "n": 1
+  },
+  {
+   "slug": "yavne",
+   "n": 1
+  },
+  {
+   "slug": "eilat",
+   "n": 1
+  },
+  {
+   "slug": "ofakim",
+   "n": 1
+  },
+  {
+   "slug": "shoham",
+   "n": 1
+  },
+  {
+   "slug": "kiryat-ono",
+   "n": 1
+  },
+  {
+   "slug": "dimona",
+   "n": 1
+  },
+  {
+   "slug": "caesarea",
+   "n": 1
+  },
+  {
+   "slug": "even-yehuda",
+   "n": 1
+  },
+  {
+   "slug": "kiryat-yam",
+   "n": 1
+  },
+  {
+   "slug": "gedera",
+   "n": 1
+  },
+  {
+   "slug": "tiberias",
+   "n": 1
+  },
+  {
+   "slug": "sderot",
+   "n": 1
+  }
+ ],
+ "googleLinked": 230
+}
