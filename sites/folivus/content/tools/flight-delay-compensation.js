@@ -2,8 +2,10 @@
 // או שינוי בתנאיה), התשע"ב-2012 - מפת הדין. מודול טהור.
 
 export const CONFIG = {
-  // סכומי הפיצוי לפי התוספת הראשונה מתעדכנים ב-1 בינואר בכל שנה. סכומי 2026 לא אומתו ממקור רשמי.
-  compensationByBand: null, // { short: ?, medium: ?, long: ? }
+  // סכומי הפיצוי לפי התוספת הראשונה מתעדכנים ב-1 בינואר בכל שנה.
+  // סכומי 2026: הודעה בדבר עדכון סכומים לפי חוק שירותי תעופה, ילקוט הפרסומים 14222, עמ' 3641 (4.2.2026), בתוקף מ-1.1.2026.
+  compensationByBand: { short: 1530, medium: 2450, long: 3670 },
+  amountsYear: 2026,
   bands: [
     { id: "short", maxKm: 2000, reductionHours: 2 },
     { id: "medium", maxKm: 4500, reductionHours: 3 },
@@ -72,7 +74,7 @@ export function compute(inputs = {}, cfg = CONFIG) {
     const table = cfg.compensationByBand;
     if (table && Number.isFinite(table[band.id])) {
       amount = r2(table[band.id] * (halved ? 0.5 : 1));
-      steps.push(`פיצוי כספי: ${amount.toLocaleString("en-US")} ₪.`);
+      steps.push(`פיצוי כספי: ${amount.toLocaleString("en-US")} ₪ (לפי הסכומים לשנת ${cfg.amountsYear}${halved ? ", אחרי הפחתה במחצית" : ""}).`);
     } else {
       steps.push(`הסכום לקטגוריה ${BAND_LABEL[band.id]} קבוע בתוספת הראשונה לחוק, צמוד למדד ומתעדכן ב-1 בינואר בכל שנה. הכלי עדיין לא מציג את הסכום לשנה הנוכחית, כי לא אימתנו אותו מול פרסום רשמי. את הסכום העדכני מוצאים בהודעת הזכויות שחברת התעופה חייבת למסור לכם בכתב, או בדף "פיצוי במקרה של טיסה שהתבטלה" באתר כל זכות.${halved ? " במקרה שלכם הפיצוי עשוי לרדת במחצית." : ""}`);
     }
