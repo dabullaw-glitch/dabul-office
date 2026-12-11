@@ -24,7 +24,11 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'בקשת תיקו�
           <legend style="font-weight:600;font-size:.93rem;margin-bottom:var(--sp-8)">מה לעשות?</legend>
           <div class="radio-cards"><label><input type="radio" name="type" value="fix" checked />לתקן פרטים</label><label><input type="radio" name="type" value="remove" />להסיר את הפרופיל</label></div>
         </fieldset>
-        <div class="field"><label for="r-firm">המשרד</label><select id="r-firm" name="firm"><option value="">בחרו משרד (או כתבו בפרטים)</option>{fs.map((f) => <option value={f.slug}>{f.name}{cityBySlug(f.city) ? ', ' + cityBySlug(f.city)!.name : ''}</option>)}</select></div>
+        <div class="field fpick"><label for="r-firm-q">המשרד</label>
+          <input class="inp fpick-q" id="r-firm-q" type="search" placeholder="הקלידו שם משרד, שם עורך דין או עיר" autocomplete="off" hidden aria-controls="r-firm-res" />
+          <ul class="fpick-res" id="r-firm-res" role="listbox" aria-label="תוצאות חיפוש משרד" hidden></ul>
+          <p class="fpick-sel small" hidden></p>
+          <select id="r-firm" name="firm"><option value="">בחרו משרד (או כתבו בפרטים)</option>{fs.map((f) => <option value={f.slug}>{f.name}{cityBySlug(f.city) ? ', ' + cityBySlug(f.city)!.name : ''}</option>)}</select></div>
         <div class="row2">
           <div class="field"><label for="r-name">שם מלא</label><input id="r-name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="r-role">הקשר שלכם למשרד</label><select id="r-role" name="role"><option>בעל המשרד או שותף</option><option>עובד במשרד</option><option>אחר</option></select></div>
@@ -53,8 +57,10 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'בקשת תיקו�
     </aside>
   </div>
   <script>
+    import { firmPick } from '../scripts/firm-pick';
     const q = new URLSearchParams(location.search).get('firm');
     const s = document.getElementById('r-firm') as HTMLSelectElement | null;
     if (q && s && [...s.options].some((o) => o.value === q)) s.value = q;
+    firmPick(s, document.getElementById('r-firm-q') as HTMLInputElement | null, document.getElementById('r-firm-res') as HTMLUListElement | null, document.querySelector('.fpick-sel') as HTMLElement | null);
   </script>
 </Base>
