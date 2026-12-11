@@ -123,10 +123,9 @@
 .h-tools a .cap{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .h-tools-band{background:var(--paper);border-block:1px solid var(--line);padding-block:var(--sp-40)}
 
-/* phones: the featured cards in one swipeable row, the "for lawyers" box lighter */
+/* phones: the featured firm cards one under the other (no sideways scroll), the "for lawyers" box lighter */
 @media (max-width:639.98px){
- .lc-grid{display:flex;gap:var(--sp-12);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--sp-16));padding:var(--sp-2) var(--sp-16) var(--sp-12)}
- .lc-grid > .lc{flex:0 0 84%;scroll-snap-align:start}
+ .lc-grid{grid-template-columns:minmax(0,1fr);gap:var(--sp-12)}
  .h-join{padding:var(--sp-20);gap:var(--sp-20)}
  .h-join-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-8)}
  .h-join-grid a{padding:var(--sp-12)}
