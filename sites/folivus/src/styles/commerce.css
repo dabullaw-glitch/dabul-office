@@ -75,13 +75,13 @@
 .ad-dlg select,.ad-dlg input,.ad-dlg textarea{width:100%}
 @media (max-width:720px){
   #admin .cm-table{border:0;background:none;overflow:visible}
-  #admin .cm-table table,.cm-table tbody,.cm-table tr,.cm-table td{display:block;width:100%}
+  #admin .cm-table table,#admin .cm-table tbody,#admin .cm-table tr,#admin .cm-table td{display:block;width:100%}
   #admin .cm-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   #admin .cm-table tr{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-8) var(--sp-12);margin-bottom:var(--sp-10)}
   #admin .cm-table tr[hidden]{display:none}
   #admin .cm-table td{border:0;padding:4px 0;display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:var(--sp-8);overflow-wrap:anywhere}
   #admin .cm-table td::before{content:attr(data-label);color:var(--muted);font-size:var(--fs-13)}
-  #admin .cm-table td:empty,.cm-table td[data-label=""]{display:none}
+  #admin .cm-table td:empty,#admin .cm-table td[data-label=""]{display:none}
   #admin .cm-table td:last-child:has(.btn){grid-template-columns:1fr}
   #admin .cm-table td:last-child:has(.btn)::before{display:none}
   .ad-groups button{flex:1 1 calc(50% - var(--sp-8));min-height:48px}
