@@ -24,12 +24,13 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תוכן ממומ�
 const r = render(a.body);
 const html = r.html.replace(/<a href="(https?:\/\/[^"]+)"[^>]*>/g, (_m, h) => `<a href="${h}" rel="sponsored noopener" target="_blank">`);
 const desc = a.body.replace(/\*\*[^*]+\*\*/g, '').replace(/[#*\[\]()]/g, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
-const og = 'covers/sp-' + a.slug + '.png';
+// an image uploaded in the admin panel replaces the drawn cover (11.12.2026)
+const og = a.cover || 'covers/sp-' + a.slug + '.png';
 const related = articles().filter((x) => area && x.areas.includes(area));
 const cards = [...related, ...articles()].filter((x, i, l) => l.indexOf(x) === i).slice(0, 3);
 const side = articles().filter((x) => !cards.includes(x) && (!area || x.areas.includes(area))).concat(articles().filter((x) => !cards.includes(x))).filter((x, i, l) => l.indexOf(x) === i).slice(0, 4);
 const schema = [breadcrumbs(crumbs), { '@type': 'Article', '@id': abs(path) + '#article', headline: a.title, description: desc, datePublished: a.published, dateModified: a.published,
-  mainEntityOfPage: abs(path), inLanguage: 'he-IL', image: { '@type': 'ImageObject', url: abs(og), width: 1200, height: 630 },
+  mainEntityOfPage: abs(path), inLanguage: 'he-IL', image: { '@type': 'ImageObject', url: a.cover || abs(og), width: 1200, height: 630 },
   author: { '@type': 'Organization', name: a.firm.name, ...(a.firm.website ? { url: a.firm.website } : {}) },
   sponsor: { '@type': 'Organization', name: a.firm.name }, publisher: { '@type': 'Organization', name: BRAND.name } }];
 ---
@@ -43,7 +44,7 @@ const schema = [breadcrumbs(crumbs), { '@type': 'Article', '@id': abs(path) + '#
         <p class="sp-note"><b>תוכן ממומן</b><span>הכתבה נכתבה בחסות {a.firm.name} ועברה עריכה לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>. מידע כללי, לא ייעוץ משפטי ולא המלצה על המשרד.</span></p>
         <p class="byline-d">{a.published && <>פורסם <time datetime={a.published}>{fmtDate(a.published)}</time> · </>}{readMinutes(a.body)} דק׳ קריאה</p>
       </header>
-      <figure class="art-cover"><img src={u('covers/sp-' + a.slug + '.svg')} width="1200" height="630" alt="" fetchpriority="high" decoding="async" /></figure>
+      <figure class="art-cover"><img src={a.cover || u('covers/sp-' + a.slug + '.svg')} width="1200" height="630" alt="" fetchpriority="high" decoding="async" style={a.cover ? 'object-fit:cover' : undefined} /></figure>
       <div class="prose" set:html={html} />
       {A && (
         <div class="art-cta on-dark">

@@ -1,7 +1,7 @@
 // Admin dashboard (7.12.2026). Sign-in: the same email code as the firm area, then a second step with an authenticator
 // app (Supabase auth two-step, TOTP): a one-time setup with a QR code, then a 6-digit code at least every 12 hours.
 // The server refuses every admin call without that second step (aal2) and checks the admin role on every call.
-import { api, api3, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
+import { api, api3, apiEdit, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
 import { DB } from '../../config/brand';
 import { firmPick } from '../firm-pick';
 
@@ -193,9 +193,10 @@ const TABS: Record<string, Tab> = {
   discounts: { t: 'קודי הנחה', fn: () => discounts() },
   money: { t: 'הכנסות והוצאות', fn: () => finance() },
   placements: { t: 'כל המיקומים בתשלום', op: 'placements', cols: [['created_at', 'נוצר', date], ['firm_id', 'משרד', firmI], ['plan_id', 'חבילה', planN], ['kind', 'סוג', (v) => esc(KIND[v] || v)], ['area_slug', 'איפה מופיע', (_v, r) => placeN(r)], ['ends_at', 'עד', date], ['status', 'מצב', st], ['is_test', 'בדיקה', yes]], acts: [['placement_cancel', 'ביטול']] },
-  sponsored: { t: 'תוכן ממומן', op: 'sponsored', cols: [['created_at', 'תאריך', date], ['title', 'כותרת'], ['brief', 'מה ביקשו', (v) => esc(v ? `${v.topic || ''} ${v.points || ''}` : '')], ['status', 'מצב', st], ['firm_note', 'הערות המשרד']], acts: [['sponsored_draft', 'שליחת טיוטה לאישור']] },
+  sponsored: { t: 'כתבות ממומנות', fn: () => spTab() },
   articles: { t: 'מאמרים ומדריכים', fn: () => articlesTab() },
-  news: { t: 'עדכונים משפטיים: טיוטות', op: 'news_drafts', srv: 3, cols: [['created_at', 'תאריך', date], ['kind', 'סוג', (v) => esc(({ news: 'חדשות', ruling: 'פסק דין', law: 'חוק', regulation: 'תקנות', procedure: 'נוהל' } as any)[v] || v)], ['title', 'כותרת'], ['summary', 'סיכום'], ['source_name', 'מקור'], ['source_url', 'קישור', (v) => `<a href="${esc(v)}" target="_blank" rel="noopener">למקור</a>`]], acts: [['news_publish', 'פרסום'], ['news_hide', 'הסתרה']] },
+  news: { t: 'עדכונים משפטיים', fn: () => newsTab() },
+  topics: { t: 'שאלות ותשובות בפורום', fn: () => topicsTab() },
   forum: { t: 'שאלות בפורום לבדיקה', op: 'forum_pending', srv: 3, cols: [['created_at', 'תאריך', date], ['forum_slug', 'פורום', areaN], ['title', 'כותרת'], ['body', 'שאלה'], ['moderation', 'למה נעצרה', (v) => esc(((v && v.issues) || []).join(', ') + (v && v.verified ? '' : ' (עוד לא אומתה במייל)'))]], acts: [['forum_publish', 'פרסום'], ['forum_reject', 'דחייה']] },
   forums: { t: 'מנהלי פורומים', op: 'forums', srv: 3, cols: [['name', 'פורום'], ['moderator_firm_id', 'משרד שמנהל', (v) => (v ? firmI(v) : 'אין')], ['moderator_until', 'עד', date]], acts: [['forum_moderator_set', 'קביעה או הסרה']] },
   rank: { t: 'נבחרי השנה', op: 'rank_cycles', srv: 3, cols: [['year', 'שנה'], ['phase', 'שלב', (v) => esc(({ closed: 'סגור', applications: 'הגשת מועמדות', scanning: 'סריקה', review: 'ממתין לאישורך', approved: 'אושר, ממתין לפרסום', published: 'פורסם' } as any)[v] || v)], ['opens', 'פתיחה', date], ['closes', 'סגירה', date], ['publish_on', 'פרסום', date], ['scanned_at', 'נסרק', date], ['report', 'נבחרו', (v) => esc(v ? `${v.selected} מתוך ${v.scored}, ${(v.flagged || []).length} לבדיקה` : '')]], acts: [['rank_scan_now', 'סריקה עכשיו'], ['rank_view', 'הרשימה'], ['rank_apps', 'מועמדויות'], ['rank_approve', 'אישור ופרסום בתאריך']] },
@@ -209,7 +210,7 @@ const GROUPS: [string, string, string[]][] = [
   ['firms', 'משרדים', ['firms', 'claims', 'removals', 'inbox', 'reviews', 'lawyers', 'users']],
   ['money', 'כסף', ['orders', 'payments', 'subs', 'renewals', 'discounts', 'money']],
   ['ads', 'פרסום באתר', ['placements', 'sponsored']],
-  ['content', 'תוכן', ['articles', 'news', 'forum', 'forums', 'rank']],
+  ['content', 'תוכן', ['articles', 'news', 'topics', 'forum', 'forums', 'rank']],
   ['system', 'מערכת', ['stats', 'outbox', 'settings']],
 ];
 const groupOf = (tab: string) => GROUPS.find((g) => g[2].includes(tab)) || GROUPS[0];
@@ -230,16 +231,187 @@ const HELP: Record<string, string> = {
   discounts: 'קודי הנחה ללקוחות. ההנחה יורדת מהמחיר לפני מע"מ.',
   money: 'הכנסות והוצאות לפי חודש, והורדה לאקסל לרואה החשבון.',
   placements: 'כל מקום בתשלום באתר: באיזה תחום ועיר, ועד מתי.',
-  sponsored: 'מאמרים ממומנים שמשרדים הזמינו. הכותבים מכינים טיוטה, והמשרד מאשר לפני פרסום.',
+  sponsored: 'כתבות ממומנות: כותבים ועורכים טקסט, מוסיפים תמונות, מפרסמים או מורידים מהאתר. אפשר גם לכתוב כתבה חדשה.',
   articles: 'המאמרים והמדריכים באתר, ותור הנושאים שהכותבים לוקחים ממנו.',
-  news: 'עדכונים משפטיים שנעצרו בגלל ניסוח. המשימה האוטומטית מתקנת אותם, ואפשר גם לפרסם או להסתיר כאן.',
-  forum: 'שאלות שגולשים שאלו בפורום ונעצרו לבדיקה.',
+  news: 'כל העדכונים המשפטיים באתר: עריכת כותרת, סיכום והסבר, פרסום או הסתרה.',
+  topics: 'כל השאלות בפורום והתשובות שלהן: עריכה, פרסום או הסתרה.',
+  forum: 'שאלות חדשות של גולשים שנעצרו לבדיקה לפני פרסום.',
   forums: 'איזה משרד מנהל כל פורום, ועד מתי.',
   rank: 'הדירוג השנתי "נבחרי השנה": מועמדויות, סריקה ואישור הרשימה.',
   stats: 'גרפים של כניסות, פניות, הכנסות ותוכן לאורך זמן.',
   outbox: 'כל המיילים שהאתר שלח, ומה היה בהם.',
   settings: 'הגדרות האתר. משנים רק כשיודעים מה עושים, ושומרים כל שורה בנפרד.',
 };
+
+// ---------- editing (11.12.2026): sponsored articles, legal updates, forum. Server: fol-admin-edit ----------
+const E = async (op: string, b: any = {}) => call(apiEdit(op, b));
+const NB = NM as any;
+Object.assign(ERR, { title_short: 'הכותרת קצרה מדי.', summary_short: 'הסיכום קצר מדי (לפחות 40 תווים).', body_short: 'הטקסט קצר מדי.', reply_short: 'התשובה קצרה מדי (לפחות 40 תווים).',
+  cover: 'התמונה צריכה להיות תמונה שהועלתה מכאן.', image_type: 'אפשר להעלות רק תמונה (JPG, PNG או WEBP).', image_size: 'התמונה גדולה מדי (עד 5MB).', slug_taken: 'כבר יש כתבה עם הכתובת הזו. בחרו כתובת אחרת.',
+  seo_title: 'כותרת לגוגל: בין 10 ל 70 תווים, או ריק.', seo_description: 'תיאור לגוגל: בין 50 ל 170 תווים, או ריק.', not_admin: 'לחשבון הזה אין הרשאת ניהול.' });
+const SPST: Record<string, string> = { brief: 'המשרד ביקש, ממתין לכתיבה', awaiting_firm: 'נשלח למשרד לאישור', changes: 'המשרד ביקש תיקונים', approved: 'מוכן, לא מוצג באתר', published: 'מוצג באתר', expired: 'הסתיים', rejected: 'נדחה' };
+const NST: Record<string, string> = { draft: 'טיוטה', published: 'מוצג באתר', hidden: 'מוסתר', pending: 'ממתין לבדיקה', rejected: 'נדחה' };
+const KINDN: Record<string, string> = { news: 'חדשות', ruling: 'פסק דין', law: 'חוק', regulation: 'תקנות', procedure: 'נוהל' };
+
+// images: picked on the phone or computer, made smaller in the browser (up to 1600 px wide), sent as JPEG
+function pickImage(): Promise<string | null> {
+  return new Promise((res) => {
+    const f = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/png,image/jpeg,image/webp' });
+    f.addEventListener('change', async () => {
+      const file = f.files?.[0]; if (!file) return res(null);
+      say(top, 'מעלה את התמונה...', 'info');
+      try {
+        const img = await new Promise<HTMLImageElement>((ok2, bad) => { const i = new Image(); i.onload = () => ok2(i); i.onerror = bad; i.src = URL.createObjectURL(file); });
+        const w = Math.min(1600, img.naturalWidth); const h = Math.round(img.naturalHeight * (w / img.naturalWidth));
+        const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d')!.drawImage(img, 0, 0, w, h);
+        const data = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+        const r = await E('upload', { mime: 'image/jpeg', data });
+        if (r.status !== 200) { ok(r); return res(null); }
+        say(top, 'התמונה הועלתה.', 'ok'); res(r.url);
+      } catch { say(top, 'לא הצלחנו לקרוא את התמונה. נסו תמונה אחרת.', 'bad'); res(null); }
+    });
+    f.click();
+  });
+}
+// a toolbar over a text box: headings, bold, link, image. The text is kept as simple marks (## for a heading, ** for bold)
+function toolbar(id: string) {
+  return `<div class="ad-tools" data-tools="${id}">${btn('data-tb="h2"', 'כותרת')} ${btn('data-tb="b"', 'מודגש')} ${btn('data-tb="ul"', 'רשימה')} ${btn('data-tb="link"', 'קישור')} ${btn('data-tb="img"', 'תמונה בתוך הטקסט')} ${btn('data-tb="prev"', 'תצוגה מקדימה')}</div>`;
+}
+async function toolClick(t: HTMLElement): Promise<boolean> {
+  const bar = t.closest('[data-tools]') as HTMLElement | null; if (!bar || !t.dataset.tb) return false;
+  const ta = $('#' + bar.dataset.tools) as HTMLTextAreaElement; const k = t.dataset.tb;
+  const ins = (before: string, after = '', ph = '') => { const s0 = ta.selectionStart, e0 = ta.selectionEnd; const sel = ta.value.slice(s0, e0) || ph; ta.setRangeText(before + sel + after, s0, e0, 'end'); ta.focus(); };
+  if (k === 'h2') ins('\n\n## ', '\n\n', 'כותרת משנה');
+  if (k === 'b') ins('**', '**', 'טקסט מודגש');
+  if (k === 'ul') ins('\n\n- ', '\n- \n\n', 'פריט');
+  if (k === 'link') { const v = await ask({ title: 'הוספת קישור', ok: 'הוספה', fields: [{ id: 't', label: 'המילים שיופיעו', value: ta.value.slice(ta.selectionStart, ta.selectionEnd) }, { id: 'u', label: 'כתובת הקישור', help: 'מתחילה ב https://' }] }); if (v) { if (!/^https:\/\//.test(v.u)) { say(top, 'כתובת הקישור צריכה להתחיל ב https://', 'bad'); return true; } ins('[' + v.t + '](' + v.u + ')'); } }
+  if (k === 'img') { const url = await pickImage(); if (url) { const v = await ask({ title: 'תיאור התמונה', text: 'משפט קצר שמתאר מה רואים בתמונה (לנגישות ולגוגל).', ok: 'הוספה', fields: [{ id: 'a', label: 'תיאור', optional: true }] }); ins('\n\n![' + ((v && v.a) || '') + '](' + url + ')\n\n'); } }
+  if (k === 'prev') { const box = $('[data-prev="' + bar.dataset.tools + '"]', view); if (box) { box.hidden = !box.hidden; if (!box.hidden) box.innerHTML = mdPreview(ta.value); } }
+  return true;
+}
+// a plain preview, close to the site (headings, bold, lists, links, images). Any HTML in the text is shown as text.
+function mdPreview(src: string) {
+  const inline = (s: string) => esc(s).replace(/!\[([^\]]*)\]\((https:[^)\s]+)\)/g, (_m, a, u) => `<img src="${u}" alt="${a}" style="max-width:100%;border-radius:8px">`).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return src.split(/\n{2,}/).map((p) => { const t = p.trim(); if (!t) return ''; if (/^###\s/.test(t)) return `<h4>${inline(t.slice(4))}</h4>`; if (/^##\s/.test(t)) return `<h3>${inline(t.slice(3))}</h3>`;
+    if (/^[-*]\s/.test(t)) return `<ul>${t.split('\n').map((l) => `<li>${inline(l.replace(/^[-*]\s/, ''))}</li>`).join('')}</ul>`; return `<p>${inline(t).replace(/\n/g, '<br>')}</p>`; }).join('');
+}
+async function rebuildNow() {
+  const r = await E('rebuild'); ok(r, 'נשלחה בקשה לעדכן את האתר. השינויים יופיעו באתר תוך כ 20 דקות.');
+}
+const statusBtns = (cur: string, kind: string) => cur === 'published' ? btn(`data-st="hidden"`, kind === 'sp' ? 'הורדה מהאתר' : 'הסתרה מהאתר') : `<button type="button" class="btn btn-pine btn-sm" data-st="published">פרסום באתר</button>`;
+
+// ----- sponsored articles -----
+let SP: any[] = [];
+async function spTab() {
+  const r = await E('sp_list'); if (r.status !== 200) { view.innerHTML = ''; return ok(r); }
+  SP = r.rows || [];
+  const who = (x: any) => (x.firm_id ? firmI(x.firm_id) : esc((x.advertiser && x.advertiser.name) || ''));
+  view.innerHTML = `<p class="flex" style="gap:var(--sp-8);flex-wrap:wrap"><button type="button" class="btn btn-pine btn-sm" data-new>כתבה ממומנת חדשה</button> ${btn('data-rebuild', 'לעדכן את האתר עכשיו')}</p>
+    ${SP.length ? tbl(['כותרת', 'בחסות', 'מצב', 'פורסם', 'עד', ''], SP.map((x, i) => [esc(x.title || 'בלי כותרת') + (x.cover_url ? ' <span class="xs muted">(עם תמונה)</span>' : ''), who(x), esc(SPST[x.status] || x.status), date(x.published_at), date(x.ends_at),
+      `<div class="ad-acts"><button type="button" class="btn btn-pine btn-sm" data-ed="${i}">עריכה</button>${x.status === 'published' ? `<a class="btn btn-line btn-sm" href="${esc(NB.spBase + x.slug + '/')}" target="_blank" rel="noopener">באתר</a>` : ''}</div>`]), 'mt2') : '<p class="ad-empty">אין עדיין כתבות ממומנות.</p>'}`;
+  handler = async (t) => {
+    if (t.matches('[data-new]')) return spEdit(null);
+    if (t.matches('[data-rebuild]')) return rebuildNow();
+    if (t.dataset.ed !== undefined) return spEdit(SP[Number(t.dataset.ed)].id);
+  };
+}
+async function spEdit(id: string | null) {
+  let x: any = { title: '', body_md: '', cover_url: '', status: 'approved', slug: '' };
+  if (id) { const r = await E('sp_get', { id }); if (r.status !== 200) return ok(r); x = r.row; }
+  const brand = x.slug && x.status === 'published' ? NB.coverBase + x.slug + '.svg' : '';
+  let cover = x.cover_url || '';
+  const coverBox = () => cover ? `<img src="${esc(cover)}" alt="התמונה הראשית" class="ad-cover" /><p class="flex" style="gap:var(--sp-8);flex-wrap:wrap">${btn('data-cup', 'החלפת התמונה')} ${btn('data-cbrand', 'חזרה לשער הממותג')}</p>`
+    : `${brand ? `<img src="${esc(brand)}" alt="השער הממותג" class="ad-cover" />` : ''}<p class="small muted">${brand ? 'זה השער הממותג שהאתר מצייר לבד מהכותרת, בצבעי האתר. בלי עלות.' : 'אם לא מעלים תמונה, האתר מצייר לבד שער ממותג עם הכותרת, בצבעי האתר. בלי עלות.'}</p><p>${btn('data-cup', 'העלאת תמונה משלך')}</p>`;
+  view.innerHTML = `<p>${btn('data-back', 'חזרה לרשימה')}</p>
+    <div class="cm-panel mt2"><h2>${id ? 'עריכת כתבה ממומנת' : 'כתבה ממומנת חדשה'}</h2><p class="small">מצב: <b>${esc(SPST[x.status] || x.status)}</b>${x.status === 'published' && x.slug ? ` · <a href="${esc(NB.spBase + x.slug + '/')}" target="_blank" rel="noopener">לכתבה באתר</a>` : ''}</p>
+    ${id ? '' : `<h3>בחסות מי</h3>${pickHtml('sp-firm', 'משרד מהאתר')}<p class="small muted">או עסק שלא מופיע באתר:</p><div class="row2"><div class="field"><label for="sp-adn">שם העסק</label><input id="sp-adn" /></div><div class="field"><label for="sp-adw">אתר העסק (לא חובה)</label><input id="sp-adw" dir="ltr" placeholder="https://" /></div></div>
+      <div class="field"><label for="sp-slug">כתובת הכתבה באנגלית (לא חובה)</label><input id="sp-slug" dir="ltr" placeholder="למשל: buying-apartment-netanya" /><div class="help">אותיות באנגלית, ספרות ומקף. ריק = כתובת אוטומטית.</div></div>`}
+    <div class="field"><label for="sp-title">כותרת</label><input id="sp-title" value="${esc(x.title || '')}" maxlength="160" /></div>
+    <h3>תמונה ראשית</h3><div data-coverbox>${coverBox()}</div>
+    <h3>הטקסט</h3>${toolbar('sp-body')}<div class="field"><label for="sp-body" class="sr-only">הטקסט</label><textarea id="sp-body" rows="18">${esc(x.body_md || '')}</textarea><div class="help">שורה ריקה בין פסקאות. ## בתחילת שורה = כותרת משנה. **מילים** = מודגש. הקישורים בכתבה ממומנת מסומנים לגוגל כקישורי חסות.</div></div><div class="ad-prev prose" data-prev="sp-body" hidden></div>
+    <div class="flex mt2" style="gap:var(--sp-8);flex-wrap:wrap"><button type="button" class="btn btn-pine btn-sm" data-save>שמירה</button> ${id ? statusBtns(x.status, 'sp') : ''} ${id && ['brief', 'changes'].includes(x.status) ? btn('data-tofirm', 'שליחה למשרד לאישור') : ''} ${btn('data-rebuild', 'לעדכן את האתר עכשיו')}</div>
+    <p class="xs muted mt1">אחרי שמירה או פרסום, האתר מתעדכן לבד תוך כמה שעות. כדי לראות את השינוי מהר, לוחצים "לעדכן את האתר עכשיו".</p></div>`;
+  bindPicks(view);
+  const body = () => ({ id: id || undefined, title: val('sp-title'), body_md: ($('#sp-body') as HTMLTextAreaElement).value, cover_url: cover,
+    ...(id ? {} : { firm_slug: val('sp-firm'), advertiser_name: val('sp-adn'), advertiser_website: val('sp-adw'), slug: val('sp-slug') }) });
+  handler = async (t) => {
+    if (await toolClick(t)) return;
+    if (t.matches('[data-back]')) return spTab();
+    if (t.matches('[data-rebuild]')) return rebuildNow();
+    if (t.matches('[data-cup]')) { const u = await pickImage(); if (u) { cover = u; $('[data-coverbox]', view).innerHTML = coverBox(); say(top, 'התמונה הועלתה. לוחצים "שמירה" כדי שתיכנס לכתבה.', 'ok'); } return; }
+    if (t.matches('[data-cbrand]')) { cover = ''; $('[data-coverbox]', view).innerHTML = coverBox(); say(top, 'חזרה לשער הממותג. לוחצים "שמירה".', 'info'); return; }
+    if (t.matches('[data-save]')) { const r = await E('sp_save', body()); ok(r, 'נשמר.'); if (r.status === 200 && r.created) return spEdit(r.id); return; }
+    if (t.dataset.st) {
+      const r0 = await E('sp_save', body()); if (r0.status !== 200) return ok(r0);
+      const to = t.dataset.st; if (to === 'hidden' && !(await askYes('להוריד את הכתבה מהאתר? היא תישמר כאן, ואפשר לפרסם אותה שוב.', 'הורדה מהאתר'))) return;
+      const r = await E('sp_status', { id, status: to }); ok(r, to === 'published' ? 'הכתבה מסומנת לפרסום. היא תופיע באתר בעדכון הקרוב, או מיד אחרי "לעדכן את האתר עכשיו".' : 'הכתבה תרד מהאתר בעדכון הקרוב.'); if (r.status === 200) spEdit(id!); return;
+    }
+    if (t.matches('[data-tofirm]')) { const r0 = await E('sp_save', body()); if (r0.status !== 200) return ok(r0); const r = await call(A('sponsored_draft', { id, title: val('sp-title'), body_md: ($('#sp-body') as HTMLTextAreaElement).value })); ok(r, 'הטיוטה נשלחה למשרד לאישור.'); return; }
+  };
+}
+
+// ----- legal updates -----
+let NW: any[] = [];
+async function newsTab(state = 'all') {
+  const r = await E('news_list', { state }); if (r.status !== 200) { view.innerHTML = ''; return ok(r); }
+  NW = r.rows || [];
+  view.innerHTML = `<div class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${[['all', 'הכול'], ['draft', 'טיוטות'], ['published', 'מוצגים'], ['hidden', 'מוסתרים']].map(([k, t]) => btn(`data-state="${k}" aria-pressed="${k === state}"`, t)).join('')} ${btn('data-rebuild', 'לעדכן את האתר עכשיו')}</div>
+    ${NW.length ? tbl(['תאריך', 'סוג', 'כותרת', 'מקור', 'מצב', ''], NW.map((x, i) => [date(x.published_at || x.created_at), esc(KINDN[x.kind] || x.kind), esc(x.title), esc(x.source_name || ''), esc(NST[x.status] || x.status),
+      `<div class="ad-acts"><button type="button" class="btn btn-pine btn-sm" data-ed="${i}">עריכה</button>${x.status === 'published' ? `<a class="btn btn-line btn-sm" href="${esc(NB.newsBase + x.slug + '/')}" target="_blank" rel="noopener">באתר</a>` : ''}</div>`]), 'mt2') : '<p class="ad-empty">אין עדכונים ברשימה הזו.</p>'}`;
+  handler = async (t) => { if (t.dataset.state) return newsTab(t.dataset.state); if (t.matches('[data-rebuild]')) return rebuildNow(); if (t.dataset.ed !== undefined) return newsEdit(NW[Number(t.dataset.ed)].id, state); };
+}
+async function newsEdit(id: string, back: string) {
+  const r = await E('news_get', { id }); if (r.status !== 200) return ok(r); const x = r.row;
+  const ar: string[] = x.area_slugs || [];
+  view.innerHTML = `<p>${btn('data-back', 'חזרה לרשימה')}</p><div class="cm-panel mt2"><h2>עריכת עדכון משפטי</h2><p class="small">מצב: <b>${esc(NST[x.status] || x.status)}</b> · מקור: <a href="${esc(x.source_url)}" target="_blank" rel="noopener">${esc(x.source_name || 'למקור')}</a></p>
+    <div class="field"><label for="nw-title">כותרת</label><input id="nw-title" value="${esc(x.title)}" maxlength="160" /></div>
+    <div class="field"><label for="nw-sum">סיכום (2 עד 4 משפטים)</label><textarea id="nw-sum" rows="4">${esc(x.summary || '')}</textarea></div>
+    <h3>הסבר מורחב (לא חובה)</h3>${toolbar('nw-body')}<div class="field"><textarea id="nw-body" rows="8" aria-label="הסבר מורחב">${esc(x.body_md || '')}</textarea></div><div class="ad-prev prose" data-prev="nw-body" hidden></div>
+    <div class="row2"><div class="field"><label for="nw-kind">סוג</label><select id="nw-kind">${optsOf(KINDN, x.kind)}</select></div>
+    <div class="field"><label>תחומים (עד 4)</label>${[0, 1, 2, 3].map((i) => `<select data-nwa aria-label="תחום ${i + 1}">${optsOf(NM.areas, ar[i] || '', 'בלי')}</select>`).join('')}</div></div>
+    <div class="flex mt2" style="gap:var(--sp-8);flex-wrap:wrap"><button type="button" class="btn btn-pine btn-sm" data-save>שמירה</button> ${statusBtns(x.status, 'nw')} ${btn('data-rebuild', 'לעדכן את האתר עכשיו')}</div></div>`;
+  const body = () => ({ id, title: val('nw-title'), summary: ($('#nw-sum') as HTMLTextAreaElement).value, body_md: ($('#nw-body') as HTMLTextAreaElement).value, kind: val('nw-kind'), area_slugs: $$('[data-nwa]', view).map((s) => (s as HTMLSelectElement).value).filter(Boolean) });
+  handler = async (t) => {
+    if (await toolClick(t)) return;
+    if (t.matches('[data-back]')) return newsTab(back);
+    if (t.matches('[data-rebuild]')) return rebuildNow();
+    if (t.matches('[data-save]')) { ok(await E('news_save', body()), 'נשמר.'); return; }
+    if (t.dataset.st) { const r0 = await E('news_save', body()); if (r0.status !== 200) return ok(r0); const q = await E('news_status', { id, status: t.dataset.st }); ok(q, t.dataset.st === 'published' ? 'העדכון יופיע באתר בעדכון הקרוב.' : 'העדכון יוסתר בעדכון הקרוב.'); if (q.status === 200) newsEdit(id, back); }
+  };
+}
+
+// ----- forum questions and answers -----
+let TP: any[] = [];
+async function topicsTab(o: { q?: string; state?: string } = {}) {
+  const r = await E('topics', { q: o.q || '', state: o.state || 'all' }); if (r.status !== 200) { view.innerHTML = ''; return ok(r); }
+  TP = r.rows || [];
+  view.innerHTML = `<div class="ad-search"><div class="field"><label for="tp-q">חיפוש שאלה לפי כותרת</label><input id="tp-q" type="search" value="${esc(o.q || '')}" /></div>
+    <div class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${btn('data-tq', 'חיפוש')} ${[['all', 'הכול'], ['pending', 'ממתינות'], ['published', 'מוצגות'], ['hidden', 'מוסתרות']].map(([k, t]) => btn(`data-state="${k}" aria-pressed="${k === (o.state || 'all')}"`, t)).join('')}</div></div>
+    ${TP.length ? tbl(['תאריך', 'פורום', 'שאלה', 'תשובות', 'מצב', ''], TP.map((x, i) => [date(x.created_at), areaN(x.forum_slug), esc(x.title), esc(x.answers_count), esc(NST[x.status] || x.status), `<button type="button" class="btn btn-pine btn-sm" data-ed="${i}">עריכה</button>`]), 'mt2') : '<p class="ad-empty">לא נמצאו שאלות.</p>'}`;
+  $('#tp-q').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') topicsTab({ q: val('tp-q'), state: o.state }); });
+  handler = async (t) => { if (t.matches('[data-tq]')) return topicsTab({ q: val('tp-q'), state: o.state }); if (t.dataset.state) return topicsTab({ q: o.q, state: t.dataset.state }); if (t.dataset.ed !== undefined) return topicEdit(TP[Number(t.dataset.ed)].id, o); };
+}
+async function topicEdit(id: string, back: any) {
+  const r = await E('topic_get', { id }); if (r.status !== 200) return ok(r); const x = r.row; const ans: any[] = r.answers || [];
+  view.innerHTML = `<p>${btn('data-back', 'חזרה לרשימה')}</p><div class="cm-panel mt2"><h2>עריכת שאלה</h2><p class="small">מצב: <b>${esc(NST[x.status] || x.status)}</b> · ${x.source === 'editorial' ? 'נכתבה על ידי האתר' : 'נשאלה על ידי גולש'}${x.status === 'published' ? ` · <a href="${esc(NB.topicBase + x.slug + '/')}" target="_blank" rel="noopener">לשאלה באתר</a>` : ''}</p>
+    <div class="field"><label for="tp-title">כותרת השאלה</label><input id="tp-title" value="${esc(x.title)}" maxlength="140" /></div>
+    <div class="field"><label for="tp-body">השאלה</label><textarea id="tp-body" rows="6">${esc(x.body || '')}</textarea></div>
+    <details><summary class="small">איך השאלה מופיעה בגוגל (לא חובה)</summary><div class="field"><label for="tp-st">כותרת לגוגל (10 עד 70 תווים)</label><input id="tp-st" value="${esc(x.seo_title || '')}" maxlength="70" /></div><div class="field"><label for="tp-sd">תיאור לגוגל (50 עד 170 תווים)</label><textarea id="tp-sd" rows="2" maxlength="170">${esc(x.seo_description || '')}</textarea></div></details>
+    <div class="flex mt2" style="gap:var(--sp-8);flex-wrap:wrap"><button type="button" class="btn btn-pine btn-sm" data-save>שמירת השאלה</button> ${statusBtns(x.status, 'tp')}</div></div>
+    <h3 class="mt2">תשובות (${ans.length})</h3>${ans.length ? ans.map((a, i) => `<div class="cm-panel mt1"><p class="small">${a.source === 'editorial' ? 'תשובת האתר' : firmI(a.firm_id) || 'משרד'} · ${date(a.created_at)} · <b>${esc(NST[a.status] || a.status)}</b></p>
+      <div class="field"><textarea id="ans-${i}" rows="6" aria-label="התשובה">${esc(a.body)}</textarea></div><div class="flex" style="gap:var(--sp-8);flex-wrap:wrap">${btn(`data-asave="${i}"`, 'שמירת התשובה')} ${a.status === 'published' ? btn(`data-ast="${i}|hidden"`, 'הסתרה') : btn(`data-ast="${i}|published"`, 'פרסום')}</div></div>`).join('') : '<p class="small">אין עדיין תשובות.</p>'}
+    <p class="mt2">${btn('data-rebuild', 'לעדכן את האתר עכשיו')}</p>`;
+  const body = () => ({ id, title: val('tp-title'), body: ($('#tp-body') as HTMLTextAreaElement).value, seo_title: val('tp-st'), seo_description: ($('#tp-sd') as HTMLTextAreaElement).value });
+  handler = async (t) => {
+    if (t.matches('[data-back]')) return topicsTab(back);
+    if (t.matches('[data-rebuild]')) return rebuildNow();
+    if (t.matches('[data-save]')) { ok(await E('topic_save', body()), 'נשמר.'); return; }
+    if (t.dataset.st) { const r0 = await E('topic_save', body()); if (r0.status !== 200) return ok(r0); const q = await E('topic_status', { id, status: t.dataset.st }); ok(q, 'עודכן.'); if (q.status === 200) topicEdit(id, back); return; }
+    if (t.dataset.asave !== undefined) { const i = Number(t.dataset.asave); ok(await E('answer_save', { id: ans[i].id, body: ($('#ans-' + i) as HTMLTextAreaElement).value }), 'התשובה נשמרה.'); return; }
+    if (t.dataset.ast) { const [i, to] = t.dataset.ast.split('|'); const q = await E('answer_status', { id: ans[Number(i)].id, status: to }); ok(q, 'עודכן.'); if (q.status === 200) topicEdit(id, back); }
+  };
+}
+
 let current = 'overview', rows: any[] = [];
 const A = (op: string, b: any = {}) => api('admin', { op, ...b }, true);
 // every answer passes here: a refused second step sends the admin back to the code screen
@@ -450,7 +622,7 @@ async function overview() {
     ['orders', 'תשלומים שנעצרו', Number(a.orders_review) || 0, 'סכום לא תואם או מקום שנתפס'],
     ['sponsored', 'מאמרים ממומנים לכתיבה', Number(a.sponsored_briefs) || 0, 'הכותבים מטפלים, אפשר לעקוב'],
     ['forum', 'שאלות בפורום לבדיקה', n(fp), 'לפרסם או לדחות'],
-    ['news', 'עדכונים משפטיים בטיוטה', n(nd), 'נעצרו בגלל ניסוח'],
+    ['news', 'עדכונים משפטיים בטיוטה', n(nd), 'נעצרו בגלל ניסוח, אפשר לערוך'],
     ['firms:broken', 'אתרי משרדים שלא עונים', Number(a.sites_broken) || 0, 'כדאי לבדוק את הקישור'],
   ];
   const waiting = todo.filter((x) => x[2] > 0);

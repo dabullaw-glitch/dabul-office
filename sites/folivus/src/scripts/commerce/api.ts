@@ -25,6 +25,16 @@ export async function api(action: string, body: Record<string, unknown> = {}, au
     return { ...j, state: j.status, status: r.status }; // state = the server's own status field (for example an order state)
   } catch { return { status: 0, error: 'network' }; }
 }
+// the admin panel's editing server (11.12.2026): sponsored articles, legal updates, forum, image upload
+export async function apiEdit(op: string, body: Record<string, unknown> = {}): Promise<any> {
+  const s = await fresh(); const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
+  if (s) h.authorization = 'Bearer ' + s.access_token;
+  try {
+    const r = await fetch(DB.url + '/functions/v1/fol-admin-edit', { method: 'POST', headers: h, body: JSON.stringify({ op, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    return { ...j, status: r.status };
+  } catch { return { status: 0, error: 'network' }; }
+}
 export async function rpc(fn: string, args: Record<string, unknown>): Promise<any> {
   const r = await fetch(`${DB.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: DB.key, 'content-type': 'application/json' }, body: JSON.stringify(args) }).catch(() => null);
   return r && r.ok ? r.json() : null;

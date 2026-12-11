@@ -92,6 +92,12 @@ export function render(src: string, opts: { dropH1?: boolean } = {}) {
         const ext = /^https?:\/\//.test(href);
         return `<a href="${attr(href)}"${title ? ` title="${attr(title)}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
       },
+      // images (11.12.2026, admin panel uploads): only files from the site's own public storage, never another host
+      image({ href, title, text }) {
+        const h = String(href || '').trim();
+        if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/fol-public\/media\/[\w\-/.]+\.(png|jpe?g|webp)$/i.test(h)) return attr(text || '');
+        return `<figure class="md-img"><img src="${attr(h)}" alt="${attr(text || '')}" loading="lazy" decoding="async" />${title ? `<figcaption>${attr(title)}</figcaption>` : ''}</figure>`;
+      },
       // raw HTML inside the markdown is printed as text, never as markup (texts come from writers, automations and the
       // database; none of them needs HTML, and this keeps a bad row from putting a script on a page)
       html({ text }) { return attr(text); },

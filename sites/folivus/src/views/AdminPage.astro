@@ -15,6 +15,8 @@ const names = {
   // [id, slug, name, city name, public page]
   firms: fl.filter((f) => !f.isSample).map((f) => [f.id, f.slug, f.name, cities().find((c) => c.slug === f.city)?.name || '', u(P.firm(f.slug))]),
   firmBase: u(P.firm('x')).replace(/x\/?$/, ''),
+  // page addresses, so the panel can link to what it edits
+  spBase: u(P.sponsoredItem('x')).replace(/x\/?$/, ''), newsBase: u(P.newsItem('x')).replace(/x\/?$/, ''), topicBase: u(P.topic('x')).replace(/x\/?$/, ''), coverBase: u('covers/sp-x.svg').replace(/x\.svg$/, ''),
 };
 ---
 <Base title="ניהול האתר" description="ניהול מנויים, כספים, משתמשים, תוכן ונתונים." path={path} noindex>

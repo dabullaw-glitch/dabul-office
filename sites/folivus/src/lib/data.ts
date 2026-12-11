@@ -447,7 +447,7 @@ export async function trust() {
 
 // ---------- sponsored articles (paid, approved by the advertiser, always labelled). Built as real pages so search
 // engines can read them; links inside carry rel="sponsored". Test articles stay in the live preview page only.
-export type Sponsored = { slug: string; title: string; body: string; published: string; firm: { slug: string | null; name: string; phone?: string; website?: string; category?: string } };
+export type Sponsored = { slug: string; title: string; body: string; published: string; cover?: string; firm: { slug: string | null; name: string; phone?: string; website?: string; category?: string } };
 let _sp: Sponsored[] | null = null;
 async function spRpc(b: { p_slug: string | null; p_test: boolean }): Promise<any[]> {
   if (process.env.FOL_L3_FIXTURE) { const fx = JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')); const l = fx['rpc/fol_public_sponsored'] || []; return b.p_slug ? l.filter((x: any) => x.slug === b.p_slug) : l.map((x: any) => ({ ...x, body_md: null })); }
@@ -463,7 +463,8 @@ export async function sponsoredAll(): Promise<Sponsored[]> {
     if (!a?.slug || !/^[a-z0-9-]{2,90}$/.test(a.slug) || a.test) continue;
     const [full] = await spRpc({ p_slug: a.slug, p_test: false });
     if (!full?.body_md) continue;
-    out.push({ slug: a.slug, title: String(full.title || ''), body: String(full.body_md), published: String(full.published_at || '').slice(0, 10), firm: full.firm || { slug: null, name: '' } });
+    const cover = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/fol-public\/media\/[\w\-/.]+\.(png|jpe?g|webp)$/i.test(String(full.cover || '')) ? String(full.cover) : undefined;
+    out.push({ slug: a.slug, title: String(full.title || ''), body: String(full.body_md), published: String(full.published_at || '').slice(0, 10), cover, firm: full.firm || { slug: null, name: '' } });
   }
   return (_sp = out);
 }

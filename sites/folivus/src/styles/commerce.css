@@ -86,3 +86,8 @@
   #admin .cm-table td:last-child:has(.btn)::before{display:none}
   .ad-groups button{flex:1 1 calc(50% - var(--sp-8));min-height:48px}
 }
+.ad-tools{display:flex;gap:6px;flex-wrap:wrap;margin:var(--sp-8) 0}
+.ad-cover{display:block;width:100%;max-width:600px;aspect-ratio:1200/630;object-fit:cover;border-radius:var(--r-lg);border:1px solid var(--line);margin:var(--sp-8) 0}
+.ad-prev{border:1px dashed var(--line-2);border-radius:var(--r-lg);padding:var(--sp-16);background:var(--card);margin-bottom:var(--sp-12)}
+.ad-prev img{max-width:100%}
+#admin textarea{width:100%}

@@ -69,4 +69,4 @@ export const P = {
 /** link for href attributes (base + path, Hebrew kept readable; browsers encode it) */
 export const u = (path: string) => BASE + path;
 /** absolute, percent-encoded URL for canonical, sitemaps, JSON-LD, RSS */
-export const abs = (path: string) => new URL(encodeURI(BASE + path), import.meta.env.SITE).href;
+export const abs = (path: string) => (/^https:\/\//.test(path) ? path : new URL(encodeURI(BASE + path), import.meta.env.SITE).href);

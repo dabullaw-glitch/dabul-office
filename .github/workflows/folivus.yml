@@ -8,7 +8,9 @@ name: folivus site
 on:
   # every 6 hours: new forum questions, answers and news appear the same day; plus 04:47 UTC on Sun/Tue/Thu, right after
   # the scheduled article writer publishes, so a new article is on the site within the hour
-  schedule: [{ cron: '41 1,7,13,19 * * *' }, { cron: '47 4 * * 0,2,4' }]
+  # 11.12.2026: every 15 minutes a quick check: when the admin pressed "update the site now" (fol_settings.rebuild newer
+  # than the last successful build), build; otherwise the run ends within seconds
+  schedule: [{ cron: '41 1,7,13,19 * * *' }, { cron: '47 4 * * 0,2,4' }, { cron: '*/15 * * * *' }]
   push:
     branches: [main]
     paths: ['sites/folivus/**', '.github/workflows/folivus.yml']
@@ -17,7 +19,25 @@ permissions:
   contents: write
 concurrency: { group: folivus, cancel-in-progress: false }
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: { go: '${{ steps.c.outputs.go }}' }
+    steps:
+      - id: c
+        env: { GH_TOKEN: '${{ github.token }}', EV: '${{ github.event_name }}', CRON: '${{ github.event.schedule }}' }
+        run: |
+          if [ "$EV" != "schedule" ] || [ "$CRON" != "*/15 * * * *" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # the publishable key is public (it is in every page of the site); the setting holds only a time
+          KEY='sb_publishable_VlbYeA-oSqVs28QSWXtwJA_VoMt8p6j'
+          REQ=$(curl -fsS "https://mgjmnvpnovkewvqevjmz.supabase.co/rest/v1/fol_settings?key=eq.rebuild&select=value" -H "apikey: $KEY" 2>/dev/null | jq -r '.[0].value.at // ""' || true)
+          # the last real build = the last push to the production branch (every build pushes a new commit there)
+          LAST=$(gh api "repos/$GITHUB_REPOSITORY/commits/folivus-site" --jq .commit.committer.date 2>/dev/null || true)
+          echo "requested=$REQ last=$LAST"
+          if [ -n "$REQ" ] && { [ -z "$LAST" ] || [ "$(date -d "$REQ" +%s)" -gt "$(date -d "$LAST" +%s)" ]; }; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; fi
   build:
+    needs: check
+    if: needs.check.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
