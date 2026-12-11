@@ -1,0 +1,51 @@
+{
+ "ep": "ep07",
+ "n": 7,
+ "title": "פרק 7: פינוי בינוי בנתניה",
+ "album": "נדל״ן בגובה העיניים",
+ "artist": "עו״ד יקיר דבול",
+ "gap": 0.7,
+ "voice": "Yakir's own ElevenLabs voice clone via functions/v1/voice, 11.12.2026 (private storage paths; the runner signs them with OIDC)",
+ "parts": [
+  {
+   "h": "פתיח",
+   "path": "podcast/ep07/s01.mp3"
+  },
+  {
+   "h": "הצגת התוכנית",
+   "path": "podcast/ep07/s02.mp3"
+  },
+  {
+   "h": "חלק 1: מה זה פינוי בינוי, ולמה בנתניה",
+   "path": "podcast/ep07/s03.mp3"
+  },
+  {
+   "h": "חלק 2: כמה שכנים צריכים להסכים, ומה קורה עם מי שאומר לא",
+   "path": "podcast/ep07/s04.mp3"
+  },
+  {
+   "h": "חלק 3: לפני שחותמים: עורך דין, נציגות ומסמך הסבר",
+   "path": "podcast/ep07/s05.mp3"
+  },
+  {
+   "h": "תזכורת באמצע הפרק",
+   "path": "podcast/ep07/s06.mp3"
+  },
+  {
+   "h": "חלק 4: איך הבית והכסף שלכם מוגנים בזמן הבנייה",
+   "path": "podcast/ep07/s07.mp3"
+  },
+  {
+   "h": "חלק 5: סבלנות: למה זה לוקח שנים",
+   "path": "podcast/ep07/s08.mp3"
+  },
+  {
+   "h": "מה עושים השבוע",
+   "path": "podcast/ep07/s09.mp3"
+  },
+  {
+   "h": "סיום",
+   "path": "podcast/ep07/s10.mp3"
+  }
+ ]
+}
