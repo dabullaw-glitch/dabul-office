@@ -15,6 +15,23 @@ episode is 2026-12-28 (ep07, written by a manual run on 11.12.2026). Release dat
 is in podcast/show.releaseSlotMonday when Yakir has set it; until then write the date only and say "ביום שני" without an
 hour in the Telegram text.
 
+EP08 IS A SPECIAL EPISODE (Yakir 11.12.2026 15:29: "פרק 8 שיהיה על יקיר דבול עורך דין מקרקעין בנתניה. זה יהיה השם של
+הפרק וידבר על המשרד, השירותים, מה שאנחנו עושים ומלווים לקוחות. ומשם שימשיך רגיל עם הנושאים שקבענו מפרק 9 והלאה"):
+- The run that writes ep08 does NOT take a topic from podcast/show.topics. Title exactly "פרק 8: יקיר דבול, עורך דין
+  מקרקעין בנתניה"; topic "יקיר דבול, עורך דין מקרקעין בנתניה". ep09 and on take the topic list as usual (step 3).
+- Content: who he is and how the office works, in his own voice: the office "יקיר דבול - משרד עורכי דין", Raziel 1
+  Netanya; the services (buying and selling apartments, buying from a contractor, urban renewal (פינוי בינוי, תמ״א 38)
+  representing the apartment owners vs the developer, real estate taxation, construction defects, wills and inheritance,
+  enduring power of attorney, prenuptial property agreements, company formation); how he accompanies a client step by
+  step in a deal (first meeting, checks before signing, the contract, reports to the tax authority, registration in the
+  land registry); meetings at the office, at the client's home or by Zoom, signing remotely; he invests in real estate
+  himself and looks at both the legal and the economic side. Facts only from the office's own site pages opened this run
+  (About, services) and docs; recognition by others may be quoted as written (LawBuzz LB10 2026 ranking in real estate and
+  construction defects; media appearances). End: how to reach the office (09-8613413, the site) without any promise.
+- This episode is advertising, so the Israel Bar rules are strict here: no "הכי" or superlatives of his own, never
+  "מומחה" (use "מתמחה"), no promises of results, no prices or fees at all, no testimonials or client stories, never
+  "דבול ושות׳". Insolvency and debts are not mentioned. Normal length, normal approval flow (script to Yakir first).
+
 PAUSE LIFTED 25.11.2026 by Yakir ("אחרי שנאשר את הקול אז נעשה את הפודקאסט באופן קבוע"): his own ElevenLabs voice
 clone was approved that day, docs podcast/show.paused is false again and the weekly cycle runs as usual (ep04 goes out
 2.12.2026, so this task's next run writes ep05 for the next free Wednesday). History: paused 22.11.2026 ("תשהה את
