@@ -27,7 +27,10 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ניהול פרו�
       </ol>
       <h2>בקשה לאישור בעלות</h2>
       <form class="form" data-cm-form="claim" data-portal={u(P.page('portal'))} novalidate>
-        <div class="field"><label for="c-firm">המשרד</label>
+        <div class="field fpick"><label for="c-firm-q">המשרד</label>
+          <input class="inp fpick-q" id="c-firm-q" type="search" placeholder="הקלידו שם משרד, שם עורך דין או עיר" autocomplete="off" hidden aria-controls="c-firm-res" />
+          <ul class="fpick-res" id="c-firm-res" role="listbox" aria-label="תוצאות חיפוש משרד" hidden></ul>
+          <p class="fpick-sel small" hidden></p>
           <select id="c-firm" name="firm" required><option value="">בחרו משרד</option>{fs.map((f) => <option value={f.slug}>{f.name}{cityBySlug(f.city) ? ', ' + cityBySlug(f.city)!.name : ''}</option>)}</select>
         </div>
         <p class="small muted">נשלח קוד אימות למייל שתכתבו. מייל בדומיין של אתר המשרד (למשל office@שם-המשרד.co.il) מאושר מיד. ממייל אחר, הבקשה עוברת אימות ידני קצר (מספר רישיון או טלפון המשרד).</p>
@@ -61,5 +64,47 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ניהול פרו�
     const q = new URLSearchParams(location.search).get('firm');
     const s = document.getElementById('c-firm') as HTMLSelectElement | null;
     if (q && s && [...s.options].some((o) => o.value === q)) s.value = q;
+    // 11.12.2026: search box instead of scrolling through about 800 firms. The select stays (it is what the form
+    // sends, and what works without script); with script it is hidden behind a search field with live results.
+    const inp = document.getElementById('c-firm-q') as HTMLInputElement | null;
+    const res = document.getElementById('c-firm-res') as HTMLUListElement | null;
+    const sel = document.querySelector('.fpick-sel') as HTMLParagraphElement | null;
+    if (s && inp && res && sel) {
+      const norm = (t: string) => t.toLowerCase().replace(/["'׳״\-.,]/g, ' ').replace(/\s+/g, ' ').trim();
+      const all = [...s.options].filter((o) => o.value).map((o) => ({ v: o.value, t: o.text, n: norm(o.text) }));
+      s.hidden = true; inp.hidden = false;
+      const show = (v: string) => {
+        const o = all.find((x) => x.v === v);
+        s.value = o ? v : '';
+        sel.hidden = !o;
+        sel.textContent = '';
+        if (o) {
+          sel.append('נבחר: ', Object.assign(document.createElement('b'), { textContent: o.t }), ' ');
+          const ch = Object.assign(document.createElement('button'), { type: 'button', className: 'lnk', textContent: 'החלפה' });
+          ch.addEventListener('click', () => { show(''); inp.hidden = false; inp.value = ''; inp.focus(); });
+          sel.append(ch);
+          inp.hidden = true; res.hidden = true;
+        }
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      const run = () => {
+        const words = norm(inp.value).split(' ').filter(Boolean);
+        res.textContent = '';
+        if (!words.length) { res.hidden = true; return; }
+        const hits = all.filter((x) => words.every((w) => x.n.includes(w))).slice(0, 12);
+        if (!hits.length) { const li = document.createElement('li'); li.className = 'fpick-none'; li.textContent = 'לא נמצא משרד. נסו שם אחר או שם העיר.'; res.append(li); }
+        for (const h of hits) {
+          const li = document.createElement('li');
+          const b = Object.assign(document.createElement('button'), { type: 'button', textContent: h.t });
+          b.setAttribute('role', 'option');
+          b.addEventListener('click', () => show(h.v));
+          li.append(b); res.append(li);
+        }
+        res.hidden = false;
+      };
+      inp.addEventListener('input', run);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const f = res.querySelector('button'); if (f) (f as HTMLButtonElement).click(); } });
+      if (s.value) show(s.value);
+    }
   </script>
 </Base>

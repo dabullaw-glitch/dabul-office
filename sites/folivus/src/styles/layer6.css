@@ -197,3 +197,12 @@ aside .no-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:co
 aside .no-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 aside .no-d{flex:none;font-size:12px;color:var(--muted,#5B6472)}
 aside .no-a{margin:2px 0 0;font-size:13px;color:var(--muted,#5B6472)}
+/* claim form: firm search (11.12.2026) */
+.fpick{position:relative}
+.fpick-q{width:100%}
+.fpick-res{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line,#E1E4EA);border-radius:10px;background:#FFFFFF;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(14,26,43,.08)}
+.fpick-res button{display:block;width:100%;text-align:start;padding:10px 12px;border:0;background:none;font:inherit;color:var(--text,#121A26);border-radius:8px;cursor:pointer;min-height:44px}
+.fpick-res button:hover,.fpick-res button:focus{background:var(--gold-l,#F3EAD7);outline:none}
+.fpick-none{padding:10px 12px;color:var(--muted,#5B6472);font-size:14px}
+.fpick-sel{margin:6px 0 0;padding:10px 12px;background:var(--ivory,#FAF8F4);border:1px solid var(--line,#E1E4EA);border-radius:10px}
+.fpick-sel .lnk{margin-inline-start:8px;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
