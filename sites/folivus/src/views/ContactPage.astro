@@ -5,7 +5,6 @@ import Icon from '../components/Icon.astro';
 import FormShell from '../components/FormShell.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs } from '../lib/schema';
-import { BRAND } from '../config/brand';
 const { path } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'צור קשר', path }];
 ---
@@ -25,11 +24,6 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'צור קשר', pa
       </FormShell></div>
     </div>
     <aside class="aside">
-      <div class="box"><h2>מפעיל האתר</h2>
-        <p>{BRAND.legalName}<br />{BRAND.legalAddress}</p>
-        <p>מייל: <a href={'mailto:' + BRAND.email} dir="ltr">{BRAND.email}</a><br />טלפון: <a href={'tel:' + BRAND.phone.replace(/[^0-9]/g, '')} dir="ltr">{BRAND.phone}</a></p>
-        <p class="small muted">לפניות על האתר בלבד. כדי לפנות למשרד שמופיע באתר, השתמשו בפרטים שבעמוד שלו.</p>
-      </div>
       <div class="box"><h2>קישורים שימושיים</h2><ul class="links">
         <li><a href={u(P.page('removal'))}>תיקון או הסרת פרטי משרד</a></li>
         <li><a href={u(P.page('claim'))}>אישור בעלות על פרופיל</a></li>
