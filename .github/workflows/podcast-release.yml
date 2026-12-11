@@ -9,7 +9,7 @@ on:
     # 10.12.2026: four runs a day, and episodes are restored a day before release: on 9.12 GitHub ran the 15:35 UTC run
     # only the next morning, so the 19:00 YouTube upload found no file.
     - cron: '35 3,9,15,21 * * *'
-    - cron: '5 16 * * *'
+    - cron: '5 16,17 * * *'
   push:
     branches: [main]
     paths: ['media/podcast/release/*.json']

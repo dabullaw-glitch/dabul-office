@@ -558,6 +558,13 @@ up in the week of 8.11. So ep02 is an exception: releaseDate 2026-11-12 (THURSDA
 1-minute clip on FRIDAY 2026-11-13 13:00 (pub row `pub-20261113T1300-podcast-ep02-clip`, slotRule 'podcast-catchup').
 If ep02 is not final-approved in time, use the next free day at the same hours, but never a Wednesday that another episode
 has. From ep03 on, back to the fixed order: episode Wednesday 19:00, clip Wednesday 13:00 (ep03 = 18.11.2026).
+MONDAY EPISODES (Yakir 11.12.2026 15:24 "כן", docs podcast/show.releaseSlotMonday): from 28.12.2026 there are two
+episodes a week. When releaseDate is a MONDAY, every 19:00 in this section becomes 20:00 (Monday 19:00 is the debt video
+slot): the hold manifest "<releaseDate>T20:00:00+02:00", the YouTube pub row `pub-<YYYYMMDD>T2000-podcast-epNN` at
+'<releaseDate>T20:00' with slotRule 'podcast-monday', the feed on the first run at or after releaseDate 20:00 with
+--pubdate at 20:00, and the Telegram line says "ב-20:00". The clip stays at 13:00 the same Monday, slotRule
+'podcast-clip-monday'. A Wednesday releaseDate keeps 19:00 and 13:00 as before. If a Monday releaseDate already passed,
+use the next free Monday at the same hours.
 Before anything goes up, Yakir approves it (script, the finished episode, the clip): never skip an approval.
 
 Never create HeyGen media for the podcast outside these steps, never publish without the final approval, never add an
