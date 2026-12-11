@@ -3,6 +3,7 @@
 // The server refuses every admin call without that second step (aal2) and checks the admin role on every call.
 import { api, api3, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
 import { DB } from '../../config/brand';
+import { firmPick } from '../firm-pick';
 
 const root = $('#admin'); const top = $('[data-top]', root); const view = $('[data-view]', root);
 const MFA_HOURS = 12;
@@ -17,12 +18,76 @@ const st = (v: any) => esc(STATUS[v] || v || '');
 const KIND: Record<string, string> = { listing: 'מיקום ברשימה', court: 'עמוד בית משפט', tool: 'חסות על כלי', article: 'כתבה ממומנת', provider: 'נותן שירות', forum: 'מנהל פורום', rank: 'ערכת נבחרים' };
 Object.assign(ERR, {
   mfa_required: 'צריך להזין את הקוד מאפליקציית האימות.', days: 'מספר ימים לא תקין.', cancelled: 'המנוי בוטל, אי אפשר להאריך אותו.', not_supported: 'אי אפשר להעניק את המוצר הזה ידנית.',
-  no_user: 'אין מייל של משתמש למשרד הזה.', no_firm: 'למנוי הזה אין משרד.', account: 'אי אפשר ליצור חשבון למייל הזה.', code_format: 'קוד הנחה: אותיות באנגלית, ספרות ומקף, 2 עד 32 תווים.',
+  no_user: 'אין מייל של משתמש למשרד הזה.', no_firm: 'למנוי הזה אין משרד.', account: 'אי אפשר לפתוח כניסה לאזור המשרדים עם המייל הזה, כי הוא כבר משמש לכניסה למערכת אחרת (למשל מערכת המשרד). צריך מייל אחר של המשרד.', code_format: 'קוד הנחה: אותיות באנגלית, ספרות ומקף, 2 עד 32 תווים.',
   code_exists: 'כבר יש קוד כזה.', kind: 'נא לבחור סוג הנחה.', value: 'ערך ההנחה לא תקין (באחוזים: פחות מ 100).', plan: 'אחד המוצרים לא קיים.', dates: 'התאריכים לא תקינים.',
   max_uses: 'מספר השימושים לא תקין.', date: 'נא לבחור תאריך.', amount: 'הסכום לא תקין.', vat: 'המע"מ לא יכול להיות גדול מהסכום.', not_yours: 'אפשר לשנות רק הוצאות שהזנת בעצמך.',
   title_short: 'הכותרת קצרה מדי.', slug: 'שם הקובץ של המאמר לא תקין.', already_queued: 'כבר יש בקשת עדכון פתוחה למאמר הזה.', prio: 'עדיפות: מספר בין 1 ל 5.', status: 'הפעולה לא מתאימה למצב הנוכחי.',
   has_owner: 'כבר יש בעלים מאושרים למשרד הזה.', not_fix: 'אפשר להכין עדכון כרטיס רק מבקשת תיקון.', reply_short: 'התשובה קצרה מדי.', nothing: 'לא שונה שום דבר.', change: 'השינוי לא תקין:', note: 'נא לכתוב איך אימתת (למשל: שיחה למספר שבכרטיס).', firm: 'המשרד לא נמצא.', rules: 'הנוסח לא עומד בכללי הכתיבה:', manual_only: 'צריך אישור ידני.', reason: 'נא לכתוב סיבה.', id: 'הרשומה לא נמצאה.', op: 'פעולה לא מוכרת.',
 });
+
+// ---------- 11.12.2026 upgrade: names instead of codes, in-page dialogs instead of browser pop-ups ----------
+const NM: { areas: Record<string, string>; cities: Record<string, string>; firms: [string, string, string, string, string][]; firmBase: string } =
+  (() => { try { return JSON.parse(document.getElementById('admin-names')!.textContent || '{}'); } catch { return { areas: {}, cities: {}, firms: [], firmBase: '' }; } })();
+NM.areas = NM.areas || {}; NM.cities = NM.cities || {}; NM.firms = NM.firms || [];
+const FBS = new Map(NM.firms.map((f) => [f[1], f])); const FBI = new Map(NM.firms.map((f) => [f[0], f]));
+const PLAN: Record<string, string> = { free: 'רישום בסיסי', local: 'מקומית', regional: 'אזורית', national: 'ארצית', 'card-upgrade': 'שדרוג כרטיס', 'court-page': 'עמוד בית משפט',
+  'forum-moderator': 'מנהל פורום', 'tool-sponsor': 'חסות על כלי', 'sponsored-article': 'מאמר ממומן', 'service-provider': 'נותני שירות', 'rank-digital': 'ערכת נבחרים דיגיטלית', 'rank-full': 'ערכת נבחרים מלאה' };
+const planN = (v: any) => esc(PLAN[v] || v || '');
+const areaN = (v: any) => esc(NM.areas[v] || v || '');
+const cityN = (v: any) => esc(NM.cities[v] || v || '');
+const firmLink = (f: any, fallback = '') => (f ? `<a href="${esc(f[4])}" target="_blank" rel="noopener">${esc(f[2])}</a>` : esc(fallback));
+const firmS = (v: any) => (v ? firmLink(FBS.get(v), v) : '');
+const firmI = (v: any) => (v ? firmLink(FBI.get(v), 'משרד שלא מופיע באתר') : '');
+const placeN = (r: any) => esc([NM.areas[r.area_slug] || r.area_slug, r.city_slug ? NM.cities[r.city_slug] || r.city_slug : r.area_slug ? 'כל הארץ' : '', r.home ? 'וגם בעמוד הבית' : '', r.target === 'card' ? 'כרטיס המשרד' : r.target].filter(Boolean).join(', '));
+const PROVIDER: Record<string, string> = { morning: 'כרטיס אשראי', transfer: 'העברה בנקאית', manual: 'הענקה ידנית', owner: 'ללא תשלום (בעל האתר)', test: 'בדיקה' };
+const TPL: Record<string, string> = { claim_code: 'קוד אימות בעלות', claim_approved: 'אישור בעלות', claim_invite: 'הזמנה לאשר בעלות', order_paid: 'אישור תשלום', card_offer: 'הצעת חבילות', lead_ack: 'אישור קבלת פנייה', login: 'קוד כניסה', admin: 'התראה למנהל', access: 'קישור כניסה', monthly: 'דוח חודשי', removal_code: 'קוד אימות להסרה', renewal: 'תזכורת חידוש' };
+const MSTAT: Record<string, string> = { sent: 'נשלח', outbox: 'נשמר בלי שליחה (מצב בדיקה)', failed: 'נכשל', queued: 'ממתין' };
+
+const firmOpts = () => NM.firms.map((f) => `<option value="${esc(f[1])}">${esc(f[2])}${f[3] ? ', ' + esc(f[3]) : ''}</option>`).join('');
+const pickHtml = (id: string, label: string, value = '') => `<div class="field fpick" data-pick><label for="${id}-q">${esc(label)}</label><input class="inp fpick-q" id="${id}-q" type="search" placeholder="הקלידו שם משרד, שם עורך דין או עיר" autocomplete="off" hidden /><ul class="fpick-res" role="listbox" aria-label="תוצאות חיפוש משרד" hidden></ul><p class="fpick-sel small" hidden></p><select id="${id}" data-val="${esc(value)}"><option value="">בחרו משרד</option>${firmOpts()}</select></div>`;
+function bindPicks(scope: HTMLElement) {
+  scope.querySelectorAll<HTMLElement>('[data-pick]').forEach((w) => {
+    if (w.dataset.bound) return; w.dataset.bound = '1';
+    const s = w.querySelector('select') as HTMLSelectElement; if (s.dataset.val) s.value = s.dataset.val;
+    firmPick(s, w.querySelector('.fpick-q') as HTMLInputElement, w.querySelector('.fpick-res') as HTMLUListElement, w.querySelector('.fpick-sel') as HTMLElement);
+  });
+}
+const optsOf = (map: Record<string, string>, sel = '', empty = '') => (empty ? `<option value="">${esc(empty)}</option>` : '') + Object.entries(map).sort((a, b) => a[1].localeCompare(b[1], 'he')).map(([k, v]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
+
+type Field = { id: string; label: string; type?: 'text' | 'number' | 'date' | 'textarea' | 'firm' | 'select'; value?: string; help?: string; optional?: boolean; opts?: Record<string, string> };
+const dlg = $('[data-dlg]', root) as HTMLDialogElement;
+function fieldHtml(f: Field) {
+  const id = 'dlg-' + f.id; const help = f.help ? `<div class="help">${esc(f.help)}</div>` : '';
+  if (f.type === 'firm') return pickHtml(id, f.label, f.value) + help;
+  if (f.type === 'select') return `<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}">${optsOf(f.opts || {}, f.value || '')}</select>${help}</div>`;
+  if (f.type === 'textarea') return `<div class="field"><label for="${id}">${esc(f.label)}</label><textarea id="${id}" rows="5">${esc(f.value || '')}</textarea>${help}</div>`;
+  return `<div class="field"><label for="${id}">${esc(f.label)}</label><input id="${id}" type="${f.type === 'date' ? 'date' : 'text'}" ${f.type === 'number' ? 'inputmode="decimal" dir="ltr"' : ''} value="${esc(f.value || '')}" />${help}</div>`;
+}
+// one dialog for every question: replaces confirm() and prompt(), which are unclear and blocked in some phone browsers
+function ask(o: { title: string; text?: string; fields?: Field[]; ok?: string; danger?: boolean }): Promise<Record<string, string> | null> {
+  return new Promise((res) => {
+    let settled = false; const done = (v: Record<string, string> | null) => { if (settled) return; settled = true; if (dlg.open) dlg.close(); res(v); };
+    dlg.innerHTML = `<form class="ad-dlg-in" novalidate><h2 id="ad-dlg-t">${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}${(o.fields || []).map(fieldHtml).join('')}
+      <div class="msg" data-dmsg role="status"></div><div class="flex mt2" style="gap:var(--sp-8);flex-wrap:wrap"><button type="submit" class="btn btn-pine btn-sm">${esc(o.ok || 'אישור')}</button><button type="button" class="btn btn-line btn-sm" data-dno>ביטול</button></div></form>`;
+    bindPicks(dlg);
+    const form = dlg.querySelector('form')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); const out: Record<string, string> = {};
+      for (const f of o.fields || []) {
+        const v = ((dlg.querySelector('#dlg-' + f.id) as HTMLInputElement | null)?.value || '').trim();
+        if (!v && !f.optional) { say(dlg.querySelector('[data-dmsg]') as HTMLElement, `נא למלא: ${f.label}`, 'bad'); return; }
+        out[f.id] = v;
+      }
+      done(out);
+    });
+    dlg.querySelector('[data-dno]')!.addEventListener('click', () => done(null));
+    dlg.addEventListener('close', () => done(null), { once: true });
+    dlg.showModal();
+    (dlg.querySelector('input:not([hidden]),textarea,select') as HTMLElement | null)?.focus();
+  });
+}
+const askYes = async (text: string, okText = 'כן, לבצע', danger = false) => !!(await ask({ title: 'לאשר?', text, ok: okText, danger }));
+const askText = async (title: string, def = '', optional = true) => { const r = await ask({ title, fields: [{ id: 'v', label: 'התשובה', value: def, optional }] }); return r ? r.v : null; };
 
 // ---------- sign-in: email code, then the authenticator app ----------
 const AUTH = DB.url + '/auth/v1';
@@ -113,36 +178,73 @@ async function start() {
 // ---------- the panel ----------
 type Tab = { t: string; op?: string; args?: any; cols?: Col[]; acts?: [string, string][]; srv?: 3; fn?: () => Promise<void> };
 const TABS: Record<string, Tab> = {
-  overview: { t: 'סקירה', fn: () => overview() },
-  subs: { t: 'מנויים', fn: () => subs() },
-  users: { t: 'משתמשים', fn: () => users() },
-  discounts: { t: 'קודי הנחה', fn: () => discounts() },
-  money: { t: 'כספים, הכנסות והוצאות', fn: () => finance() },
-  stats: { t: 'נתונים', fn: () => stats() },
-  articles: { t: 'מאמרים ומדריכים', fn: () => articlesTab() },
+  overview: { t: 'מה מחכה לי', fn: () => overview() },
+  firms: { t: 'משרדים', fn: () => firmsTab() },
+  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['name', 'שם המבקש'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'מספר רישיון'], ['domain_match', 'המייל מאתר המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה']] },
+  removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['kind', 'מה מבקשים', (v) => (v === 'remove' ? 'הסרה' : v === 'fix' ? 'תיקון' : esc(v))], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', st], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'לטפל עד', date]], acts: [['fix_to_inbox', 'הכנת עדכון לכרטיס'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
   inbox: { t: 'פניות במייל', fn: () => inboxTab() },
-  orders: { t: 'הזמנות', op: 'orders', cols: [['created_at', 'תאריך', date], ['plan_id', 'מוצר'], ['firm_name', 'משרד'], ['email', 'מייל'], ['total_ils', 'סכום', money], ['discount_code', 'קוד הנחה'], ['installments', 'תשלומים'], ['status', 'מצב', st], ['refund_ils', 'הוחזר', (v) => (Number(v) ? money(v) : '')], ['provider', 'אמצעי'], ['is_test', 'בדיקה', yes]], acts: [['order_mark_paid', 'סימון כשולם (העברה)'], ['order_cancel', 'ביטול'], ['order_refund', 'החזר כספי']] },
-  payments: { t: 'תשלומים', op: 'payments', cols: [['paid_at', 'תאריך', date], ['plan_id', 'מוצר'], ['firm_name', 'משרד'], ['net_ils', 'לפני מע"מ', money], ['vat_ils', 'מע"מ', money], ['total_ils', 'סך הכול', money], ['discount_code', 'קוד הנחה'], ['provider_doc', 'מסמך במורנינג'], ['is_test', 'בדיקה', yes]] },
-  renewals: { t: 'חידושים קרובים', op: 'placements', args: { renewals: true }, cols: [['ends_at', 'מסתיים', date], ['kind', 'סוג', (v) => esc(KIND[v] || v)], ['plan_id', 'מוצר'], ['target', 'עמוד'], ['area_slug', 'תחום'], ['city_slug', 'עיר'], ['auto_renew', 'אוטומטי', yes], ['reminders', 'תזכורות', (v) => esc(Object.keys(v || {}).join(', '))]], acts: [['placement_cancel', 'ביטול']] },
-  firms: { t: 'משרדים', op: 'firms', cols: [['name', 'שם'], ['slug', 'כתובת'], ['plan', 'חבילה'], ['plan_until', 'עד', date], ['status', 'מצב', st], ['claimed', 'בעלות', yes], ['review_avg', 'ציון'], ['site_ok', 'האתר עונה', (v) => (v === false ? 'לא' : v ? 'כן' : '')], ['is_test', 'בדיקה', yes]], acts: [['firm_hide', 'הסתרה'], ['firm_publish', 'הצגה'], ['profile_unpublish', 'הסרת פרופיל מורחב']] },
-  lawyers: { t: 'עורכי דין במשרדים', op: 'lawyers', cols: [['created_at', 'נוסף', date], ['full_name', 'שם'], ['role', 'תפקיד'], ['license_no', 'רישיון'], ['firm_id', 'משרד'], ['status', 'מצב', st], ['hidden_reason', 'סיבה']], acts: [['lawyer_hide', 'הסתרה'], ['lawyer_show', 'הצגה']] },
-  reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'סיבות', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
-  removals: { t: 'הסרות ותיקונים', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד'], ['kind', 'סוג'], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', st], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'יעד', date]], acts: [['fix_to_inbox', 'הכנת עדכון כרטיס'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
-  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד'], ['name', 'שם'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'רישיון'], ['domain_match', 'מייל בדומיין המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה']] },
-  placements: { t: 'מיקומים', op: 'placements', cols: [['created_at', 'נוצר', date], ['kind', 'סוג', (v) => esc(KIND[v] || v)], ['plan_id', 'מוצר'], ['target', 'עמוד'], ['area_slug', 'תחום'], ['city_slug', 'עיר'], ['ends_at', 'עד', date], ['status', 'מצב', st], ['is_test', 'בדיקה', yes]], acts: [['placement_cancel', 'ביטול']] },
-  sponsored: { t: 'תוכן ממומן', op: 'sponsored', cols: [['created_at', 'תאריך', date], ['title', 'כותרת'], ['brief', 'בקשה', (v) => esc(v ? `${v.topic || ''} ${v.points || ''}` : '')], ['status', 'מצב', st], ['firm_note', 'הערות המשרד'], ['slug', 'כתובת']], acts: [['sponsored_draft', 'שליחת טיוטה לאישור']] },
-  forum: { t: 'פורום: לבדיקה', op: 'forum_pending', srv: 3, cols: [['created_at', 'תאריך', date], ['forum_slug', 'פורום'], ['title', 'כותרת'], ['body', 'שאלה'], ['moderation', 'סיבות', (v) => esc(((v && v.issues) || []).join(', ') + (v && v.verified ? '' : ' (טרם אומתה במייל)'))]], acts: [['forum_publish', 'פרסום'], ['forum_reject', 'דחייה']] },
-  news: { t: 'חדשות: טיוטות', op: 'news_drafts', srv: 3, cols: [['created_at', 'תאריך', date], ['kind', 'סוג'], ['title', 'כותרת'], ['summary', 'סיכום'], ['source_name', 'מקור'], ['source_url', 'קישור', (v) => `<a href="${esc(v)}" target="_blank" rel="noopener">מקור</a>`]], acts: [['news_publish', 'פרסום'], ['news_hide', 'הסתרה']] },
-  forums: { t: 'פורומים: מנהלים', op: 'forums', srv: 3, cols: [['name', 'פורום'], ['moderator_firm_id', 'מנהל הפורום', (v) => (v ? 'יש' : 'אין')], ['moderator_until', 'עד', date]], acts: [['forum_moderator_set', 'קביעה או הסרה']] },
+  reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['firm_id', 'משרד', firmI], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'למה נעצרה', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
+  lawyers: { t: 'עורכי דין במשרדים', op: 'lawyers', cols: [['created_at', 'נוסף', date], ['full_name', 'שם'], ['role', 'תפקיד'], ['license_no', 'רישיון'], ['firm_id', 'משרד', firmI], ['status', 'מצב', st], ['hidden_reason', 'סיבה']], acts: [['lawyer_hide', 'הסתרה'], ['lawyer_show', 'הצגה']] },
+  users: { t: 'משתמשים', fn: () => users() },
+  orders: { t: 'הזמנות', op: 'orders', cols: [['created_at', 'תאריך', date], ['plan_id', 'חבילה', planN], ['firm_name', 'משרד'], ['email', 'מייל'], ['total_ils', 'סכום', money], ['discount_code', 'קוד הנחה'], ['installments', 'תשלומים'], ['status', 'מצב', st], ['refund_ils', 'הוחזר', (v) => (Number(v) ? money(v) : '')], ['provider', 'איך שולם', (v) => esc(PROVIDER[v] || v || '')], ['is_test', 'בדיקה', yes]], acts: [['order_mark_paid', 'סימון כשולם (העברה)'], ['order_cancel', 'ביטול'], ['order_refund', 'החזר כספי']] },
+  payments: { t: 'תשלומים', op: 'payments', cols: [['paid_at', 'תאריך', date], ['plan_id', 'חבילה', planN], ['firm_name', 'משרד'], ['net_ils', 'לפני מע"מ', money], ['vat_ils', 'מע"מ', money], ['total_ils', 'סך הכול', money], ['discount_code', 'קוד הנחה'], ['provider_doc', 'מסמך במורנינג'], ['is_test', 'בדיקה', yes]] },
+  subs: { t: 'חבילות פעילות', fn: () => subs() },
+  renewals: { t: 'חידושים קרובים', op: 'placements', args: { renewals: true }, cols: [['ends_at', 'מסתיים', date], ['firm_id', 'משרד', firmI], ['plan_id', 'חבילה', planN], ['kind', 'סוג', (v) => esc(KIND[v] || v)], ['area_slug', 'איפה מופיע', (_v, r) => placeN(r)], ['auto_renew', 'חידוש אוטומטי', yes], ['reminders', 'תזכורות שנשלחו', (v) => esc(String(Object.keys(v || {}).length || ''))]], acts: [['placement_cancel', 'ביטול']] },
+  discounts: { t: 'קודי הנחה', fn: () => discounts() },
+  money: { t: 'הכנסות והוצאות', fn: () => finance() },
+  placements: { t: 'כל המיקומים בתשלום', op: 'placements', cols: [['created_at', 'נוצר', date], ['firm_id', 'משרד', firmI], ['plan_id', 'חבילה', planN], ['kind', 'סוג', (v) => esc(KIND[v] || v)], ['area_slug', 'איפה מופיע', (_v, r) => placeN(r)], ['ends_at', 'עד', date], ['status', 'מצב', st], ['is_test', 'בדיקה', yes]], acts: [['placement_cancel', 'ביטול']] },
+  sponsored: { t: 'תוכן ממומן', op: 'sponsored', cols: [['created_at', 'תאריך', date], ['title', 'כותרת'], ['brief', 'מה ביקשו', (v) => esc(v ? `${v.topic || ''} ${v.points || ''}` : '')], ['status', 'מצב', st], ['firm_note', 'הערות המשרד']], acts: [['sponsored_draft', 'שליחת טיוטה לאישור']] },
+  articles: { t: 'מאמרים ומדריכים', fn: () => articlesTab() },
+  news: { t: 'עדכונים משפטיים: טיוטות', op: 'news_drafts', srv: 3, cols: [['created_at', 'תאריך', date], ['kind', 'סוג', (v) => esc(({ news: 'חדשות', ruling: 'פסק דין', law: 'חוק', regulation: 'תקנות', procedure: 'נוהל' } as any)[v] || v)], ['title', 'כותרת'], ['summary', 'סיכום'], ['source_name', 'מקור'], ['source_url', 'קישור', (v) => `<a href="${esc(v)}" target="_blank" rel="noopener">למקור</a>`]], acts: [['news_publish', 'פרסום'], ['news_hide', 'הסתרה']] },
+  forum: { t: 'שאלות בפורום לבדיקה', op: 'forum_pending', srv: 3, cols: [['created_at', 'תאריך', date], ['forum_slug', 'פורום', areaN], ['title', 'כותרת'], ['body', 'שאלה'], ['moderation', 'למה נעצרה', (v) => esc(((v && v.issues) || []).join(', ') + (v && v.verified ? '' : ' (עוד לא אומתה במייל)'))]], acts: [['forum_publish', 'פרסום'], ['forum_reject', 'דחייה']] },
+  forums: { t: 'מנהלי פורומים', op: 'forums', srv: 3, cols: [['name', 'פורום'], ['moderator_firm_id', 'משרד שמנהל', (v) => (v ? firmI(v) : 'אין')], ['moderator_until', 'עד', date]], acts: [['forum_moderator_set', 'קביעה או הסרה']] },
   rank: { t: 'נבחרי השנה', op: 'rank_cycles', srv: 3, cols: [['year', 'שנה'], ['phase', 'שלב', (v) => esc(({ closed: 'סגור', applications: 'הגשת מועמדות', scanning: 'סריקה', review: 'ממתין לאישורך', approved: 'אושר, ממתין לפרסום', published: 'פורסם' } as any)[v] || v)], ['opens', 'פתיחה', date], ['closes', 'סגירה', date], ['publish_on', 'פרסום', date], ['scanned_at', 'נסרק', date], ['report', 'נבחרו', (v) => esc(v ? `${v.selected} מתוך ${v.scored}, ${(v.flagged || []).length} לבדיקה` : '')]], acts: [['rank_scan_now', 'סריקה עכשיו'], ['rank_view', 'הרשימה'], ['rank_apps', 'מועמדויות'], ['rank_approve', 'אישור ופרסום בתאריך']] },
-  outbox: { t: 'דואר יוצא', op: 'outbox', cols: [['at', 'זמן', date], ['template', 'סוג'], ['to_masked', 'אל'], ['subject', 'נושא'], ['status', 'מצב'], ['html', 'תוכן', (v) => (v ? '<button type="button" class="btn btn-line btn-sm" data-show>הצגה</button>' : '')]] },
-  settings: { t: 'הגדרות', op: 'settings_get' },
+  stats: { t: 'נתונים', fn: () => stats() },
+  outbox: { t: 'מיילים שיצאו', op: 'outbox', cols: [['at', 'זמן', date], ['template', 'סוג', (v) => esc(TPL[v] || v || '')], ['to_masked', 'אל'], ['subject', 'נושא'], ['status', 'מצב', (v) => esc(MSTAT[v] || v || '')], ['html', 'תוכן', (v) => (v ? '<button type="button" class="btn btn-line btn-sm" data-show>הצגה</button>' : '')]] },
+  settings: { t: 'הגדרות', fn: () => settingsTab() },
+};
+// six areas instead of 26 tabs in one row
+const GROUPS: [string, string, string[]][] = [
+  ['home', 'מה מחכה לי', ['overview']],
+  ['firms', 'משרדים', ['firms', 'claims', 'removals', 'inbox', 'reviews', 'lawyers', 'users']],
+  ['money', 'כסף', ['orders', 'payments', 'subs', 'renewals', 'discounts', 'money']],
+  ['ads', 'פרסום באתר', ['placements', 'sponsored']],
+  ['content', 'תוכן', ['articles', 'news', 'forum', 'forums', 'rank']],
+  ['system', 'מערכת', ['stats', 'outbox', 'settings']],
+];
+const groupOf = (tab: string) => GROUPS.find((g) => g[2].includes(tab)) || GROUPS[0];
+// one line on every screen: what it is for and what to do in it
+const HELP: Record<string, string> = {
+  overview: 'כל מה שמחכה לטיפול שלך, במקום אחד. לוחצים על כרטיס כדי להגיע ישר למסך.',
+  firms: 'כל המשרדים באתר. מחפשים לפי שם ולוחצים "פתיחה" כדי לראות הכול על המשרד ולפעול עליו.',
+  claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. "אישור" מראה קודם את המייל שיישלח, ורק אחר כך מאשרים.',
+  removals: 'בקשות לתקן פרטים או להסיר משרד. בקשה שאומתה במייל אפשר לטפל בה מיד.',
+  inbox: 'מיילים שמשרדים שלחו לכתובת האתר. לכל פנייה הוכן שינוי מוצע ותשובה, ושום דבר לא נשלח בלי אישורך.',
+  reviews: 'חוות דעת שנעצרו לבדיקה. מפרסמים חוות דעת אמיתית, ודוחים פרסומת, קללות או פרטים אישיים.',
+  lawyers: 'עורכי הדין שמשרדים הוסיפו לכרטיס שלהם.',
+  users: 'מי יכול להיכנס לאזור המשרדים של כל משרד, ומי מנהל את האתר.',
+  orders: 'כל ההזמנות, גם כאלה שעוד לא שולמו. כאן מסמנים העברה בנקאית כשולמה, מבטלים או מחזירים כסף.',
+  payments: 'תשלומים שהתקבלו בפועל.',
+  subs: 'החבילות שפעילות עכשיו באתר. כאן מאריכים, מבטלים או נותנים חבילה ללא תשלום.',
+  renewals: 'חבילות שמסתיימות ב 30 הימים הקרובים.',
+  discounts: 'קודי הנחה ללקוחות. ההנחה יורדת מהמחיר לפני מע"מ.',
+  money: 'הכנסות והוצאות לפי חודש, והורדה לאקסל לרואה החשבון.',
+  placements: 'כל מקום בתשלום באתר: באיזה תחום ועיר, ועד מתי.',
+  sponsored: 'מאמרים ממומנים שמשרדים הזמינו. הכותבים מכינים טיוטה, והמשרד מאשר לפני פרסום.',
+  articles: 'המאמרים והמדריכים באתר, ותור הנושאים שהכותבים לוקחים ממנו.',
+  news: 'עדכונים משפטיים שנעצרו בגלל ניסוח. המשימה האוטומטית מתקנת אותם, ואפשר גם לפרסם או להסתיר כאן.',
+  forum: 'שאלות שגולשים שאלו בפורום ונעצרו לבדיקה.',
+  forums: 'איזה משרד מנהל כל פורום, ועד מתי.',
+  rank: 'הדירוג השנתי "נבחרי השנה": מועמדויות, סריקה ואישור הרשימה.',
+  stats: 'גרפים של כניסות, פניות, הכנסות ותוכן לאורך זמן.',
+  outbox: 'כל המיילים שהאתר שלח, ומה היה בהם.',
+  settings: 'הגדרות האתר. משנים רק כשיודעים מה עושים, ושומרים כל שורה בנפרד.',
 };
 let current = 'overview', rows: any[] = [];
 const A = (op: string, b: any = {}) => api('admin', { op, ...b }, true);
 // every answer passes here: a refused second step sends the admin back to the code screen
 async function call(p: Promise<any>): Promise<any> { const r = await p; if (r.status === 403 && r.error === 'mfa_required') { showMfa(); throw new Error('mfa'); } if (r.status === 401) { setSession(null); showLogin(); throw new Error('login'); } return r; }
-const ok = (r: any, text = 'בוצע.') => say(top, r.status === 200 ? text : errText(r) + (r.issues ? ' ' + r.issues.join(' ') : ''), r.status === 200 ? 'ok' : 'bad');
+const ok = (r: any, text = 'בוצע.') => { say(top, r.status === 200 ? text : errText(r) + (r.issues ? ' ' + r.issues.join(' ') : ''), r.status === 200 ? 'ok' : 'bad'); top.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const tbl = (head: string[], body: string[][], cls = '') => `<div class="cm-table ${cls}"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const btn = (attrs: string, text: string) => `<button type="button" class="btn btn-line btn-sm" ${attrs}>${text}</button>`;
 const val = (id: string) => (($('#' + id) as HTMLInputElement | null)?.value || '').trim();
@@ -150,41 +252,68 @@ const val = (id: string) => (($('#' + id) as HTMLInputElement | null)?.value || 
 function showApp() {
   only('app');
   $('[data-who]', root).textContent = `מחובר/ת בתור ${who} · אימות בשני שלבים פעיל`;
-  $('[data-tabs]', root).innerHTML = Object.entries(TABS).map(([k, v]) => `<button type="button" role="tab" data-t="${k}">${v.t}</button>`).join('');
-  $$('[data-tabs] button', root).forEach((b) => b.addEventListener('click', () => load(b.dataset.t!)));
+  $('[data-groups]', root).innerHTML = GROUPS.map(([k, t]) => `<button type="button" data-g="${k}">${t}</button>`).join('');
+  $$('[data-groups] button', root).forEach((b) => b.addEventListener('click', () => { const g = GROUPS.find((x) => x[0] === b.dataset.g)!; load(g[2][0]); }));
   load(new URLSearchParams(location.hash.slice(1)).get('tab') || 'overview');
 }
 $('[data-logout]', root).addEventListener('click', () => { setSession(null); location.reload(); });
 
+function nav(tab: string) {
+  const g = groupOf(tab);
+  $$('[data-groups] button', root).forEach((b) => b.setAttribute('aria-current', String(b.dataset.g === g[0])));
+  const tabs = $('[data-tabs]', root);
+  tabs.innerHTML = g[2].length > 1 ? g[2].map((k) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${TABS[k].t}</button>`).join('') : '';
+  tabs.hidden = g[2].length < 2;
+  $$('[data-tabs] button', root).forEach((b) => b.addEventListener('click', () => load(b.dataset.t!)));
+  $('[data-help]', root).textContent = HELP[tab] || '';
+}
 async function load(tab: string) {
   if (!TABS[tab]) tab = 'overview';
-  current = tab; $$('[data-tabs] button', root).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === tab)));
+  current = tab; nav(tab);
   history.replaceState(null, '', '#tab=' + tab);
   const T = TABS[tab]; handler = null; view.innerHTML = '<p class="muted">טוען...</p>'; top.className = 'msg';
   try {
     if (T.fn) return await T.fn();
     const r = await call(T.srv === 3 ? api3('admin_portal', { op: T.op, ...(T.args || {}) }, true) : A(T.op!, T.args || {}));
     if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
-    if (tab === 'settings') {
-      view.innerHTML = r.rows.map((s: any) => `<div class="field"><label>${esc(s.key)}</label><textarea rows="3" dir="ltr" data-set="${esc(s.key)}">${esc(JSON.stringify(s.value, null, 1))}</textarea><button type="button" class="btn btn-line btn-sm" data-save-set="${esc(s.key)}">שמירה</button></div>`).join('') + '<p class="xs muted">test_mode: true עד ההשקה. mail.test_to: הכתובות היחידות שמקבלות מייל אמיתי במצב בדיקה. mail.admin_to: לאן נשלחות התראות למנהל. sales.whatsapp: מספר לשאלות לפני קנייה (ריק = מוסתר).</p>';
-      return;
-    }
     rows = r.rows;
-    view.innerHTML = rows.length ? `<div class="cm-table"><table><thead><tr>${T.cols!.map((c) => `<th>${c[1]}</th>`).join('')}${T.acts ? '<th>פעולות</th>' : ''}</tr></thead><tbody>${rows.map((row, i) => `<tr data-i="${i}">${T.cols!.map(([k, , f]) => `<td>${f ? f(row[k], row) : esc(row[k] ?? '')}</td>`).join('')}${T.acts ? `<td>${T.acts.map(([op, t]) => `<button type="button" class="btn btn-line btn-sm" data-act="${op}">${t}</button>`).join(' ')}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p>אין רשומות.</p>';
+    view.innerHTML = rows.length ? `<div class="cm-table"><table><thead><tr>${T.cols!.map((c) => `<th>${c[1]}</th>`).join('')}${T.acts ? '<th>פעולות</th>' : ''}</tr></thead><tbody>${rows.map((row, i) => `<tr data-i="${i}">${T.cols!.map(([k, , f]) => `<td>${f ? f(row[k], row) : esc(row[k] ?? '')}</td>`).join('')}${T.acts ? `<td><div class="ad-acts">${T.acts.filter(([op]) => fits(op, row)).map(([op, t]) => `<button type="button" class="btn btn-line btn-sm" data-act="${op}">${t}</button>`).join('') || '<span class="xs muted">אין פעולה</span>'}</div></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="ad-empty">אין כאן כלום כרגע.</p>';
     handler = tableClick;
   } catch (e) { if (!/mfa|login/.test(String(e))) { view.innerHTML = ''; say(top, 'משהו השתבש. נסו שוב.', 'bad'); } }
 }
+
+// an action is offered only when it makes sense for the row (no "mark as paid" on a paid order)
+const WHEN: Record<string, (r: any) => boolean> = {
+  order_mark_paid: (r) => ['pending', 'review'].includes(r.status), order_cancel: (r) => ['pending', 'review', 'paid'].includes(r.status), order_refund: (r) => r.status === 'paid' && Number(r.total_ils) > 0,
+  claim_approve: (r) => ['new', 'verified'].includes(r.status), claim_reject: (r) => ['new', 'verified'].includes(r.status),
+  removal_done: (r) => !['done', 'rejected'].includes(r.status), removal_reject: (r) => !['done', 'rejected'].includes(r.status), removal_hide: (r) => !['done', 'rejected'].includes(r.status), fix_to_inbox: (r) => r.kind === 'fix' && !['done', 'rejected'].includes(r.status),
+  placement_cancel: (r) => r.status === 'active', review_publish: (r) => r.status !== 'published', review_hide: (r) => r.status === 'published', review_reject: (r) => !['published', 'rejected'].includes(r.status),
+  lawyer_hide: (r) => r.status !== 'hidden', lawyer_show: (r) => r.status === 'hidden', sponsored_draft: (r) => ['brief', 'changes'].includes(r.status),
+};
+const fits = (op: string, r: any) => (WHEN[op] ? WHEN[op](r) : true);
+// every table: on a phone each row becomes a card (the column name next to each value), and a long list gets a search box
+function enhance() {
+  view.querySelectorAll<HTMLElement>('.cm-table').forEach((w) => {
+    if (w.dataset.ok) return; w.dataset.ok = '1';
+    const heads = [...w.querySelectorAll('thead th')].map((th) => th.textContent || '');
+    w.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (heads[i]) td.setAttribute('data-label', heads[i]); }));
+    const trs = [...w.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    if (trs.length < 8) return;
+    const box = document.createElement('div'); box.className = 'field ad-filter';
+    box.innerHTML = `<input type="search" aria-label="חיפוש ברשימה" placeholder="חיפוש ברשימה (${trs.length} שורות)" />`;
+    w.before(box);
+    const inp = box.querySelector('input')!;
+    inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(); trs.forEach((tr) => { tr.hidden = !!q && !(tr.textContent || '').toLowerCase().includes(q); }); });
+  });
+}
+new MutationObserver(() => enhance()).observe(view, { childList: true, subtree: true });
+
 // one click listener for the whole view; each screen sets its own handler
 let handler: ((t: HTMLElement) => Promise<void> | void) | null = null;
 view.addEventListener('click', async (e) => {
   const t = e.target as HTMLElement;
   try {
     if (t.matches('[data-run]')) { say(top, 'רץ...', 'info'); const r = await call(A(t.dataset.run!)); say(top, r.status === 200 ? 'בוצע.' : errText(r), r.status === 200 ? 'ok' : 'bad'); return; }
-    if (t.matches('[data-save-set]')) {
-      const k = t.dataset.saveSet!; let value; try { value = JSON.parse(($(`[data-set="${k}"]`, view) as HTMLTextAreaElement).value); } catch { return say(top, 'הנוסח לא תקין: צריך לשמור על המבנה של הסוגריים והמרכאות.', 'bad'); }
-      if (k === 'test_mode' && value === false && !confirm('לכבות את מצב הבדיקה? מעכשיו יהיו חיובים אמיתיים ומיילים אמיתיים.')) return;
-      ok(await call(A('settings_set', { key: k, value })), 'נשמר.'); return;
-    }
     if (handler) await handler(t);
   } catch (err) { if (!/mfa|login/.test(String(err))) say(top, 'משהו השתבש. נסו שוב.', 'bad'); }
 });
@@ -197,32 +326,37 @@ async function tableClick(b: HTMLElement) {
   const op = b.dataset.act!; const extra: any = {};
   if (TABS[current].srv === 3) {
     if (op === 'rank_view' || op === 'rank_apps') return rankList(op, row.year);
-    if (op === 'rank_approve' && !confirm(`לאשר את רשימת ${row.year}? ההודעות למשרדים יישלחו בתאריך הפרסום.`)) return;
+    if (op === 'rank_approve' && !(await askYes(`לאשר את רשימת ${row.year}? ההודעות למשרדים יישלחו בתאריך הפרסום.`, 'אישור הרשימה'))) return;
     if (op === 'forum_moderator_set') {
-      const fs = (prompt('הכתובת של המשרד (כפי שמופיעה בטבלת המשרדים). להסרת מנהל, להשאיר ריק.') || '').trim();
-      const until = fs ? (prompt('עד איזה תאריך? בפורמט 2027-12-31') || '').trim() : '';
-      const r = await call(api3('admin_portal', { op, forum: row.slug, firm_slug: fs, until }, true)); ok(r, 'נשמר.'); if (r.status === 200) load(current); return;
+      const v = await ask({ title: `מנהל הפורום: ${row.name}`, text: 'בוחרים משרד ותאריך סיום. כדי להסיר מנהל, משאירים את המשרד ריק.', ok: 'שמירה', fields: [{ id: 'firm', label: 'המשרד', type: 'firm', optional: true }, { id: 'until', label: 'עד תאריך', type: 'date', optional: true }] });
+      if (!v) return; if (v.firm && !v.until) return say(top, 'נא לבחור תאריך סיום.', 'bad');
+      const r = await call(api3('admin_portal', { op, forum: row.slug, firm_slug: v.firm, until: v.until }, true)); ok(r, v.firm ? 'מנהל הפורום נקבע.' : 'מנהל הפורום הוסר.'); if (r.status === 200) load(current); return;
     }
     const r = await call(api3('admin_portal', { op, id: row.id, year: row.year }, true)); ok(r, r.note || 'בוצע.'); if (r.status === 200) load(current); return;
   }
-  if (op === 'sponsored_draft') { extra.title = prompt('כותרת המאמר') || ''; extra.body_md = prompt('טקסט המאמר. אפשר גם לשלוח מהמערכת של צוות התוכן.') || ''; if (!extra.title) return; }
-  if (op === 'order_mark_paid') { extra.ref = prompt('אסמכתא של ההעברה') || ''; if (!extra.ref) return; }
+  if (op === 'sponsored_draft') { const v = await ask({ title: 'שליחת טיוטה לאישור המשרד', text: 'בדרך כלל הכותבים שולחים את הטיוטה לבד. כאן אפשר לשלוח טיוטה ידנית.', ok: 'שליחה למשרד', fields: [{ id: 'title', label: 'כותרת המאמר' }, { id: 'body', label: 'טקסט המאמר', type: 'textarea' }] }); if (!v) return; extra.title = v.title; extra.body_md = v.body; }
+  if (op === 'order_mark_paid') { const v = await ask({ title: `סימון כשולם: ${row.firm_name}`, text: `לסמן שהסכום ${ils(row.total_ils)} הגיע בהעברה בנקאית? החבילה תופעל מיד.`, ok: 'סימון כשולם', fields: [{ id: 'ref', label: 'אסמכתא של ההעברה (מספר או תאריך)' }] }); if (!v) return; extra.ref = v.ref; }
   if (op === 'order_cancel' || op === 'order_refund') return orderCancel(row, op === 'order_refund');
   if (op === 'claim_approve') return claimPreview(row);
   if (op === 'fix_to_inbox') { const q = await call(A(op, { id: row.id })); ok(q, q.again ? 'הבקשה כבר נמצאת בפניות במייל.' : 'הבקשה עברה לפניות במייל. שם בודקים, מתקנים ושולחים.'); if (q.status === 200) load('inbox'); return; }
-  if (op === 'lawyer_hide') extra.reason = prompt('סיבה להסתרה (לא חובה)') || '';
-  if (['firm_hide', 'removal_reject', 'claim_reject', 'placement_cancel'].includes(op) && !confirm('לבצע?')) return;
+  if (op === 'lawyer_hide') { const v = await ask({ title: `להסתיר את ${row.full_name}?`, ok: 'הסתרה', fields: [{ id: 'r', label: 'סיבה (לא חובה)', optional: true }] }); if (!v) return; extra.reason = v.r; }
+  const SURE: Record<string, string> = { firm_hide: `להסתיר את ${row.name || 'המשרד'} מהאתר?`, removal_reject: 'לדחות את הבקשה? לא ישתנה שום דבר בכרטיס.', claim_reject: `לדחות את בקשת הבעלות של ${row.name || ''}?`, placement_cancel: 'לבטל את המיקום? הוא יורד מהאתר בעדכון הקרוב, ולא מוחזר כסף אוטומטית.',
+    removal_hide: 'להסתיר את המשרד מהאתר לפי הבקשה?', removal_done: 'לסמן שהבקשה טופלה?', review_reject: 'לדחות את חוות הדעת? היא לא תפורסם.', review_hide: 'להסתיר את חוות הדעת מהאתר?', profile_unpublish: 'להוריד את הפרופיל המורחב של המשרד?', news_hide: 'להסתיר את העדכון?', forum_reject: 'לדחות את השאלה?' };
+  if (SURE[op] && !(await askYes(SURE[op]))) return;
   let r = await call(A(op, { id: row.id, ...extra }));
-  if (op === 'claim_approve' && r.status === 409 && r.error === 'has_owner' && confirm('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?')) r = await call(A(op, { id: row.id, second: true }));
+  if (op === 'claim_approve' && r.status === 409 && r.error === 'has_owner' && (await askYes('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?', 'כן, להוסיף'))) r = await call(A(op, { id: row.id, second: true }));
   ok(r); if (r.status === 200) load(current);
 }
 async function orderCancel(o: any, refund: boolean) {
-  const reason = (prompt(refund ? 'סיבת ההחזר (תופיע במייל ללקוח)' : 'סיבת הביטול (תופיע במייל ללקוח)') || '').trim(); if (!reason) return;
-  let amount = 0;
-  if (refund) { amount = Number((prompt(`סכום ההחזר בשקלים, כולל מע"מ (עד ${o.paid_amount ?? o.total_ils})`, String(o.paid_amount ?? o.total_ils)) || '').replace(/[^\d.]/g, '')); if (!(amount > 0)) return; }
-  const close = confirm('לסגור גם את המיקומים שנקנו בהזמנה הזו? (אישור = כן, ביטול = להשאיר אותם פעילים)');
-  if (!confirm(`${refund ? `לרשום החזר של ${ils(amount)}` : 'לבטל את ההזמנה'} ולשלוח ללקוח מייל אישור?`)) return;
-  const r = await call(A('order_cancel', { id: o.id, refund, amount, reason, close }));
+  const max = Number(o.paid_amount ?? o.total_ils) || 0;
+  const v = await ask({ title: refund ? `החזר כספי: ${o.firm_name}` : `ביטול הזמנה: ${o.firm_name}`, ok: refund ? 'רישום ההחזר ושליחת מייל' : 'ביטול ושליחת מייל', fields: [
+    { id: 'reason', label: refund ? 'סיבת ההחזר (תופיע במייל ללקוח)' : 'סיבת הביטול (תופיע במייל ללקוח)', type: 'textarea' },
+    ...(refund ? [{ id: 'amount', label: `סכום ההחזר בשקלים, כולל מע"מ (עד ${ils(max)})`, type: 'number' as const, value: String(max) }] : []),
+    { id: 'close', label: 'המיקומים שנקנו בהזמנה', type: 'select', value: '1', opts: { '1': 'לסגור אותם (יורדים מהאתר)', '0': 'להשאיר אותם פעילים' } }] });
+  if (!v) return;
+  const amount = refund ? Number(String(v.amount).replace(/[^\d.]/g, '')) : 0;
+  if (refund && !(amount > 0 && amount <= max)) return say(top, 'סכום ההחזר לא תקין.', 'bad');
+  const r = await call(A('order_cancel', { id: o.id, refund, amount, reason: v.reason, close: v.close === '1' }));
   ok(r, refund ? 'נרשם. עכשיו מוציאים במורנינג מסמך זיכוי ומחזירים את הכסף (ההוראות בקובץ ההנחיות).' : 'ההזמנה בוטלה.'); if (r.status === 200) load(current);
 }
 
@@ -234,14 +368,14 @@ async function claimPreview(c: any, withOffer = true) {
   const q = await call(A('claim_preview', { id: c.id, include_offer: withOffer }));
   if (q.status !== 200) return ok(q);
   const box = document.createElement('div'); box.className = 'cm-panel mt2'; box.setAttribute('data-preview', '');
-  box.innerHTML = `<h2>אישור בעלות: ${esc(c.firm_slug || '')}</h2><p class="small">המייל יישלח אל ${esc(q.to)}. נושא: <b>${esc(q.subject)}</b></p><p class="small muted">${esc(q.offer_note)}</p>${offerBox(withOffer)}
+  box.innerHTML = `<h2>אישור בעלות: ${firmS(c.firm_slug)}</h2><p class="small">המייל יישלח אל ${esc(q.to)}. נושא: <b>${esc(q.subject)}</b></p><p class="small muted">${esc(q.offer_note)}</p>${offerBox(withOffer)}
     ${frame(q.html)}<div class="flex mt2"><button type="button" class="btn btn-pine btn-sm" data-cok>אישור הבעלות ושליחת המייל</button>${btn('data-cno', 'ביטול')}</div>`;
   $$('[data-preview]', view).forEach((x) => x.remove()); view.prepend(box); box.scrollIntoView({ behavior: 'smooth' });
   $('[data-with-offer]', box).addEventListener('change', (e) => claimPreview(c, (e.target as HTMLInputElement).checked));
   $('[data-cno]', box).addEventListener('click', () => box.remove());
   $('[data-cok]', box).addEventListener('click', async () => {
     let r = await call(A('claim_approve', { id: c.id, include_offer: withOffer }));
-    if (r.status === 409 && r.error === 'has_owner' && confirm('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?')) r = await call(A('claim_approve', { id: c.id, include_offer: withOffer, second: true }));
+    if (r.status === 409 && r.error === 'has_owner' && (await askYes('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?', 'כן, להוסיף'))) r = await call(A('claim_approve', { id: c.id, include_offer: withOffer, second: true }));
     ok(r, `הבעלות אושרה. המייל: ${r.mail === 'sent' ? 'נשלח' : r.mail === 'outbox' ? 'נשמר בתיבת היוצא' : r.mail || ''}. ${r.note || ''}`); if (r.status === 200) load('claims');
   });
 }
@@ -272,7 +406,7 @@ function inboxItem(x: any, state: string) {
     <div class="small" style="white-space:pre-wrap;background:#F6F5F1;padding:12px;border-radius:8px;max-height:260px;overflow:auto">${esc(x.body_text || '')}</div>
     <p class="mt2"><b>משרד:</b> ${esc(x.firm_name || 'לא זוהה')}${x.firm_slug ? ` (${esc(x.firm_slug)})` : ''}${x.firm_phone ? ` · הטלפון בכרטיס: <span dir="ltr">${esc(x.firm_phone)}</span>` : ''}<br><b>זהות השולח:</b> ${esc(IDENT[x.identity] || x.identity)}${x.identity_note ? ` · ${esc(x.identity_note)}` : ''}</p>
     ${(x.proposed_issues || []).length ? `<p class="small" style="color:#8a1c1c">לא נכנס לשינוי: ${esc(x.proposed_issues.join(' '))}</p>` : ''}
-    ${open ? `<div class="field"><label for="i-firm">משרד אחר? כתובת המשרד (מהטבלה "משרדים")</label><input id="i-firm" dir="ltr" placeholder="${esc(x.firm_slug || '')}" /></div>
+    ${open ? `${pickHtml('i-firm', x.firm_slug ? 'זה לא המשרד הנכון? בוחרים משרד אחר (לא חובה)' : 'המשרד לא זוהה. בוחרים אותו כאן')}
     <h3 class="mt2">השינוי המוצע בכרטיס</h3><p class="xs muted">שדה ריק = לא משנים אותו. השינוי נכנס רק לשולח מאומת, ורק אחרי "אישור ושליחה".</p>
     <div class="row2"><div class="field"><label for="i-name">שם המשרד</label><input id="i-name" value="${esc(p.name || '')}" maxlength="120" /></div><div class="field"><label for="i-phone">טלפון</label><input id="i-phone" dir="ltr" value="${esc(p.phone || '')}" /></div></div>
     <div class="row2"><div class="field"><label for="i-addr">כתובת</label><input id="i-addr" value="${esc(p.address || '')}" maxlength="160" /></div><div class="field"><label for="i-web">אתר המשרד</label><input id="i-web" dir="ltr" value="${esc(p.website || '')}" /></div></div>
@@ -283,6 +417,7 @@ function inboxItem(x: any, state: string) {
     : `<p class="small">מצב: ${esc(ISTAT[x.status] || x.status)}${x.result && x.result.mail ? ` · המייל: ${esc(x.result.mail)}${x.result.offer ? ' · עם החבילות' : ''}` : ''}</p>`}</div>`;
   el.scrollIntoView({ behavior: 'smooth' });
   if (!open) return;
+  bindPicks(el);
   const proposed = () => { const o: any = {}; const v = (id: string) => val(id); if (v('i-name')) o.name = v('i-name'); if (v('i-phone')) o.phone = v('i-phone'); if (v('i-addr')) o.address = v('i-addr'); if (v('i-web')) o.website = v('i-web'); if (v('i-city')) o.city_slug = v('i-city');
     const ar = [...($('#i-areas') as HTMLSelectElement).selectedOptions].map((o2) => o2.value); if (ar.length) o.areas = ar; return o; };
   const save = async () => { const q = await call(A('inbox_update', { id: x.id, reply_text: ($('#i-reply') as HTMLTextAreaElement).value, reply_subject: val('i-subj'), proposed: proposed(), ...(val('i-firm') ? { firm_slug: val('i-firm') } : {}) })); if (q.status !== 200) { ok(q); return false; } return true; };
@@ -297,21 +432,153 @@ function inboxItem(x: any, state: string) {
   };
   $('[data-isave]', el).addEventListener('click', async () => { if (await save()) { say(top, 'נשמר.', 'ok'); inboxTab(state); } });
   $('[data-iprev]', el).addEventListener('click', async () => { if (await save()) preview(true); });
-  $('[data-iver]', el)?.addEventListener('click', async () => { const note = (prompt('איך אימתת? למשל: שיחה למספר שבכרטיס, דיברתי עם עורכת הדין') || '').trim(); if (!note) return; const q = await call(A('inbox_verify', { id: x.id, note })); ok(q, 'סומן כמאומת. עכשיו אפשר לראות תצוגה מקדימה ולשלוח.'); if (q.status === 200) inboxTab(state); });
-  $('[data-irej]', el).addEventListener('click', async () => { if (!confirm('לדחות את הפנייה? לא יישלח שום מייל.')) return; const q = await call(A('inbox_reject', { id: x.id })); ok(q, 'נדחתה.'); if (q.status === 200) inboxTab(state); });
+  $('[data-iver]', el)?.addEventListener('click', async () => { const v = await ask({ title: 'סימון השולח כמאומת', ok: 'סימון כמאומת', fields: [{ id: 'note', label: 'איך אימתת?', help: 'למשל: שיחה למספר שבכרטיס, דיברתי עם עורכת הדין' }] }); if (!v) return; const note = v.note; const q = await call(A('inbox_verify', { id: x.id, note })); ok(q, 'סומן כמאומת. עכשיו אפשר לראות תצוגה מקדימה ולשלוח.'); if (q.status === 200) inboxTab(state); });
+  $('[data-irej]', el).addEventListener('click', async () => { if (!(await askYes('לדחות את הפנייה? לא יישלח שום מייל.', 'דחייה'))) return; const q = await call(A('inbox_reject', { id: x.id })); ok(q, 'נדחתה.'); if (q.status === 200) inboxTab(state); });
 }
 
-// ---------- overview ----------
+// ---------- overview: what is waiting for you ----------
 async function overview() {
-  const [a, b, arts] = await Promise.all([call(A('overview')), call(A('overview2')), articlesData()]);
+  const [a, b, arts, ib, fp, nd] = await Promise.all([call(A('overview')), call(A('overview2')), articlesData(), call(A('inbox', { state: 'open' })),
+    call(api3('admin_portal', { op: 'forum_pending' }, true)), call(api3('admin_portal', { op: 'news_drafts' }, true))]);
   if (a.status !== 200 || b.status !== 200) { view.innerHTML = ''; return say(top, errText(a.status !== 200 ? a : b), 'bad'); }
+  const n = (r: any) => (r && r.status === 200 ? (r.rows || []).length : 0);
+  const todo: [string, string, number, string][] = [
+    ['claims', 'בקשות בעלות לאישור', Number(b.claims_open) || 0, 'משרד שרוצה לנהל את הכרטיס שלו'],
+    ['removals', 'בקשות תיקון או הסרה', Number(a.removals_open) || 0, 'לטפל תוך 14 יום'],
+    ['inbox', 'פניות במייל ממשרדים', n(ib), 'תשובה ושינוי מוכנים, מחכים לאישור'],
+    ['reviews', 'חוות דעת לבדיקה', Number(b.reviews_pending) || 0, 'לפרסם או לדחות'],
+    ['orders', 'תשלומים שנעצרו', Number(a.orders_review) || 0, 'סכום לא תואם או מקום שנתפס'],
+    ['sponsored', 'מאמרים ממומנים לכתיבה', Number(a.sponsored_briefs) || 0, 'הכותבים מטפלים, אפשר לעקוב'],
+    ['forum', 'שאלות בפורום לבדיקה', n(fp), 'לפרסם או לדחות'],
+    ['news', 'עדכונים משפטיים בטיוטה', n(nd), 'נעצרו בגלל ניסוח'],
+    ['firms:broken', 'אתרי משרדים שלא עונים', Number(a.sites_broken) || 0, 'כדאי לבדוק את הקישור'],
+  ];
+  const waiting = todo.filter((x) => x[2] > 0);
   const last = [...(arts?.articles || [])].filter((x: any) => x.published && !x.scheduled).map((x: any) => x.published).sort().pop();
   const kv = (t: string, v: string, sub = '') => `<div>${t}<b>${v}</b>${sub ? `<span class="xs muted">${sub}</span>` : ''}</div>`;
-  view.innerHTML = `${a.test_mode ? '<div class="cm-test">מצב בדיקה פעיל: אין חיובים אמיתיים, ומיילים יוצאים רק לכתובות הבדיקה. כל השאר נשמר בתיבת הדואר היוצא.</div>' : ''}
-    <h2 class="mt2">הכנסות (בלי רכישות בדיקה)</h2><div class="cm-kv">${kv('היום', money(b.revenue_today.total), `${b.revenue_today.n} תשלומים`)}${kv('7 ימים', money(b.revenue_7.total), `${b.revenue_7.n} תשלומים`)}${kv('30 יום', money(b.revenue_30.total), `לפני מע"מ ${ils(b.revenue_30.net)}`)}${kv('הוצאות החודש', money(b.expenses_month))}${kv('הכנסות מאז ההתחלה', money(a.revenue))}</div>
-    <h2 class="mt2">מה מחכה לך</h2><div class="cm-kv">${kv('מנויים פעילים', esc(b.subs_active))}${kv('בקשות בעלות פתוחות', esc(b.claims_open))}${kv('חוות דעת לבדיקה', esc(b.reviews_pending))}${kv('תשלומים לבדיקה', esc(a.orders_review))}${kv('הזמנות ממתינות לתשלום', esc(a.orders_pending))}${kv('חידושים ב 30 יום', esc(a.renewals_30))}${kv('בקשות הסרה פתוחות', esc(a.removals_open))}${kv('כתבות ממומנות לכתיבה', esc(a.sponsored_briefs))}${kv('אתרי משרדים שלא עונים', esc(a.sites_broken))}${kv('מיילים בתיבת היוצא', esc(a.outbox))}</div>
-    <h2 class="mt2">תוכן</h2><div class="cm-kv">${kv('נושאים בתור הכתיבה', esc(b.queue))}${kv('המאמר האחרון', last ? esc(heDate(last)) : 'אין')}${kv('מאמרים באתר', esc((arts?.articles || []).length))}${kv('קודי הנחה פעילים', esc(b.discounts_active))}</div>
-    <p class="mt2">${btn('data-run="run_daily"', 'הרצת המשימה היומית עכשיו')} ${btn('data-run="site_check"', 'בדיקת אתרי משרדים')}</p>`;
+  view.innerHTML = `${a.test_mode ? '<div class="cm-test">מצב בדיקה פעיל: אין חיובים אמיתיים, ומיילים יוצאים רק לכתובות הבדיקה.</div>' : ''}
+    <h2>מחכה לטיפול</h2>
+    ${waiting.length ? `<div class="ad-todo">${waiting.map(([k, t, c, s]) => `<button type="button" class="ad-card" data-go="${k}"><span class="ad-n">${c}</span><span class="ad-t">${t}</span><span class="xs muted">${s}</span><span class="ad-go">לטיפול</span></button>`).join('')}</div>` : '<p class="ad-empty">אין כרגע שום דבר שמחכה לך. הכול מטופל.</p>'}
+    <h2 class="mt2">כסף</h2><div class="cm-kv">${kv('היום', money(b.revenue_today.total), `${b.revenue_today.n} תשלומים`)}${kv('7 ימים', money(b.revenue_7.total), `${b.revenue_7.n} תשלומים`)}${kv('30 יום', money(b.revenue_30.total), `לפני מע"מ ${ils(b.revenue_30.net)}`)}${kv('הוצאות החודש', money(b.expenses_month))}${kv('מאז ההתחלה', money(a.revenue))}</div>
+    <h2 class="mt2">המצב באתר</h2><div class="cm-kv">${kv('חבילות פעילות', esc(b.subs_active))}${kv('חידושים ב 30 יום', esc(a.renewals_30))}${kv('הזמנות שעוד לא שולמו', esc(a.orders_pending))}${kv('מאמרים באתר', esc((arts?.articles || []).length))}${kv('המאמר האחרון', last ? esc(heDate(last)) : 'אין')}${kv('נושאים בתור הכתיבה', esc(b.queue))}${kv('קודי הנחה פעילים', esc(b.discounts_active))}</div>
+    <details class="mt2"><summary class="small">פעולות מערכת (בדרך כלל רצות לבד)</summary><p class="small muted">המשימה היומית מעדכנת חבילות שהסתיימו ושולחת תזכורות. בדיקת האתרים בודקת אילו קישורים לאתרי משרדים לא עובדים.</p><p>${btn('data-run="run_daily"', 'הרצת המשימה היומית עכשיו')} ${btn('data-run="site_check"', 'בדיקת אתרי משרדים')}</p></details>`;
+  handler = (t) => { const g = (t.closest('[data-go]') as HTMLElement | null)?.dataset.go; if (!g) return; if (g === 'firms:broken') { current = 'firms'; nav('firms'); return firmsTab({ broken: true }); } return load(g); };
+}
+
+// ---------- firms: search, and one card with everything about a firm ----------
+let FIRMS: any[] = [];
+async function firmsTab(o: { q?: string; broken?: boolean } = {}) {
+  const r = await call(A('firms', o.q ? { q: o.q } : o.broken ? { broken: true } : {}));
+  if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
+  FIRMS = r.rows || [];
+  view.innerHTML = `<div class="ad-search"><div class="field"><label for="f-q">חיפוש משרד לפי שם</label><input id="f-q" type="search" value="${esc(o.q || '')}" placeholder="למשל: כהן, או חלק משם המשרד" /></div>
+      <div class="flex" style="gap:var(--sp-8);flex-wrap:wrap">${btn('data-fq', 'חיפוש')} ${btn(`data-fb aria-pressed="${!!o.broken}"`, 'רק משרדים שהאתר שלהם לא עונה')} ${o.q || o.broken ? btn('data-fa', 'כל המשרדים') : ''}</div></div>
+    <p class="xs muted">${o.q ? `תוצאות עבור "${esc(o.q)}"` : o.broken ? 'משרדים שהקישור לאתר שלהם לא עובד' : 'מוצגים 200 המשרדים שעודכנו לאחרונה. כדי למצוא משרד מסוים, כותבים את שמו.'}</p>
+    ${FIRMS.length ? tbl(['משרד', 'עיר', 'חבילה', 'עד', 'מצב', 'יש בעלים', 'חוות דעת', 'האתר עונה', ''], FIRMS.map((f, i) => [firmLink(FBS.get(f.slug), f.name) + (f.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''), cityN(f.city_slug), planN(f.plan), date(f.plan_until), st(f.status), yes(f.claimed), f.review_count ? `${esc(f.review_avg)} (${esc(f.review_count)})` : '', f.site_ok === false ? 'לא' : f.site_ok ? 'כן' : '', `<button type="button" class="btn btn-pine btn-sm" data-open="${i}">פתיחה</button>`]), 'mt2') : '<p class="ad-empty">לא נמצאו משרדים.</p>'}`;
+  const go = () => firmsTab({ q: val('f-q') });
+  $('#f-q').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') go(); });
+  handler = async (t) => {
+    if (t.matches('[data-fq]')) return go();
+    if (t.matches('[data-fb]')) return firmsTab({ broken: !o.broken });
+    if (t.matches('[data-fa]')) return firmsTab();
+    if (t.dataset.open !== undefined) return firmCard(FIRMS[Number(t.dataset.open)]);
+  };
+}
+async function firmCard(f: any) {
+  view.innerHTML = '<p class="muted">טוען את כל הפרטים של המשרד...</p>'; root.scrollIntoView({ behavior: 'smooth' });
+  const [s, c, rm, u, rv] = await Promise.all([call(A('subs', { state: 'all' })), call(A('claims')), call(A('removals')), call(A('users')), call(A('reviews'))]);
+  const subsL = (s.rows || []).filter((p: any) => p.firm_slug === f.slug);
+  const cl = (c.rows || []).filter((x: any) => x.firm_slug === f.slug);
+  const rem = (rm.rows || []).filter((x: any) => x.firm_slug === f.slug);
+  const us = (u.firm_users || []).filter((x: any) => x.firm_id === f.id);
+  const rev = (rv.rows || []).filter((x: any) => x.firm_id === f.id);
+  const pub = FBS.get(f.slug);
+  view.innerHTML = `<p>${btn('data-back', 'חזרה לרשימת המשרדים')}</p>
+    <div class="cm-panel mt2"><h2>${esc(f.name)}</h2>
+      <div class="cm-kv">${[['עיר', cityN(f.city_slug)], ['טלפון', `<span dir="ltr">${esc(f.phone || '')}</span>`], ['חבילה', planN(f.plan) + (f.plan_until ? ` עד ${date(f.plan_until)}` : '')], ['מצב באתר', st(f.status) + (f.hidden_reason ? ` (${esc(f.hidden_reason)})` : '')], ['יש בעלים מאושרים', f.claimed ? 'כן' : 'לא'], ['חוות דעת', f.review_count ? `${esc(f.review_avg)} מתוך 5 (${esc(f.review_count)})` : 'אין']].map(([k, v]) => `<div>${k}<b class="ad-small">${v || '-'}</b></div>`).join('')}</div>
+      <p class="mt2 flex" style="gap:var(--sp-8);flex-wrap:wrap">${pub ? `<a class="btn btn-line btn-sm" href="${esc(pub[4])}" target="_blank" rel="noopener">לעמוד המשרד באתר</a>` : ''}${f.website ? `<a class="btn btn-line btn-sm" href="${esc(f.website)}" target="_blank" rel="noopener">לאתר של המשרד</a>` : ''}
+      ${f.status === 'published' ? btn('data-fhide', 'הסתרת המשרד מהאתר') : btn('data-fshow', 'הצגת המשרד באתר')} <button type="button" class="btn btn-pine btn-sm" data-fgrant>מתן חבילה ללא תשלום</button> ${btn('data-fuser', 'הוספת משתמש למשרד')}</p></div>
+    <h3 class="mt2">חבילות (${subsL.length})</h3>${subsL.length ? tbl(['חבילה', 'איפה מופיע', 'התחלה', 'סיום', 'מצב', 'איך ניתן'], subsL.map((p: any) => [esc(p.plan_name), placeN(p), date(p.starts_at), date(p.ends_at), st(p.status), p.manual ? 'ללא תשלום' : p.paid_ils !== null ? 'בתשלום ' + money(p.paid_ils) : ''])) : '<p class="small">אין חבילות. המשרד מופיע ברישום הבסיסי.</p>'}
+    <h3 class="mt2">משתמשים שנכנסים בשם המשרד (${us.length})</h3>${us.length ? tbl(['מייל', 'תפקיד', 'כניסה אחרונה'], us.map((x: any) => [esc(x.email), x.role === 'editor' ? 'עורך' : 'בעלים', x.last_sign_in_at ? date(x.last_sign_in_at) : 'עוד לא נכנס'])) : '<p class="small">אין עדיין משתמשים.</p>'}
+    <h3 class="mt2">בקשות בעלות (${cl.length})</h3>${cl.length ? tbl(['תאריך', 'מבקש', 'מייל', 'מצב'], cl.map((x: any) => [date(x.created_at), esc(x.name), esc(x.email), st(x.status)])) : '<p class="small">אין.</p>'}
+    <h3 class="mt2">בקשות תיקון והסרה (${rem.length})</h3>${rem.length ? tbl(['תאריך', 'סוג', 'פרטים', 'מצב'], rem.map((x: any) => [date(x.created_at), x.kind === 'remove' ? 'הסרה' : 'תיקון', esc(x.details || ''), st(x.status)])) : '<p class="small">אין.</p>'}
+    <h3 class="mt2">חוות דעת אחרונות (${rev.length})</h3>${rev.length ? tbl(['תאריך', 'ציון', 'כותרת', 'מצב'], rev.map((x: any) => [date(x.created_at), esc(x.rating), esc(x.title || ''), st(x.status)])) : '<p class="small">אין חוות דעת שממתינות או חדשות.</p>'}`;
+  handler = async (t) => {
+    if (t.matches('[data-back]')) return firmsTab();
+    if (t.matches('[data-fhide]')) { const r = await ask({ title: `להסתיר את ${f.name} מהאתר?`, text: 'המשרד לא יופיע באתר אחרי העדכון הקרוב. אפשר להחזיר אותו בכל רגע.', fields: [{ id: 'reason', label: 'סיבה (לא חובה)', optional: true }], ok: 'הסתרה' }); if (!r) return; const q = await call(A('firm_hide', { id: f.id, reason: r.reason })); ok(q, 'המשרד הוסתר.'); if (q.status === 200) { f.status = 'hidden'; firmCard(f); } return; }
+    if (t.matches('[data-fshow]')) { if (!(await askYes(`להציג את ${f.name} באתר?`))) return; const q = await call(A('firm_publish', { id: f.id })); ok(q, 'המשרד מוצג.'); if (q.status === 200) { f.status = 'published'; f.hidden_reason = null; firmCard(f); } return; }
+    if (t.matches('[data-fgrant]')) { if (await grantDialog(f.slug)) firmCard(f); return; }
+    if (t.matches('[data-fuser]')) { if (await userDialog(f.slug)) firmCard(f); return; }
+  };
+}
+// give a package without charge: the same as after a payment, with a 0 ₪ order marked as given by hand
+async function grantDialog(slug = ''): Promise<boolean> {
+  const r = await ask({ title: 'מתן חבילה ללא תשלום', text: 'למשל לשותף או כפיצוי. החבילה פועלת בדיוק כמו אחרי תשלום, לשנה. לא נשלח מייל ללקוח.', ok: 'מתן החבילה', fields: [
+    { id: 'firm', label: 'המשרד', type: 'firm', value: slug },
+    { id: 'plan', label: 'החבילה', type: 'select', value: 'national', opts: { local: 'מקומית (תחום אחד בעיר אחת)', regional: 'אזורית (עד 3 תחומים בעיר)', national: 'ארצית (תחום אחד בכל הארץ וגם בעמוד הבית)', 'card-upgrade': 'שדרוג כרטיס', 'court-page': 'עמוד בית משפט', 'tool-sponsor': 'חסות על כלי', 'forum-moderator': 'מנהל פורום' } },
+    { id: 'area', label: 'תחום (לחבילות מקומית, אזורית וארצית)', type: 'select', opts: { '': 'בלי', ...NM.areas }, optional: true },
+    { id: 'city', label: 'עיר (רק למקומית ואזורית)', type: 'select', opts: { '': 'בלי', ...NM.cities }, optional: true },
+    { id: 'target', label: 'עמוד (לבית משפט, כלי או פורום)', help: 'כתובת העמוד כפי שהיא מופיעה אחרי הסלש, למשל השם של בית המשפט בכתובת.', optional: true },
+    { id: 'note', label: 'הערה לעצמך', optional: true }] });
+  if (!r) return false;
+  const listing = ['local', 'regional', 'national'].includes(r.plan);
+  if (listing && !r.area) { say(top, 'נא לבחור תחום לחבילה.', 'bad'); return false; }
+  if (r.plan !== 'national' && listing && !r.city) { say(top, 'נא לבחור עיר לחבילה מקומית או אזורית.', 'bad'); return false; }
+  const body: any = { firm_slug: r.firm, plan: r.plan, note: r.note };
+  if (listing) body.slots = [{ area: r.area, city: r.plan === 'national' ? null : r.city }]; else if (r.plan !== 'card-upgrade') body.target = r.target;
+  const q = await call(A('sub_grant', body)); ok(q, q.ends_at ? `החבילה ניתנה, בתוקף עד ${heDate(q.ends_at)}. היא תופיע באתר בעדכון הקרוב (עד 6 שעות).` : 'החבילה ניתנה.');
+  return q.status === 200;
+}
+async function userDialog(slug = ''): Promise<boolean> {
+  const r = await ask({ title: 'הוספת משתמש למשרד', text: 'המשתמש יקבל מייל עם קוד וקישור כניסה לאזור המשרדים.', ok: 'הוספה ושליחת מייל', fields: [
+    { id: 'email', label: 'מייל' }, { id: 'firm', label: 'המשרד', type: 'firm', value: slug }, { id: 'role', label: 'תפקיד', type: 'select', value: 'owner', opts: { owner: 'בעלים', editor: 'עורך' } }] });
+  if (!r) return false;
+  const q = await call(A('user_add', { email: r.email, firm_slug: r.firm, role: r.role })); ok(q, q.mail === 'sent' ? 'המשתמש נוסף, והמייל נשלח.' : 'המשתמש נוסף. המייל נשמר בלי שליחה (מצב בדיקה).');
+  return q.status === 200;
+}
+
+// ---------- settings: plain fields with Hebrew names instead of raw code ----------
+const SET: Record<string, [string, Record<string, string>]> = {
+  test_mode: ['מצב בדיקה', { '': 'מצב בדיקה פעיל (בלי חיובים אמיתיים, מיילים רק לכתובות הבדיקה)' }],
+  show_google_ratings: ['דירוג מגוגל', { '': 'להציג באתר את הדירוג של המשרדים בגוגל' }],
+  notify: ['התראות', { telegram: 'לשלוח התראות גם בטלגרם' }],
+  sales: ['מכירות', { whatsapp: 'מספר וואטסאפ לשאלות לפני קנייה (ריק = לא מוצג)' }],
+  limits: ['כמה מקומות בתשלום יש באתר', { home_slots: 'משרדים ממומנים בעמוד הבית', listing_per_page: 'משרדים ממומנים בכל עמוד תחום', court_firms: 'משרדים בכל עמוד בית משפט', court_providers: 'נותני שירות בכל עמוד בית משפט', tool_sponsors: 'נותני חסות לכל כלי' }],
+  mail: ['מיילים', { from: 'השולח', admin_to: 'לאן נשלחות התראות למנהל (מופרד בפסיקים)', test_to: 'מי מקבל מיילים במצב בדיקה (מופרד בפסיקים)' }],
+  pay: ['תשלומים', { provider: 'מערכת התשלום', vat_rate: 'שיעור מע"מ (0.18 = 18%)', max_installments: 'מספר תשלומים מקסימלי' }],
+  inbox: ['תיבת המייל של האתר', { address: 'הכתובת' }],
+  brand: ['האתר', { name: 'שם האתר' }],
+};
+async function settingsTab() {
+  const r = await call(A('settings_get'));
+  if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
+  const all: any[] = r.rows || [];
+  const inp = (key: string, sub: string, label: string, v: any) => {
+    const id = `set-${key}-${sub || 'v'}`;
+    if (typeof v === 'boolean') return `<div class="field"><label for="${id}">${esc(label)}</label><select id="${id}" data-k="${esc(key)}" data-s="${esc(sub)}" data-type="b"><option value="1" ${v ? 'selected' : ''}>כן</option><option value="0" ${v ? '' : 'selected'}>לא</option></select></div>`;
+    const t = typeof v === 'number' ? 'n' : Array.isArray(v) ? 'a' : 's';
+    return `<div class="field"><label for="${id}">${esc(label)}</label><input id="${id}" data-k="${esc(key)}" data-s="${esc(sub)}" data-type="${t}" value="${esc(Array.isArray(v) ? v.join(', ') : v ?? '')}" ${t !== 's' || /@|whatsapp/.test(sub) ? 'dir="ltr"' : ''} /></div>`;
+  };
+  const known = all.filter((s) => SET[s.key]); const other = all.filter((s) => !SET[s.key]);
+  view.innerHTML = known.map((s) => { const [title, fields] = SET[s.key];
+    const body = '' in fields ? inp(s.key, '', fields[''], s.value) : Object.entries(fields).filter(([k]) => s.value && k in s.value).map(([k, l]) => inp(s.key, k, l, s.value[k])).join('');
+    return `<div class="cm-panel mt2"><h3>${esc(title)}</h3>${body}${btn(`data-save-set="${esc(s.key)}"`, 'שמירה')}</div>`; }).join('')
+    + (other.length ? `<details class="mt2"><summary class="small">הגדרות טכניות</summary>${other.map((s) => `<div class="field"><label>${esc(s.key)}</label><textarea rows="3" dir="ltr" data-raw="${esc(s.key)}">${esc(JSON.stringify(s.value, null, 1))}</textarea>${btn(`data-save-raw="${esc(s.key)}"`, 'שמירה')}</div>`).join('')}</details>` : '');
+  handler = async (t) => {
+    const raw = t.dataset.saveRaw; const k = t.dataset.saveSet;
+    if (raw) { let value; try { value = JSON.parse(($(`[data-raw="${raw}"]`, view) as HTMLTextAreaElement).value); } catch { return say(top, 'הנוסח לא תקין: צריך לשמור על המבנה של הסוגריים והמרכאות.', 'bad'); } ok(await call(A('settings_set', { key: raw, value })), 'נשמר.'); return; }
+    if (!k) return;
+    const cur = all.find((s) => s.key === k); let value: any = cur.value && typeof cur.value === 'object' && !Array.isArray(cur.value) ? { ...cur.value } : cur.value;
+    for (const el of view.querySelectorAll<HTMLInputElement>(`[data-k="${k}"]`)) {
+      const ty = el.dataset.type; const v = el.value.trim();
+      const x = ty === 'b' ? v === '1' : ty === 'n' ? Number(v) : ty === 'a' ? v.split(',').map((y) => y.trim()).filter(Boolean) : v;
+      if (ty === 'n' && !Number.isFinite(x as number)) return say(top, 'אחד המספרים לא תקין.', 'bad');
+      if (el.dataset.s) value[el.dataset.s] = x; else value = x;
+    }
+    if (k === 'test_mode' && cur.value === false && value === true && !(await askYes('להפעיל מצב בדיקה? כל עוד הוא פעיל לא יהיו חיובים אמיתיים, ומיילים יישלחו רק לכתובות הבדיקה.'))) return;
+    if (k === 'test_mode' && cur.value === true && value === false && !(await askYes('לכבות את מצב הבדיקה? מעכשיו יהיו חיובים אמיתיים ומיילים אמיתיים.', 'כן, לכבות'))) return;
+    const q = await call(A('settings_set', { key: k, value })); ok(q, 'נשמר.'); if (q.status === 200) cur.value = value;
+  };
 }
 
 // ---------- subscriptions ----------
@@ -321,29 +588,17 @@ async function subs(state = 'active') {
   const list: any[] = r.rows;
   view.innerHTML = `<div class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${[['active', 'פעילים'], ['ended', 'שהסתיימו או בוטלו'], ['all', 'הכול']].map(([k, t]) => btn(`data-state="${k}" aria-pressed="${k === state}"`, t)).join('')}</div>
     ${list.length ? tbl(['משרד', 'מוצר', 'סוג', 'מיקום', 'התחלה', 'סיום', 'חידוש אוטומטי', 'מצב', 'איך ניתן', 'פעולות'], list.map((p, i) => [
-      esc(p.firm_name) + (p.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''), esc(p.plan_name), esc(KIND[p.kind] || p.kind), esc([p.area_slug, p.city_slug, p.target].filter(Boolean).join(', ')),
+      esc(p.firm_name) + (p.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''), esc(p.plan_name), esc(KIND[p.kind] || p.kind), placeN(p),
       date(p.starts_at), date(p.ends_at), p.auto_renew && !p.auto_renew_cancelled_at ? 'כן' : '', st(p.status), p.manual ? 'הענקה ידנית' : p.paid_ils !== null ? 'בתשלום ' + money(p.paid_ils) : '',
       `${p.status !== 'cancelled' ? btn(`data-ext="${i}"`, 'הארכה') : ''} ${p.status === 'active' ? btn(`data-can="${i}"`, 'ביטול') : ''} ${p.firm_slug ? btn(`data-acc="${i}"`, 'שליחת קישור כניסה') : ''}`]), 'mt2') : '<p class="mt2">אין מנויים ברשימה הזו.</p>'}
-    <h2 class="mt2">הענקת חבילה ידנית (בלי חיוב)</h2>
-    <p class="small muted">למשל לשותף או לפיצוי. נרשמת הזמנה של 0 ₪ שמסומנת "הענקה ידנית", והחבילה מופעלת כמו אחרי תשלום. לא נשלח מייל ללקוח.</p>
-    <div class="row2"><div class="field"><label for="g-firm">כתובת המשרד (מהטבלה "משרדים")</label><input id="g-firm" dir="ltr" /></div>
-    <div class="field"><label for="g-plan">חבילה</label><select id="g-plan"><option value="local">מקומית</option><option value="regional">אזורית</option><option value="national">ארצית</option><option value="card-upgrade">שדרוג כרטיס</option><option value="court-page">עמוד בית משפט</option><option value="tool-sponsor">חסות על כלי</option><option value="forum-moderator">מנהל פורום</option></select></div></div>
-    <div class="row2"><div class="field"><label for="g-area">תחום (לחבילות מיקום)</label><input id="g-area" dir="ltr" placeholder="real-estate" /></div><div class="field"><label for="g-city">עיר (מקומית ואזורית)</label><input id="g-city" dir="ltr" placeholder="tel-aviv" /></div></div>
-    <div class="row2"><div class="field"><label for="g-target">עמוד (בית משפט, כלי או פורום)</label><input id="g-target" dir="ltr" /></div><div class="field"><label for="g-note">הערה</label><input id="g-note" maxlength="200" /></div></div>
-    <button type="button" class="btn btn-pine btn-sm" data-grant>הענקה</button>`;
+    <p class="mt2"><button type="button" class="btn btn-pine btn-sm" data-grant>מתן חבילה ללא תשלום</button></p>`;
   handler = async (t) => {
     if (t.dataset.state) return subs(t.dataset.state);
     const p = list[Number(t.dataset.ext ?? t.dataset.can ?? t.dataset.acc)];
-    if (t.dataset.ext !== undefined) { const d = Number(prompt('בכמה ימים להאריך?', '30')); if (!(d > 0)) return; const q = await call(A('sub_extend', { id: p.id, days: d })); ok(q, q.ends_at ? `הוארך עד ${heDate(q.ends_at)}.` : 'בוצע.'); if (q.status === 200) subs(state); return; }
-    if (t.dataset.can !== undefined) { if (!confirm(`לבטל את ${p.plan_name} של ${p.firm_name}? המיקום יורד מהאתר בעדכון הקרוב.`)) return; const q = await call(A('sub_cancel', { id: p.id })); ok(q, 'בוטל.'); if (q.status === 200) subs(state); return; }
+    if (t.dataset.ext !== undefined) { const v = await ask({ title: `הארכת ${p.plan_name} של ${p.firm_name}`, ok: 'הארכה', fields: [{ id: 'd', label: 'בכמה ימים להאריך?', type: 'number', value: '30' }] }); if (!v) return; const d = Number(v.d); if (!(d > 0)) return say(top, 'מספר ימים לא תקין.', 'bad'); const q = await call(A('sub_extend', { id: p.id, days: d })); ok(q, q.ends_at ? `הוארך עד ${heDate(q.ends_at)}.` : 'בוצע.'); if (q.status === 200) subs(state); return; }
+    if (t.dataset.can !== undefined) { if (!(await askYes(`לבטל את ${p.plan_name} של ${p.firm_name}? המיקום יורד מהאתר בעדכון הקרוב.`, 'ביטול החבילה'))) return; const q = await call(A('sub_cancel', { id: p.id })); ok(q, 'בוטל.'); if (q.status === 200) subs(state); return; }
     if (t.dataset.acc !== undefined) { const q = await call(A('sub_access', { id: p.id })); ok(q, 'נשלח: ' + (q.sent || []).join(', ')); return; }
-    if (t.matches('[data-grant]')) {
-      const plan = val('g-plan'); const listing = ['local', 'regional', 'national'].includes(plan);
-      const body: any = { firm_slug: val('g-firm'), plan, note: val('g-note') };
-      if (listing) body.slots = [{ area: val('g-area'), city: plan === 'national' ? null : val('g-city') || null }]; else if (plan !== 'card-upgrade') body.target = val('g-target');
-      if (!confirm('להעניק את החבילה בלי חיוב?')) return;
-      const q = await call(A('sub_grant', body)); ok(q, q.ends_at ? `הוענק עד ${heDate(q.ends_at)}.` : 'הוענק.'); if (q.status === 200) subs(state);
-    }
+    if (t.matches('[data-grant]')) { if (await grantDialog()) subs(state); }
   };
 }
 
@@ -353,15 +608,12 @@ async function users() {
   if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
   const fu: any[] = r.firm_users || [];
   view.innerHTML = `<h2>משתמשי המשרדים</h2>${fu.length ? tbl(['מייל', 'משרד', 'תפקיד', 'בעלות מאושרת', 'כניסה אחרונה', 'נוסף', 'פעולות'], fu.map((x: any, i: number) => [esc(x.email), esc(x.firm_name || '') + (x.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''), x.role === 'editor' ? 'עורך' : 'בעלים', yes(x.claimed), x.last_sign_in_at ? date(x.last_sign_in_at) : 'עוד לא נכנס', date(x.added_at), btn(`data-rm="${i}"`, 'הסרת גישה')])) : '<p>אין עדיין משתמשים.</p>'}
-    <h2 class="mt2">הוספת משתמש למשרד</h2><p class="small muted">המשתמש מקבל מייל עם קוד וקישור כניסה לאזור המשרדים. במצב בדיקה המייל נשמר בתיבת היוצא (חוץ מכתובות הבדיקה).</p>
-    <div class="row2"><div class="field"><label for="u-mail">מייל</label><input id="u-mail" type="email" dir="ltr" /></div><div class="field"><label for="u-firm">כתובת המשרד (מהטבלה "משרדים")</label><input id="u-firm" dir="ltr" /></div></div>
-    <div class="field"><label for="u-role">תפקיד</label><select id="u-role"><option value="owner">בעלים</option><option value="editor">עורך</option></select></div>
-    <button type="button" class="btn btn-pine btn-sm" data-add>הוספה ושליחת מייל</button>
+    <p class="mt2"><button type="button" class="btn btn-pine btn-sm" data-add>הוספת משתמש למשרד</button></p>
     <h2 class="mt2">מנהלי האתר</h2>${tbl(['מייל', 'אימות בשני שלבים', 'כניסה אחרונה', 'נוסף'], (r.admins || []).map((x: any) => [esc(x.email) + (x.banned ? ' <span class="xs muted">(חסום)</span>' : ''), x.mfa ? 'פעיל' : 'עוד לא הוגדר', x.last_sign_in_at ? date(x.last_sign_in_at) : '', date(x.added_at)]))}
     <p class="xs muted">מטעמי אבטחה, הוספה והסרה של מנהלים נעשות רק במסד הנתונים (ההוראות בקובץ ההנחיות למנהל), לא מהמסך הזה.</p>`;
   handler = async (t) => {
-    if (t.dataset.rm !== undefined) { const x = fu[Number(t.dataset.rm)]; if (!confirm(`להסיר את הגישה של ${x.email} למשרד ${x.firm_name}?`)) return; const q = await call(A('user_remove', { firm_id: x.firm_id, user_id: x.user_id })); ok(q, 'הגישה הוסרה.'); if (q.status === 200) users(); return; }
-    if (t.matches('[data-add]')) { const q = await call(A('user_add', { email: val('u-mail'), firm_slug: val('u-firm'), role: val('u-role') })); ok(q, q.mail === 'sent' ? 'נוסף, והמייל נשלח.' : 'נוסף. המייל נשמר בתיבת היוצא.'); if (q.status === 200) users(); }
+    if (t.dataset.rm !== undefined) { const x = fu[Number(t.dataset.rm)]; if (!(await askYes(`להסיר את הגישה של ${x.email} למשרד ${x.firm_name}?`, 'הסרת הגישה'))) return; const q = await call(A('user_remove', { firm_id: x.firm_id, user_id: x.user_id })); ok(q, 'הגישה הוסרה.'); if (q.status === 200) users(); return; }
+    if (t.matches('[data-add]')) { if (await userDialog()) users(); }
   };
 }
 
@@ -371,7 +623,7 @@ async function discounts() {
   if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
   const list: any[] = r.rows || [];
   view.innerHTML = `${list.length ? tbl(['קוד', 'הנחה', 'מוצרים', 'מתאריך', 'עד תאריך', 'שימושים', 'מקסימום', 'פעיל', 'הערה', ''], list.map((d: any, i: number) => [`<b dir="ltr">${esc(d.code)}</b>${d.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''}`,
-      d.kind === 'percent' ? `${esc(d.value)}%` : `${money(d.value)} לפני מע"מ`, esc((d.plan_ids || []).join(', ') || 'כל המוצרים'), date(d.valid_from), date(d.valid_until), `${esc(d.uses)}${d.test_uses ? ` (ועוד ${esc(d.test_uses)} בבדיקה)` : ''}`, esc(d.max_uses ?? 'ללא'), yes(d.active), esc(d.note || ''),
+      d.kind === 'percent' ? `${esc(d.value)}%` : `${money(d.value)} לפני מע"מ`, esc((d.plan_ids || []).map((z: string) => PLAN[z] || z).join(', ') || 'כל המוצרים'), date(d.valid_from), date(d.valid_until), `${esc(d.uses)}${d.test_uses ? ` (ועוד ${esc(d.test_uses)} בבדיקה)` : ''}`, esc(d.max_uses ?? 'ללא'), yes(d.active), esc(d.note || ''),
       btn(`data-tog="${i}"`, d.active ? 'השבתה' : 'הפעלה')])) : '<p>אין עדיין קודי הנחה.</p>'}
     <h2 class="mt2">קוד חדש</h2><p class="small muted">ההנחה יורדת מהמחיר לפני מע"מ, והמע"מ מחושב על הסכום אחרי ההנחה. שימוש נספר רק אחרי שהתשלום אושר. בקוד עם מקסימום שימושים, הזמנות שממתינות לתשלום בשעתיים האחרונות שומרות מקום.</p>
     <div class="row2"><div class="field"><label for="d-code">הקוד (אותיות באנגלית, ספרות ומקף)</label><input id="d-code" dir="ltr" maxlength="32" /></div>
@@ -418,13 +670,13 @@ async function finance() {
     <p class="small">${btn('data-vat', 'חישוב מע"מ 18% מתוך הסכום')} <label class="check" style="display:inline-flex"><input type="checkbox" id="e-test" /><span>הוצאת בדיקה</span></label></p>
     <button type="button" class="btn btn-pine btn-sm" data-esave>שמירת ההוצאה</button>
     <h2 class="mt2">ההוצאות</h2>${r.expenses.length ? tbl(['תאריך', 'קטגוריה', 'ספק', 'סכום', 'מע"מ', 'הערה', ''], r.expenses.map((x: any, i: number) => [date(x.date), esc(x.category), esc(x.vendor || ''), money(x.amount_ils), money(x.vat_ils), esc(x.note || '') + (x.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''), x.mine ? `${btn(`data-eedit="${i}"`, 'עריכה')} ${btn(`data-edel="${i}"`, 'מחיקה')}` : ''])) : '<p>אין עדיין הוצאות.</p>'}
-    <h2 class="mt2">כל התשלומים</h2>${r.orders.length ? tbl(['תאריך', 'מוצר', 'משרד', 'לפני מע"מ', 'סך הכול', 'הנחה', 'הוחזר', 'מסמך', 'בדיקה'], r.orders.map((o: any) => [date(o.paid_at), esc(o.plan_id), esc(o.firm_name || ''), money(o.net_ils), money(o.total_ils), o.discount_code ? `${esc(o.discount_code)}: ${money(o.discount_ils)}` : '', Number(o.refund_ils) ? money(o.refund_ils) : '', esc(o.provider_doc || ''), yes(o.is_test)])) : '<p>אין עדיין תשלומים.</p>'}
+    <h2 class="mt2">כל התשלומים</h2>${r.orders.length ? tbl(['תאריך', 'מוצר', 'משרד', 'לפני מע"מ', 'סך הכול', 'הנחה', 'הוחזר', 'מסמך', 'בדיקה'], r.orders.map((o: any) => [date(o.paid_at), planN(o.plan_id), esc(o.firm_name || ''), money(o.net_ils), money(o.total_ils), o.discount_code ? `${esc(o.discount_code)}: ${money(o.discount_ils)}` : '', Number(o.refund_ils) ? money(o.refund_ils) : '', esc(o.provider_doc || ''), yes(o.is_test)])) : '<p>אין עדיין תשלומים.</p>'}
     <p class="xs muted">ההכנסות לא כוללות רכישות בדיקה, ומחושבות אחרי החזרים. החשבוניות עצמן נמצאות במערכת החשבוניות (מורנינג).</p>`;
   handler = async (t) => {
     if (t.dataset.csv) return csv(t.dataset.csv);
     if (t.matches('[data-vat]')) { const a = Number(val('e-amount')); if (a > 0) ($('#e-vat') as HTMLInputElement).value = String(r2(a - a / 1.18)); return; }
     if (t.dataset.eedit !== undefined) { const x = FIN.expenses[Number(t.dataset.eedit)]; ($('#e-id') as HTMLInputElement).value = x.id; ($('#e-date') as HTMLInputElement).value = x.date; ($('#e-cat') as HTMLSelectElement).value = x.category; ($('#e-vendor') as HTMLInputElement).value = x.vendor || ''; ($('#e-note') as HTMLInputElement).value = x.note || ''; ($('#e-amount') as HTMLInputElement).value = x.amount_ils; ($('#e-vat') as HTMLInputElement).value = x.vat_ils; $('#e-date').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (t.dataset.edel !== undefined) { const x = FIN.expenses[Number(t.dataset.edel)]; if (!confirm(`למחוק את ההוצאה של ${ils(x.amount_ils)} מ ${heDate(x.date)}?`)) return; const q = await call(A('expense_delete', { id: x.id })); ok(q, 'נמחק.'); if (q.status === 200) finance(); return; }
+    if (t.dataset.edel !== undefined) { const x = FIN.expenses[Number(t.dataset.edel)]; if (!(await askYes(`למחוק את ההוצאה של ${ils(x.amount_ils)} מ ${heDate(x.date)}?`, 'מחיקה'))) return; const q = await call(A('expense_delete', { id: x.id })); ok(q, 'נמחק.'); if (q.status === 200) finance(); return; }
     if (t.matches('[data-esave]')) { const q = await call(A('expense_save', { id: val('e-id') || undefined, date: val('e-date'), category: val('e-cat'), vendor: val('e-vendor'), note: val('e-note'), amount_ils: Number(val('e-amount')), vat_ils: Number(val('e-vat') || 0), test: ($('#e-test') as HTMLInputElement).checked })); ok(q, 'נשמר.'); if (q.status === 200) finance(); }
   };
 }
@@ -432,7 +684,7 @@ function csv(kind: string) {
   const cell = (v: unknown) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const lines = kind === 'income'
     ? [['תאריך תשלום', 'מוצר', 'משרד', 'לפני מע"מ', 'מע"מ', 'סך הכול', 'קוד הנחה', 'הנחה לפני מע"מ', 'הוחזר', 'מצב', 'תשלומים', 'מסמך במורנינג', 'בדיקה'],
-      ...FIN.orders.map((o: any) => [String(o.paid_at).slice(0, 10), o.plan_id, o.firm_name, o.net_ils, o.vat_ils, o.total_ils, o.discount_code || '', o.discount_ils || 0, o.refund_ils || 0, STATUS[o.status] || o.status, o.installments || 1, o.provider_doc || '', o.is_test ? 'כן' : ''])]
+      ...FIN.orders.map((o: any) => [String(o.paid_at).slice(0, 10), PLAN[o.plan_id] || o.plan_id, o.firm_name, o.net_ils, o.vat_ils, o.total_ils, o.discount_code || '', o.discount_ils || 0, o.refund_ils || 0, STATUS[o.status] || o.status, o.installments || 1, o.provider_doc || '', o.is_test ? 'כן' : ''])]
     : [['תאריך', 'קטגוריה', 'ספק', 'סכום כולל מע"מ', 'מע"מ', 'הערה', 'בדיקה'], ...FIN.expenses.map((x: any) => [x.date, x.category, x.vendor || '', x.amount_ils, x.vat_ils, x.note || '', x.is_test ? 'כן' : ''])];
   const blob = new Blob(['﻿' + lines.map((l: any[]) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${kind === 'income' ? 'הכנסות' : 'הוצאות'}-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -474,24 +726,24 @@ async function articlesTab() {
   const [arts, q] = await Promise.all([articlesData(), call(A('queue'))]);
   const list: any[] = arts?.articles || [], guides: any[] = arts?.guides || [], queue: any[] = q.status === 200 ? q.rows : [];
   view.innerHTML = `<h2>תור הכתיבה</h2><p class="small muted">הכותבים לוקחים את הנושא הבא מהתור (עדיפות 1 קודם, 5 אחרון). "בקשת עדכון" מוסיפה לתור כתיבה מחדש של מאמר קיים.</p>
-    ${queue.length ? tbl(['נוסף', 'נושא', 'מילת מפתח', 'תחום', 'עדיפות', 'מקור', 'מצב', 'מאמר', ''], queue.map((x: any, i: number) => [date(x.created_at), esc(x.title), esc(x.keyword || ''), esc(x.area_slug || ''), esc(x.prio), x.source === 'update' ? 'בקשת עדכון' : x.source === 'admin' ? 'מנהל' : esc(x.source), st(x.status), esc(x.article_slug || ''),
+    ${queue.length ? tbl(['נוסף', 'נושא', 'מילת מפתח', 'תחום', 'עדיפות', 'מקור', 'מצב', 'מאמר', ''], queue.map((x: any, i: number) => [date(x.created_at), esc(x.title), esc(x.keyword || ''), areaN(x.area_slug), esc(x.prio), x.source === 'update' ? 'בקשת עדכון' : x.source === 'admin' ? 'מנהל' : esc(x.source), st(x.status), esc(x.article_slug || ''),
       `${x.status === 'queued' ? `${btn(`data-prio="${i}"`, 'עדיפות')} ${btn(`data-skip="${i}"`, 'דילוג')}` : ''}${x.status === 'skipped' ? btn(`data-restore="${i}"`, 'החזרה לתור') : ''}`])) : '<p>התור ריק.</p>'}
     <h3 class="mt2">נושא חדש לתור</h3>
     <div class="row2"><div class="field"><label for="q-title">נושא או כותרת עבודה</label><input id="q-title" maxlength="140" /></div><div class="field"><label for="q-key">מילת מפתח (לא חובה)</label><input id="q-key" maxlength="120" /></div></div>
-    <div class="row2"><div class="field"><label for="q-area">תחום (כתובת התחום, לא חובה)</label><input id="q-area" dir="ltr" placeholder="real-estate" /></div><div class="field"><label for="q-prio">עדיפות</label><select id="q-prio">${[1, 2, 3, 4, 5].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div class="row2"><div class="field"><label for="q-area">תחום (לא חובה)</label><select id="q-area">${optsOf(NM.areas, '', 'בלי תחום')}</select></div><div class="field"><label for="q-prio">עדיפות</label><select id="q-prio">${[1, 2, 3, 4, 5].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
     <div class="field"><label for="q-angle">זווית או דגשים (לא חובה)</label><textarea id="q-angle" maxlength="500" rows="2"></textarea></div>
     <button type="button" class="btn btn-pine btn-sm" data-qadd>הוספה לתור</button>
-    <h2 class="mt2">מאמרים באתר (${list.length})</h2>${list.length ? tbl(['כותרת', 'פורסם', 'עודכן', 'כותב', 'תחום', 'מילים', 'קישורים נכנסים', ''], list.map((a: any, i: number) => [`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${a.scheduled ? ' <span class="xs muted">(מתוזמן)</span>' : ''}${a.draft ? ' <span class="xs muted">(טיוטה)</span>' : ''}`, date(a.published), date(a.updated), esc(a.author), esc((a.areas || []).join(', ')), esc(a.words), esc(a.inbound), btn(`data-upd="a${i}"`, 'בקשת עדכון')])) : '<p>אין נתונים (הקובץ נבנה עם האתר).</p>'}
+    <h2 class="mt2">מאמרים באתר (${list.length})</h2>${list.length ? tbl(['כותרת', 'פורסם', 'עודכן', 'כותב', 'תחום', 'מילים', 'קישורים נכנסים', ''], list.map((a: any, i: number) => [`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${a.scheduled ? ' <span class="xs muted">(מתוזמן)</span>' : ''}${a.draft ? ' <span class="xs muted">(טיוטה)</span>' : ''}`, date(a.published), date(a.updated), esc(a.author), esc((a.areas || []).map((z: string) => NM.areas[z] || z).join(', ')), esc(a.words), esc(a.inbound), btn(`data-upd="a${i}"`, 'בקשת עדכון')])) : '<p>אין נתונים (הקובץ נבנה עם האתר).</p>'}
     <h2 class="mt2">מדריכים לפי תחום (${guides.length})</h2>${guides.length ? tbl(['מדריך', 'עודכן', 'כותב או בודק', 'מילים', 'קישורים נכנסים', ''], guides.map((g: any, i: number) => [`<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a>`, date(g.updated), esc(g.author), esc(g.words), esc(g.inbound), btn(`data-upd="g${i}"`, 'בקשת עדכון')])) : ''}
     <p class="xs muted">הנתונים נכונים לבנייה האחרונה של האתר${arts?.built ? ` (${esc(heDate(arts.built))})` : ''}. קישורים נכנסים = כמה מאמרים ומדריכים אחרים מקשרים לעמוד.</p>`;
   handler = async (t) => {
     const x = queue[Number(t.dataset.prio ?? t.dataset.skip ?? t.dataset.restore)];
-    if (t.dataset.prio !== undefined) { const p = Number(prompt('עדיפות חדשה, 1 עד 5 (1 = קודם)', String(x.prio))); if (!p) return; const r = await call(A('queue_prio', { id: x.id, prio: p })); ok(r); if (r.status === 200) articlesTab(); return; }
+    if (t.dataset.prio !== undefined) { const v = await ask({ title: `עדיפות: ${x.title}`, ok: 'שמירה', fields: [{ id: 'p', label: 'עדיפות (1 = נכתב קודם, 5 = אחרון)', type: 'select', value: String(x.prio), opts: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' } }] }); if (!v) return; const p = Number(v.p); const r = await call(A('queue_prio', { id: x.id, prio: p })); ok(r); if (r.status === 200) articlesTab(); return; }
     if (t.dataset.skip !== undefined || t.dataset.restore !== undefined) { const r = await call(A(t.dataset.skip !== undefined ? 'queue_skip' : 'queue_restore', { id: x.id })); ok(r); if (r.status === 200) articlesTab(); return; }
     if (t.matches('[data-qadd]')) { const r = await call(A('queue_add', { title: val('q-title'), keyword: val('q-key'), area_slug: val('q-area'), prio: Number(val('q-prio')), angle: val('q-angle') })); ok(r, 'נוסף לתור.'); if (r.status === 200) articlesTab(); return; }
     if (t.dataset.upd) {
       const g = t.dataset.upd[0] === 'g'; const it = g ? guides[Number(t.dataset.upd.slice(1))] : list[Number(t.dataset.upd.slice(1))];
-      const note = prompt(`מה לעדכן ב"${it.title}"? (ריק = רענון כללי: מידע, מקורות, תאריכים וקישורים)`); if (note === null) return;
+      const v = await ask({ title: `בקשת עדכון: ${it.title}`, ok: 'הוספה לתור', fields: [{ id: 'n', label: 'מה לעדכן?', type: 'textarea', optional: true, help: 'ריק = רענון כללי: מידע, מקורות, תאריכים וקישורים' }] }); if (!v) return; const note = v.n;
       const r = await call(A('queue_update', { slug: it.slug, title: it.title, note, area_slug: g ? it.slug : (it.areas || [])[0] || '', prio: 2 })); ok(r, 'בקשת העדכון נוספה לתור.'); if (r.status === 200) articlesTab();
     }
   };
@@ -502,11 +754,11 @@ async function rankList(op: string, year: number) {
   if (r.status !== 200) return say(top, errText(r), 'bad');
   const rows2 = r.rows || [];
   view.innerHTML = `<p>${btn('data-back', 'חזרה')}</p>` + (rows2.length ? `<div class="cm-table"><table><thead><tr>${op === 'rank_view' ? '<th>משרד</th><th>תחום</th><th>אזור</th><th>ציון</th><th>דרגה</th><th>נבחר</th><th>חריגים</th><th>פירוק</th><th></th>' : '<th>משרד</th><th>תחום</th><th>תיאור</th><th>תיקים</th><th>מצב</th><th></th>'}</tr></thead><tbody>${rows2.map((e: any) => op === 'rank_view'
-    ? `<tr><td>${esc(e.firm_id)}</td><td>${esc(e.area_slug)}</td><td>${esc(e.region || '')}</td><td>${esc(e.score)}</td><td>${esc(e.tier || '')}</td><td>${e.selected ? 'כן' : ''}</td><td>${esc((e.flags || []).join(', '))}</td><td class="xs">${esc(JSON.stringify(e.parts))}</td><td>${e.selected ? btn(`data-excl="${esc(e.firm_id)}|${esc(e.area_slug)}"`, 'הוצאה מהרשימה') : esc(e.excluded_reason || '')}</td></tr>`
-    : `<tr><td>${esc(e.firm_id)}</td><td>${esc(e.area_slug)}</td><td>${esc(e.summary)}</td><td>${esc((e.cases || []).map((c: any) => c.title).join(', '))}</td><td>${st(e.status)}</td><td>${btn(`data-app="${esc(e.id)}|1"`, 'אישור')} ${btn(`data-app="${esc(e.id)}|0"`, 'דחייה')}</td></tr>`).join('')}</tbody></table></div>` : '<p>אין רשומות.</p>');
+    ? `<tr><td>${firmI(e.firm_id)}</td><td>${areaN(e.area_slug)}</td><td>${esc(e.region || '')}</td><td>${esc(e.score)}</td><td>${esc(e.tier || '')}</td><td>${e.selected ? 'כן' : ''}</td><td>${esc((e.flags || []).join(', '))}</td><td class="xs">${esc(JSON.stringify(e.parts))}</td><td>${e.selected ? btn(`data-excl="${esc(e.firm_id)}|${esc(e.area_slug)}"`, 'הוצאה מהרשימה') : esc(e.excluded_reason || '')}</td></tr>`
+    : `<tr><td>${firmI(e.firm_id)}</td><td>${areaN(e.area_slug)}</td><td>${esc(e.summary)}</td><td>${esc((e.cases || []).map((c: any) => c.title).join(', '))}</td><td>${st(e.status)}</td><td>${btn(`data-app="${esc(e.id)}|1"`, 'אישור')} ${btn(`data-app="${esc(e.id)}|0"`, 'דחייה')}</td></tr>`).join('')}</tbody></table></div>` : '<p>אין רשומות.</p>');
   handler = async (t) => {
     if (t.matches('[data-back]')) return load('rank');
-    if (t.matches('[data-excl]')) { const [firm, area] = t.dataset.excl!.split('|'); const reason = prompt('סיבה להוצאה מהרשימה') || ''; if (!reason) return; const x = await call(api3('admin_portal', { op: 'rank_exclude', year, firm, area, reason }, true)); ok(x, 'הוצא.'); return rankList(op, year); }
+    if (t.matches('[data-excl]')) { const [firm, area] = t.dataset.excl!.split('|'); const v = await ask({ title: 'הוצאה מרשימת נבחרי השנה', ok: 'הוצאה', fields: [{ id: 'r', label: 'סיבה' }] }); if (!v) return; const reason = v.r; const x = await call(api3('admin_portal', { op: 'rank_exclude', year, firm, area, reason }, true)); ok(x, 'הוצא.'); return rankList(op, year); }
     if (t.matches('[data-app]')) { const [id, y1] = t.dataset.app!.split('|'); const x = await call(api3('admin_portal', { op: 'rank_application_decide', id, accept: y1 === '1' }, true)); ok(x, 'עודכן.'); return rankList(op, year); }
   };
 }

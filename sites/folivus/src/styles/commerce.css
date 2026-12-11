@@ -49,3 +49,40 @@
 .cm-product .cm-price small{font-weight:400;color:var(--muted);font-size:var(--fs-12)}
 .cm-product[disabled]{opacity:.55;cursor:not-allowed}
 .cm-group{font:600 var(--fs-16)/1.45 var(--sans);margin-top:var(--sp-8)}
+
+/* admin panel (11.12.2026): six areas, a home screen of what is waiting, in-page dialogs, tables that become cards on a phone */
+.ad-groups{display:flex;gap:var(--sp-8);flex-wrap:wrap;margin:0 0 var(--sp-12);padding-bottom:var(--sp-12);border-bottom:1px solid var(--line)}
+.ad-groups button{font:700 var(--fs-16)/1 var(--sans);min-height:48px;padding:0 var(--sp-16);border-radius:var(--r);border:1px solid var(--line-2);background:var(--card);color:var(--text);cursor:pointer}
+.ad-groups button[aria-current="true"]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.ad-help{color:var(--muted);margin:0 0 var(--sp-16);max-width:70ch}
+.ad-empty{padding:var(--sp-16);border:1px dashed var(--line-2);border-radius:var(--r-lg);background:var(--card)}
+.ad-todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-10)}
+.ad-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:var(--sp-14);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);color:var(--text);cursor:pointer;font:inherit}
+.ad-card:hover,.ad-card:focus-visible{border-color:var(--ink)}
+.ad-n{font:var(--serif-w) var(--fs-32)/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.ad-t{font-weight:700}
+.ad-go{margin-top:var(--sp-8);font-weight:600;text-decoration:underline}
+.cm-kv b.ad-small{font:600 var(--fs-16)/1.4 var(--sans)}
+.ad-acts{display:flex;gap:6px;flex-wrap:wrap}
+.ad-filter{margin:var(--sp-12) 0 var(--sp-8);max-width:420px}
+.ad-filter input{width:100%}
+.ad-search{display:grid;gap:var(--sp-8);max-width:560px}
+.ad-search input{width:100%}
+.ad-dlg{width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow:auto;border:1px solid var(--line);border-radius:var(--r-lg);padding:0;background:var(--card);color:var(--text)}
+.ad-dlg::backdrop{background:rgba(14,26,43,.45)}
+.ad-dlg-in{padding:var(--sp-20)}
+.ad-dlg-in h2{font-size:var(--fs-20);margin:0 0 var(--sp-8)}
+.ad-dlg select,.ad-dlg input,.ad-dlg textarea{width:100%}
+@media (max-width:720px){
+  #admin .cm-table{border:0;background:none;overflow:visible}
+  #admin .cm-table table,.cm-table tbody,.cm-table tr,.cm-table td{display:block;width:100%}
+  #admin .cm-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #admin .cm-table tr{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-8) var(--sp-12);margin-bottom:var(--sp-10)}
+  #admin .cm-table tr[hidden]{display:none}
+  #admin .cm-table td{border:0;padding:4px 0;display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:var(--sp-8);overflow-wrap:anywhere}
+  #admin .cm-table td::before{content:attr(data-label);color:var(--muted);font-size:var(--fs-13)}
+  #admin .cm-table td:empty,.cm-table td[data-label=""]{display:none}
+  #admin .cm-table td:last-child:has(.btn){grid-template-columns:1fr}
+  #admin .cm-table td:last-child:has(.btn)::before{display:none}
+  .ad-groups button{flex:1 1 calc(50% - var(--sp-8));min-height:48px}
+}

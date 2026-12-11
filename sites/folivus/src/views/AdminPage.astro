@@ -1,22 +1,37 @@
 ---
 // Admin dashboard. Opens only for users in fol_admins, after the email code AND the authenticator app code (two-step,
 // aal2). The server checks both on every call. Not linked from any public menu; noindex.
+// 11.12.2026: the panel shows names instead of codes: the names of areas, cities, packages and firms come with the
+// page (all public data, the same the site shows), so tables say "מקרקעין, נתניה" and not "real-estate, netanya".
 import Base from '../layouts/Base.astro';
 import { P, u } from '../config/routes';
+import { areas, cities, firms } from '../lib/data';
 import '../styles/commerce.css';
 const { path } = Astro.props as any;
+const fl = await firms();
+const names = {
+  areas: Object.fromEntries(areas().map((a) => [a.slug, a.name])),
+  cities: Object.fromEntries(cities().map((c) => [c.slug, c.name])),
+  // [id, slug, name, city name, public page]
+  firms: fl.filter((f) => !f.isSample).map((f) => [f.id, f.slug, f.name, cities().find((c) => c.slug === f.city)?.name || '', u(P.firm(f.slug))]),
+  firmBase: u(P.firm('x')).replace(/x\/?$/, ''),
+};
 ---
 <Base title="ניהול האתר" description="ניהול מנויים, כספים, משתמשים, תוכן ונתונים." path={path} noindex>
   <div class="wrap" style="padding-block:var(--sp-28) var(--sp-64)" id="admin" data-portal={u(P.page('portal'))} data-articles={u('admin-articles.json')}>
     <h1>ניהול האתר</h1>
-    <div class="msg" data-top role="status"></div>
+    <div class="msg" data-top role="status" tabindex="-1"></div>
     <section data-login class="cm-panel cm-hidden" style="max-width:560px"></section>
     <section data-mfa class="cm-panel cm-hidden" style="max-width:560px"></section>
     <section data-app class="cm-hidden">
       <div class="flex" style="justify-content:space-between;align-items:center;gap:var(--sp-10);flex-wrap:wrap"><p class="mb0 small" data-who></p><button type="button" class="btn btn-line btn-sm" data-logout>יציאה</button></div>
-      <div class="cm-tabs mt2" data-tabs role="tablist" aria-label="מסכי הניהול"></div>
+      <nav class="ad-groups mt2" data-groups aria-label="אזורי הניהול"></nav>
+      <div class="cm-tabs" data-tabs role="tablist" aria-label="מסכים באזור"></div>
+      <p class="ad-help small" data-help></p>
       <div data-view></div>
     </section>
+    <dialog class="ad-dlg" data-dlg aria-labelledby="ad-dlg-t"></dialog>
   </div>
+  <script type="application/json" id="admin-names" set:html={JSON.stringify(names).replace(/</g, '\\u003c')}></script>
   <script>import '../scripts/commerce/admin';</script>
 </Base>
