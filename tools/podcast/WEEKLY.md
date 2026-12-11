@@ -1,13 +1,19 @@
 # פודקאסט שבועי "נדל״ן בגובה העיניים": כתיבת הפרק ושליחה לאישור
 
-Read by the scheduled task "פודקאסט שבועי: תסריט לאישור" (every Thursday morning) and by the HeyGen task when Yakir asks
+Read by the scheduled task "פודקאסט שבועי: תסריט לאישור" (every Monday and Thursday morning) and by the HeyGen task when Yakir asks
 for a fix (status 'script-fix', tools/heygen-edit/TASK.md section 6b).
 
 DECEMBER 2026 EXCEPTION (Yakir 1.12.2026 11:23, docs podcast/show.decemberPlan): the ElevenLabs characters are almost used
 up until the plan renews on 25.12.2026. ep06 (releaseDate 2026-12-16) is a SHORT episode: about 7 minutes, the script at
 most about 5,000 characters (about 750 to 800 words), same structure and rules otherwise. Its 1-minute clip is made only if
 characters remain after the episode voice. No episode on 2026-12-23 (do not write ep07 for that date). From 25.12.2026 the
-show moves to two episodes a week, Monday and Wednesday (podcast/show.cadencePlan); the main session updates this file then.
+show moves to two episodes a week, Monday and Wednesday (podcast/show.cadencePlan).
+
+TWO A WEEK (Yakir 11.12.2026 15:20, "מאשר את שניהם"): this task now runs every Monday and Thursday morning and writes one
+episode per run. The Thursday run writes the Wednesday episode, the Monday run the Monday episode. The first Monday
+episode is 2026-12-28 (ep07, written by a manual run on 11.12.2026). Release dates: see step 2. The Monday release hour
+is in podcast/show.releaseSlotMonday when Yakir has set it; until then write the date only and say "ביום שני" without an
+hour in the Telegram text.
 
 PAUSE LIFTED 25.11.2026 by Yakir ("אחרי שנאשר את הקול אז נעשה את הפודקאסט באופן קבוע"): his own ElevenLabs voice
 clone was approved that day, docs podcast/show.paused is false again and the weekly cycle runs as usual (ep04 goes out
@@ -37,7 +43,9 @@ shape of every field and the spoken style of the script).
 1. **Is there room for a new episode?** List `docs podcast` rows with id like 'ep%'. If an episode is still waiting for
    Yakir's script approval (status 'draft', 'script-wait' or 'script-fix'), do not write another one: log it and stop
    (the daily reminder already reminds him). Otherwise the new id is epNN = the highest number + 1 (two digits: ep02).
-2. **Release date**: the first Wednesday at least 5 days from today that no other episode has as releaseDate (episode 1
+2. **Release date**: from 25.12.2026 on: the first Monday or Wednesday on or after 2026-12-28, at least 5 days from today,
+   that no other episode has as releaseDate (never 2026-12-23). Before that rule existed it was: the first Wednesday at
+   least 5 days from today that no other episode has as releaseDate (episode 1
    is on YouTube on 11.11.2026, so the first weekly episode, written 12.11.2026, gets 18.11.2026).
    CATCH-UP (Yakir approved 11.11.2026 09:33): episode 1 went to Spotify and Apple on 5.11 and no episode went up in the week
    of 8.11, so ep02 is written on 11.11.2026 by a manual run and gets releaseDate 2026-11-12 (a Thursday, the one exception;
