@@ -5,10 +5,11 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import LawyerCard from '../components/LawyerCard.astro';
-import HeroMap from '../components/HeroMap.astro';
 import { BRAND, PREVIEW } from '../config/brand';
 import { P, u } from '../config/routes';
-import { areas, cities, firms, tools, articles, featuredCards, homeCards, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
+import { areas, cities, firms, tools, articles, courts, featuredCards, homeCards, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
+import { OFFICES } from '../data/offices';
+import { PATHS, KX, LON0, LAT0 } from '../scripts/israel-map';
 import { itemList } from '../lib/schema';
 import { readMinutes } from '../lib/md';
 import { EVENTS } from '../data/life';
@@ -41,25 +42,53 @@ const rankLive = cyc?.phase === 'published';
 const dmy = (s: string | null | undefined) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ''; };
 // faint contour lines behind the hero (the "map" of the name): drawn once at build time, coloured in CSS
 const heroLines = contours('hero-map', 300, 400, 13, 44, 1) + contours('hero-corner', 1380, 40, 7, 40, 1);
+// hero (owner approved 12.12.2026): a small outline of the country with dots on the main cities, and the site's numbers,
+// all counted at build time from the directory and the content
+const HERO_DOTS = ['haifa', 'netanya', 'tel-aviv', 'jerusalem', 'beer-sheva', 'herzliya', 'rishon-lezion', 'afula']
+  .map((s) => cities().find((c) => c.slug === s)).filter((c) => c && c.lat != null && c.lng != null)
+  .map((c) => { const n = fs.filter((f) => f.city === c!.slug).length; return { x: ((c!.lng! - LON0) * KX).toFixed(1), y: ((LAT0 - c!.lat!) * 100).toFixed(1), r: (2.6 + Math.sqrt(n) * 0.45).toFixed(1) }; });
+const NUMS: [number, string][] = [
+  [fs.length, 'משרדי עורכי דין'], [new Set(fs.map((f) => f.city)).size, 'ערים'], [areas().length, 'תחומי משפט'],
+  [L.topics.filter((t) => t.answers > 0).length, 'שאלות שעורכי דין ענו'], [tools().length, 'מחשבונים ומסמכים'], [courts().length + OFFICES.length, 'בתי משפט ולשכות'],
+];
+// "near me": the browser's location (only after the visitor allows it) picks the nearest city page; nothing is sent anywhere
+const NEAR = cities().filter((c) => c.lat != null && c.lng != null && fs.some((f) => f.city === c.slug)).map((c) => [c.lat, c.lng, u(P.city(c.he))]);
 const title = `${BRAND.name}: עורכי דין לפי תחום ועיר, שאלות ותשובות ומידע משפטי`;
 const description = BRAND.description;
 ---
 <Base title={title} fullTitle description={description} path="" schema={[itemList('תחומי משפט', TOP.map((a) => ({ name: a!.title, path: P.area(a!.he) })))]}>
   <section class="h-hero h-hero-lines"><svg class="h-contours" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g set:html={heroLines} /></svg><div class="wrap h-hero-in">
     <div class="stack gp20" style="min-width:0">
-      <p class="eyebrow">מאגר משרדים · חוות דעת מאומתות · מידע משפטי בשפה פשוטה</p>
-      <h1 class="h-title">הדרך הנכונה <span class="h-mark">להתחיל</span><br />את ההליך המשפטי שלכם.</h1>
-      <p class="lead" style="max-width:560px">מוצאים עורך דין לפי תחום ועיר, מקבלים מידע ברור ומשתמשים בכלים משפטיים. פונים ישירות למשרד, בלי תיווך ובלי עמלות.</p>
+      <p class="eyebrow">{BRAND.name} · אינדקס עורכי דין גדול בישראל</p>
+      <h1 class="h-title">עורכי דין בכל הארץ,<br /><span class="h-mark">על מפה אחת.</span></h1>
+      <p class="lead" style="max-width:560px">מחפשים לפי תחום ועיר, קוראים חוות דעת מאומתות ופונים ישירות למשרד, בלי תיווך ובלי עמלות.</p>
       <form class="h-search" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
         <label><span>מה אתם מחפשים?</span><input name="q" type="search" placeholder="לדוגמה: קניית דירה, גירושין, חובות" autocomplete="off" list="h-areas" /></label>
         <datalist id="h-areas">{areas().map((a) => <option value={a.name} />)}</datalist>
         <label><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
         <button type="submit"><Icon name="search" size={18} /><span>מצאו עורך דין</span></button>
       </form>
-      {!sampleMode && <p class="h-trust num"><span><b>{fs.length.toLocaleString('he-IL')}</b> משרדים</span><span aria-hidden="true">·</span><span><b>{areas().length}</b> תחומי משפט</span><span aria-hidden="true">·</span><span><b>{new Set(fs.map((f) => f.city)).size}</b> ערים</span></p>}
+      <button type="button" class="h-near" data-near data-cities={JSON.stringify(NEAR)} data-fallback={u(P.page('cities'))}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg><span>עורכי דין קרובים אליי</span></button>
+      <p class="h-near-msg cap" data-near-msg hidden></p>
     </div>
-    <HeroMap />
-  </div></section>
+    <svg class="h-mini" viewBox="-4 -2 208 412" aria-hidden="true" focusable="false"><path d={PATHS.land} />{HERO_DOTS.map((d) => <circle cx={d.x} cy={d.y} r={d.r} />)}</svg>
+  </div>
+  {!sampleMode && <div class="wrap"><dl class="h-nums">{NUMS.map(([n, t]) => <div><dt>{t}</dt><dd class="num">{n.toLocaleString('he-IL')}</dd></div>)}</dl></div>}
+  </section>
+  <script>
+    // nearest city by straight line from the visitor's position; if the visitor refuses or the browser cannot tell, go to all cities
+    const b = document.querySelector<HTMLButtonElement>('[data-near]'); const msg = document.querySelector<HTMLElement>('[data-near-msg]');
+    b?.addEventListener('click', () => {
+      const list: [number, number, string][] = JSON.parse(b.dataset.cities || '[]'); const fb = b.dataset.fallback || '/';
+      if (!('geolocation' in navigator)) { location.href = fb; return; }
+      b.disabled = true; if (msg) { msg.hidden = false; msg.textContent = 'מאתרים את המיקום שלכם...'; }
+      navigator.geolocation.getCurrentPosition((p) => {
+        const { latitude: la, longitude: lo } = p.coords; let best = fb, d = Infinity;
+        for (const [a, g, h] of list) { const k = (a - la) ** 2 + ((g - lo) * Math.cos(la * Math.PI / 180)) ** 2; if (k < d) { d = k; best = h; } }
+        location.href = best;
+      }, () => { b.disabled = false; if (msg) msg.textContent = 'לא קיבלנו את המיקום. אפשר לבחור עיר בחיפוש או ברשימת הערים.'; }, { timeout: 10000, maximumAge: 600000 });
+    });
+  </script>
 
   <section class="h-band"><div class="wrap stack gp20">
     <div class="shead"><div class="stack gp4"><span class="skick">מוצאים עורך דין</span><h2 class="h2">תחומי המשפט המבוקשים</h2></div><a class="shead-l" href={u(P.page('areas'))}>כל {areas().length} התחומים</a></div>
