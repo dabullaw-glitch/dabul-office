@@ -1,0 +1,66 @@
+---
+// Language page (12.12.2026): /עורך-דין-דובר-<language>/ and /עורך-דין-דובר-<language>/<city>/. Lists the firms that
+// state they serve clients in that language (on their own site or in their profile). No paid placements here: the list
+// is the plain ranking. A city page exists only from MIN_FIRMS_AREA_CITY firms (lib/urls.ts langPages).
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import FirmList from '../components/FirmList.astro';
+import HowOrdered from '../components/HowOrdered.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import JoinBand from '../components/JoinBand.astro';
+import { P, u } from '../config/routes';
+import { cityBySlug, firms, rankFor } from '../lib/data';
+import { breadcrumbs, itemList, collection } from '../lib/schema';
+import { langPages } from '../lib/urls';
+
+const { path, lang, city: cslug } = Astro.props as any;
+const fs = await firms();
+const all = langPages(fs);
+const l = all.find((x) => x.code === lang)!;
+const c = cslug ? cityBySlug(cslug)! : null;
+const list = c ? l.list.filter((f) => f.city === c.slug) : l.list;
+const { rest } = rankFor(list, undefined, c?.slug);
+const h1 = c ? `עורך דין דובר ${l.name} ב${c.name}` : `עורך דין דובר ${l.name}`;
+const nFirms = list.length === 1 ? 'משרד אחד' : `${list.length} משרדים`;
+const title = c ? `${h1}: ${nFirms} ופרטי קשר` : `${h1}: ${nFirms} לפי עיר`;
+const description = (c
+  ? `${nFirms} ב${c.name} שמציינים שהם נותנים שירות ב${l.name}: כתובת, טלפון ותחומי עיסוק. השפה לפי מה שהמשרד מסר.`
+  : `משרדי עורכי דין שמציינים שהם נותנים שירות ב${l.name}, לפי עיר: כתובת, טלפון ותחומי עיסוק. השפה לפי מה שהמשרד מסר.`).slice(0, 158);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומים', path: P.page('areas') }, { name: `עורך דין דובר ${l.name}`, path: P.lang(l.he) }, ...(c ? [{ name: c.name, path }] : [])];
+const cityLink = (x: { c: { slug: string; he: string; name: string } }) => l.cityPages.some((y) => y.c.slug === x.c.slug) ? u(P.langCity(l.he, x.c.he)) : null;
+const others = all.filter((x) => x.code !== l.code);
+---
+<Base title={title} description={description} path={path} nav="areas" noindex={c ? false : !l.indexed}
+  schema={[breadcrumbs(crumbs), collection(h1, path, description), list.length ? itemList(h1, rest.map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">שפת שירות</p>
+    <h1 class="h1">{h1}</h1>
+    <p class="lead" style="max-width:680px">משרדים שמציינים שאפשר לקבל אצלם שירות ב{l.name}. המידע על השפה הוא מה שהמשרד כתב באתר שלו או בפרופיל שלו באתר. כדאי לוודא בשיחה הראשונה מי במשרד מדבר {l.name} ובאילו נושאים.</p>
+    <p class="facts"><span><b class="num">{list.length}</b> {list.length === 1 ? 'משרד' : 'משרדים'}</span>{!c && <><span aria-hidden="true">·</span><span><b class="num">{l.byCity.length}</b> {l.byCity.length === 1 ? 'עיר' : 'ערים'}</span></>}</p>
+  </div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-40);padding-top:var(--sp-28);padding-bottom:var(--sp-56);max-width:980px">
+    <div class="stack" style="gap:var(--sp-24);min-width:0">
+      <HowOrdered />
+      <FirmList featured={[]} rest={rest} city={c?.slug} id="fl" emptyText={`עדיין אין ברשימה משרדים שנותנים שירות ב${l.name}${c ? ' ב' + c.name : ''}.`} />
+    </div>
+    <Disclaimer kind="list" />
+    {!c && l.byCity.length > 0 && (
+      <section aria-labelledby="lc-h" class="stack gp12">
+        <h2 class="h3" id="lc-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עורך דין דובר {l.name} לפי עיר</h2>
+        <p class="cap">ליד כל עיר: מספר המשרדים. לעיר עם שלושה משרדים או יותר יש עמוד משלה.</p>
+        <div class="cchips">{l.byCity.map((x) => { const h = cityLink(x); return h ? <a href={h} title={`עורך דין דובר ${l.name} ב${x.c.name}`}><span>{x.c.name}</span><span class="c num">{x.list.length}</span></a> : <a href={u(P.city(x.c.he))} title={`עורכי דין ב${x.c.name}`}><span>{x.c.name}</span><span class="c num">{x.list.length}</span></a>; })}</div>
+      </section>
+    )}
+    {c && (
+      <p class="cap"><a class="lnk" href={u(P.lang(l.he))}>כל המשרדים שנותנים שירות ב{l.name}</a> · <a class="lnk" href={u(P.city(c.he))}>כל עורכי הדין ב{c.name}</a></p>
+    )}
+    {others.length > 0 && (
+      <section aria-labelledby="lo-h" class="stack gp12">
+        <h2 class="h4" id="lo-h">שפות נוספות</h2>
+        <div class="linkgrid">{others.map((x) => <a href={u(P.lang(x.he))}><span>עורך דין דובר {x.name}</span><span class="c">{x.list.length === 1 ? 'משרד אחד' : x.list.length + ' משרדים'}</span></a>)}</div>
+      </section>
+    )}
+    <p class="cap">משרד שנותן שירות בשפה נוספת יכול לעדכן את זה בפרופיל שלו באתר, ב<a class="lnk" href={u(P.page('claim'))}>ניהול פרופיל</a>.</p>
+  </div>
+  <JoinBand />
+</Base>

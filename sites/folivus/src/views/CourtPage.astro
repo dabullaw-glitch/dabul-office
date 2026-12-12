@@ -38,7 +38,7 @@ const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scor
         <p class="eyebrow">{courtType(c.type)?.[2] || 'בית משפט'}{c.district ? ' · מחוז ' + c.district.replace(/^מחוז\s*/, '') : ''} {c.draft && <span class="draft-b">טיוטה</span>}</p>
         <h1 class="h1">{c.name}</h1>
         {c.hold && <p class="note warn"><Icon name="info" size={18} /><span>עמוד בבדיקה: הפרטים עוד לא אושרו מול הרשימה הרשמית. הוא מוצג רק בגרסת התצוגה ולא מופיע ברשימות, במפה או במפת האתר.</span></p>}
-        <p class="lead" style="max-width:620px">כתובת, שעות ומה להביא לדיון. ומשרדים ונותני שירות שעובדים מול בית המשפט, מסומנים ״מודעה״.</p>
+        <p class="lead" style="max-width:620px">כתובת, שעות ומה להביא לדיון. ומשרדים ונותני שירות שעובדים מול בית המשפט.</p>
         <div class="flex">
           {map && <a class="btn btn-w btn-lg" href={map} target="_blank" rel="noopener"><Icon name="pin" size={18} /><span>ניווט לבית המשפט</span></a>}
           {c.officialPage && <a class="btn btn-o btn-lg" href={c.officialPage} target="_blank" rel="noopener"><Icon name="link" size={18} /><span>לעמוד הרשמי</span></a>}
@@ -64,11 +64,11 @@ const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scor
         <p class="cap" style="margin-top:var(--sp-8)">לפני הגעה כדאי לבדוק באתר הרשמי של הרשות השופטת שאין שינוי בשעות.</p>
       </section>
       <section aria-labelledby="ca-h" class="stack gp12">
-        <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="ca-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">משרדים שעובדים מול בית המשפט</h2><p class="small muted">עד 3 משרדים בתשלום, מסומנים ״מודעה״. הם לא חלק מהדירוג.</p></div></div>
+        <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="ca-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">משרדים שעובדים מול בית המשפט</h2><p class="small muted">עד 3 משרדים בתשלום. הם לא חלק מהדירוג.</p></div></div>
         <PaidSlots kind="court" target={c.slug} />
       </section>
       <section aria-labelledby="cp-h" class="stack gp12">
-        <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cp-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">נותני שירות ליד בית המשפט</h2><p class="small muted">שמאים, מגשרים, מתורגמנים וחוקרים. עד 4 מקומות בתשלום, מסומנים ״מודעה״.</p></div></div>
+        <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cp-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">נותני שירות ליד בית המשפט</h2><p class="small muted">שמאים, מגשרים, מתורגמנים וחוקרים. עד 4 מקומות בתשלום.</p></div></div>
         <PaidSlots kind="provider" target={c.slug} />
       </section>
       <section aria-labelledby="cg-h" class="stack gp16">

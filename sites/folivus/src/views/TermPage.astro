@@ -1,0 +1,46 @@
+---
+// One glossary term (12.12.2026): /מילון-משפטי/<term>/. Built only for terms with a real explanation (lib/data.ts
+// glossary, GLOSS_MIN_BODY). Short answer first, then the explanation, the official source, the area and related terms.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { P, u, abs } from '../config/routes';
+import { areas, glossary, fmtDate } from '../lib/data';
+import { render, termIds } from '../lib/md';
+import { breadcrumbs } from '../lib/schema';
+import { BRAND } from '../config/brand';
+const { path, term } = Astro.props as any;
+const G = await glossary();
+const t = G.find((x) => x.slug === term)!;
+const a = areas().find((x) => x.slug === t.area);
+const sameArea = G.filter((x) => x !== t && x.area && x.area === t.area);
+const related = [...sameArea.filter((x) => x.page), ...sameArea.filter((x) => !x.page)].slice(0, 8);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מילון משפטי', path: P.page('glossary') }, { name: t.term, path }];
+const title = `${t.term}: מה זה? הסבר בשפה פשוטה`;
+const description = t.def.slice(0, 158);
+const schema = [breadcrumbs(crumbs), {
+  '@type': 'DefinedTerm', '@id': abs(path) + '#term', name: t.term, description: t.def, url: abs(path),
+  inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': abs(P.page('glossary')) + '#terms', name: 'מילון משפטי', url: abs(P.page('glossary')) },
+}];
+const ids = termIds(G.map((x) => x.term)); // the same anchors as the glossary page
+const anchorOf = (x: { term: string }) => u(P.page('glossary')) + '#' + ids[G.findIndex((y) => y.term === x.term)];
+---
+<Base title={title} description={description} path={path} nav="articles" ogType="article" schema={schema}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">מילון משפטי{a ? ` · ${a.name}` : ''}</p>
+    <h1 class="h1">{t.term}</h1>
+    <div class="short"><strong>בקצרה</strong><p>{t.def}</p></div>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)">
+    <article class="prose" style="min-width:0">
+      <Fragment set:html={render(t.body).html} />
+      {t.url && <p class="note">מקור: <a href={t.url} target="_blank" rel="noopener">{t.source || 'מקור רשמי'}</a>. ההסבר נכתב במילים שלנו בידי מערכת {BRAND.name}{t.published ? `, ${fmtDate(t.published)}` : ''}.</p>}
+      <Disclaimer kind="info" />
+    </article>
+    <aside class="stack gp12" style="min-width:0">
+      {a && <a class="cm-panel" href={u(P.area(a.he))}><strong>{a.title}</strong><span class="cap">רשימת משרדים ומדריך לתחום</span></a>}
+      <a class="cm-panel" href={u(P.page('glossary'))}><strong>מילון משפטי</strong><span class="cap">{G.length} מונחים בשפה פשוטה</span></a>
+      {related.length > 0 && <nav class="stack gp8" aria-label="מונחים קשורים"><strong>מונחים קשורים</strong>{related.map((x) => <a class="qrow sm" href={x.page ? u(P.term(x.slug)) : anchorOf(x)}><span>{x.term}</span></a>)}</nav>}
+    </aside>
+  </div>
+</Base>

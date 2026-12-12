@@ -10,7 +10,7 @@ import { scoreOf, fmtScore } from '../lib/ui';
 const { f, compact = false, area, ad = true, label } = Astro.props as { f: Firm; compact?: boolean; area?: string; ad?: boolean; label?: string };
 // ad=false: a card from the directory itself (home rotation), not a paid placement, so no ad label and no sponsored rel
 // label: set only by the join page mockup (a sample card shown with the real "מודעה" label)
-const lab = label ?? (f.isSample ? 'לדוגמה' : ad ? 'מודעה' : '');
+const lab = label ?? (f.isSample ? 'לדוגמה' : ''); // paid cards: colour only, no word (owner 12.12.2026)
 const c = cityBySlug(f.city);
 const first = area && f.areas.includes(area) ? [area, ...f.areas.filter((a) => a !== area)] : f.areas;
 const ars = first.slice(0, compact ? 2 : 3).map((s) => areaBySlug(s)?.name).filter(Boolean);
@@ -27,7 +27,7 @@ const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
   <div class="lc-top">
     <FirmTile f={f} lg={!compact} />
     <div class="lc-b">
-      <h3 class="lc-n"><a href={href}>{lab && <span class="sr">{f.isSample ? 'משרד לדוגמה: ' : 'מודעה: '}</span>}{f.name}</a></h3>
+      <h3 class="lc-n"><a href={href}>{f.isSample && <span class="sr">משרד לדוגמה: </span>}{f.name}</a></h3>
       <p class="lc-m">{ars.join(' · ')}</p>
       <p class="lc-c"><Icon name="pin" size={15} /><span>{c?.name}</span></p>
     </div>

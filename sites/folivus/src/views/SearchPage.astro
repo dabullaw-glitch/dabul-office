@@ -51,7 +51,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חיפוש', path 
     function row(f: any) {
       const an = f.a.slice(0, 3).map((s: string) => (D.areas.find((a: any) => a.s === s) || {}).n).filter(Boolean).join(', ');
       const rating = f.rc > 0 ? `<span class="rating"><span class="score" aria-hidden="true">${f.r.toFixed(1)}</span><span class="sr">ציון ${f.r.toFixed(1)} מתוך 5, </span><b>${word(f.r)}</b><span aria-hidden="true">·</span><span class="num">${f.rc === 1 ? 'ביקורת מאומתת אחת' : f.rc + ' ביקורות מאומתות'}</span></span>` : '<span class="rating"><span class="rnone">עוד אין ביקורות מאומתות</span></span>';
-      const top = (f.promo || f.sample) ? `<div class="row-top">${f.promo ? `<span class="plbl">${DIA}<span>משרד מקודם</span></span>` : ''}${f.sample ? '<span class="sample-b">דוגמה</span>' : ''}</div>` : '';
+      const top = (f.promo || f.sample) ? `<div class="row-top">${f.sample ? '<span class="sample-b">דוגמה</span>' : ''}</div>` : '';
       return `<article class="row">${tile(f)}<div class="row-b">${top}<h3 class="row-n"><a class="row-link" href="${esc(f.h)}">${esc(f.n)}</a></h3><p class="row-m">${esc(f.cn)}${an ? ' · ' + esc(an) : ''}</p>${rating}</div><span class="row-chev">${CHEV}</span></article>`;
     }
     const link = (p: any) => `<a href="${esc(p.h)}"><span><span>${esc(p.n)}</span>${p.d ? `<span class="d">${esc(p.d)}</span>` : ''}</span><span class="c">${esc(p.k)}</span></a>`;

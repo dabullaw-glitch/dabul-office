@@ -1,7 +1,7 @@
 ---
 // Router: every page except home, 404 and feeds. Paths come from src/config/routes.ts, so sections can be renamed there.
 import { SEG, P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll } from '../lib/data';
+import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll, glossary } from '../lib/data';
 import AreasIndex from '../views/AreasIndex.astro';
 import CitiesIndex from '../views/CitiesIndex.astro';
 import AreaPage from '../views/AreaPage.astro';
@@ -39,6 +39,9 @@ import KitPage from '../views/KitPage.astro';
 import VerifyPage from '../views/VerifyPage.astro';
 import OptoutPage from '../views/OptoutPage.astro';
 import GlossaryPage from '../views/GlossaryPage.astro';
+import LanguagePage from '../views/LanguagePage.astro';
+import TermPage from '../views/TermPage.astro';
+import { langPages } from '../lib/urls';
 import CostsPage from '../views/CostsPage.astro';
 import LifePage from '../views/LifePage.astro';
 import NumbersPage from '../views/NumbersPage.astro';
@@ -58,6 +61,7 @@ export async function getStaticPaths() {
     }
   }
   for (const c of cities()) add(P.city(c.he), 'city', { city: c.slug });
+  for (const l of langPages(fs)) { add(P.lang(l.he), 'lang', { lang: l.code }); for (const x of l.cityPages) add(P.langCity(l.he, x.c.he), 'lang', { lang: l.code, city: x.c.slug }); }
   for (const f of fs) add(P.firm(f.slug), 'firm', { firm: f.slug });
   add(P.page('search'), 'search');
   add(P.page('articles'), 'articles');
@@ -88,7 +92,7 @@ export async function getStaticPaths() {
   const pub = new Set(L.cycles.filter((c) => c.phase === 'published').map((c) => c.year)); const done = new Set<string>();
   for (const e of L.entries) { if (!pub.has(e.year)) continue; const f = fs.find((x) => x.id === e.firm); if (!f || done.has(e.year + f.slug)) continue; done.add(e.year + f.slug); add(P.rankVerify(e.year, f.slug), 'verify', { year: e.year, firm: f.slug }); }
   add(P.page('optout'), 'optout');
-  add(P.page('glossary'), 'glossary'); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz'); add(P.page('report2026'), 'report2026');
+  add(P.page('glossary'), 'glossary'); for (const t of (await glossary()).filter((x) => x.page)) add(P.term(t.slug), 'term', { term: t.slug }); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz'); add(P.page('report2026'), 'report2026');
   return out;
 }
 const props = Astro.props as any;
@@ -97,7 +101,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
-  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
 };
 const View = V[props.view];
 ---

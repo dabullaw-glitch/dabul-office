@@ -3,8 +3,7 @@
 // included in a live build, the same as the pages themselves. Links are absolute.
 import { BRAND } from '../config/brand';
 import { abs, P } from '../config/routes';
-import { areas, articles, tools, courts, isoDate } from '../lib/data';
-import G from '../data/glossary.json';
+import { areas, articles, tools, courts, isoDate, glossary } from '../lib/data';
 
 // writers' link placeholders ([[area:slug|text]] and friends) become absolute Markdown links
 function links(src: string) {
@@ -25,7 +24,8 @@ const srcList = (s: { title: string; url: string }[]) => (s.length ? '\n\nמקו
 const hasFaq = (md: string) => /^#{1,4}\s*שאלות נפוצות/m.test(md);
 const faqList = (f: { q: string; a: string }[], md = '') => (f.length && !hasFaq(md) ? '\n\n### שאלות נפוצות\n' + f.map((x) => `**${x.q}**\n${x.a}`).join('\n\n') : '');
 
-export function GET() {
+export async function GET() {
+  const G = await glossary();
   const parts: string[] = [];
   parts.push(`# ${BRAND.name} (${BRAND.nameLatin}): הטקסט המלא
 
@@ -52,7 +52,7 @@ ${body(a.body)}${faqList(a.faq, a.body)}${srcList(a.sources)}`);
   parts.push(`## מילון משפטי
 כתובת: ${abs(P.page('glossary'))}
 
-${(G as any[]).map((g) => { const a = areas().find((x) => x.slug === g.area); return `**${g.term}**: ${g.def}${a ? ` (${a.title}: ${abs(P.area(a.he))})` : ''}`; }).join('\n\n')}`);
+${G.map((g) => { const a = areas().find((x) => x.slug === g.area); return `**${g.term}**: ${g.def}${g.page ? ` (הסבר מלא: ${abs(P.term(g.slug))})` : ''}${a ? ` (${a.title}: ${abs(P.area(a.he))})` : ''}`; }).join('\n\n')}`);
   parts.push(`## מחשבונים ומחוללי מסמכים
 ${tools().map((t) => `- [${t.name}](${abs(P.tool(t.he))}): ${t.description.replace(/\s+/g, ' ').trim()}`).join('\n')}`);
 

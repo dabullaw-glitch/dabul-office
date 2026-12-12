@@ -9,14 +9,15 @@ document.querySelectorAll<HTMLElement>('[data-slots-kind]').forEach(async (el) =
   const d = el.dataset; const kind = d.slotsKind!;
   const list = (await rpc('fol_public_slots', { p_kind: kind, p_target: d.target || null, p_area: d.area || null, p_city: d.city || null, p_test: test })) || [];
   const href = (s: string) => d.firmBase!.replace('__slug__', encodeURIComponent(s));
-  const lbl = (x: any) => `${esc(x.label)}${x.test ? ' (בדיקה)' : ''}`;
+  // 12.12.2026 owner decision: no word on paid slots (colour and position only); a test slot still says so
+  const lbl = (x: any) => (x.test ? '<span class="tag">בדיקה</span>' : '');
   let items = '';
   if (kind === 'tool') {
-    items = list.filter((x: any) => x.firm).slice(0, 1).map((x: any) => `<div class="sponsor">${tile(x.firm.name)}<span class="stack" style="min-width:0"><span class="row-top"><span class="tag">${lbl(x)}</span><span class="cap">החסות לא משנה את החישוב</span></span><a class="tap" href="${esc(href(x.firm.slug))}" style="color:var(--on-ink);font-weight:600;text-decoration:none">${esc(x.firm.name)}</a></span></div>`).join('');
+    items = list.filter((x: any) => x.firm).slice(0, 1).map((x: any) => `<div class="sponsor">${tile(x.firm.name)}<span class="stack" style="min-width:0"><span class="row-top">${lbl(x)}<span class="cap">החסות לא משנה את החישוב</span></span><a class="tap" href="${esc(href(x.firm.slug))}" style="color:var(--on-ink);font-weight:600;text-decoration:none">${esc(x.firm.name)}</a></span></div>`).join('');
   } else {
     const rows = list.map((x: any) => x.firm
-      ? `<article class="row"><span class="row-b"><span class="row-top"><span class="tag">${lbl(x)}</span></span><span class="row-n" style="font-size:var(--fs-16)"><a class="row-link" href="${esc(href(x.firm.slug))}">${esc(x.firm.name)}</a></span>${x.firm.phone ? `<span class="row-m num">${esc(x.firm.phone)}</span>` : ''}</span></article>`
-      : `<article class="row"><span class="row-b"><span class="row-top"><span class="tag">${lbl(x)}</span><span class="cap">${esc(x.ad.category)}</span></span><span class="row-n" style="font-size:var(--fs-16)">${esc(x.ad.name)}</span>${x.ad.text ? `<span class="row-m">${esc(x.ad.text)}</span>` : ''}<span class="flex" style="position:relative;z-index:1">${x.ad.phone ? `<a class="btn btn-s" href="tel:${esc(String(x.ad.phone).replace(/[^0-9+]/g, ''))}">${esc(x.ad.phone)}</a>` : ''}${x.ad.website ? `<a class="btn btn-s" href="${esc(x.ad.website)}" rel="sponsored noopener" target="_blank">לאתר</a>` : ''}</span></span></article>`).join('');
+      ? `<article class="row"><span class="row-b">${x.test ? `<span class="row-top">${lbl(x)}</span>` : ''}<span class="row-n" style="font-size:var(--fs-16)"><a class="row-link" href="${esc(href(x.firm.slug))}">${esc(x.firm.name)}</a></span>${x.firm.phone ? `<span class="row-m num">${esc(x.firm.phone)}</span>` : ''}</span></article>`
+      : `<article class="row"><span class="row-b"><span class="row-top">${lbl(x)}<span class="cap">${esc(x.ad.category)}</span></span><span class="row-n" style="font-size:var(--fs-16)">${esc(x.ad.name)}</span>${x.ad.text ? `<span class="row-m">${esc(x.ad.text)}</span>` : ''}<span class="flex" style="position:relative;z-index:1">${x.ad.phone ? `<a class="btn btn-s" href="tel:${esc(String(x.ad.phone).replace(/[^0-9+]/g, ''))}">${esc(x.ad.phone)}</a>` : ''}${x.ad.website ? `<a class="btn btn-s" href="${esc(x.ad.website)}" rel="sponsored noopener" target="_blank">לאתר</a>` : ''}</span></span></article>`).join('');
     items = rows ? `<div class="list">${rows}</div>` : '';
   }
   const plan = PLAN[kind];

@@ -12,7 +12,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעו�
 const STEPS = ['מוצר', 'מקומות', 'פרטים', 'סיכום ותשלום'];
 const sum = `<div class="sum" data-sum><div><span class="cap">בחרו מוצר כדי לראות מחיר.</span></div></div>`;
 ---
-<Base title="הזמנת חבילה או מודעה" description="בחירת חבילה, מקומות ופרטי משרד, ותשלום מאובטח. כל מיקום בתשלום מסומן באתר." path={path} noindex nav="join">
+<Base title="הזמנת חבילה או מודעה" description="בחירת חבילה, מקומות ופרטי משרד, ותשלום מאובטח." path={path} noindex nav="join">
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} />
     <div class="phead-in" style="padding-bottom:var(--sp-24)">
       <h1 class="h2">הזמנה</h1>
@@ -80,7 +80,7 @@ const sum = `<div class="sum" data-sum><div><span class="cap">בחרו מוצר 
           <label class="chk"><input type="checkbox" id="o-auto" /><span>חידוש שנתי אוטומטי של התוספת הזו.</span></label>
           <label class="chk"><input type="checkbox" id="o-auto-ok" /><span>אני מאשר/ת חידוש אוטומטי לפי המחיר שיהיה אז, ויודע/ת שאפשר לבטל אותו בכל רגע באזור המשרדים. בלי הסימון הזה אין חידוש אוטומטי.</span></label>
         </div>
-        <label class="chk"><input type="checkbox" id="o-terms" /><span>קראתי את <a class="lnk" data-terms-link target="_blank">תנאי השימוש</a>. ידוע לי שכל מיקום בתשלום מסומן ״משרד מקודם״, ״מודעה״, ״בחסות״ או ״תוכן ממומן״, ושהתשלום לא משפיע על הדירוג.</span></label>
+        <label class="chk"><input type="checkbox" id="o-terms" /><span>קראתי את <a class="lnk" data-terms-link target="_blank">תנאי השימוש</a>. ידוע לי שמיקום בתשלום מוצג במקום בולט ומודגש בצבע, שכתבה בחסות מסומנת ״תוכן ממומן״, ושהתשלום לא משפיע על הדירוג.</span></label>
         <p class="note"><Icon name="lock" size={18} /><span>חידוש אוטומטי קיים רק בתוספות, ורק אם סימנתם אותו. בלי הסימון שולחים אליכם קישור לחידוש לפני סוף התקופה.</span></p>
         <div class="co-nav"><button type="button" class="btn btn-s btn-lg" data-back>חזרה</button><button type="button" class="btn btn-p btn-lg show-lg" data-pay>למעבר לתשלום</button></div>
         <div class="msg" data-msg4 role="status"></div>

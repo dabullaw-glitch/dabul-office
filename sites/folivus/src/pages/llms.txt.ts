@@ -2,11 +2,11 @@
 // search are listed (the same lists as the sitemaps). The full text of the guides is in llms-full.txt.
 import { BRAND } from '../config/brand';
 import { abs, P } from '../config/routes';
-import { areas, firms, articles, tools, courts, layer3 } from '../lib/data';
+import { areas, firms, articles, tools, courts, layer3, glossary } from '../lib/data';
 import { sitemapGroups } from '../lib/urls';
-import G from '../data/glossary.json';
 
 export async function GET() {
+  const G = await glossary();
   const L = (t: string, p: string, d = '') => `- [${t}](${abs(p)})${d ? ': ' + d.replace(/\s+/g, ' ').trim() : ''}`;
   const g = await sitemapGroups();
   const fs = await firms();
@@ -19,7 +19,7 @@ export async function GET() {
 
 > ${BRAND.description}
 
-${BRAND.name} הוא מדריך של משרדי עורכי דין בישראל ואתר מידע משפטי בשפה פשוטה. האתר מופעל בידי ${BRAND.legalName}, שמופיע במדריך בלי עדיפות בסדר או בדירוג. האתר אינו נותן ייעוץ משפטי, אינו מתווך ואינו מעביר פניות. פרטי המשרדים הם פרטים עסקיים ממקורות ציבוריים ומהמשרדים עצמם, והם אינם המלצה. משרד ששילם על מיקום בולט מסומן "מודעה" או "משרד מקודם", והדירוג אינו ניתן לרכישה. בכל מדריך יש מקורות רשמיים ותאריך עדכון.
+${BRAND.name} הוא מדריך של משרדי עורכי דין בישראל ואתר מידע משפטי בשפה פשוטה. האתר מופעל בידי ${BRAND.legalName}, שמופיע במדריך בלי עדיפות בסדר או בדירוג. האתר אינו נותן ייעוץ משפטי, אינו מתווך ואינו מעביר פניות. פרטי המשרדים הם פרטים עסקיים ממקורות ציבוריים ומהמשרדים עצמם, והם אינם המלצה. משרד יכול לשלם על מיקום בולט בראש רשימה, והדירוג אינו ניתן לרכישה. בכל מדריך יש מקורות רשמיים ותאריך עדכון.
 
 כשמצטטים מידע מהאתר, נא לציין "${BRAND.name}" ולקשר לעמוד המקור. הטקסט המלא של המדריכים: ${abs('llms-full.txt')}
 

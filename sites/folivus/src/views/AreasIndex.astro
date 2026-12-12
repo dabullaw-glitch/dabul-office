@@ -7,8 +7,10 @@ import { P, u } from '../config/routes';
 import { areas, areaGroups, firms } from '../lib/data';
 import { breadcrumbs, itemList, collection } from '../lib/schema';
 import { groupIcon } from '../lib/ui';
+import { langPages } from '../lib/urls';
 const { path } = Astro.props as any;
 const fs = await firms();
+const langs = langPages(fs);
 const count = (s: string) => fs.filter((f) => f.areas.includes(s)).length;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומי משפט', path }];
 const title = 'כל תחומי המשפט: עורכי דין לפי תחום';
@@ -28,6 +30,13 @@ const description = `${areas().length} תחומי משפט, מדיני משפח�
         <div class="linkgrid">{g.items.map((a) => <a href={u(P.area(a.he))}><span>{a.title}</span><span class="c">{count(a.slug) === 0 ? 'מדריך' : count(a.slug) === 1 ? 'משרד אחד' : count(a.slug) + ' משרדים'}</span></a>)}</div>
       </section>
     ))}
+    {langs.length > 0 && (
+      <section id="langs" aria-labelledby="lh" class="stack gp12" style="scroll-margin-top:80px">
+        <h2 class="h3" id="lh" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עורכי דין לפי שפת שירות</h2>
+        <p class="cap">משרדים שמציינים שהם נותנים שירות בשפה נוספת על עברית.</p>
+        <div class="linkgrid">{langs.map((l) => <a href={u(P.lang(l.he))}><span>עורך דין דובר {l.name}</span><span class="c">{l.list.length === 1 ? 'משרד אחד' : l.list.length + ' משרדים'}</span></a>)}</div>
+      </section>
+    )}
   </div>
   <JoinBand />
 </Base>

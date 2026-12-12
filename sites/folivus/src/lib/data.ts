@@ -11,6 +11,7 @@ import citiesRaw from '../data/cities.json';
 import firmsSample from '../data/firms.sample.json';
 import plansRaw from '../data/plans.json';
 import authorsRaw from '../data/authors.json';
+import GLOSS from '../data/glossary.json';
 import { catName, CAT_ORDER } from './ui';
 
 const ROOT = path.resolve('content');
@@ -433,9 +434,30 @@ export async function sealYearNow(d = new Date()): Promise<number> {
   const l = await layer3();
   return sealYear(d, l.cycles.map((c) => ({ year: c.year, phase: c.phase })));
 }
+// ---------- glossary (12.12.2026): the short list in data/glossary.json plus the terms in fol_glossary (public rows only).
+// A database term with the same name replaces the file's one. A term gets its own page only when it has a real
+// explanation (body of at least GLOSS_MIN_BODY characters); short ones stay on the glossary page only.
+export const GLOSS_MIN_BODY = 400;
+export type Term = { term: string; slug: string; def: string; body: string; area: string; source: string; url: string; published: string; page: boolean };
+let _gloss: Term[] | null = null;
+export async function glossary(): Promise<Term[]> {
+  if (_gloss) return _gloss;
+  const rows = process.env.FOL_DB === '1' || process.env.FOL_L3_FIXTURE ? await pub('fol_glossary?select=term,slug,short_def,body_md,area_slug,source_name,source_url,published_at&order=term&limit=20000') : [];
+  const db: Term[] = (rows as any[]).filter((r) => r.term && r.short_def && /^[\u05D0-\u05EAa-z0-9]+(-[\u05D0-\u05EAa-z0-9]+)*$/.test(String(r.slug || '')))
+    .map((r) => { const body = noDash(String(r.body_md || '')); return { term: noDash(r.term), slug: r.slug, def: noDash(r.short_def), body, area: r.area_slug || '', source: r.source_name || '', url: /^https:\/\//.test(String(r.source_url || '')) ? r.source_url : '', published: r.published_at || '', page: body.trim().length >= GLOSS_MIN_BODY }; });
+  const names = new Set(db.map((t) => t.term));
+  const file: Term[] = (GLOSS as any[]).filter((g) => !names.has(g.term)).map((g) => ({ term: g.term, slug: '', def: g.def, body: '', area: g.area || '', source: '', url: '', published: '', page: false }));
+  _gloss = [...file, ...db].sort((a, b) => a.term.localeCompare(b.term, 'he'));
+  return _gloss;
+}
+
 export const NEWS_KIND: Record<string, string> = { news: 'עדכון', ruling: 'פסיקה', law: 'חקיקה', regulation: 'תקנות', procedure: 'נוהל' };
 
 export const LANGS: Record<string, string> = { he: 'עברית', en: 'אנגלית', ru: 'רוסית', ar: 'ערבית', fr: 'צרפתית', am: 'אמהרית', es: 'ספרדית', yi: 'יידיש' };
+// language pages (12.12.2026): "עורך דין דובר רוסית" and so on, built from the languages each firm states on its own site
+// or in its profile. Stored either as a code (en) or as the Hebrew name the profile form uses (אנגלית); both count.
+export const LANG_PAGES = ['en', 'ru', 'ar', 'fr', 'es', 'am', 'yi'].map((code) => ({ code, name: LANGS[code], he: 'עורך-דין-דובר-' + LANGS[code] }));
+export const speaks = (f: { languages?: string[] }, code: string) => (f.languages || []).some((l) => l === code || l === LANGS[code]);
 // firms selected in the latest published ranking year, and forum answers per firm (for cards and filters)
 export async function trust() {
   const L = await layer3();

@@ -24,6 +24,7 @@
 {"slug":"insolvency","he_slug":"עורך-דין-חדלות-פירעון","name":"חדלות פירעון","group":"אזרחי ומסחרי"},
 {"slug":"consumer","he_slug":"עורך-דין-צרכנות","name":"הגנת הצרכן","group":"אזרחי ומסחרי"},
 {"slug":"mediation","he_slug":"עורך-דין-גישור","name":"גישור","group":"אזרחי ומסחרי"},
+{"slug":"arbitration","he_slug":"עורך-דין-בוררות","name":"בוררות","group":"אזרחי ומסחרי"},
 {"slug":"real-estate","he_slug":"עורך-דין-מקרקעין","name":"מקרקעין","group":"נדל\"ן ובנייה"},
 {"slug":"urban-renewal","he_slug":"עורך-דין-התחדשות-עירונית","name":"התחדשות עירונית","group":"נדל\"ן ובנייה"},
 {"slug":"construction-defects","he_slug":"עורך-דין-ליקויי-בנייה","name":"ליקויי בנייה","group":"נדל\"ן ובנייה"},

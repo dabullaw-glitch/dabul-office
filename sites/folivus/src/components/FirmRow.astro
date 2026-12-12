@@ -29,7 +29,7 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
   <div class="frt">
     {tile || (!promo && !rank) ? <FirmTile f={f} /> : f.photo || /^https:\/\//.test(String(f.extended?.logo || '')) ? <span class="ftw"><FirmTile f={f} />{(promo || rank) && <span class="ftw-n num" aria-hidden="true">{promo ? 'מ' : rank}</span>}</span> : <span class="no" aria-hidden="true">{promo ? 'מ' : rank ?? ''}</span>}
     <div class="fb">
-      <H><a href={href}>{promo ? <span class="sr">מודעה: </span> : ''}{f.name}</a></H>
+      <H><a href={href}>{f.name}</a></H>
       <p class="m">{c?.name}{' · ' + [fitArea?.name, ...others].filter(Boolean).join(', ')}{km != null && km > 0 ? ` · כ־${km} ק״מ` : ''}</p>
       {(g || count > 0 || answers > 0) && <p class="frf">{g && <span class="frs"><b class="num">★ {g}</b>{f.google.count ? <span class="num"> · {f.google.count} ביקורות בגוגל</span> : <span> בגוגל</span>}</span>}{count > 0 && <span class="frs"><b class="num">{fmtScore(score)}</b><span class="num"> · {count} חוות דעת מאומתות</span></span>}{answers > 0 && <span class="num">{answers} תשובות בפורום</span>}</p>}
       {(f.isSample || f.claimed || f.licenseChecked || ranked || langs.length > 0 || f.zoom || f.accessible) && <span class="badges">

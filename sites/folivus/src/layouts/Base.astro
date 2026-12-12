@@ -148,7 +148,7 @@ const year = new Date().getFullYear();
         <div class="seo-grid">{seoAreas.map((a) => <div><strong style="color:var(--on-ink);display:block;padding-bottom:var(--sp-4)">{a!.title}</strong><a href={u(P.area(a!.he))}>{a!.title} בכל הארץ</a>{seoCities.filter((c) => hasCombo(a!.slug, c!.slug)).map((c) => <a href={u(P.areaCity(a!.he, c!.he))}>{a!.title} ב{c!.name}</a>)}</div>)}</div>
       </details>
       <div class="foot-bot">
-        <p>המידע באתר כללי ואינו ייעוץ משפטי. פרטי המשרדים נאספו ממקורות ציבוריים ומעדכונים של המשרדים עצמם, והם אינם המלצה. משרד שמסומן ״משרד מקודם״ שילם על מיקום בולט, והדירוג אינו ניתן לרכישה.</p>
+        <p>המידע באתר כללי ואינו ייעוץ משפטי. פרטי המשרדים נאספו ממקורות ציבוריים ומעדכונים של המשרדים עצמם, והם אינם המלצה. חלק מהמשרדים מוצגים במקום בולט בתמורה לתשלום, והדירוג אינו ניתן לרכישה.</p>
         <p style="white-space:nowrap">© {year} {BRAND.name}</p>
       </div>
       <nav class="foot-legal" aria-label="מידע משפטי">

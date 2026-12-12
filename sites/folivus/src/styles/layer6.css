@@ -38,6 +38,7 @@
 .phead .h1,.phead h1,.phead > .wrap > h1{color:#FFFFFF}
 .phead .lead,.phead > .wrap > .lead,.phead p{color:var(--on-ink-muted)}
 .phead .lead a,.phead .facts a,.phead p a{color:#FFFFFF}
+.phead .short p{color:var(--text)} /* 12.12.2026: the short-answer box is a light card inside the dark page head; its text must stay dark */
 .phead .eyebrow,.phead .kick,.phead .skick,.phead .plbl{color:var(--brass-on-ink)}
 .phead .crumbs,.phead .crumbs a,.phead nav[aria-label*="פירורי"] a,.phead nav[aria-label*="נתיב"] a{color:var(--on-ink-muted)}
 .phead .facts,.phead .facts li{color:var(--on-ink-muted)}

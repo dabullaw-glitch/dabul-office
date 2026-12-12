@@ -1,10 +1,9 @@
 // Index for the site search (client side). Public business details, page titles, forum questions and news only.
-import { areas, cities, firms, articles, tools, courts, layer3 } from '../lib/data';
+import { areas, cities, firms, articles, tools, courts, layer3, glossary as glossaryAll } from '../lib/data';
 import { P, u } from '../config/routes';
 import { scoreOf, mono, toneOf } from '../lib/ui';
 import { AREA_WORDS } from '../data/synonyms';
 import { EVENTS } from '../data/life';
-import glossary from '../data/glossary.json';
 import { termIds } from '../lib/md';
 export async function GET() {
   const fs = await firms();
@@ -12,7 +11,8 @@ export async function GET() {
   const city = (s: string) => cities().find((c) => c.slug === s);
   const forumArea = (s: string) => L.forums.find((f) => f.slug === s)?.area || '';
   const clip = (s: string, n: number) => { const t = String(s || '').replace(/[#*_>`\[\]]/g, '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-  const gids = termIds((glossary as any[]).map((g) => g.term));
+  const glossary = await glossaryAll();
+  const gids = termIds(glossary.map((g) => g.term));
   const body = {
     syn: AREA_WORDS,
     areas: areas().map((a) => ({ s: a.slug, n: a.name, t: a.title, h: u(P.area(a.he)), he: a.he })),
@@ -23,7 +23,7 @@ export async function GET() {
       ...tools().map((t) => ({ k: 'כלי', n: t.name, d: clip(t.description, 160), h: u(P.tool(t.he)), a: t.area ? [t.area] : [] })),
       ...courts().map((c) => ({ k: 'בית משפט', n: c.name, d: c.address, h: u(P.court(c.he)), a: [] })),
       ...EVENTS.map((e) => ({ k: 'מצב בחיים', n: e.t, d: e.d, h: u(P.page('life')), a: e.areas })),
-      ...(glossary as any[]).map((g, i) => ({ k: 'מילון', n: g.term, d: clip(g.def, 160), h: u(P.page('glossary')) + '#' + gids[i], a: g.area ? [g.area] : [] })),
+      ...glossary.map((g, i) => ({ k: 'מילון', n: g.term, d: clip(g.def, 160), h: g.page ? u(P.term(g.slug)) : u(P.page('glossary')) + '#' + gids[i], a: g.area ? [g.area] : [] })),
       { k: 'מדריך', n: 'כמה עולה עורך דין', d: 'איך נקבע שכר הטרחה בכל תחום, ומה החוק קובע.', h: u(P.page('costs')), a: [] },
     ],
     // forum questions that already have an answer, and legal news

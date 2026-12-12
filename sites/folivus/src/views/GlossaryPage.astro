@@ -3,16 +3,16 @@
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u, abs } from '../config/routes';
-import { areas } from '../lib/data';
+import { areas, glossary } from '../lib/data';
 import { breadcrumbs } from '../lib/schema';
-import G from '../data/glossary.json';
 import { termIds } from '../lib/md';
 const { path } = Astro.props as any;
+const G = await glossary();
 const ids = termIds(G.map((g: any) => g.term));
 const an = (s: string) => areas().find((a) => a.slug === s);
 const letters = [...new Set(G.map((g: any) => g.term[0]))];
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מילון משפטי', path }];
-const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: 'מילון משפטי', url: abs(path), hasDefinedTerm: G.map((g: any, i: number) => ({ '@type': 'DefinedTerm', '@id': abs(path) + '#' + ids[i], name: g.term, description: g.def, inDefinedTermSet: abs(path) + '#terms' })) };
+const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: 'מילון משפטי', url: abs(path), hasDefinedTerm: G.map((g: any, i: number) => ({ '@type': 'DefinedTerm', '@id': g.page ? abs(P.term(g.slug)) + '#term' : abs(path) + '#' + ids[i], ...(g.page ? { url: abs(P.term(g.slug)) } : {}), name: g.term, description: g.def, inDefinedTermSet: abs(path) + '#terms' })) };
 ---
 <Base title="מילון משפטי: מונחים בשפה פשוטה" description="הסבר קצר וברור למונחים משפטיים נפוצים: הערת אזהרה, צו ירושה, הפטר, מס שבח, ייפוי כוח מתמשך ועוד, עם קישור למדריך ולמשרדים בכל תחום." path={path} nav="articles" schema={[breadcrumbs(crumbs), schema]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
@@ -22,7 +22,7 @@ const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: '
   </div></div></section>
   <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56);max-width:900px">
     <dl class="gloss">{G.map((g: any, i: number) => { const a = an(g.area); const first = G.findIndex((x: any) => x.term[0] === g.term[0]) === i; return (
-      <div id={ids[i]}><dt id={first ? 'l-' + g.term[0] : undefined}>{g.term}</dt><dd><p>{g.def}</p>{a && <a href={u(P.area(a.he))}>{a.title}: מדריך ומשרדים</a>}</dd></div>
+      <div id={ids[i]}><dt id={first ? 'l-' + g.term[0] : undefined}>{g.term}</dt><dd><p>{g.def}</p>{g.page && <a href={u(P.term(g.slug))}>ההסבר המלא: {g.term}</a>}{g.page && a && ' · '}{a && <a href={u(P.area(a.he))}>{a.title}: מדריך ומשרדים</a>}</dd></div>
     ); })}</dl>
   </div>
 </Base>

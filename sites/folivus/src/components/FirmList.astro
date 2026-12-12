@@ -1,5 +1,5 @@
 ---
-// Paid cards apart (labelled "מודעה", outside the ranking), then the ranking in the published order.
+// Paid cards apart (highlighted in colour, no word on the card since 12.12.2026; outside the ranking), then the ranking in the published order.
 // Long lists: the first 12 rows are in the page (10.12.2026), the rest wait in a <template> and come in with "הצגת עוד" (scripts/firm-more.ts).
 import FirmRow from './FirmRow.astro';
 import { P, u } from '../config/routes';
@@ -8,8 +8,7 @@ const { featured, rest, area, city, emptyText, restTitle = 'הדירוג', id = 
 const first = rest.slice(0, page), more = rest.slice(page);
 ---
 {featured.length > 0 && (
-  <section aria-label="מודעות" class="stack gp8">
-    <p class="adlbl"><b>מודעה</b>מוצג כאן בתשלום, מחוץ לדירוג</p>
+  <section aria-label="משרדים בולטים" class="stack gp8">
     <div class="frs">{featured.map((f) => <FirmRow f={f} promo area={area} city={city} compare={compare} />)}</div>
   </section>
 )}

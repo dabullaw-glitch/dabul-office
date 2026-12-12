@@ -69,7 +69,7 @@ const description = BRAND.description;
   </div></section>
 
   {featured.length > 0 && <section class="wrap stack gp16" style="padding-block:var(--sp-48) var(--sp-8)" aria-labelledby="feat-h">
-    <div class="shead"><div class="stack gp4"><span class="skick">{allSample ? 'פרופילים מקודמים' : 'מהמאגר'}</span><h2 class="h2" id="feat-h">{allSample ? 'עורכי דין נבחרים' : 'משרדי עורכי דין באתר'}</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : anyAd ? 'משרדים מהמאגר. כרטיס של משרד שבחר לקדם את הפרופיל שלו מסומן כמודעה, והקידום אינו משפיע על הדירוג.' : 'מבחר משרדים מהמאגר. הבחירה מתחלפת כל יום ואינה דירוג.'}</p></div><a class="shead-l" href={u(P.page('search'))}>לחיפוש מלא</a></div>
+    <div class="shead"><div class="stack gp4"><span class="skick">{allSample ? 'פרופילים מקודמים' : 'מהמאגר'}</span><h2 class="h2" id="feat-h">{allSample ? 'עורכי דין נבחרים' : 'משרדי עורכי דין באתר'}</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : anyAd ? 'משרדים מהמאגר. חלק מהכרטיסים מוצגים כאן בתשלום, וזה אינו משפיע על הדירוג.' : 'מבחר משרדים מהמאגר. הבחירה מתחלפת כל יום ואינה דירוג.'}</p></div><a class="shead-l" href={u(P.page('search'))}>לחיפוש מלא</a></div>
     <div class="lc-grid">{featured.map((c) => <LawyerCard f={c.f} ad={c.ad} />)}</div>
   </section>}
 
@@ -109,7 +109,7 @@ const description = BRAND.description;
       <div class="stack gp16">
         <p class="eyebrow">לעורכי דין ולמשרדים</p>
         <h2 class="h-title" style="font-size:clamp(30px,3.6vw,42px)">המשרד שלכם כבר כאן?</h2>
-        <p class="lead">פרופיל בסיסי ללא עלות. אפשר לעדכן פרטים, לענות בפורום ולפרסם מאמר. כל משרד במאגר נבדק לנבחרי השנה{cyc ? ' ' + cyc.year : ''} גם בלי להירשם. כל קידום מסומן בבירור כמודעה.</p>
+        <p class="lead">פרופיל בסיסי ללא עלות. אפשר לעדכן פרטים, לענות בפורום ולפרסם מאמר. כל משרד במאגר נבדק לנבחרי השנה{cyc ? ' ' + cyc.year : ''} גם בלי להירשם.</p>
         <div class="btnrow"><a class="btn btn-gold" href={u(P.page('claim'))}>לניהול הפרופיל</a><a class="btn btn-o-light" href={u(P.page('ranking'))}>נבחרי השנה</a></div>
       </div>
       <div class="h-rank">{['real-estate', 'family-law', 'criminal', 'labor-law', 'torts', 'tax'].map(an).filter(Boolean).map((a) => <a href={u(P.page('ranking'))}><strong>{a!.name}</strong><span>{rankLive ? 'רשימת ' + cyc!.year : cyc?.publishOn ? `תתפרסם ב־${dmy(cyc.publishOn)}` : ''}</span></a>)}</div>

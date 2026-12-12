@@ -1,7 +1,7 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, type Firm } from './data';
+import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, speaks, glossary, type Firm } from './data';
 import { OFFICES, officeSlug } from '../data/offices';
 export type Entry = { path: string; lastmod?: string; title?: string };
 
@@ -37,6 +37,16 @@ export function areaCityDuplicate(area: string, city: string, fs: Firm[]): boole
 /** whether an area + city page is indexed (AreaPage's noindex and the sitemap use this one rule) */
 export const areaCityIndexable = (area: string, city: string, fs: Firm[]) =>
   fs.filter((f) => f.city === city && f.areas.includes(area)).length >= MIN_FIRMS_AREA_CITY && !areaCityDuplicate(area, city, fs);
+
+/** language pages (12.12.2026): the national page of a language exists from one firm and is indexed from MIN_FIRMS_INDEXED;
+ *  a language + city page is built only from MIN_FIRMS_AREA_CITY firms (no thin city pages at all) */
+export function langPages(fs: Firm[]) {
+  return LANG_PAGES.map((l) => {
+    const here = fs.filter((f) => speaks(f, l.code));
+    const byCity = cities().map((c) => ({ c, list: here.filter((f) => f.city === c.slug) })).filter((x) => x.list.length > 0).sort((x, y) => y.list.length - x.list.length);
+    return { ...l, list: here, byCity, cityPages: byCity.filter((x) => x.list.length >= MIN_FIRMS_AREA_CITY), indexed: here.length >= MIN_FIRMS_INDEXED };
+  }).filter((l) => l.list.length > 0);
+}
 
 const ymd = (x: unknown) => { const s = String(x || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : undefined; };
 const newest = (xs: (string | undefined)[]) => xs.filter(Boolean).sort().pop();
@@ -76,7 +86,10 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
     // an area page with no published guide and only a few firms is noindex (AreaPage), so it stays out of here too
     areas: areas().filter((a) => a.guide || fs.filter((f) => f.areas.includes(a.slug)).length >= MIN_FIRMS_INDEXED)
       .map((a) => ({ path: P.area(a.he), lastmod: isoDate(a.guide?.updated || null), title: a.title })),
+    glossary: (await glossary()).filter((t) => t.page).map((t) => ({ path: P.term(t.slug), lastmod: ymd(t.published), title: t.term })),
     'area-cities': ac,
+    languages: langPages(fs).flatMap((l) => [...(l.indexed ? [{ path: P.lang(l.he), lastmod: newest(l.list.map((f) => ymd(f.collectedAt))), title: 'עורך דין דובר ' + l.name }] : []),
+      ...l.cityPages.map((x) => ({ path: P.langCity(l.he, x.c.he), lastmod: newest(x.list.map((f) => ymd(f.collectedAt))), title: `עורך דין דובר ${l.name} ב${x.c.name}` }))]),
     cities: cities().map((c) => ({ c, here: fs.filter((f) => f.city === c.slug) })).filter((x) => x.here.length >= MIN_FIRMS_INDEXED)
       .map(({ c, here }) => ({ path: P.city(c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: 'עורכי דין ב' + c.name })),
     firms: fs.filter((f) => !f.isSample).map((f) => ({ path: P.firm(f.slug), lastmod: ymd(f.collectedAt), title: f.name })), // sample firms are noindex
