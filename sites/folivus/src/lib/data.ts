@@ -182,7 +182,12 @@ export const hasExtended = (f: Firm) => !!f.extendedEnabled || ['local', 'region
 // fair daily rotation among paid firms in the same slot (same order all day, a new order every day; nobody buys first place)
 const rotDay = new Date().toISOString().slice(0, 10);
 const rot = (s: string) => { let h = 2166136261; for (const ch of s + rotDay) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+// the site operator's own office is shown first, outside the ranking, on the Netanya city page and the real estate in
+// Netanya page (owner 12.12.2026); its score and place in the ranking are computed like every other firm's
+const OWNER_FIRST: { area?: string; city: string }[] = [{ city: 'netanya' }, { area: 'real-estate', city: 'netanya' }];
+const ownerFirst = (f: Firm, area?: string, city?: string) => f.slug === 'yakir-dabul-law' && OWNER_FIRST.some((o) => o.city === city && (o.area || undefined) === (area || undefined));
 const featuredHere = (f: Firm, area?: string, city?: string) => {
+  if (ownerFirst(f, area, city)) return true;
   if (!isPaid(f)) return false;
   if (f.featuredSlots && f.featuredSlots.length) return f.featuredSlots.some((s) => s.area === area && (s.city || undefined) === (city || undefined));
   return !!((area && f.featuredAreas.includes(area)) || (city && f.featuredCities.includes(city)) || f.plan === 'senior');
