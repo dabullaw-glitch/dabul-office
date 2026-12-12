@@ -12,7 +12,7 @@ import { P, u } from '../config/routes';
 import { areas, cities, cityBySlug, firms, rankFor } from '../lib/data';
 import { breadcrumbs, itemList, collection } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
-import { MIN_FIRMS_INDEXED } from '../lib/urls';
+import { MIN_FIRMS_INDEXED, langPages } from '../lib/urls';
 const { path, city } = Astro.props as any;
 const c = cityBySlug(city)!;
 const all = await firms();
@@ -21,6 +21,9 @@ const { featured, rest } = rankFor(list, undefined, c.slug);
 const counts = areas().map((a) => ({ a, n: list.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
 const near = cities().filter((x) => x.region === c.region && x.slug !== c.slug).map((x) => ({ c: x, n: all.filter((f) => f.city === x.slug).length })).sort((x, y) => y.n - x.n).slice(0, 10);
 const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
+// quick links (12.12.2026): the services people often look for by city, and the languages firms here serve in
+const SERV = ['notary', 'enduring-poa', 'mediation', 'arbitration'].map((s) => counts.find((x) => x.a.slug === s)).filter(Boolean) as typeof counts;
+const LANGS_HERE = langPages(all).map((l) => ({ l, n: l.list.filter((f) => f.city === c.slug).length, page: l.cityPages.some((x) => x.c.slug === c.slug) })).filter((x) => x.n > 0);
 const reviews = list.reduce((s, f) => s + scoreOf(f).count, 0);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ערים', path: P.page('cities') }, { name: 'עורכי דין ב' + c.name, path }];
 const title = `עורכי דין ב${c.name}: משרדים לפי תחום`;
@@ -52,6 +55,10 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
         <div class="stack" style="gap:var(--sp-24);min-width:0"><HowOrdered /><FirmList featured={featured} rest={rest} city={c.slug} id="fl" emptyText={`עדיין אין ברשימה משרדים ב${c.name}.`} /></div>
       </div>
       <Disclaimer kind="list" />
+      {(SERV.length > 0 || LANGS_HERE.length > 0) && (
+        <section aria-labelledby="cq-h" class="stack gp12"><h2 class="h3" id="cq-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">שירותים מבוקשים ב{c.name}</h2>
+          <div class="linkgrid">{SERV.map((x) => <a href={u(P.areaCity(x.a.he, c.he))}><span>{x.a.title} ב{c.name}</span><span class="c">{x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'}</span></a>)}{LANGS_HERE.map((x) => <a href={u(x.page ? P.langCity(x.l.he, c.he) : P.lang(x.l.he))}><span>עורך דין דובר {x.l.name}{x.page ? ' ב' + c.name : ''}</span><span class="c">{x.n === 1 ? 'משרד אחד בעיר' : x.n + ' משרדים בעיר'}</span></a>)}</div></section>
+      )}
       {counts.length > 0 && (
         <section aria-labelledby="ca-h" class="stack gp12"><h2 class="h3" id="ca-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">לפי תחום ב{c.name}</h2>
           <div class="linkgrid">{counts.map((x) => <a href={u(P.areaCity(x.a.he, c.he))}><span>{x.a.title} ב{c.name}</span><span class="c">{x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'}</span></a>)}</div></section>

@@ -9,7 +9,7 @@ import HowOrdered from '../components/HowOrdered.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import JoinBand from '../components/JoinBand.astro';
 import { P, u } from '../config/routes';
-import { cityBySlug, firms, rankFor } from '../lib/data';
+import { areas, cityBySlug, firms, rankFor, LANG_FOREIGN } from '../lib/data';
 import { breadcrumbs, itemList, collection } from '../lib/schema';
 import { langPages } from '../lib/urls';
 
@@ -29,6 +29,8 @@ const description = (c
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומים', path: P.page('areas') }, { name: `עורך דין דובר ${l.name}`, path: P.lang(l.he) }, ...(c ? [{ name: c.name, path }] : [])];
 const cityLink = (x: { c: { slug: string; he: string; name: string } }) => l.cityPages.some((y) => y.c.slug === x.c.slug) ? u(P.langCity(l.he, x.c.he)) : null;
 const others = all.filter((x) => x.code !== l.code);
+// the practice areas of the firms on this page (12.12.2026), so a reader can go on to the area's guide and full list
+const AREAS_HERE = areas().map((a) => ({ a, n: list.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 8);
 ---
 <Base title={title} description={description} path={path} nav="areas" noindex={c ? false : !l.indexed}
   schema={[breadcrumbs(crumbs), collection(h1, path, description), list.length ? itemList(h1, rest.map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null]}>
@@ -36,6 +38,7 @@ const others = all.filter((x) => x.code !== l.code);
     <p class="eyebrow">שפת שירות</p>
     <h1 class="h1">{h1}</h1>
     <p class="lead" style="max-width:680px">משרדים שמציינים שאפשר לקבל אצלם שירות ב{l.name}. המידע על השפה הוא מה שהמשרד כתב באתר שלו או בפרופיל שלו באתר. כדאי לוודא בשיחה הראשונה מי במשרד מדבר {l.name} ובאילו נושאים.</p>
+    {LANG_FOREIGN[l.code] && <p class="cap"><a class="lnk" href={u(P.foreign(LANG_FOREIGN[l.code].slug))} lang={LANG_FOREIGN[l.code].lang} dir="ltr">{LANG_FOREIGN[l.code].h1}</a></p>}
     <p class="facts"><span><b class="num">{list.length}</b> {list.length === 1 ? 'משרד' : 'משרדים'}</span>{!c && <><span aria-hidden="true">·</span><span><b class="num">{l.byCity.length}</b> {l.byCity.length === 1 ? 'עיר' : 'ערים'}</span></>}</p>
   </div></div></section>
   <div class="wrap stack" style="gap:var(--sp-40);padding-top:var(--sp-28);padding-bottom:var(--sp-56);max-width:980px">
@@ -53,6 +56,12 @@ const others = all.filter((x) => x.code !== l.code);
     )}
     {c && (
       <p class="cap"><a class="lnk" href={u(P.lang(l.he))}>כל המשרדים שנותנים שירות ב{l.name}</a> · <a class="lnk" href={u(P.city(c.he))}>כל עורכי הדין ב{c.name}</a></p>
+    )}
+    {AREAS_HERE.length > 0 && (
+      <section aria-labelledby="la-h" class="stack gp12">
+        <h2 class="h4" id="la-h">התחומים של המשרדים כאן</h2>
+        <div class="linkgrid">{AREAS_HERE.map((x) => <a href={u(c && fs.some((f) => f.city === c.slug && f.areas.includes(x.a.slug)) ? P.areaCity(x.a.he, c.he) : P.area(x.a.he))}><span>{x.a.title}{c && fs.some((f) => f.city === c.slug && f.areas.includes(x.a.slug)) ? ' ב' + c.name : ''}</span><span class="c">{x.n === 1 ? 'משרד אחד דובר ' + l.name : x.n + ' משרדים דוברי ' + l.name}</span></a>)}</div>
+      </section>
     )}
     {others.length > 0 && (
       <section aria-labelledby="lo-h" class="stack gp12">

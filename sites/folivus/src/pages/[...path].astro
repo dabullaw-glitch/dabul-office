@@ -1,7 +1,7 @@
 ---
 // Router: every page except home, 404 and feeds. Paths come from src/config/routes.ts, so sections can be renamed there.
 import { SEG, P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll, glossary } from '../lib/data';
+import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll, glossary, LANG_FOREIGN } from '../lib/data';
 import AreasIndex from '../views/AreasIndex.astro';
 import CitiesIndex from '../views/CitiesIndex.astro';
 import AreaPage from '../views/AreaPage.astro';
@@ -40,6 +40,7 @@ import VerifyPage from '../views/VerifyPage.astro';
 import OptoutPage from '../views/OptoutPage.astro';
 import GlossaryPage from '../views/GlossaryPage.astro';
 import LanguagePage from '../views/LanguagePage.astro';
+import ForeignLangPage from '../views/ForeignLangPage.astro';
 import TermPage from '../views/TermPage.astro';
 import { langPages } from '../lib/urls';
 import CostsPage from '../views/CostsPage.astro';
@@ -61,7 +62,7 @@ export async function getStaticPaths() {
     }
   }
   for (const c of cities()) add(P.city(c.he), 'city', { city: c.slug });
-  for (const l of langPages(fs)) { add(P.lang(l.he), 'lang', { lang: l.code }); for (const x of l.cityPages) add(P.langCity(l.he, x.c.he), 'lang', { lang: l.code, city: x.c.slug }); }
+  for (const l of langPages(fs)) { add(P.lang(l.he), 'lang', { lang: l.code }); for (const x of l.cityPages) add(P.langCity(l.he, x.c.he), 'lang', { lang: l.code, city: x.c.slug }); if (LANG_FOREIGN[l.code]) add(P.foreign(LANG_FOREIGN[l.code].slug), 'foreign', { lang: l.code }); }
   for (const f of fs) add(P.firm(f.slug), 'firm', { firm: f.slug });
   add(P.page('search'), 'search');
   add(P.page('articles'), 'articles');
@@ -101,7 +102,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
-  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
 };
 const View = V[props.view];
 ---

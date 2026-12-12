@@ -1,0 +1,24 @@
+---
+// "מה עושים עכשיו" (12.12.2026): at the end of a guide or a legal update, the next useful step in the same area: a tool,
+// the firms by city, and questions lawyers already answered in the forum. Only links to pages that exist.
+import { P, u } from '../config/routes';
+import { areas, cities, firms, tools, layer3 } from '../lib/data';
+const { areas: slugs = [] } = Astro.props as { areas?: string[] };
+const as = slugs.map((s) => areas().find((a) => a.slug === s)).filter(Boolean) as any[];
+const main = as[0];
+const fs = await firms();
+const L = await layer3();
+const tl = tools().filter((t: any) => slugs.includes(t.area)).slice(0, 2);
+const top = main ? cities().map((c) => ({ c, n: fs.filter((f) => f.city === c.slug && f.areas.includes(main.slug)).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6) : [];
+const forum = main ? L.forums.find((f) => f.area === main.slug) : null;
+const qs = forum ? L.topics.filter((t) => t.forum === forum.slug && t.answers > 0).sort((a, b) => (b.answers || 0) - (a.answers || 0)).slice(0, 3) : [];
+const show = main && (tl.length || top.length || qs.length);
+---
+{show && (
+  <section class="next-steps stack gp16" aria-labelledby="ns-h">
+    <h2 class="h3" id="ns-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">מה עושים עכשיו</h2>
+    {tl.length > 0 && <div class="stack gp8"><h3 class="h4">לבדוק את המקרה שלכם</h3><div class="linkgrid">{tl.map((t: any) => <a href={u(P.tool(t.he))}><span>{t.name}</span><span class="c">כלי ללא עלות</span></a>)}</div></div>}
+    {top.length > 0 && <div class="stack gp8"><h3 class="h4">{main.title} לפי עיר</h3><div class="linkgrid">{top.map((x) => <a href={u(P.areaCity(main.he, x.c.he))}><span>{main.title} ב{x.c.name}</span><span class="c">{x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'}</span></a>)}</div><a class="lnk cap" href={u(P.area(main.he))}>כל המשרדים בתחום {main.name}</a></div>}
+    {qs.length > 0 && <div class="stack gp8"><h3 class="h4">שאלות שעורכי דין כבר ענו</h3><div class="linkgrid one">{qs.map((t) => <a href={u(P.topic(t.slug))}><span>{t.title}</span><span class="c">{t.answers === 1 ? 'תשובה אחת' : t.answers + ' תשובות'}</span></a>)}</div></div>}
+  </section>
+)}

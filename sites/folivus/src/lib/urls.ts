@@ -1,7 +1,7 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, speaks, glossary, type Firm } from './data';
+import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, type Firm } from './data';
 import { OFFICES, officeSlug } from '../data/offices';
 export type Entry = { path: string; lastmod?: string; title?: string };
 
@@ -89,6 +89,7 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
     glossary: (await glossary()).filter((t) => t.page).map((t) => ({ path: P.term(t.slug), lastmod: ymd(t.published), title: t.term })),
     'area-cities': ac,
     languages: langPages(fs).flatMap((l) => [...(l.indexed ? [{ path: P.lang(l.he), lastmod: newest(l.list.map((f) => ymd(f.collectedAt))), title: 'עורך דין דובר ' + l.name }] : []),
+      ...(l.indexed && LANG_FOREIGN[l.code] ? [{ path: P.foreign(LANG_FOREIGN[l.code].slug), lastmod: newest(l.list.map((f) => ymd(f.collectedAt))), title: LANG_FOREIGN[l.code].h1 }] : []),
       ...l.cityPages.map((x) => ({ path: P.langCity(l.he, x.c.he), lastmod: newest(x.list.map((f) => ymd(f.collectedAt))), title: `עורך דין דובר ${l.name} ב${x.c.name}` }))]),
     cities: cities().map((c) => ({ c, here: fs.filter((f) => f.city === c.slug) })).filter((x) => x.here.length >= MIN_FIRMS_INDEXED)
       .map(({ c, here }) => ({ path: P.city(c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: 'עורכי דין ב' + c.name })),

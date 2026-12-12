@@ -15,8 +15,8 @@ import { P, u, abs } from '../config/routes';
 import { areas, cities, areaGroups, firms } from '../lib/data';
 import { organization, website, graph } from '../lib/schema';
 
-type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string };
-const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png' } = Astro.props as Props;
+type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string; lang?: string };
+const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png', lang = 'he' } = Astro.props as Props;
 // the brand goes after the title unless that makes it longer than about 60 characters (search results cut it off)
 const t = fullTitle || `${title} | ${BRAND.name}`.length > 60 ? title : `${title} | ${BRAND.name}`;
 const canonical = abs(path);
@@ -50,7 +50,7 @@ const top = ['real-estate', 'divorce', 'labor-law', 'criminal', 'inheritance-wil
 const year = new Date().getFullYear();
 ---
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang={lang} dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -58,8 +58,8 @@ const year = new Date().getFullYear();
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
   {!isErr && <link rel="canonical" href={canonical} />}
-  {!isErr && !noindex && <link rel="alternate" hreflang="he-IL" href={canonical} />}
-  {!isErr && !noindex && <link rel="alternate" hreflang="x-default" href={canonical} />}
+  {!isErr && !noindex && <link rel="alternate" hreflang={lang === 'he' ? 'he-IL' : lang} href={canonical} />}
+  {!isErr && !noindex && lang === 'he' && <link rel="alternate" hreflang="x-default" href={canonical} />}
   <meta name="theme-color" content="#F3F4F1" />
   <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
   <link rel="apple-touch-icon" href={u('icon-512.png')} />

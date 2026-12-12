@@ -4,7 +4,7 @@
 import { courtPlaces } from '../lib/data';
 import { OFFICES, OFFICE_SOURCES, nearest, officeSlug } from '../data/offices';
 import { P, u } from '../config/routes';
-const { city } = Astro.props as { city: { name: string; lat: number | null; lng: number | null } };
+const { city, only } = Astro.props as { city: { name: string; lat: number | null; lng: number | null }; only?: string[] }; // only: group ids to show (12.12.2026)
 const here = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
 type Row = { name: string; address: string | null; d: number; official: string; officialLabel: string; page?: string; phone?: string };
 let groups: { h: string; id: string; rows: Row[]; note: string }[] = [];
@@ -21,13 +21,13 @@ if (here) {
       note: 'את רוב הבקשות אפשר להגיש באזור האישי באתר ההוצאה לפועל, בלי להגיע ללשכה. קבלת קהל בלשכות בזימון תור.' },
     { h: 'רישום מקרקעין (טאבו)', id: 'land', rows: office('land', 2),
       note: 'הלשכה שמטפלת בנכס נקבעת לפי מיקום הנכס (הגוש), ולא לפי המרחק מהבית. את שם הלשכה רואים בנסח הרישום. קבלת קהל בזימון תור בלבד.' },
-  ].filter((g) => g.rows.length);
+  ].filter((g) => g.rows.length && (!only || only.includes(g.id)));
 }
 const km = (d: number) => (d < 2 ? 'בעיר' : `כ ${Math.round(d)} ק״מ`);
 ---
 {groups.length > 0 && (
-  <section aria-labelledby="gov-h" class="stack gp12 near-off">
-    <h2 class="h3" id="gov-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">בתי משפט ומשרדי ממשלה קרובים ל{city.name}</h2>
+  <section aria-labelledby={only ? 'gov-h2' : 'gov-h'} class="stack gp12 near-off">
+    <h2 class="h3" id={only ? 'gov-h2' : 'gov-h'} style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">{only && !only.includes('courts') ? 'משרדי ממשלה קרובים ל' : 'בתי משפט ומשרדי ממשלה קרובים ל'}{city.name}</h2>
     <p class="small muted">כתובות ממקורות רשמיים. לפני הגעה כדאי לבדוק באתר הממשלה אם יש שינוי ולקבוע תור.</p>
     {groups.map((g) => (
       <div class="no-g" aria-labelledby={'no-' + g.id}>

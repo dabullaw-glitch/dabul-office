@@ -1,0 +1,39 @@
+---
+// The language pages in the language itself (12.12.2026): /english-speaking-lawyer-israel/ and the like. Same firms as
+// the Hebrew page (/עורך-דין-דובר-<language>/), with the text in the language; the site's header and footer stay Hebrew.
+import Base from '../layouts/Base.astro';
+import FirmList from '../components/FirmList.astro';
+import { P, u } from '../config/routes';
+import { firms, rankFor, LANG_FOREIGN } from '../lib/data';
+import { breadcrumbs, itemList, collection } from '../lib/schema';
+import { langPages } from '../lib/urls';
+const { path, lang } = Astro.props as any;
+const fs = await firms();
+const l = langPages(fs).find((x) => x.code === lang)!;
+const T = LANG_FOREIGN[lang];
+const { rest } = rankFor(l.list);
+const title = `${T.h1}: ${T.count(l.list.length)}`;
+const description = T.lead.slice(0, 158);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: T.h1, path }];
+const dir = 'ltr';
+---
+<Base title={title} description={description} path={path} nav="areas" lang={T.lang} noindex={!l.indexed}
+  schema={[breadcrumbs(crumbs), collection(T.h1, path, description), itemList(T.h1, rest.map((f) => ({ name: f.name, path: P.firm(f.slug) })))]}>
+  <section class="phead"><div class="wrap"><div class="phead-in" lang={T.lang} dir={dir} style="text-align:left">
+    <h1 class="h1">{T.h1}</h1>
+    <p class="lead" style="max-width:720px">{T.lead}</p>
+    <p class="facts"><span>{T.count(l.list.length)}</span></p>
+    <p class="cap"><a class="lnk" href={u(P.lang(l.he))} lang="he" dir="rtl">{T.he}</a></p>
+  </div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-28);padding-bottom:var(--sp-56);max-width:980px">
+    <p class="cap" lang={T.lang} dir={dir} style="text-align:left">{T.note}</p>
+    <FirmList featured={[]} rest={rest} id="fl" />
+    {l.byCity.length > 0 && (
+      <section class="stack gp12" aria-labelledby="fc-h">
+        <h2 class="h3" id="fc-h" lang={T.lang} dir={dir} style="text-align:left">{T.byCity}</h2>
+        <div class="cchips">{l.byCity.map((x) => { const pg = l.cityPages.some((y) => y.c.slug === x.c.slug); return <a href={u(pg ? P.langCity(l.he, x.c.he) : P.city(x.c.he))}><span>{x.c.name}</span><span class="c num">{x.list.length}</span></a>; })}</div>
+      </section>
+    )}
+    <p class="note" lang={T.lang} dir={dir} style="text-align:left">{T.disc}</p>
+  </div>
+</Base>

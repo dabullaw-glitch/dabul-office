@@ -63,6 +63,7 @@ export const P = {
   sponsoredItem: (slug: string) => j(SEG.sponsored, slug),
   term: (slug: string) => j(SEG.glossary, slug),
   lang: (heSlug: string) => j(heSlug),
+  foreign: (slug: string) => j(slug),
   langCity: (heSlug: string, citySlug: string) => j(heSlug, citySlug),
   rankYear: (year: number) => j(SEG.ranking, String(year)),
   rankKit: (year: number) => j(SEG.ranking, String(year), 'ערכה'),

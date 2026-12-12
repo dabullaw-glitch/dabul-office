@@ -456,12 +456,41 @@ export async function glossary(): Promise<Term[]> {
   return _gloss;
 }
 
+/** glossary terms that have their own page, as link targets for running text (md.ts linkTerms) */
+export async function termLinks(except = ''): Promise<{ term: string; href: string }[]> {
+  const { u, P } = await import('../config/routes');
+  return (await glossary()).filter((t) => t.page && t.slug !== except).map((t) => ({ term: t.term, href: u(P.term(t.slug)) }));
+}
+
 export const NEWS_KIND: Record<string, string> = { news: 'עדכון', ruling: 'פסיקה', law: 'חקיקה', regulation: 'תקנות', procedure: 'נוהל' };
 
 export const LANGS: Record<string, string> = { he: 'עברית', en: 'אנגלית', ru: 'רוסית', ar: 'ערבית', fr: 'צרפתית', am: 'אמהרית', es: 'ספרדית', yi: 'יידיש' };
 // language pages (12.12.2026): "עורך דין דובר רוסית" and so on, built from the languages each firm states on its own site
 // or in its profile. Stored either as a code (en) or as the Hebrew name the profile form uses (אנגלית); both count.
 export const LANG_PAGES = ['en', 'ru', 'ar', 'fr', 'es', 'am', 'yi'].map((code) => ({ code, name: LANGS[code], he: 'עורך-דין-דובר-' + LANGS[code] }));
+// pages in the language itself (12.12.2026), for people who search in English, Russian, French or Spanish
+export const LANG_FOREIGN: Record<string, { slug: string; lang: string; h1: string; lead: string; note: string; byCity: string; disc: string; he: string; count: (n: number) => string }> = {
+  en: { slug: 'english-speaking-lawyer-israel', lang: 'en', h1: 'English-speaking lawyers in Israel', byCity: 'By city', he: 'לגרסה בעברית',
+    lead: "Law firms in Israel that say they can serve clients in English, by city. The language information comes from each firm's own website or its profile on this site. Please confirm in your first call who at the firm speaks English and in which areas of law.",
+    note: 'Firm names and details below are shown in Hebrew, as published by the firms.',
+    disc: 'This list is general information, not a recommendation and not legal advice. Some firms appear in a prominent place in return for payment; this does not change their rating.',
+    count: (n) => (n === 1 ? '1 firm' : `${n} firms`) },
+  ru: { slug: 'russian-speaking-lawyer-israel', lang: 'ru', h1: 'Русскоязычные адвокаты в Израиле', byCity: 'По городам', he: 'לגרסה בעברית',
+    lead: 'Адвокатские конторы в Израиле, которые указывают, что обслуживают клиентов на русском языке, по городам. Информация о языке взята с сайта самой конторы или из её профиля на нашем сайте. Уточните при первом звонке, кто в конторе говорит по-русски и в каких областях права.',
+    note: 'Названия и данные контор ниже приведены на иврите, так, как их опубликовали сами конторы.',
+    disc: 'Этот список носит общий информационный характер и не является рекомендацией или юридической консультацией. Некоторые конторы показаны на заметном месте за плату; это не влияет на их рейтинг.',
+    count: (n) => `контор: ${n}` },
+  fr: { slug: 'french-speaking-lawyer-israel', lang: 'fr', h1: 'Avocats francophones en Israël', byCity: 'Par ville', he: 'לגרסה בעברית',
+    lead: "Cabinets d'avocats en Israël qui indiquent pouvoir recevoir des clients en français, par ville. L'information sur la langue provient du site du cabinet ou de son profil sur notre site. Vérifiez lors du premier appel qui parle français au cabinet et dans quels domaines du droit.",
+    note: 'Les noms et coordonnées des cabinets ci-dessous sont affichés en hébreu, tels que publiés par les cabinets.',
+    disc: "Cette liste est une information générale, et non une recommandation ou un conseil juridique. Certains cabinets apparaissent à une place en vue contre paiement ; cela ne change pas leur classement.",
+    count: (n) => (n === 1 ? '1 cabinet' : `${n} cabinets`) },
+  es: { slug: 'spanish-speaking-lawyer-israel', lang: 'es', h1: 'Abogados de habla hispana en Israel', byCity: 'Por ciudad', he: 'לגרסה בעברית',
+    lead: 'Despachos de abogados en Israel que indican que atienden a clientes en español, por ciudad. La información sobre el idioma proviene del sitio web del despacho o de su perfil en nuestro sitio. Confirme en la primera llamada quién habla español en el despacho y en qué áreas del derecho.',
+    note: 'Los nombres y datos de los despachos se muestran en hebreo, tal como los publicaron los despachos.',
+    disc: 'Esta lista es información general y no una recomendación ni asesoramiento legal. Algunos despachos aparecen en un lugar destacado a cambio de un pago; esto no cambia su clasificación.',
+    count: (n) => (n === 1 ? '1 despacho' : `${n} despachos`) },
+};
 export const speaks = (f: { languages?: string[] }, code: string) => (f.languages || []).some((l) => l === code || l === LANGS[code]);
 // firms selected in the latest published ranking year, and forum answers per firm (for cards and filters)
 export async function trust() {

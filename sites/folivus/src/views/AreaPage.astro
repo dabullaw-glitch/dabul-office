@@ -14,11 +14,17 @@ import Toc from '../components/Toc.astro';
 import Sources from '../components/Sources.astro';
 import JoinBand from '../components/JoinBand.astro';
 import { P, u } from '../config/routes';
-import { areaBySlug, areas, cities, cityBySlug, cityKm, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear, type Court } from '../lib/data';
-import { render, readMinutes } from '../lib/md';
+import { termLinks, areaBySlug, areas, cities, cityBySlug, cityKm, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear, type Court } from '../lib/data';
+import { render, readMinutes, linkTerms } from '../lib/md';
 import { breadcrumbs, itemList, faqPage, guide, collection } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
 import { MIN_FIRMS_INDEXED, areaCityIndexable } from '../lib/urls';
+import NearOffices from '../components/NearOffices.astro';
+// area + city pages (12.12.2026): the government offices that matter for the area, with official addresses
+const OFF_KINDS: Record<string, string[]> = {
+  'real-estate': ['land'], 'urban-renewal': ['land'], condominium: ['land'], 'inheritance-wills': ['land'], 'planning-building': ['land'], 'construction-defects': ['land'],
+  enforcement: ['exec'], insolvency: ['exec'], alimony: ['exec'], 'civil-litigation': ['exec'], leases: ['exec', 'land'],
+};
 
 const { path, area: aslug, city: cslug } = Astro.props as any;
 const a = areaBySlug(aslug)!;
@@ -29,7 +35,8 @@ const list = c ? inArea.filter((f) => f.city === c.slug) : inArea;
 const { featured, rest } = rankFor(list, a.slug, c?.slug);
 const reviews = list.reduce((s, f) => s + scoreOf(f).count, 0);
 const cityCounts = cities().map((x) => ({ c: x, n: inArea.filter((f) => f.city === x.slug).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
-const g = !c && a.guide ? render(a.guide.body) : null;
+const g0 = !c && a.guide ? render(a.guide.body) : null;
+const g = g0 ? { ...g0, html: linkTerms(g0.html, await termLinks()) } : null;
 const faq = !c && a.guide ? a.guide.faq : [];
 const related = areas().filter((x) => x.group === a.group && x.slug !== a.slug);
 const arts = articles().filter((x) => x.areas.includes(a.slug)).slice(0, 3);
@@ -121,6 +128,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
           <div class="prose">
             <p>באתר {list.length === 1 ? 'מופיע משרד אחד' : `מופיעים ${list.length} משרדים`} בתחום {a.name} ב{c.name}{reviews > 0 ? (reviews === 1 ? ', עם חוות דעת מאומתת אחת' : `, עם ${reviews} חוות דעת מאומתות`) : ''}. בכל הארץ {inArea.length === 1 ? 'מופיע באתר משרד אחד' : `מופיעים באתר ${inArea.length} משרדים`} בתחום, ב{cityCounts.length === 1 ? 'עיר אחת' : `־${cityCounts.length} ערים`}.</p>
           </div>
+          {OFF_KINDS[a.slug] && <NearOffices city={c} only={OFF_KINDS[a.slug]} />}
           {cts.length > 0 && (
             <div class="stack gp8">
               <h3 class="h4">בתי משפט ב{c.name}</h3>

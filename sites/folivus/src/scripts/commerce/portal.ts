@@ -163,6 +163,20 @@ function firmPanel(x: any): HTMLElement {
   const pubN = x.reviews.filter((r: any) => r.status === 'published').length;
   rv.innerHTML = `<p class="small"><strong>${pubN >= 5 ? 'יש למשרד 5 חוות דעת מאומתות ומעלה: המשרד עומד בתנאי הסף של נבחרי השנה.' : `${pubN} מתוך 5 חוות דעת מאומתות שנדרשות לבדיקה בנבחרי השנה.`}</strong></p><p><button type="button" class="btn btn-line btn-sm" data-invite>יצירת קישור הזמנה לחוות דעת</button></p><p class="small muted">שולחים את הקישור ללקוח. הוא מאמת את עצמו בקוד במייל, וחוות הדעת מסומנת "הוזמן על ידי המשרד".</p><div data-invite-out></div>
     ${x.reviews.map((r: any) => `<div class="cm-slot"><strong>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ${esc(r.title || '')}</strong><p class="small">${esc(r.body)}</p><p class="xs muted">${esc(r.author_display)} · ${esc(STATUS[r.status] || r.status)}</p>${r.status === 'published' ? (r.firm_reply ? `<p class="small"><strong>תגובת המשרד:</strong> ${esc(r.firm_reply)}</p>` : `<div class="field"><textarea data-reply-text="${esc(r.id)}" maxlength="1000" placeholder="תגובה עניינית בלי פרטים מזהים"></textarea></div><button type="button" class="btn btn-line btn-sm" data-reply="${esc(r.id)}">פרסום תגובה</button>`) : ''}</div>`).join('') || '<p>אין עדיין חוות דעת.</p>'}`;
+  // 12.12.2026: one permanent link per firm (the public review form). The review is still verified by email or phone,
+  // so the link can sit in a signature, on a website or in a WhatsApp status; the personal invite below stays for one client
+  {
+    const fixed = new URL(root.dataset.review || '/', location.origin).href + '?firm=' + encodeURIComponent(f.slug);
+    const msg = `שלום, תודה שבחרתם במשרד ${f.name}. נשמח אם תכתבו חוות דעת כנה וקצרה על השירות שקיבלתם: ${fixed}`;
+    rv.insertAdjacentHTML('afterbegin', `<div class="cm-slot mb2"><strong>קישור קבוע לחוות דעת</strong><p class="small">אפשר לשים אותו בחתימה של המייל, באתר שלכם או בוואטסאפ. כל חוות דעת עדיין עוברת אימות לפני שהיא מתפרסמת.</p>
+      <div class="field"><label>הקישור</label><input readonly value="${esc(fixed)}" data-fixed-link dir="ltr" /></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-p btn-sm" data-fixed-copy>העתקת הקישור</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a></p>
+      <p class="xs muted">אסור לבקש חוות דעת חיובית דווקא, ואסור לתת הטבה תמורת חוות דעת.</p></div>`);
+    $('[data-fixed-copy]', rv).addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement; const inp = $('[data-fixed-link]', rv) as HTMLInputElement;
+      try { await navigator.clipboard.writeText(fixed); b.textContent = 'הועתק'; } catch { inp.select(); b.textContent = 'סמנו והעתיקו'; }
+    });
+  }
   $('[data-invite]', rv).addEventListener('click', async () => {
     const r = await api('invite_create', { firm: f.id }, true);
     if (r.status !== 200) { $('[data-invite-out]', rv).innerHTML = `<p>${esc(errText(r))}</p>`; return; }

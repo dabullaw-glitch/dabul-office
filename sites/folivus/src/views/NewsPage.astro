@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
-import { areas, layer3, fmtDate, NEWS_KIND } from '../lib/data';
-import { render } from '../lib/md';
+import { areas, layer3, fmtDate, NEWS_KIND, termLinks } from '../lib/data';
+import { render, linkTerms } from '../lib/md';
 import { breadcrumbs, newsArticle } from '../lib/schema';
 import { BRAND } from '../config/brand';
 import { GROUPS } from '../lib/covers';
+import NextSteps from '../components/NextSteps.astro';
 const { path, item } = Astro.props as any;
 const L = await layer3();
 const n = L.news.find((x) => x.slug === item)!;
@@ -16,8 +17,11 @@ const more = L.news.filter((x) => x.slug !== n.slug && x.areas.some((a) => n.are
 const cover = u('covers/pattern-' + Math.max(0, GROUPS.indexOf(rel[0]?.group || 'אזרחי ומסחרי')) + '.svg');
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path: P.page('news') }, { name: n.title, path }];
 // <title>: the headline up to about 65 characters (cut at a word), then the brand; the page itself keeps the full headline
-const clip65 = (t: string) => (t.length <= 65 ? t : t.slice(0, 65).replace(/\s+\S*$/, '').replace(/[,:;.\s]+$/, '') + '…');
-const docTitle = `${clip65(n.title.trim())} | ${BRAND.name}`;
+// 12.12.2026: the whole <title> stays within about 60 characters so search results show it in full: the brand is added
+// only when it fits, otherwise the headline is cut at a word
+const clip = (t: string, k: number) => (t.length <= k ? t : t.slice(0, k).replace(/\s+\S*$/, '').replace(/[,:;.\s]+$/, '') + '…');
+const head = n.title.trim(); const withBrand = `${head} | ${BRAND.name}`;
+const docTitle = withBrand.length <= 60 ? withBrand : clip(head, 59);
 ---
 <Base title={docTitle} fullTitle description={n.summary.slice(0, 158)} path={path} nav="news" ogType="article" schema={[breadcrumbs(crumbs), newsArticle(n, path)]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
@@ -28,8 +32,9 @@ const docTitle = `${clip65(n.title.trim())} | ${BRAND.name}`;
     <article class="prose" style="min-width:0">
       <img class="news-cover" src={cover} alt="" width="1200" height="420" loading="eager" decoding="async" />
       <p class="lead">{n.summary}</p>
-      {n.body && <Fragment set:html={render(n.body).html} />}
+      {n.body && <Fragment set:html={linkTerms(render(n.body).html, await termLinks(), 5)} />}
       <p class="note">מקור: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב במילים שלנו בידי מערכת האתר, על סמך הידיעה במקור. הוא מידע כללי ואינו ייעוץ משפטי.</p>
+      <NextSteps areas={n.areas} />
     </article>
     <aside class="stack gp12" style="min-width:0">
       {rel.map((a) => <a class="cm-panel" href={u(P.area(a.he))}><strong>{a.title}</strong><span class="cap">רשימת משרדים ומדריך לתחום</span></a>)}

@@ -17,7 +17,7 @@ const SEAL = { year: SY, label: `${BRAND.name}: אתר מומלץ ${SY}`, brand:
 <Base title="אזור המשרדים" description="כניסה למשרדים: עדכון הפרופיל, חידושים, חוות דעת ונתונים." path={path} noindex>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><h1>אזור המשרדים</h1>
     <p class="lead">עדכון הפרופיל, חידוש חבילות, תגובה לחוות דעת והזמנת לקוחות לכתוב חוות דעת.</p></div></section>
-  <div class="wrap" style="padding-block:var(--sp-24) var(--sp-64)" id="portal" data-order={u(P.page('order'))} data-claim={u(P.page('claim'))} data-admin={u(P.page('admin'))} data-firm-base={u(P.firm('__slug__'))} data-targets={u('commerce-targets.json')} data-seal={JSON.stringify(SEAL)}>
+  <div class="wrap" style="padding-block:var(--sp-24) var(--sp-64)" id="portal" data-order={u(P.page('order'))} data-claim={u(P.page('claim'))} data-admin={u(P.page('admin'))} data-firm-base={u(P.firm('__slug__'))} data-review={u(P.page('review'))} data-targets={u('commerce-targets.json')} data-seal={JSON.stringify(SEAL)}>
     <div class="msg" data-top role="status"></div>
     <section data-approve class="cm-panel cm-hidden"></section>
     <section data-login class="cm-panel cm-hidden" style="max-width:560px">

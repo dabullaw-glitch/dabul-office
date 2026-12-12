@@ -28,9 +28,9 @@ const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\
 const site = /^https?:\/\/[^\s"<>]+$/i.test(f.website || '') ? f.website : ''; // only a real web address becomes a link (never javascript: or data:)
 const main = ars[0];
 const crumbs = [{ name: 'דף הבית', path: '' }, ...(main ? [{ name: main.title, path: P.area(main.he) }] : []), ...(main && c && all.some((x) => x.city === c.slug && x.areas.includes(main.slug)) ? [{ name: c.name, path: P.areaCity(main.he, c.he) }] : []), { name: f.name, path }];
-// title: "<name>: עורך דין <main area> ב<city> | טלפון, כתובת ושעות", within about 70 characters: the tail goes first,
+// title: "<name>: עורך דין <main area> ב<city> | טלפון, כתובת ושעות", within about 60 characters (12.12.2026, was 70): the tail goes first,
 // then the city (the firm's name and main area always stay). The brand is added by Base only when it still fits.
-const fit70 = (...opts: string[]) => opts.find((x) => x.length <= 70) || opts[opts.length - 1];
+const fit70 = (...opts: string[]) => opts.find((x) => x.length <= 60) || opts[opts.length - 1];
 const what = main ? main.title : 'משרד עורכי דין';
 const title = fit70(`${f.name}: ${what}${c ? ' ב' + c.name : ''} | טלפון, כתובת ושעות`, `${f.name}: ${what}${c ? ' ב' + c.name : ''}`, `${f.name}: ${what}`);
 const faq = [

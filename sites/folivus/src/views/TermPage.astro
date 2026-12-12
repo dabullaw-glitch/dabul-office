@@ -5,8 +5,8 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import { P, u, abs } from '../config/routes';
-import { areas, glossary, fmtDate } from '../lib/data';
-import { render, termIds } from '../lib/md';
+import { areas, glossary, fmtDate, termLinks } from '../lib/data';
+import { render, termIds, linkTerms } from '../lib/md';
 import { breadcrumbs } from '../lib/schema';
 import { BRAND } from '../config/brand';
 const { path, term } = Astro.props as any;
@@ -33,7 +33,7 @@ const anchorOf = (x: { term: string }) => u(P.page('glossary')) + '#' + ids[G.fi
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)">
     <article class="prose" style="min-width:0">
-      <Fragment set:html={render(t.body).html} />
+      <Fragment set:html={linkTerms(render(t.body).html, await termLinks(t.slug), 6)} />
       {t.url && <p class="note">מקור: <a href={t.url} target="_blank" rel="noopener">{t.source || 'מקור רשמי'}</a>. ההסבר נכתב במילים שלנו בידי מערכת {BRAND.name}{t.published ? `, ${fmtDate(t.published)}` : ''}.</p>}
       <Disclaimer kind="info" />
     </article>

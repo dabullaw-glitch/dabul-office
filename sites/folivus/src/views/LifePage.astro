@@ -21,7 +21,7 @@ const title = 'מה קורה אצלכם? מדריכים לפי מצב בחיים
   <div class="wrap life" style="padding-block:var(--sp-28) var(--sp-56)">
     {EVENTS.map((e) => { const a = ar(e.art); const as = e.areas.map(an).filter(Boolean); return (
       <section class="life-c"><h2>{e.t}</h2><p>{e.d}</p>
-        <div class="stack gp6">{a && <a href={u(P.article(a.he))}><b>למדריך: </b>{a.title}</a>}
+        <div class="stack gp6">{a ? <a href={u(P.article(a.he))}><b>למדריך: </b>{a.title}</a> : as[0]?.guide && <a href={u(P.area(as[0]!.he))}><b>למדריך: </b>{as[0]!.title}, מה חשוב לדעת</a>}
           {as.map((x) => <a href={u(P.area(x!.he))}>{x!.title}: משרדים</a>)}
           {as[0] && <a href={u(P.forum(as[0]!.he.replace(/^עורך-דין-/, '')))}>לשאול בפורום {as[0]!.name}</a>}</div>
       </section>); })}
