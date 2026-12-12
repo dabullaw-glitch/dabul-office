@@ -40,6 +40,7 @@ import VerifyPage from '../views/VerifyPage.astro';
 import OptoutPage from '../views/OptoutPage.astro';
 import GlossaryPage from '../views/GlossaryPage.astro';
 import LanguagePage from '../views/LanguagePage.astro';
+import ProvidersPage from '../views/ProvidersPage.astro';
 import ForeignLangPage from '../views/ForeignLangPage.astro';
 import TermPage from '../views/TermPage.astro';
 import { langPages } from '../lib/urls';
@@ -75,6 +76,7 @@ export async function getStaticPaths() {
   add(P.page('offices'), 'offices');
   for (const o of OFFICES) add(P.office(officeSlug(o)), 'office', { office: officeSlug(o) });
   add(P.page('join'), 'join');
+  add(P.page('providers'), 'providers');
   add(P.page('claim'), 'claim');
   add(P.page('removal'), 'removal');
   add(P.page('contact'), 'contact');
@@ -100,7 +102,7 @@ const props = Astro.props as any;
 const V: Record<string, any> = {
   areas: AreasIndex, cities: CitiesIndex, area: AreaPage, city: CityPage, firm: FirmPage, search: SearchPage,
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
-  courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
+  courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, providers: ProvidersPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
   forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
 };

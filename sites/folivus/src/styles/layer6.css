@@ -229,3 +229,9 @@ a.lawbar:hover,a.lawbar:focus-visible{color:#FFFFFF;text-decoration:underline;te
 .prose a.gl{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--gold);text-underline-offset:4px}
 .prose a.gl:hover{color:var(--accent)}
 .next-steps{border-top:1px solid var(--line);padding-top:var(--sp-24);margin-top:var(--sp-24)}
+.launch{margin:0;padding:var(--sp-10) var(--sp-14);border:1px solid var(--gold);border-radius:8px;color:var(--on-ink);background:rgba(198,160,89,.12);max-width:640px}
+.launch b{color:var(--brass-on-ink)}
+/* providers page (12.12.2026) */
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-16)}
+.pv-grid .aside-box{display:flex;flex-direction:column;gap:var(--sp-8)}
+.linkgrid .lg-i{display:flex;align-items:center;padding:var(--sp-12) var(--sp-14);border:1px solid var(--line);border-radius:8px;background:var(--card)}

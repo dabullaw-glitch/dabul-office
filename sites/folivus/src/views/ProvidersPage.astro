@@ -1,0 +1,54 @@
+---
+// Selling to businesses that are not law firms (owner 12.12.2026): appraisers, mortgage advisers, surveyors, translators,
+// investigators, engineers. Two products they can buy today: a place on court pages (service-provider, by month) and a
+// sponsored article. Prices come from data/plans.json, the same source as the lawyers' page.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, faqPage } from '../lib/schema';
+import { plans, addons, courts } from '../lib/data';
+const { path } = Astro.props as any;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לנותני שירות', path }];
+const PD = Object.fromEntries([...plans(), ...addons()].map((x: any) => [x.id, x]));
+const ils = (n: number) => n.toLocaleString('en-US');
+const nCourts = courts().length;
+const monthly = PD['service-provider']?.price_year ? Math.round(PD['service-provider'].price_year / 12) : 350;
+const article = PD['sponsored-article']?.price_year || 1500;
+const WHO = ['שמאי מקרקעין', 'יועצי משכנתאות', 'מודדים', 'מהנדסים ובודקי ליקויי בנייה', 'מתורגמנים', 'חוקרים פרטיים', 'רואי חשבון ויועצי מס', 'מגשרים'];
+const faq = [
+  { q: 'מי יכול לפרסם בעמודי בתי המשפט?', a: 'עסקים שנותנים שירות לאנשים שנמצאים בהליך משפטי או לפניו, כמו שמאים, מתורגמנים, חוקרים ויועצי משכנתאות. משרדי עורכי דין מפרסמים בחבילות של עורכי דין.' },
+  { q: 'כמה מקומות יש בכל עמוד?', a: 'עד 4 נותני שירות בכל עמוד בית משפט. כשהמקומות בעמוד מלאים, אפשר לבחור עמוד אחר.' },
+  { q: 'לכמה זמן ההזמנה?', a: 'לפי החודשים שבוחרים בהזמנה. אפשר לשלם בכרטיס אשראי, גם בתשלומים, ומקבלים חשבונית.' },
+  { q: 'מה עם כתבה ממומנת?', a: 'כותבים כתבה מקצועית בשם העסק, אתם מאשרים את הטיוטה לפני הפרסום, והיא מסומנת ״תוכן ממומן״.' },
+];
+---
+<Base title="פרסום לנותני שירות: שמאים, יועצי משכנתאות, מתורגמנים" description={`מקום בעמודי ${nCourts} בתי משפט ולשכות ובכתבה ממומנת, מול אנשים שמתכוננים לדיון, קונים דירה או מטפלים בירושה.`.slice(0, 158)} path={path} nav="join"
+  schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">פרסום לנותני שירות</p>
+    <h1 class="h1" style="max-width:760px">פוגשים את הלקוחות שלכם רגע לפני שהם צריכים אתכם</h1>
+    <p class="lead" style="max-width:660px">אנשים מגיעים למפת הדין כשהם מתכוננים לדיון, קונים דירה או מטפלים בירושה. מקום בעמודים האלה מציג את העסק שלכם בדיוק כשהם מחפשים שמאי, מתורגמן, חוקר או יועץ משכנתאות.</p>
+    <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-w btn-lg" href={u(P.page('order')) + '?plan=service-provider'}>הזמנת מקום</a><a class="btn btn-o btn-lg" href="#options">מה אפשר לקנות</a></div>
+  </div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-40);padding-block:var(--sp-32) var(--sp-56);max-width:1000px">
+    <section class="stack gp12" aria-labelledby="who-h">
+      <h2 class="h3" id="who-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">למי זה מתאים</h2>
+      <div class="linkgrid">{WHO.map((w) => <span class="lg-i"><span>{w}</span></span>)}</div>
+    </section>
+    <section id="options" class="stack gp16" aria-labelledby="op-h" style="scroll-margin-top:80px">
+      <h2 class="h3" id="op-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">מה אפשר לקנות</h2>
+      <div class="pv-grid">
+        <article class="aside-box"><h3>מקום בעמוד בית משפט</h3><p class="small muted">עד 4 נותני שירות בכל עמוד, ליד הכתובת, השעות ומה להביא לדיון. יש באתר {nCourts} עמודים של בתי משפט ולשכות, ואפשר לבחור את האזור שלכם.</p><p><b class="num">{ils(monthly)} ₪</b> <span class="cap">לחודש לעמוד, לפני מע״מ</span></p><a class="more" href={u(P.page('order')) + '?plan=service-provider'}><span>בחירת עמוד</span><Icon name="arrow" size={18} /></a><a class="cap lnk" href={u(P.page('courts'))}>לרשימת בתי המשפט באתר</a></article>
+        <article class="aside-box"><h3>כתבה ממומנת</h3><p class="small muted">כתבה מקצועית בשם העסק, למשל "מה שמאי בודק לפני חלוקת ירושה". אתם מאשרים את הטיוטה, והיא מסומנת ״תוכן ממומן״.</p><p><b class="num">{ils(article)} ₪</b> <span class="cap">לכתבה, תשלום אחד, לפני מע״מ</span></p><a class="more" href={u(P.page('order')) + '?plan=sponsored-article'}><span>הזמנת כתבה</span><Icon name="arrow" size={18} /></a></article>
+      </div>
+    </section>
+    <section class="stack gp12" aria-labelledby="hw-h">
+      <h2 class="h3" id="hw-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">איך זה עובד</h2>
+      <ol class="stack gp8" style="margin:0;padding-inline-start:var(--sp-20)"><li>בוחרים עמוד בית משפט או כתבה.</li><li>ממלאים את פרטי העסק ומשלמים באתר, גם בתשלומים.</li><li>מקבלים חשבונית למייל.</li><li>העסק מופיע בעמוד, ואפשר לעדכן פרטים בכל זמן.</li></ol>
+    </section>
+    <Faq items={faq} />
+    <p class="cap">משרד עורכי דין? <a class="lnk" href={u(P.page('join'))}>לחבילות לעורכי דין</a></p>
+  </div>
+</Base>

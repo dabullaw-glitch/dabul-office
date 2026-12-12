@@ -186,6 +186,7 @@ const TABS: Record<string, Tab> = {
   reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['firm_id', 'משרד', firmI], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'למה נעצרה', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
   lawyers: { t: 'עורכי דין במשרדים', op: 'lawyers', cols: [['created_at', 'נוסף', date], ['full_name', 'שם'], ['role', 'תפקיד'], ['license_no', 'רישיון'], ['firm_id', 'משרד', firmI], ['status', 'מצב', st], ['hidden_reason', 'סיבה']], acts: [['lawyer_hide', 'הסתרה'], ['lawyer_show', 'הצגה']] },
   users: { t: 'משתמשים', fn: () => users() },
+  sales: { t: 'מכירות', fn: () => salesTab() },
   orders: { t: 'הזמנות', op: 'orders', cols: [['created_at', 'תאריך', date], ['plan_id', 'חבילה', planN], ['firm_name', 'משרד'], ['email', 'מייל'], ['total_ils', 'סכום', money], ['discount_code', 'קוד הנחה'], ['installments', 'תשלומים'], ['status', 'מצב', st], ['refund_ils', 'הוחזר', (v) => (Number(v) ? money(v) : '')], ['provider', 'איך שולם', (v) => esc(PROVIDER[v] || v || '')], ['is_test', 'בדיקה', yes]], acts: [['order_mark_paid', 'סימון כשולם (העברה)'], ['order_cancel', 'ביטול'], ['order_refund', 'החזר כספי']] },
   payments: { t: 'תשלומים', op: 'payments', cols: [['paid_at', 'תאריך', date], ['plan_id', 'חבילה', planN], ['firm_name', 'משרד'], ['net_ils', 'לפני מע"מ', money], ['vat_ils', 'מע"מ', money], ['total_ils', 'סך הכול', money], ['discount_code', 'קוד הנחה'], ['provider_doc', 'מסמך במורנינג'], ['is_test', 'בדיקה', yes]] },
   subs: { t: 'חבילות פעילות', fn: () => subs() },
@@ -208,7 +209,7 @@ const TABS: Record<string, Tab> = {
 const GROUPS: [string, string, string[]][] = [
   ['home', 'מה מחכה לי', ['overview']],
   ['firms', 'משרדים', ['firms', 'claims', 'removals', 'inbox', 'reviews', 'lawyers', 'users']],
-  ['money', 'כסף', ['orders', 'payments', 'subs', 'renewals', 'discounts', 'money']],
+  ['money', 'כסף', ['sales', 'orders', 'payments', 'subs', 'renewals', 'discounts', 'money']],
   ['ads', 'פרסום באתר', ['placements', 'sponsored']],
   ['content', 'תוכן', ['articles', 'news', 'topics', 'forum', 'forums', 'rank']],
   ['system', 'מערכת', ['stats', 'outbox', 'settings']],
@@ -224,6 +225,7 @@ const HELP: Record<string, string> = {
   reviews: 'חוות דעת שנעצרו לבדיקה. מפרסמים חוות דעת אמיתית, ודוחים פרסומת, קללות או פרטים אישיים.',
   lawyers: 'עורכי הדין שמשרדים הוסיפו לכרטיס שלהם.',
   users: 'מי יכול להיכנס לאזור המשרדים של כל משרד, ומי מנהל את האתר.',
+  sales: 'תמונה אחת של המכירות: הזמנות לפי מצב, כסף שנכנס, השימוש בקוד ההשקה, בקשות בעלות ומקומות פעילים. בלי הזמנות בדיקה.',
   orders: 'כל ההזמנות, גם כאלה שעוד לא שולמו. כאן מסמנים העברה בנקאית כשולמה, מבטלים או מחזירים כסף.',
   payments: 'תשלומים שהתקבלו בפועל.',
   subs: 'החבילות שפעילות עכשיו באתר. כאן מאריכים, מבטלים או נותנים חבילה ללא תשלום.',
@@ -790,6 +792,23 @@ async function users() {
 }
 
 // ---------- discount codes ----------
+// ---------- sales (12.12.2026): one screen from fol-admin-edit 'sales' ----------
+async function salesTab() {
+  const r = await E('sales');
+  if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
+  const d = r; const n = (k: string) => Number(d.by?.[k] || 0);
+  const kv = (t: string, v: string, sub = '') => `<div>${t}<b>${v}</b>${sub ? `<span class="xs muted">${sub}</span>` : ''}</div>`;
+  const total = Object.values(d.by || {}).reduce((a: number, b: any) => a + Number(b), 0);
+  const launch = (d.discounts || []).find((x: any) => x.code === 'LAUNCH30');
+  const PK: Record<string, string> = { listing: 'מקומות מקודמים', card: 'שדרוגי כרטיס', court: 'דפי בתי משפט', tool: 'חסויות על כלים', provider: 'נותני שירות', article: 'כתבות ממומנות', forum: 'מנהלי פורום', rank: 'ערכות נבחרים' };
+  view.innerHTML = `<h2>90 הימים האחרונים</h2><div class="cm-kv">${kv('הזמנות שנפתחו', String(total))}${kv('שולמו', String(n('paid')))}${kv('ממתינות לתשלום', String(n('pending') + n('new')))}${kv('בוטלו או נכשלו', String(n('cancelled') + n('failed')))}${kv('לבדיקה', String(n('review')))}</div>
+    <h2 class="mt2">כסף שנכנס</h2><div class="cm-kv">${kv('החודש', money(d.paidMonth))}${kv('90 ימים', money(d.paid90))}</div>
+    <h2 class="mt2">קוד ההשקה</h2><div class="cm-kv">${launch ? kv('LAUNCH30', `${esc(launch.uses)} מתוך ${esc(launch.max_uses ?? 'ללא הגבלה')}`, launch.active ? 'פעיל' : 'לא פעיל') : kv('LAUNCH30', 'לא נמצא')}</div>
+    <h2 class="mt2">בקשות בעלות</h2><div class="cm-kv">${kv('ממתינות לאישור', String(Number(d.claims?.verified || 0) + Number(d.claims?.pending || 0)))}${kv('אושרו', String(Number(d.claims?.approved || 0)))}</div>
+    <h2 class="mt2">מקומות פעילים באתר</h2><div class="cm-kv">${Object.keys(PK).map((k) => kv(PK[k], String(d.places?.[k] || 0))).join('')}</div>
+    <h2 class="mt2">ההזמנות האחרונות</h2>${(d.recent || []).length ? tbl(['תאריך', 'חבילה', 'משרד', 'סכום', 'קוד', 'מצב'], d.recent.map((o: any) => [date(o.created_at), planN(o.plan_id), esc(o.firm_name || ''), money(o.total_ils), esc(o.discount_code || ''), esc(STATUS[o.status] || o.status)])) : '<p>אין עדיין הזמנות.</p>'}`;
+}
+
 async function discounts() {
   const r = await call(A('discounts'));
   if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }

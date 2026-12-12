@@ -76,6 +76,8 @@ async function load() {
   if (q.get('failed')) say($('[data-top]', root), 'התשלום לא הושלם. אפשר לנסות שוב.', 'bad');
   if (h.get('renew')) return startRenew(h.get('renew')!);
   if (h.get('offer')) return startOffer(h.get('offer')!);
+  // launch price (12.12.2026): ?code=LAUNCH30 from the join page fills the discount field; the server still checks it
+  { const cd = (q.get('code') || '').toUpperCase(); const inp = document.getElementById('o-disc') as HTMLInputElement | null; if (inp && /^[A-Z0-9-]{2,32}$/.test(cd)) inp.value = cd; }
   if (q.get('plan')) { const pp = plans.find((x) => x.id === q.get('plan')); if (pp) pick(pp, q.get('target') || ''); }
 }
 

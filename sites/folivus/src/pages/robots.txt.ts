@@ -25,6 +25,6 @@ export function GET() {
   const rules = ['Allow: /', ...PRIVATE.map((p) => 'Disallow: ' + p)].join('\n');
   const body = PREVIEW
     ? 'User-agent: *\nDisallow: /\n'
-    : `User-agent: *\n${rules}\n\n${AI_BOTS.map((b) => 'User-agent: ' + b).join('\n')}\n${rules}\n\nSitemap: ${abs('sitemap.xml')}\n`;
+    : `User-agent: *\n${rules}\n\n${AI_BOTS.map((b) => 'User-agent: ' + b).join('\n')}\n${rules}\n\nSitemap: ${abs('sitemap.xml')}\nSitemap: ${abs('news-sitemap.xml')}\n`;
   return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }

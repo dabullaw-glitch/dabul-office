@@ -12,6 +12,7 @@ export const SEG = {
   courts: 'בתי-משפט',
   offices: 'לשכות-הוצאה-לפועל-וטאבו', // /לשכות-הוצאה-לפועל-וטאבו/<office>/ (10.12.2026)
   join: 'הצטרפות-משרדים',
+  providers: 'פרסום-לנותני-שירות', // businesses that are not law firms (12.12.2026)
   claim: 'ניהול-פרופיל',
   removal: 'בקשת-הסרה',
   editorial: 'מדיניות-עריכה',

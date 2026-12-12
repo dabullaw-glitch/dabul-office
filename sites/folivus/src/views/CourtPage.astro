@@ -96,7 +96,7 @@ const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scor
       <div class="sticky-aside show-lg"><Toc items={toc} /></div>
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>מופיעים מול בית המשפט הזה?</h3><p class="small" style="color:var(--on-ink-muted)">דף בית משפט: 1,900 ₪ לשנה, עד 3 משרדים. נותני שירות: 350 ₪ לחודש, עד 4. לפני מע״מ.</p>
         <a class="btn btn-w" href={u(P.page('order')) + '?plan=court-page&target=' + encodeURIComponent(c.slug)}>משרד: להזמנת מקום</a>
-        <a class="btn btn-o" href={u(P.page('order')) + '?plan=service-provider&target=' + encodeURIComponent(c.slug)}>נותן שירות: להזמנת מקום</a>
+        <a class="btn btn-o" href={u(P.page('order')) + '?plan=service-provider&target=' + encodeURIComponent(c.slug)}>נותן שירות: להזמנת מקום</a><a class="cap lnk" href={u(P.page('providers'))}>מה מקבלים נותני שירות</a>
       </div>
     </aside>
   </div>
