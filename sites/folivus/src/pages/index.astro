@@ -9,7 +9,6 @@ import { BRAND, PREVIEW } from '../config/brand';
 import { P, u } from '../config/routes';
 import { areas, cities, firms, tools, articles, courts, featuredCards, homeCards, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
 import { OFFICES } from '../data/offices';
-import { PATHS, KX, LON0, LAT0 } from '../scripts/israel-map';
 import { itemList } from '../lib/schema';
 import { readMinutes } from '../lib/md';
 import { EVENTS } from '../data/life';
@@ -42,11 +41,7 @@ const rankLive = cyc?.phase === 'published';
 const dmy = (s: string | null | undefined) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ''; };
 // faint contour lines behind the hero (the "map" of the name): drawn once at build time, coloured in CSS
 const heroLines = contours('hero-map', 300, 400, 13, 44, 1) + contours('hero-corner', 1380, 40, 7, 40, 1);
-// hero (owner approved 12.12.2026): a small outline of the country with dots on the main cities, and the site's numbers,
-// all counted at build time from the directory and the content
-const HERO_DOTS = ['haifa', 'netanya', 'tel-aviv', 'jerusalem', 'beer-sheva', 'herzliya', 'rishon-lezion', 'afula']
-  .map((s) => cities().find((c) => c.slug === s)).filter((c) => c && c.lat != null && c.lng != null)
-  .map((c) => { const n = fs.filter((f) => f.city === c!.slug).length; return { x: ((c!.lng! - LON0) * KX).toFixed(1), y: ((LAT0 - c!.lat!) * 100).toFixed(1), r: (2.6 + Math.sqrt(n) * 0.45).toFixed(1) }; });
+// hero (owner approved 12.12.2026, no picture beside it): the site's numbers, all counted at build time from the directory and the content
 const NUMS: [number, string][] = [
   [fs.length, 'משרדי עורכי דין'], [new Set(fs.map((f) => f.city)).size, 'ערים'], [areas().length, 'תחומי משפט'],
   [L.topics.filter((t) => t.answers > 0).length, 'שאלות שעורכי דין ענו'], [tools().length, 'מחשבונים ומסמכים'], [courts().length + OFFICES.length, 'בתי משפט ולשכות'],
@@ -71,7 +66,6 @@ const description = BRAND.description;
       <button type="button" class="h-near" data-near data-cities={JSON.stringify(NEAR)} data-fallback={u(P.page('cities'))}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg><span>עורכי דין קרובים אליי</span></button>
       <p class="h-near-msg cap" data-near-msg hidden></p>
     </div>
-    <svg class="h-mini" viewBox="-4 -2 208 412" aria-hidden="true" focusable="false"><path d={PATHS.land} />{HERO_DOTS.map((d) => <circle cx={d.x} cy={d.y} r={d.r} />)}</svg>
   </div>
   {!sampleMode && <div class="wrap"><dl class="h-nums">{NUMS.map(([n, t]) => <div><dt>{t}</dt><dd class="num">{n.toLocaleString('he-IL')}</dd></div>)}</dl></div>}
   </section>
