@@ -252,3 +252,16 @@ a.lawbar:hover,a.lawbar:focus-visible{color:#FFFFFF;text-decoration:underline;te
 .la-topics > div{padding:var(--sp-10) 0;border-top:1px solid var(--line);line-height:1.6}.la-topics > div:first-child{border-top:0}
 .life-c h2 a{color:inherit;text-decoration:none}.life-c h2 a:hover{color:var(--accent)}
 .hub-s > h2.h3{font:var(--serif-w) var(--fs-22)/1.3 var(--serif)}
+/* fee tariff (13.12.2026) */
+.fee-calc{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);padding:var(--sp-20)}
+.fc-row{display:flex;flex-direction:column;gap:var(--sp-6)}.fc-row label{font-weight:600}
+.fc-row select,.fc-row input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#142338;max-width:100%;direction:rtl}
+.fc-out{display:flex;flex-direction:column;gap:var(--sp-6);background:var(--gold-l);padding:var(--sp-14,14px) var(--sp-16);border-radius:8px;color:#142338}
+.fc-out p{display:flex;justify-content:space-between;gap:var(--sp-12);margin:0}.fc-out b{font-size:var(--fs-20);font-variant-numeric:tabular-nums}
+.fc-out .muted{color:#3b4a5e}
+.fee-sec{display:flex;flex-direction:column;gap:var(--sp-8);scroll-margin-top:80px}
+.fee-tw{overflow-x:auto}
+.fee-t{width:100%;border-collapse:collapse;font-size:var(--fs-15);background:var(--card);border:1px solid var(--line)}
+.fee-t th,.fee-t td{text-align:start;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top;line-height:1.5}
+.fee-t th{background:var(--navy);color:#fff;font-weight:600;border-top:0}
+.fee-t td:first-child{width:46%}

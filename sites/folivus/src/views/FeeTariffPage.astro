@@ -1,0 +1,121 @@
+---
+// The Bar's recommended minimum fee tariff for 2026 (13.12.2026): a calculator for the services whose fee is a formula,
+// and the full schedule as a table. Numbers: src/data/bar-tariff.ts (Nevo's current version, 5.1.2026).
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Faq from '../components/Faq.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, faqPage } from '../lib/schema';
+import { TARIFF, TARIFF_SRC, VAT } from '../data/bar-tariff';
+const { path } = Astro.props as any;
+const FAQ = [
+  { q: 'האם עורך דין חייב לגבות לפי התעריף?', a: 'לא. לפי כללי הלשכה, התעריף הוא המלצה לחברי הלשכה שאינה מחייבת. השכר בפועל נקבע בהסכם בין הלקוח לעורך הדין, ויכול להיות גבוה או נמוך יותר.' },
+  { q: 'הסכומים כוללים מע״מ?', a: 'לא. לפי הכללים, השכר המינימלי המומלץ הוא הסכום שבתעריף בתוספת מע״מ. המחשבון מציג את שני הסכומים.' },
+  { q: 'מתי הסכומים מתעדכנים?', a: 'ב־1 בינואר בכל שנה, לפי שינוי מדד המחירים לצרכן. הלשכה מפרסמת את הנוסח המעודכן ברשומות.' },
+  { q: 'יש תחומים שבהם יש תקרה ולא רק המלצה?', a: 'כן. למשל בתביעות של נפגעי תאונות דרכים ובתביעות מול הביטוח הלאומי החוק קובע תקרה לשכר הטרחה. על כך בעמוד "כמה עולה עורך דין".' },
+];
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'כמה עולה עורך דין', path: P.page('costs') }, { name: 'מחירון שכר טרחה 2026', path }];
+const pct = Math.round(VAT * 100);
+---
+<Base title="מחירון שכר טרחת עורכי דין 2026: התעריף המומלץ ומחשבון" description="התעריף המינימלי המומלץ של לשכת עורכי הדין לשנת 2026: מחשבון לתביעה כספית, חוזה, רישום דירה, צו ירושה והוצאה לפועל, והטבלה המלאה לפי שירות." path={path} nav="articles" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">לשכת עורכי הדין · סכומים לשנת {TARIFF_SRC.year}</p><h1 class="h1">מחירון שכר טרחה: התעריף המינימלי המומלץ</h1>
+    <div class="short"><strong>בקצרה</strong><p>לשכת עורכי הדין קבעה תעריף מינימלי מומלץ לשירותים משפטיים. הוא המלצה ולא חובה, והשכר בפועל נקבע בהסכם. הסכומים כאן לפני מע״מ, מעודכנים לשנת {TARIFF_SRC.year}.</p></div>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
+    <div class="stack gp32" style="min-width:0">
+      <section class="hub-s fee-calc" aria-labelledby="fc-h" data-vat={String(VAT)}>
+        <h2 class="h3" id="fc-h">מחשבון התעריף המומלץ</h2>
+        <div class="fc-row">
+          <label for="fc-t">סוג השירות</label>
+          <select id="fc-t">
+            <option value="money">תביעה כספית</option>
+            <option value="torts">תביעת נזיקין (לפי הסכום שנפסק)</option>
+            <option value="contract">עריכת חוזה</option>
+            <option value="land">רישום מכר מקרקעין (כשעורך הדין לא ערך את החוזה)</option>
+            <option value="estate">צו ירושה או קיום צוואה</option>
+            <option value="estate2">צו ירושה או קיום צוואה, בהתנגדות</option>
+            <option value="exec">פתיחת תיק הוצאה לפועל (פסק דין או משכנתא)</option>
+            <option value="mortgage">רישום משכנתא</option>
+          </select>
+        </div>
+        <div class="fc-row"><label for="fc-v" id="fc-l">סכום התביעה בש״ח</label><input id="fc-v" type="number" inputmode="numeric" min="0" step="1" placeholder="למשל 50000" /></div>
+        <div class="fc-out" aria-live="polite" hidden>
+          <p><span>לפני מע״מ</span><b class="num" id="fc-a"></b></p>
+          <p><span>כולל מע״מ {pct}%</span><b class="num" id="fc-b"></b></p>
+          <p class="cap muted" id="fc-n"></p>
+        </div>
+        <p class="cap muted">החישוב לפי נוסח התעריף. זה סכום מינימלי מומלץ בלבד, ולא מחיר שהמשרד חייב לגבות.</p>
+      </section>
+
+      <section class="hub-s" aria-labelledby="ft-h"><h2 class="h3" id="ft-h">הטבלה המלאה</h2>
+        <nav class="row gp8 wrap-r cap" aria-label="פרקים">{TARIFF.map((s) => <a class="tap" href={'#t-' + s.id}>{s.h.replace(/^\d+\.\s*/, '')}</a>)}</nav>
+        {TARIFF.map((s) => (
+          <div class="fee-sec" id={'t-' + s.id}>
+            <h3 class="h4">{s.h}</h3>
+            {s.note && <p class="cap muted">{s.note}</p>}
+            <div class="fee-tw"><table class="fee-t"><thead><tr><th scope="col">השירות</th><th scope="col">השכר המינימלי המומלץ (לפני מע״מ)</th></tr></thead>
+              <tbody>{s.rows.map((r) => <tr><td>{r[0]}</td><td>{r[1]}</td></tr>)}</tbody></table></div>
+          </div>))}
+        <p class="cap muted">"ישיבה נוספת" היא כל ישיבה אחרי שתי הישיבות הראשונות. הנוסח המלא, כולל הערות והפניות, במקור.</p>
+      </section>
+
+      <Faq items={FAQ} />
+      <section class="stack gp8"><h2 class="h4">מקור</h2>
+        <p class="cap"><a href={TARIFF_SRC.url} target="_blank" rel="noopener">{TARIFF_SRC.title}</a> (נבו)</p></section>
+    </div>
+    <aside class="stack gp12" style="min-width:0">
+      <a class="cm-panel" href={u(P.page('costs'))}><strong>כמה עולה עורך דין</strong><span class="cap">איך נקבע השכר בפועל, והתקרות שבחוק</span></a>
+      <a class="cm-panel" href={u(P.page('legalAid'))}><strong>לשכות הסיוע המשפטי</strong><span class="cap">ייצוג למי שזכאי לפי החוק</span></a>
+      <a class="cm-panel" href={u(P.page('life'))}><strong>מה קורה אצלכם</strong><span class="cap">מה עושים קודם, לפי המצב שלכם</span></a>
+      <p class="note">המידע כללי ואינו ייעוץ משפטי.</p>
+    </aside>
+  </div>
+</Base>
+<script>
+  const box = document.querySelector<HTMLElement>('.fee-calc');
+  if (box) {
+    const VAT = Number(box.dataset.vat || '0.18');
+    const t = box.querySelector<HTMLSelectElement>('#fc-t')!, v = box.querySelector<HTMLInputElement>('#fc-v')!;
+    const out = box.querySelector<HTMLElement>('.fc-out')!, a = box.querySelector('#fc-a')!, b = box.querySelector('#fc-b')!, n = box.querySelector('#fc-n')!, l = box.querySelector('#fc-l')!;
+    const L: Record<string, string> = { money: 'סכום התביעה בש״ח', torts: 'הסכום שנפסק, אחרי ניכוי גמלת ביטוח לאומי, בש״ח', contract: 'שווי נושא החוזה בש״ח', land: 'שווי המקרקעין בש״ח', estate: 'ערך העיזבון בש״ח', estate2: 'ערך העיזבון בש״ח', exec: 'סכום החוב בבקשת הביצוע בש״ח', mortgage: 'סכום החוב המובטח בש״ח' };
+    // brackets for contracts: [upper limit, marginal rate]
+    const C: [number, number][] = [[95004, 0.02], [377607, 0.015], [761062, 0.0125], [2283281, 0.01], [3806082, 0.0075]];
+    const calc = (k: string, x: number): [number, string] => {
+      switch (k) {
+        case 'money':
+          if (x <= 31068) return [Math.max(0.15 * x, 935), '15% מסכום התביעה, ולא פחות מ־935 ש״ח.'];
+          if (x <= 126293) return [Math.max(0.10 * x, 4668), '10% מסכום התביעה, ולא פחות מ־4,668 ש״ח.'];
+          if (x <= 1241087) return [12629.3 + 0.04 * (x - 126293), '10% מ־126,293 ש״ח, ועוד 4% מהיתרה.'];
+          return [58143, 'מעל 1,241,087 ש״ח: לפי הסכם, ולא פחות מ־58,143 ש״ח. מוצג המינימום.'];
+        case 'torts':
+          if (x <= 189925) return [0.15 * x, '15% מהסכום שנפסק.'];
+          if (x <= 474814) return [0.125 * x, '12.5% מהסכום שנפסק.'];
+          return [0.10 * x, '10% מהסכום שנפסק.'];
+        case 'contract': {
+          if (x > 3806082) return [37761, 'מעל 3,806,082 ש״ח: לפי הסכם, ולא פחות מ־37,761 ש״ח. מוצג המינימום.'];
+          let s = 0, lo = 0; for (const [hi, r] of C) { if (x > lo) s += (Math.min(x, hi) - lo) * r; lo = hi; }
+          return [Math.max(s, 790), 'לפי מדרגות: 2%, 1.5%, 1.25%, 1% ו־0.75%, ולא פחות מ־790 ש״ח.'];
+        }
+        case 'land': return x <= 633967 ? [0.01 * x, '1% משווי המקרקעין.'] : [6339.67 + 0.0075 * (x - 633967), '1% מ־633,967 ש״ח, ועוד 0.75% מהיתרה.'];
+        case 'estate': return [Math.max(0.015 * x, 4281), '1.5% מערך העיזבון, ולא פחות מ־4,281 ש״ח.'];
+        case 'estate2': return [Math.max(0.015 * x, 4281) * 1.25, 'השכר שבלי התנגדות, ועוד 25%.'];
+        case 'exec':
+          if (x <= 315694) return [Math.max(0.05 * x, 450), '5% מהסכום, ולא פחות מ־450 ש״ח.'];
+          if (x <= 619746) return [Math.max(0.04 * x, 15715), '4% מהסכום, ולא פחות מ־15,715 ש״ח.'];
+          return [Math.max(0.03 * x, 25202), '3% מהסכום, ולא פחות מ־25,202 ש״ח.'];
+        case 'mortgage': return [Math.max(0.005 * x, 1012), '0.5% מהחוב המובטח, ולא פחות מ־1,012 ש״ח.'];
+      }
+      return [0, ''];
+    };
+    const fmt = (x: number) => Math.round(x).toLocaleString('he-IL') + ' ש״ח';
+    const run = () => {
+      l.textContent = L[t.value] || '';
+      const x = Number(v.value);
+      if (!v.value || !isFinite(x) || x <= 0) { out.hidden = true; return; }
+      const [fee, note] = calc(t.value, x);
+      a.textContent = fmt(fee); b.textContent = fmt(fee * (1 + VAT)); n.textContent = note; out.hidden = false;
+    };
+    t.addEventListener('change', run); v.addEventListener('input', run);
+  }
+</script>

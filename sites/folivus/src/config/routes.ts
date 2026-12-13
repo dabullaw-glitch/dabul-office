@@ -37,7 +37,8 @@ export const SEG = {
   glossary: 'מילון-משפטי',        // short definitions of legal terms
   costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
   life: 'מה-קורה-אצלכם',          // guides by life event; /<situation>/ a hub page per situation (13.12.2026)
-  legalAid: 'לשכות-הסיוע-המשפטי',  // the Ministry of Justice legal aid offices (13.12.2026)
+  legalAid: 'לשכות-הסיוע-המשפטי',
+  feeTariff: 'מחירון-שכר-טרחת-עורכי-דין', // the Bar's recommended minimum fee tariff with a calculator (13.12.2026)  // the Ministry of Justice legal aid offices (13.12.2026)
   numbers: 'עורכי-דין-במספרים',
   report2026: 'מפת-הדין-2026-במספרים', // the yearly report with fixed numbers (10.12.2026)
   firmsAz: 'משרדים-לפי-א-ב',        // every firm, A to Z by Hebrew letter (one plain link per firm, for visitors and crawlers)    // the directory in numbers, rebuilt with every build
