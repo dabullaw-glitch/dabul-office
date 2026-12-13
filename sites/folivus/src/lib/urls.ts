@@ -8,6 +8,9 @@ export type Entry = { path: string; lastmod?: string; title?: string };
 
 /** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
 export const MIN_FIRMS_INDEXED = 5;
+/** an editorial (site) answer long enough to stand as an indexed page (13.12.2026) */
+export const EDITORIAL_MIN = 500;
+export const editorialIndexable = (eds: { body: string }[]) => eds.some((a) => String(a.body || '').length >= EDITORIAL_MIN);
 /** an area + city page is indexed from 3 firms (owner's decision 8.12.2026): it also carries a local section built from
  *  the site's own data (counts, courts in or near the city, nearby cities, the area guide and tools) */
 export const MIN_FIRMS_AREA_CITY = 3;
@@ -66,7 +69,7 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   const newsDay = newest(L.news.map((n) => ymd(n.published)));
   const pub = L.cycles.filter((c) => c.phase === 'published');
   const firmIds = new Set(fs.map((f) => f.id));
-  const answered = new Set(L.answers.filter((a) => !a.editorial && !!a.firm && firmIds.has(a.firm)).map((a) => a.topic)); // same rule as TopicPage's noindex
+  const answered = new Set(L.answers.filter((a) => (!a.editorial && !!a.firm && firmIds.has(a.firm)) || (a.editorial && String(a.body || '').length >= EDITORIAL_MIN)).map((a) => a.topic)); // same rule as TopicPage's noindex
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },

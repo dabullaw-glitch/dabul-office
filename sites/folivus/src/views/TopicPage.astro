@@ -13,6 +13,7 @@ import FirmTile from '../components/FirmTile.astro';
 import Icon from '../components/Icon.astro';
 import { breadcrumbs, qaPage } from '../lib/schema';
 import '../styles/commerce.css';
+import { editorialIndexable } from '../lib/urls';
 const { path, topic } = Astro.props as any;
 const L = await layer3();
 const t = L.topics.find((x) => x.slug === topic)!;
@@ -26,6 +27,9 @@ const modId = fm?.moderator || null;
 const all = L.answers.filter((a) => a.topic === t.id).map((a) => ({ ...a, firmRow: a.firm ? fs.find((x) => x.id === a.firm) : undefined, isMod: !!modId && a.firm === modId }));
 const ans = all.filter((a) => !a.editorial && a.firmRow).sort((a, b) => Number(b.isMod) - Number(a.isMod)); // firm answers, moderator first
 const eds = all.filter((a) => a.editorial); // the editors' general answer, always after the firms' answers
+// 13.12.2026 (owner approved growing the Q&A base): an editorial question is indexed once its answer is a real answer
+// (EDITORIAL_MIN chars or more, usually with the law it is based on); short editorial answers stay noindex as before
+const edIndexable = editorialIndexable(eds);
 const sign = `מערכת ${BRAND.name} · מידע כללי`;
 const city = t.city ? cities().find((c) => c.slug === t.city) : null;
 // next to the question (10.12.2026): 3 firms in the forum's area. With a city, the nearest first (city level, straight
@@ -39,7 +43,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך 
 const description = t.seoDescription || (t.body.length > 150 ? t.body.slice(0, 147) + '...' : t.body).replace(/\s+/g, ' ');
 const qa = t.editorial ? null : qaPage({ title: t.title, body: t.body, published: t.published, answers: ans.map((a) => ({ id: a.id, body: a.body, published: a.published, author: a.firmRow!.name, url: P.firm(a.firmRow!.slug), helpful: a.helpful })) }, path);
 ---
-<Base title={t.seoTitle || t.title} description={description} path={path} nav="forum" ogType="article" noindex={ans.length === 0} schema={[breadcrumbs(crumbs), qa]}>
+<Base title={t.seoTitle || t.title} description={description} path={path} nav="forum" ogType="article" noindex={ans.length === 0 && !edIndexable} schema={[breadcrumbs(crumbs), qa]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">{t.editorial ? 'שאלה נפוצה · ' : ''}{f.name}{city ? ' · ' + city.name : ''}</p>
     <h1 class="h1">{t.title}</h1>
