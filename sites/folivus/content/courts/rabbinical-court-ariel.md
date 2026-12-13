@@ -16,7 +16,8 @@ accessibility:
   public_transport: ''
   notes: נגישות מלאה
 official_page: https://www.gov.il/he/government-service-branches/ariel1
-related_courts: []
+related_courts:
+- rabbinical-court-great
 sources:
 - title: בית הדין הרבני האזורי באריאל - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/ariel1

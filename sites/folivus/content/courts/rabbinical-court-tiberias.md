@@ -17,6 +17,7 @@ accessibility:
   notes: נגישות מלאה
 official_page: https://www.gov.il/he/government-service-branches/tiberias1
 related_courts:
+- rabbinical-court-great
 - family-court-tiberias
 sources:
 - title: בית הדין הרבני האזורי בטבריה - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)

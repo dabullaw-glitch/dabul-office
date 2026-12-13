@@ -17,6 +17,7 @@ accessibility:
   notes: נגישות מלאה
 official_page: https://www.gov.il/he/government-service-branches/tel_aviv
 related_courts:
+- rabbinical-court-great
 - family-court-tel-aviv
 sources:
 - title: בית הדין הרבני האזורי בתל אביב-יפו - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)

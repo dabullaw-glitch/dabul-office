@@ -17,6 +17,7 @@ accessibility:
   notes: נגישות מלאה
 official_page: https://www.gov.il/he/government-service-branches/jerusalem0
 related_courts:
+- rabbinical-court-great
 - family-court-jerusalem
 sources:
 - title: בית הדין הרבני האזורי בירושלים - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)

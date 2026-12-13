@@ -17,6 +17,7 @@ accessibility:
   notes: נגישות מלאה
 official_page: https://www.gov.il/he/government-service-branches/beer_sheva1
 related_courts:
+- rabbinical-court-great
 - family-court-beer-sheva
 sources:
 - title: בית הדין הרבני האזורי בבאר שבע - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
