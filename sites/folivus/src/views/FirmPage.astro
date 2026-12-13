@@ -144,8 +144,11 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
           <h2 id="pd-h" class="h4" style="margin-bottom:var(--sp-8)">פרטים ממקורות ציבוריים</h2>
           <dl class="dl">
             <div><dt>תחומים</dt><dd>{ars.map((a) => a.name).join(', ')}</dd></div>
+            {/* owner, 13.12.2026: not every firm has a phone or a website; what was not found is written as "אין" and the firm adds it when it takes over the profile */}
+            <div><dt>טלפון</dt><dd>{f.phone ? <a class="lnk" href={'tel:' + tel} data-firm-phone>{f.phone}</a> : 'אין'}</dd></div>
+            <div><dt>אתר</dt><dd>{site ? <a class="lnk" href={site} data-firm-site target="_blank" rel="noopener nofollow">לאתר המשרד</a> : 'אין'}</dd></div>
           </dl>
-          <p class="note" style="margin-top:var(--sp-12)"><Icon name="info" size={18} /><span>אין כאן תיאור, תמונות או קישורים נוספים כי המשרד עוד לא עדכן את הכרטיס.</span></p>
+          <p class="note" style="margin-top:var(--sp-12)"><Icon name="info" size={18} /><span>אין כאן תיאור, תמונות או קישורים נוספים כי המשרד עוד לא עדכן את הכרטיס.{(!f.phone || !site || !f.address) && ' פרט שכתוב לידו "אין" לא נמצא במקורות ציבוריים, ובעלי המשרד יכולים להוסיף אותו.'}</span></p>
         </section>
       )}
 
@@ -191,7 +194,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
       <section id="where" aria-labelledby="wh-h" class="panel pad" style="scroll-margin-top:120px">
         <h2 id="wh-h" class="h4" style="margin-bottom:var(--sp-8)">מיקום ושעות</h2>
         <dl class="dl">
-          {f.address && <div><dt>כתובת</dt><dd>{f.address}</dd></div>}
+          <div><dt>כתובת</dt><dd>{f.address || 'אין'}</dd></div>
           {c && <div><dt>עיר</dt><dd>{c.name}</dd></div>}
         </dl>
         {!hours && f.google.placeId && PLACES_KEY && <div class="g-hours" data-ghours hidden></div>}
