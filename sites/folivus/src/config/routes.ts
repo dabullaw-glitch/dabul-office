@@ -38,6 +38,7 @@ export const SEG = {
   costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
   life: 'מה-קורה-אצלכם',          // guides by life event; /<situation>/ a hub page per situation (13.12.2026)
   legalAid: 'לשכות-הסיוע-המשפטי',
+  region: 'עורכי-דין-באזור',      // /עורכי-דין-באזור/<region>/ all firms of one region (13.12.2026)
   feeTariff: 'מחירון-שכר-טרחת-עורכי-דין', // the Bar's recommended minimum fee tariff with a calculator (13.12.2026)  // the Ministry of Justice legal aid offices (13.12.2026)
   numbers: 'עורכי-דין-במספרים',
   report2026: 'מפת-הדין-2026-במספרים', // the yearly report with fixed numbers (10.12.2026)
@@ -66,6 +67,7 @@ export const P = {
   sponsoredItem: (slug: string) => j(SEG.sponsored, slug),
   term: (slug: string) => j(SEG.glossary, slug),
   life: (slug: string) => j(SEG.life, slug),
+  region: (r: string) => j(SEG.region, r),
   lang: (heSlug: string) => j(heSlug),
   foreign: (slug: string) => j(slug),
   langCity: (heSlug: string, citySlug: string) => j(heSlug, citySlug),

@@ -1,0 +1,48 @@
+---
+// Region page (13.12.2026, owner approved the findlaw gap list): every firm in the cities of one region
+// (מרכז, שרון, ירושלים, צפון, דרום), the cities with their counts, and the areas with their counts in the region.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import FirmList from '../components/FirmList.astro';
+import HowOrdered from '../components/HowOrdered.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { P, u } from '../config/routes';
+import { areas, cities, firms, rankFor, REGIONS } from '../lib/data';
+import { breadcrumbs, itemList, collection } from '../lib/schema';
+const { path, region } = Astro.props as any;
+const r = region as string;
+const name = r === 'ירושלים' ? 'אזור ירושלים' : r === 'מרכז' ? 'אזור המרכז' : r === 'שרון' ? 'אזור השרון' : r === 'צפון' ? 'אזור הצפון' : 'אזור הדרום';
+const all = await firms();
+const cs = cities().filter((c) => c.region === r);
+const list = all.filter((f) => cs.some((c) => c.slug === f.city));
+const { featured, rest } = rankFor(list);
+const byCity = cs.map((c) => ({ c, n: list.filter((f) => f.city === c.slug).length })).sort((a, b) => b.n - a.n);
+const counts = areas().map((a) => ({ a, n: list.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ערים', path: P.page('cities') }, { name: 'עורכי דין ב' + name, path }];
+const title = `עורכי דין ב${name}: משרדים לפי עיר ותחום`;
+const description = `משרדי עורכי דין ב${name}: ${cs.slice(0, 5).map((c) => c.name).join(', ')} ועוד. כתובת, טלפון, תחומים וביקורות מאומתות.`.slice(0, 158);
+---
+<Base title={title} description={description} path={path} nav="cities" schema={[breadcrumbs(crumbs), collection(title, path, description), list.length ? itemList(title, list.slice(0, 100).map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null]}>
+  <section class="phead">
+    <div class="wrap">
+      <Crumbs items={crumbs} />
+      <div class="phead-in">
+        <p class="eyebrow">{cs.length} ערים</p>
+        <h1 class="h1">עורכי דין ב{name}</h1>
+        <p class="facts"><span><b class="num">{list.length}</b> משרדים</span><span aria-hidden="true">·</span><span><b class="num">{counts.length}</b> תחומים</span></p>
+        <nav class="row gp8 wrap-r" aria-label="אזורים נוספים">{REGIONS.filter((x) => x !== r).map((x) => <a class="tap" href={u(P.region(x))}>{x === 'ירושלים' ? 'אזור ירושלים' : 'אזור ' + x}</a>)}</nav>
+      </div>
+    </div>
+  </section>
+  <div class="wrap stack" style="gap:var(--sp-40);padding-top:var(--sp-28);padding-bottom:var(--sp-56)">
+    <section aria-labelledby="rc-h" class="stack gp12"><h2 class="h3" id="rc-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">לפי עיר</h2>
+      <div class="linkgrid">{byCity.map((x) => <a href={u(P.city(x.c.he))}><span>עורכי דין ב{x.c.name}</span><span class="c">{x.n === 0 ? '' : x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'}</span></a>)}</div></section>
+    {counts.length > 0 && (
+      <section aria-labelledby="ra-h" class="stack gp12"><h2 class="h3" id="ra-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">לפי תחום ב{name}</h2>
+        <div class="linkgrid">{counts.map((x) => <a href={u(P.area(x.a.he))}><span>{x.a.title}</span><span class="c">{x.n === 1 ? 'משרד אחד באזור' : x.n + ' משרדים באזור'}</span></a>)}</div></section>
+    )}
+    <section aria-labelledby="rf-h" class="stack gp16"><h2 class="h3" id="rf-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">כל המשרדים ב{name}</h2>
+      <HowOrdered /><FirmList featured={featured} rest={rest} id="fl" emptyText={`עדיין אין ברשימה משרדים ב${name}.`} /></section>
+    <Disclaimer kind="list" />
+  </div>
+</Base>

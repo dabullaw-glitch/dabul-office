@@ -12,7 +12,7 @@ import FirmRow from '../components/FirmRow.astro';
 import Rating from '../components/Rating.astro';
 import FirmTrack from '../components/FirmTrack.astro';
 import { P, u } from '../config/routes';
-import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms, firmLawyers, sealYearNow } from '../lib/data';
+import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms, firmLawyers, sealYearNow, articles, layer3 } from '../lib/data';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
 import { scoreOf, ratingWord } from '../lib/ui';
 import { SETTINGS, PLACES_KEY } from '../config/brand';
@@ -22,6 +22,13 @@ const f = all.find((x) => x.slug === firm)!;
 const c = cityBySlug(f.city);
 const ars = f.areas.map((s) => areaBySlug(s)).filter(Boolean) as NonNullable<ReturnType<typeof areaBySlug>>[];
 const ext = hasExtended(f) ? f.extended : null;
+// useful reading in the firm's areas (13.12.2026): guides and forum questions with counts, like the area pages
+const L3 = await layer3();
+const readAreas = ars.slice(0, 3).map((a) => {
+  const fo = L3.forums.find((x: any) => x.area === a.slug);
+  const qs = fo ? L3.topics.filter((t: any) => t.forum === fo.slug) : [];
+  return { a, guides: articles().filter((x) => x.areas.includes(a.slug)).slice(0, 3), qn: qs.length, fh: a.he.replace(/^עורך-דין-/, '') };
+});
 const { score, count } = scoreOf(f);
 const tel = f.phone.replace(/[^0-9+]/g, '');
 const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '') : '';
@@ -208,6 +215,17 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
         </section>
       )}
 
+      {readAreas.length > 0 && (
+        <section aria-labelledby="rd-h" class="stack gp12">
+          <h2 id="rd-h" class="h3" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">מידע שימושי בתחומים של המשרד</h2>
+          <div class="linkgrid">{readAreas.flatMap((x) => [
+            <a href={u(P.area(x.a.he))}><span>המדריך: {x.a.name}</span><span class="c">מדריך</span></a>,
+            ...(x.qn > 0 ? [<a href={u(P.forum(x.fh))}><span>שאלות ותשובות ב{x.a.name}</span><span class="c">{x.qn === 1 ? 'שאלה אחת' : x.qn + ' שאלות'}</span></a>] : []),
+            ...x.guides.map((g) => <a href={u(P.article(g.slug))}><span>{g.title}</span><span class="c">מאמר</span></a>),
+          ])}</div>
+          <p class="cap">מידע כללי באתר, לא של המשרד ולא ייעוץ משפטי.</p>
+        </section>
+      )}
       <Faq items={faq} title="שאלות על המשרד" />
       {/* owner's decision 7.12.2026: a short line for collected profiles only, inviting the firm to take over its profile; claimed profiles show nothing */}
       {f.isSample ? <p class="cap">זה פרופיל לדוגמה בגרסת התצוגה.</p> : !f.claimed && <p class="cap">הפרטים נאספו ממקורות ציבוריים. בעלי המשרד? <a class="lnk" href={u(P.page('claim')) + '?firm=' + f.slug}>אפשר לעדכן את הפרטים כאן</a></p>}

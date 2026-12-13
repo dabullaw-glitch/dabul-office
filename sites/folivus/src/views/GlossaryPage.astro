@@ -11,6 +11,8 @@ const G = await glossary();
 const ids = termIds(G.map((g: any) => g.term));
 const an = (s: string) => areas().find((a) => a.slug === s);
 const letters = [...new Set(G.map((g: any) => g.term[0]))];
+// the full alphabet from א to ת (13.12.2026); letters with no term yet are shown greyed, without a link
+const ABC = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מילון משפטי', path }];
 const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: 'מילון משפטי', url: abs(path), hasDefinedTerm: G.map((g: any, i: number) => ({ '@type': 'DefinedTerm', '@id': g.page ? abs(P.term(g.slug)) + '#term' : abs(path) + '#' + ids[i], ...(g.page ? { url: abs(P.term(g.slug)) } : {}), name: g.term, description: g.def, inDefinedTermSet: abs(path) + '#terms' })) };
 ---
@@ -18,11 +20,12 @@ const schema = { '@type': 'DefinedTermSet', '@id': abs(path) + '#terms', name: '
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">{G.length} מונחים · מתעדכן</p><h1 class="h1">מילון משפטי</h1>
     <p class="lead" style="max-width:680px">כל מונח בשתיים או שלוש שורות, בשפה פשוטה. ההסבר כללי ואינו ייעוץ משפטי. לכל מונח יש קישור לתחום, למדריך ולמשרדים.</p>
-    <nav class="row gp8 wrap-r" aria-label="לפי אות">{letters.map((l) => <a class="tap" href={'#l-' + l}>{l}</a>)}</nav>
+    <nav class="abc" aria-label="לפי אות">{ABC.map((l) => letters.includes(l) ? <a class="tap" href={'#l-' + l}>{l}</a> : <span class="tap off" aria-hidden="true">{l}</span>)}</nav>
   </div></div></section>
   <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56);max-width:900px">
     <dl class="gloss">{G.map((g: any, i: number) => { const a = an(g.area); const first = G.findIndex((x: any) => x.term[0] === g.term[0]) === i; return (
       <div id={ids[i]}><dt id={first ? 'l-' + g.term[0] : undefined}>{g.term}</dt><dd><p>{g.def}</p>{g.page && <a href={u(P.term(g.slug))}>ההסבר המלא: {g.term}</a>}{g.page && a && ' · '}{a && <a href={u(P.area(a.he))}>{a.title}: מדריך ומשרדים</a>}</dd></div>
     ); })}</dl>
   </div>
+  <style>.abc{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-12)} .abc .tap{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--text)!important;font-weight:600;text-decoration:none} .abc .off{opacity:.35;cursor:default}</style>
 </Base>

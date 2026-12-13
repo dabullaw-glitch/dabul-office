@@ -140,7 +140,7 @@ export function makeSearch(D: Index) {
     }).filter(Boolean).sort((a: any, b: any) => b.s - a.s).slice(0, limit).map((x: any) => x.d as Doc);
 
     const areas = areaHits.size ? D.areas.filter((a) => areaHits.has(a.s)) : D.areas.filter((a) => rest.length && textScore(a, a.n + ' ' + a.t) > 0);
-    const pages = anyQuery ? rank(D.pages, 12) : [];
+    const pages = anyQuery ? rank(D.pages, 30) : [];
     const qs = anyQuery ? rank(D.qs, 8) : [];
     const news = anyQuery ? rank(D.news, 6) : [];
     let firms = D.firms.filter((f) => !city || f.c === city.s);

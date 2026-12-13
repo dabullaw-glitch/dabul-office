@@ -34,7 +34,7 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
     <div class="wrap">
       <Crumbs items={crumbs} />
       <div class="phead-in">
-        <p class="eyebrow">אזור {c.region}</p>
+        <p class="eyebrow"><a href={u(P.region(c.region))}>אזור {c.region}</a></p>
         <h1 class="h1">עורכי דין ב{c.name}</h1>
         <p class="facts"><span>{list.length === 1 ? <><b class="num">1</b> משרד</> : <><b class="num">{list.length}</b> משרדים</>}</span>{reviews > 0 && <><span aria-hidden="true">·</span><span>{reviews === 1 ? <>ביקורת מאומתת אחת</> : <><b class="num">{reviews}</b> ביקורות מאומתות</>}</span></>}<span aria-hidden="true">·</span><span><b class="num">{counts.length}</b> תחומים</span></p>
         {counts.length > 0 && (

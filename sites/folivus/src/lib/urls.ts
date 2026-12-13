@@ -1,7 +1,7 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, type Firm } from './data';
+import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, REGIONS, type Firm } from './data';
 import { OFFICES, officeSlug } from '../data/offices';
 import { EVENTS } from '../data/life';
 export type Entry = { path: string; lastmod?: string; title?: string };
@@ -74,6 +74,8 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
         .map((k) => ({ path: P.page(k), ...(k === 'news' && newsDay ? { lastmod: newsDay } : {}) })),
       // situation hubs (13.12.2026)
       ...EVENTS.map((e) => ({ path: P.life(e.slug), title: e.t })),
+      // region pages (13.12.2026)
+      ...REGIONS.map((r) => ({ path: P.region(r), title: 'עורכי דין באזור ' + r })),
       // writers with their own page (sample writers are noindex)
       ...authors().filter((a) => a.type === 'Person' && !a.isSample).map((a) => ({ path: P.author(a.slug), title: a.name })),
     ],

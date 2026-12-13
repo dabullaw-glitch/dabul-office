@@ -25,7 +25,7 @@ const n = (s: string) => fs.filter((f) => f.city === s).length;
   <div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-40);padding-bottom:var(--sp-56)">
     {REGIONS.map((r, i) => (
       <section aria-labelledby={'rg-' + i} class="stack gp12">
-        <h2 class="h3" id={'rg-' + i} style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">אזור {r}</h2>
+        <h2 class="h3" id={'rg-' + i} style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)"><a href={u(P.region(r))}>אזור {r}</a></h2>
         <div class="linkgrid">{cs.filter((c) => c.region === r).map((c) => <a href={u(P.city(c.he))}><span>עורכי דין ב{c.name}</span><span class="c">{n(c.slug) === 0 ? '' : n(c.slug) === 1 ? 'משרד אחד' : n(c.slug) + ' משרדים'}</span></a>)}</div>
       </section>
     ))}

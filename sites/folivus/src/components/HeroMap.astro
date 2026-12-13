@@ -24,7 +24,7 @@ const LBL: Record<string, [number, number]> = { 'צפון': [35.25, 32.95], 'ש�
 const MAIN = ['jerusalem', 'tel-aviv', 'haifa', 'beer-sheva', 'netanya', 'eilat'];
 const cs = cities().filter((c) => c.lat != null && c.lng != null);
 const n = (r: string) => fs.filter((f) => cs.find((c) => c.slug === f.city)?.region === r).length;
-const rid = (r: string) => u(P.page('cities')) + '#rg-' + REGIONS.indexOf(r);
+const rid = (r: string) => u(P.region(r)); // region pages (13.12.2026)
 ---
 <figure class="hmap" aria-labelledby="hmap-cap">
   <svg viewBox="-4 -2 208 412" role="group" aria-label="מפת ישראל לפי אזורים">
