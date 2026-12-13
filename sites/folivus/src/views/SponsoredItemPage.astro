@@ -2,7 +2,8 @@
 // One sponsored article as a real page (indexable). Layer 4 (7.12.2026): the same layout as the guides (cover, side
 // column, more guides under the text) with one clear notice at the top: "תוכן ממומן", the sponsor's name, the
 // editorial policy, general information. No sponsor box after the text (owner, 7.12.2026: some buyers come from
-// article-selling sites and have no profile here). Every link inside the text is marked rel="sponsored".
+// article-selling sites and have no profile here). Links inside the text are regular (follow) links: owner, 13.12.2026,
+// so the site can be listed on BestLinks, which accepts only follow links. The visible "תוכן ממומן" notice stays.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
@@ -20,9 +21,9 @@ const a = (await sponsoredAll()).find((x) => x.slug === item)!;
 const area = await sponsorArea(a.firm);
 const A = areas().find((x) => x.slug === area);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תוכן ממומן', path: P.page('sponsored') }, { name: a.title, path }];
-// paid links: every external link gets rel="sponsored noopener" and opens in a new tab
+// external links: regular follow links (owner, 13.12.2026), opening in a new tab
 const r = render(a.body);
-const html = r.html.replace(/<a href="(https?:\/\/[^"]+)"[^>]*>/g, (_m, h) => `<a href="${h}" rel="sponsored noopener" target="_blank">`);
+const html = r.html.replace(/<a href="(https?:\/\/[^"]+)"[^>]*>/g, (_m, h) => `<a href="${h}" rel="noopener" target="_blank">`);
 const desc = a.body.replace(/\*\*[^*]+\*\*/g, '').replace(/[#*\[\]()]/g, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
 // an image uploaded in the admin panel replaces the drawn cover (11.12.2026)
 const og = a.cover || 'covers/sp-' + a.slug + '.png';

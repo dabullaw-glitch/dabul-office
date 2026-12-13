@@ -502,7 +502,7 @@ export async function trust() {
 }
 
 // ---------- sponsored articles (paid, approved by the advertiser, always labelled). Built as real pages so search
-// engines can read them; links inside carry rel="sponsored". Test articles stay in the live preview page only.
+// engines can read them; links inside are regular follow links (13.12.2026). Test articles stay in the live preview page only.
 export type Sponsored = { slug: string; title: string; body: string; published: string; cover?: string; firm: { slug: string | null; name: string; phone?: string; website?: string; category?: string } };
 let _sp: Sponsored[] | null = null;
 async function spRpc(b: { p_slug: string | null; p_test: boolean }): Promise<any[]> {

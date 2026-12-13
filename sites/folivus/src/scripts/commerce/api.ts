@@ -88,9 +88,9 @@ export function mdLite(src: string): string {
   const out: string[] = []; let list = false;
   for (const raw of esc(src).split(/\n/)) {
     const line = raw.trim();
-    // bold, and links [text](https://...) only. Paid content: links carry rel="sponsored" as search engines require.
+    // bold, and links [text](https://...) only. Links are regular follow links (owner, 13.12.2026, for BestLinks).
     const inline = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\[([^\]]{1,120})\]\((https:\/\/[^\s)<>"]{4,300})\)/g, '<a href="$2" rel="sponsored noopener" target="_blank">$1</a>');
+      .replace(/\[([^\]]{1,120})\]\((https:\/\/[^\s)<>"]{4,300})\)/g, '<a href="$2" rel="noopener" target="_blank">$1</a>');
     if (/^[-*] /.test(line)) { if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${inline(line.slice(2))}</li>`); continue; }
     if (list) { out.push('</ul>'); list = false; }
     if (!line) continue;
