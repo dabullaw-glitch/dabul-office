@@ -98,7 +98,7 @@ const description = BRAND.description;
 
   <section class="h-green on-dark" style="margin-top:var(--sp-40)"><div class="wrap stack gp16">
     <div class="shead"><div class="stack gp4"><span class="skick">מדריכים לפי מצב</span><h2 class="h2">מה קורה אצלכם?</h2></div><a class="shead-l" href={u(P.page('life'))}>לכל המצבים</a></div>
-    <div class="life life-row">{EVENTS.slice(0, 6).map((e) => { const a = articles().find((x) => x.slug === e.art); return <a class="life-c" href={a ? u(P.article(a.he)) : u(P.page('life'))}><h3 style="font:700 var(--fs-20)/1.25 var(--serif)">{e.t}</h3><p>{e.d}</p><span class="k ok">למדריך</span></a>; })}</div>
+    <div class="life life-row">{EVENTS.slice(0, 6).map((e) => { return <a class="life-c" href={u(P.life(e.slug))}><h3 style="font:700 var(--fs-20)/1.25 var(--serif)">{e.t}</h3><p>{e.d}</p><span class="k ok">למדריך</span></a>; })}</div>
   </div></section>
 
   {TOOLS.length > 0 && <section class="h-tools-band"><div class="wrap stack gp16">

@@ -1,0 +1,85 @@
+---
+// The Ministry of Justice legal aid offices (13.12.2026). Addresses and the cities each office serves: the National
+// Insurance Institute's legal aid page (btl.gov.il, checked 13.12.2026). Topics and how to apply: the gov.il service page
+// "בקשה לסיוע משפטי". Phone lines and the participation fee: Kol Zchut (updated 16.9.2026). No eligibility amounts
+// are shown, because they change; the page links to the official service page instead.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Faq from '../components/Faq.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, faqPage } from '../lib/schema';
+const { path } = Astro.props as any;
+const SRC = {
+  apply: 'https://www.gov.il/he/service/legal_aid_application',
+  btl: 'https://www.btl.gov.il/benefits/%D7%A2%D7%A8%D7%A2%D7%95%D7%A8%20%D7%A2%D7%9C%20%D7%94%D7%97%D7%9C%D7%98%D7%95%D7%AA%20%D7%94%D7%9E%D7%95%D7%A1%D7%93%20%D7%9C%D7%91%D7%99%D7%98%D7%95%D7%97%20%D7%9C%D7%90%D7%95%D7%9E%D7%99/Pages/%D7%A1%D7%99%D7%95%D7%A2%20%D7%9E%D7%A9%D7%A4%D7%98%D7%99.aspx',
+  kz: 'https://www.kolzchut.org.il/he/%D7%94%D7%A1%D7%99%D7%95%D7%A2_%D7%94%D7%9E%D7%A9%D7%A4%D7%98%D7%99_%D7%91%D7%9E%D7%A9%D7%A8%D7%93_%D7%94%D7%9E%D7%A9%D7%A4%D7%98%D7%99%D7%9D',
+};
+const OFFICES = [
+  { name: 'ירושלים', address: 'רחוב הסורג 1, בית מצפה, ירושלים', serves: 'ירושלים, מזרח ירושלים, אשדוד, אשקלון, שדרות, קריית גת ואילת' },
+  { name: 'תל אביב', address: 'רחוב השלושה 2, בניין מוסקוביץ, תל אביב', serves: 'תל אביב-יפו, חולון, בת ים, בני ברק, רמת גן, נתניה, פתח תקווה, כפר סבא, הרצליה, ראשון לציון, בית שמש וקריית מלאכי' },
+  { name: 'לוד (מחוז מרכז)', address: 'רחוב אבא הלל סילבר 13, לוד', serves: 'רחובות ורמלה' },
+  { name: 'חיפה', address: 'שדרות פל ים 15א, קריית הממשלה, חיפה', serves: 'חיפה, חדרה, כרמיאל, נהריה, עכו והקריות' },
+  { name: 'הצפון (נוף הגליל)', address: 'דרך קריית הממשלה 2, נוף הגליל', serves: 'נוף הגליל, נצרת, שפרעם, עפולה, מגדל העמק, טבריה, מע׳אר, צפת וקריית שמונה' },
+  { name: 'באר שבע', address: 'רחוב קרן היסוד 4, בית קרסו, באר שבע', serves: 'באר שבע ודימונה' },
+];
+const TOPICS = [
+  { h: 'אזרחי', l: 'תביעות כספיות, חובות בהוצאה לפועל, זכויות במגורים, דיני עבודה' },
+  { h: 'מעמד אישי ומשפחה', l: 'גירושין, מזונות, משמורת, צווי הגנה, חלוקת רכוש, ירושות וצוואות, אבהות' },
+  { h: 'ביטוח לאומי', l: 'הבטחת הכנסה, אבטלה, גמלאות וקצבאות, כולל ערעור לבית הדין לעבודה' },
+  { h: 'אחר', l: 'אימוץ, ייצוג מאושפזים בכפייה, וסיוע לנפגעי סחר בבני אדם' },
+];
+const FAQ = [
+  { q: 'מי זכאי לסיוע משפטי?', a: 'הזכאות נבדקת לפי שני דברים: מצב כלכלי (הכנסה ורכוש), והאם יש עילה משפטית בנושא שהסיוע מטפל בו. בחלק מהנושאים יש זכאות גם בלי בדיקה כלכלית. את התנאים המעודכנים אפשר לבדוק בעמוד השירות באתר הממשלה.' },
+  { q: 'השירות באמת ללא עלות?', a: 'השירות ניתן ללא תשלום, חוץ מאגרת השתתפות שנקבעת לפי רמת ההכנסה של מבקש הסיוע.' },
+  { q: 'מי מייצג אותי בפועל?', a: 'אם הבקשה מאושרת ונדרש ייצוג, הסיוע המשפטי ממנה עורך דין פרטי שמייצג אתכם בהליך, ושכרו משולם על ידי המדינה.' },
+  { q: 'ומה עם תיק פלילי?', a: 'הסיוע המשפטי מטפל בעיקר בעניינים אזרחיים. בהליכים פליליים, במקרים שקבע החוק, הייצוג ניתן על ידי הסנגוריה הציבורית.' },
+  { q: 'לא זכאים? מה האפשרויות?', a: 'אפשר לפנות לעורך דין פרטי ולסכם שכר טרחה מראש. בעמוד "כמה עולה עורך דין" מוסבר איך נקבע השכר בכל תחום, ובחלק מהתחומים יש תקרה בחוק.' },
+];
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'לשכות הסיוע המשפטי', path }];
+---
+<Base title="לשכות הסיוע המשפטי: כתובות, טלפונים ומי זכאי" description="הסיוע המשפטי של משרד המשפטים: 6 הלשכות המחוזיות, כתובות, מוקדים טלפוניים, באילו נושאים מקבלים סיוע, מי זכאי ואיך מגישים בקשה." path={path} nav="courts" schema={[breadcrumbs(crumbs), faqPage(FAQ)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">משרד המשפטים · נבדק ב־13.12.2026</p><h1 class="h1">לשכות הסיוע המשפטי</h1>
+    <div class="short"><strong>בקצרה</strong><p>הסיוע המשפטי של משרד המשפטים נותן ייעוץ וייצוג בעניינים אזרחיים למי שזכאי לכך לפי החוק. הבקשה מוגשת באינטרנט או דרך המוקד הטלפוני, והטיפול נעשה דרך שש לשכות מחוזיות.</p></div>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
+    <div class="stack gp32" style="min-width:0">
+      <section class="hub-s" aria-labelledby="la-apply"><h2 class="h3" id="la-apply">איך מגישים בקשה</h2>
+        <ol class="hub-steps">
+          <li>ממלאים בקשה לסיוע משפטי בעמוד השירות באתר הממשלה, או מתקשרים למוקד לפתיחת תיק.</li>
+          <li>מצרפים מסמכים על ההכנסה והרכוש, ומסמכים על העניין המשפטי.</li>
+          <li>הלשכה בודקת את הזכאות, ואם צריך מזמינה לפגישה.</li>
+          <li>אם הבקשה מאושרת ונדרש ייצוג, ממונה עורך דין שמייצג אתכם בהליך.</li>
+        </ol>
+        <div class="hub-phones">
+          <p><b>פתיחת תיק או שינוי מועד פגישה:</b> <bdi dir="ltr" class="num">073-3927788</bdi></p>
+          <p><b>מידע על פנייה קיימת:</b> <bdi dir="ltr" class="num">*6405</bdi></p>
+          <p class="cap muted">המוקדים פועלים בימים א׳ עד ה׳, 8:00 עד 16:00.</p>
+        </div>
+        <p><a class="btn btn-s" href={SRC.apply} target="_blank" rel="noopener">לעמוד הבקשה באתר הממשלה</a></p></section>
+
+      <section class="hub-s" aria-labelledby="la-topics"><h2 class="h3" id="la-topics">באילו נושאים מקבלים סיוע</h2>
+        <div class="linkgrid one la-topics">{TOPICS.map((t) => <div><span><b>{t.h}:</b> {t.l}</span></div>)}</div>
+        <p class="cap muted">הרשימה מתעדכנת מעת לעת. הרשימה המלאה בעמוד השירות באתר הממשלה.</p></section>
+
+      <section class="hub-s" aria-labelledby="la-offices"><h2 class="h3" id="la-offices">שש הלשכות המחוזיות</h2>
+        <div class="la-grid">{OFFICES.map((o) => (
+          <article class="la-c"><h3 class="h4">{o.name}</h3><p>{o.address}</p><p class="cap muted"><b>משרתת בין היתר:</b> {o.serves}</p></article>))}</div>
+        <p class="cap muted">קבלת קהל בלשכות: בימים א׳ וג׳ 8:30 עד 12:30, בתיאום מראש בלבד, ובימי ג׳ גם 15:00 עד 17:00. בימי ד׳ אין קבלת קהל. לא בטוחים לאיזו לשכה אתם שייכים? המוקד הטלפוני יפנה אתכם. כדאי לוודא שעות לפני שמגיעים.</p></section>
+
+      <Faq items={FAQ} />
+      <section class="stack gp8"><h2 class="h4">מקורות</h2>
+        <ul class="hub-list cap">
+          <li><a href={SRC.apply} target="_blank" rel="noopener">אתר הממשלה: בקשה לסיוע משפטי</a></li>
+          <li><a href={SRC.btl} target="_blank" rel="noopener">הביטוח הלאומי: סיוע משפטי, כתובות הלשכות ושעות קבלת קהל</a></li>
+          <li><a href={SRC.kz} target="_blank" rel="noopener">כל זכות: הסיוע המשפטי במשרד המשפטים</a></li>
+        </ul></section>
+    </div>
+    <aside class="stack gp12" style="min-width:0">
+      <a class="cm-panel" href={u(P.page('costs'))}><strong>כמה עולה עורך דין</strong><span class="cap">אם לא זכאים לסיוע: איך נקבע שכר הטרחה</span></a>
+      <a class="cm-panel" href={u(P.page('life'))}><strong>מה קורה אצלכם</strong><span class="cap">מה עושים קודם, לפי המצב שלכם</span></a>
+      <a class="cm-panel" href={u(P.page('offices'))}><strong>לשכות הוצאה לפועל וטאבו</strong><span class="cap">כתובות ממקורות רשמיים</span></a>
+      <p class="note">המידע כללי ונאסף ממקורות רשמיים. לפני הגעה כדאי לבדוק באתר הממשלה או במוקד הטלפוני.</p>
+    </aside>
+  </div>
+</Base>

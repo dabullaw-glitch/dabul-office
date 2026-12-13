@@ -235,3 +235,20 @@ a.lawbar:hover,a.lawbar:focus-visible{color:#FFFFFF;text-decoration:underline;te
 .pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-16)}
 .pv-grid .aside-box{display:flex;flex-direction:column;gap:var(--sp-8)}
 .linkgrid .lg-i{display:flex;align-items:center;padding:var(--sp-12) var(--sp-14);border:1px solid var(--line);border-radius:8px;background:var(--card)}
+/* situation hubs and legal aid (13.12.2026) */
+.hub-s{display:flex;flex-direction:column;gap:var(--sp-12)}
+.hub-steps{counter-reset:hs;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-10)}
+.hub-steps li{counter-increment:hs;position:relative;padding-inline-start:2.4em;line-height:1.65}
+.hub-steps li::before{content:counter(hs);position:absolute;inset-inline-start:0;top:.1em;width:1.7em;height:1.7em;border-radius:50%;background:var(--navy,#14213d);color:#fff;font:700 var(--fs-13)/1.7em var(--sans,inherit);text-align:center;font-variant-numeric:tabular-nums}
+.hub-list{margin:0;padding-inline-start:1.2em;list-style:disc;display:flex;flex-direction:column;gap:var(--sp-6);line-height:1.65}
+.hub-bring{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold,var(--accent));padding:var(--sp-20)}
+.hub-check{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-8);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.hub-check li{position:relative;padding-inline-start:1.6em;line-height:1.55}
+.hub-check li::before{content:"";position:absolute;inset-inline-start:0;top:.3em;width:1em;height:1em;border:1.5px solid var(--muted);border-radius:3px}
+.hub-more{list-style:none;margin:var(--sp-8) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--sp-6);font-size:var(--fs-14)}
+.hub-phones{background:var(--card);border:1px solid var(--line);padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-4)}
+.la-grid{display:grid;gap:var(--sp-12);grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.la-c{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold,var(--accent));padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-6);min-width:0}
+.la-topics > div{padding:var(--sp-10) 0;border-top:1px solid var(--line);line-height:1.6}.la-topics > div:first-child{border-top:0}
+.life-c h2 a{color:inherit;text-decoration:none}.life-c h2 a:hover{color:var(--accent)}
+.hub-s > h2.h3{font:var(--serif-w) var(--fs-22)/1.3 var(--serif)}

@@ -3,6 +3,7 @@
 import { P } from '../config/routes';
 import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, type Firm } from './data';
 import { OFFICES, officeSlug } from '../data/offices';
+import { EVENTS } from '../data/life';
 export type Entry = { path: string; lastmod?: string; title?: string };
 
 /** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
@@ -69,8 +70,10 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },
-      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'numbers', 'firmsAz', 'report2026'] as const)
+      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'legalAid', 'numbers', 'firmsAz', 'report2026'] as const)
         .map((k) => ({ path: P.page(k), ...(k === 'news' && newsDay ? { lastmod: newsDay } : {}) })),
+      // situation hubs (13.12.2026)
+      ...EVENTS.map((e) => ({ path: P.life(e.slug), title: e.t })),
       // writers with their own page (sample writers are noindex)
       ...authors().filter((a) => a.type === 'Person' && !a.isSample).map((a) => ({ path: P.author(a.slug), title: a.name })),
     ],

@@ -22,7 +22,7 @@ export async function GET() {
       ...articles().map((a) => ({ k: 'מדריך', n: a.title, d: clip(a.description, 160), h: u(P.article(a.he)), a: a.areas })),
       ...tools().map((t) => ({ k: 'כלי', n: t.name, d: clip(t.description, 160), h: u(P.tool(t.he)), a: t.area ? [t.area] : [] })),
       ...courts().map((c) => ({ k: 'בית משפט', n: c.name, d: c.address, h: u(P.court(c.he)), a: [] })),
-      ...EVENTS.map((e) => ({ k: 'מצב בחיים', n: e.t, d: e.d, h: u(P.page('life')), a: e.areas })),
+      ...EVENTS.map((e) => ({ k: 'מצב בחיים', n: e.t, d: e.d, h: u(P.life(e.slug)), a: e.areas })),
       ...glossary.map((g, i) => ({ k: 'מילון', n: g.term, d: clip(g.def, 160), h: g.page ? u(P.term(g.slug)) : u(P.page('glossary')) + '#' + gids[i], a: g.area ? [g.area] : [] })),
       { k: 'מדריך', n: 'כמה עולה עורך דין', d: 'איך נקבע שכר הטרחה בכל תחום, ומה החוק קובע.', h: u(P.page('costs')), a: [] },
     ],

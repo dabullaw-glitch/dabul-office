@@ -18,6 +18,9 @@ import CourtPage from '../views/CourtPage.astro';
 import OfficePage from '../views/OfficePage.astro';
 import OfficesIndex from '../views/OfficesIndex.astro';
 import { OFFICES, officeSlug } from '../data/offices';
+import { EVENTS } from '../data/life';
+import LifeHubPage from '../views/LifeHubPage.astro';
+import LegalAidPage from '../views/LegalAidPage.astro';
 import JoinPage from '../views/JoinPage.astro';
 import ClaimPage from '../views/ClaimPage.astro';
 import RemovalPage from '../views/RemovalPage.astro';
@@ -95,7 +98,7 @@ export async function getStaticPaths() {
   const pub = new Set(L.cycles.filter((c) => c.phase === 'published').map((c) => c.year)); const done = new Set<string>();
   for (const e of L.entries) { if (!pub.has(e.year)) continue; const f = fs.find((x) => x.id === e.firm); if (!f || done.has(e.year + f.slug)) continue; done.add(e.year + f.slug); add(P.rankVerify(e.year, f.slug), 'verify', { year: e.year, firm: f.slug }); }
   add(P.page('optout'), 'optout');
-  add(P.page('glossary'), 'glossary'); for (const t of (await glossary()).filter((x) => x.page)) add(P.term(t.slug), 'term', { term: t.slug }); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz'); add(P.page('report2026'), 'report2026');
+  add(P.page('glossary'), 'glossary'); for (const t of (await glossary()).filter((x) => x.page)) add(P.term(t.slug), 'term', { term: t.slug }); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); for (const e of EVENTS) add(P.life(e.slug), 'lifeHub', { event: e.slug }); add(P.page('legalAid'), 'legalAid'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz'); add(P.page('report2026'), 'report2026');
   return out;
 }
 const props = Astro.props as any;
@@ -104,7 +107,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, providers: ProvidersPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
-  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, lifeHub: LifeHubPage, legalAid: LegalAidPage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage,
 };
 const View = V[props.view];
 ---

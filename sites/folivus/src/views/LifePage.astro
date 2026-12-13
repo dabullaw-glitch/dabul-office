@@ -13,15 +13,15 @@ const ar = (s: string) => articles().find((a) => a.slug === s);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מה קורה אצלכם', path }];
 const title = 'מה קורה אצלכם? מדריכים לפי מצב בחיים';
 ---
-<Base title={title} description="מתגרשים, קונים דירה, פוטרתם, נפטר הורה או זומנתם לחקירה: מה עושים קודם, איזה עורך דין צריך, ואיפה אפשר לשאול." path={path} nav="articles" schema={[breadcrumbs(crumbs), itemList(title, EVENTS.filter((e) => ar(e.art)).map((e) => ({ name: e.t, path: P.article(ar(e.art)!.he) })))]}>
+<Base title={title} description="מתגרשים, קונים דירה, פוטרתם, נפטר הורה או זומנתם לחקירה: מה עושים קודם, איזה עורך דין צריך, ואיפה אפשר לשאול." path={path} nav="articles" schema={[breadcrumbs(crumbs), itemList(title, EVENTS.map((e) => ({ name: e.t, path: P.life(e.slug) })))]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">מדריך שלב אחרי שלב · איזה עורך דין צריך</p><h1 class="h1">מה קורה אצלכם?</h1>
-    <p class="lead" style="max-width:680px">בוחרים את המצב, וקוראים מה עושים קודם. בכל מצב יש מדריך, רשימת משרדים בתחום, ופורום לשאלה משלכם.</p>
+    <p class="lead" style="max-width:680px">בוחרים את המצב, וקוראים מה עושים קודם. בכל מצב יש עמוד מלא: מה עושים קודם, מתי לפנות לעורך דין, מה להביא לפגישה הראשונה, מדריכים, כלים ומשרדים לפי עיר.</p>
   </div></div></section>
   <div class="wrap life" style="padding-block:var(--sp-28) var(--sp-56)">
     {EVENTS.map((e) => { const a = ar(e.art); const as = e.areas.map(an).filter(Boolean); return (
-      <section class="life-c"><h2>{e.t}</h2><p>{e.d}</p>
-        <div class="stack gp6">{a ? <a href={u(P.article(a.he))}><b>למדריך: </b>{a.title}</a> : as[0]?.guide && <a href={u(P.area(as[0]!.he))}><b>למדריך: </b>{as[0]!.title}, מה חשוב לדעת</a>}
+      <section class="life-c"><h2><a href={u(P.life(e.slug))}>{e.t}</a></h2><p>{e.d}</p>
+        <div class="stack gp6"><a href={u(P.life(e.slug))}><b>מה עושים עכשיו: </b>צעדים, מה להביא ומשרדים</a>{a ? <a href={u(P.article(a.he))}><b>למדריך: </b>{a.title}</a> : as[0]?.guide && <a href={u(P.area(as[0]!.he))}><b>למדריך: </b>{as[0]!.title}, מה חשוב לדעת</a>}
           {as.map((x) => <a href={u(P.area(x!.he))}>{x!.title}: משרדים</a>)}
           {as[0] && <a href={u(P.forum(as[0]!.he.replace(/^עורך-דין-/, '')))}>לשאול בפורום {as[0]!.name}</a>}</div>
       </section>); })}

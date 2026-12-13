@@ -1,0 +1,99 @@
+---
+// A situation hub (13.12.2026): one page per life situation, gathering what a visitor needs in one place: what to do
+// first, when a lawyer is needed, what to bring to the first meeting, common questions, guides, tools, questions lawyers
+// already answered, firms by city and the firms list of the main area. Texts come from src/data/life.ts; every link
+// points to a page that exists at build time.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Faq from '../components/Faq.astro';
+import FirmList from '../components/FirmList.astro';
+import { P, u } from '../config/routes';
+import { areas, articles, cities, firms, rankFor, tools, layer3, glossary } from '../lib/data';
+import { breadcrumbs, faqPage } from '../lib/schema';
+import { EVENTS } from '../data/life';
+
+const { path, event } = Astro.props as any;
+const e = EVENTS.find((x) => x.slug === event)!;
+const as = e.areas.map((s) => areas().find((a) => a.slug === s)).filter(Boolean) as any[];
+const main = as[0];
+const fs = await firms();
+const L = await layer3();
+// guides: the situation's own guide first, then other articles in its areas, then the area guides
+const own = e.art ? articles().find((a) => a.slug === e.art) : undefined;
+const more = articles().filter((a) => a !== own && a.areas.some((x) => e.areas.includes(x))).slice(0, 6);
+const areaGuides = as.filter((a) => a.guide);
+const tl = e.tools.map((s) => tools().find((t) => t.slug === s)).filter(Boolean) as any[];
+const forumSlugs = L.forums.filter((f) => e.areas.includes(f.area)).map((f) => f.slug);
+const qs = L.topics.filter((t) => forumSlugs.includes(t.forum) && t.answers > 0).sort((a, b) => (b.answers || 0) - (a.answers || 0) || (b.views || 0) - (a.views || 0)).slice(0, 6);
+const forumArea = main ? L.forums.find((f) => f.area === main.slug) : null;
+const byCity = main ? cities().map((c) => ({ c, n: fs.filter((f) => f.city === c.slug && f.areas.includes(main.slug)).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 12) : [];
+const inArea = main ? fs.filter((f) => f.areas.includes(main.slug)) : [];
+const { featured, rest } = rankFor(inArea, main?.slug);
+const terms = (await glossary()).filter((t) => t.page && e.areas.includes(t.area)).slice(0, 8);
+const others = EVENTS.filter((x) => x !== e);
+
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מה קורה אצלכם', path: P.page('life') }, { name: e.t, path }];
+const title = `${e.t}: מה עושים עכשיו`;
+const desc = `${e.d} מה עושים קודם, מתי לפנות לעורך דין, מה להביא לפגישה הראשונה, ומשרדים בתחום לפי עיר.`;
+---
+<Base title={title} description={desc} path={path} nav="articles" schema={[breadcrumbs(crumbs), faqPage(e.faq)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">מה קורה אצלכם · מדריך לפי מצב</p><h1 class="h1">{e.t}</h1>
+    <div class="short"><strong>בקצרה</strong><p>{e.intro}</p></div>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
+    <div class="stack gp32" style="min-width:0">
+      <section class="hub-s" aria-labelledby="hs-steps"><h2 class="h3" id="hs-steps">מה עושים קודם</h2>
+        <ol class="hub-steps">{e.steps.map((s) => <li>{s}</li>)}</ol></section>
+
+      <section class="hub-s" aria-labelledby="hs-when"><h2 class="h3" id="hs-when">מתי כדאי לפנות לעורך דין</h2>
+        <ul class="hub-list">{e.when.map((s) => <li>{s}</li>)}</ul>
+        {main && <p><a class="btn btn-s" href={u(P.area(main.he))}>{main.title}: כל המשרדים</a></p>}</section>
+
+      <section class="hub-s hub-bring" aria-labelledby="hs-bring"><h2 class="h3" id="hs-bring">מה להביא לפגישה הראשונה</h2>
+        <ul class="hub-check">{e.bring.map((s) => <li>{s}</li>)}</ul>
+        <p class="cap muted">לא חייבים להביא הכול. מה שיש ביד עוזר לעורך הדין להבין את המקרה כבר בפגישה הראשונה.</p></section>
+
+      {(own || more.length > 0 || areaGuides.length > 0) && (
+        <section class="hub-s" aria-labelledby="hs-guides"><h2 class="h3" id="hs-guides">מדריכים לקריאה</h2>
+          <div class="linkgrid one">
+            {own && <a href={u(P.article(own.he))}><span><b>{own.title}</b></span><span class="c">המדריך המרכזי</span></a>}
+            {areaGuides.map((a) => <a href={u(P.area(a.he))}><span>{a.title}: מה חשוב לדעת</span><span class="c">מדריך תחום</span></a>)}
+            {more.map((a) => <a href={u(P.article(a.he))}><span>{a.title}</span><span class="c">מאמר</span></a>)}
+          </div></section>)}
+
+      {tl.length > 0 && (
+        <section class="hub-s" aria-labelledby="hs-tools"><h2 class="h3" id="hs-tools">כלים ללא עלות</h2>
+          <div class="linkgrid">{tl.map((t) => <a href={u(P.tool(t.he))}><span>{t.name}</span><span class="c">{t.type === 'generator' ? 'מכתב או מסמך' : 'מחשבון'}</span></a>)}</div></section>)}
+
+      <Faq items={e.faq} />
+
+      {qs.length > 0 && (
+        <section class="hub-s" aria-labelledby="hs-q"><h2 class="h3" id="hs-q">שאלות שעורכי דין כבר ענו</h2>
+          <div class="linkgrid one">{qs.map((t) => <a href={u(P.topic(t.slug))}><span>{t.title}</span><span class="c">{t.answers === 1 ? 'תשובה אחת' : t.answers + ' תשובות'}</span></a>)}</div>
+          {forumArea && main && <a class="lnk cap" href={u(P.forum(main.he.replace(/^עורך-דין-/, '')))}>לשאול שאלה משלכם ב{forumArea.name.startsWith("פורום") ? forumArea.name : "פורום " + forumArea.name}</a>}</section>)}
+
+      {byCity.length > 0 && (
+        <section class="hub-s" aria-labelledby="hs-city"><h2 class="h3" id="hs-city">{main.title} לפי עיר</h2>
+          <div class="linkgrid">{byCity.map((x) => <a href={u(P.areaCity(main.he, x.c.he))}><span>{main.title} ב{x.c.name}</span><span class="c">{x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'}</span></a>)}</div>
+          {as.length > 1 && <p class="row gp12 wrap-r">{as.slice(1).map((a) => <a class="tap" href={u(P.area(a.he))}>{a.title}</a>)}</p>}</section>)}
+
+      {main && (featured.length > 0 || rest.length > 0) && (
+        <section class="hub-s stack gp12" aria-labelledby="hs-firms"><h2 class="h3" id="hs-firms">משרדים בתחום {main.name}</h2>
+          <FirmList featured={featured} rest={rest.slice(0, 6)} area={main.slug} id="hub" restTitle="לפי שיטת הדירוג" />
+          <a class="lnk cap" href={u(P.area(main.he))}>לכל {inArea.length} המשרדים בתחום</a></section>)}
+
+      {terms.length > 0 && (
+        <section class="hub-s" aria-labelledby="hs-terms"><h2 class="h3" id="hs-terms">מונחים שכדאי להכיר</h2>
+          <p class="row gp12 wrap-r">{terms.map((t) => <a class="tap" href={u(P.term(t.slug))}>{t.term}</a>)}</p></section>)}
+
+      <p class="note">המידע כללי ואינו ייעוץ משפטי. כל מקרה שונה, ולפני החלטה כדאי להתייעץ עם עורך דין.</p>
+    </div>
+    <aside class="stack gp12" style="min-width:0">
+      {e.aid && <a class="cm-panel" href={u(P.page('legalAid'))}><strong>סיוע משפטי ללא עלות</strong><span class="cap">למי שעומד בתנאים: לשכות הסיוע המשפטי של משרד המשפטים</span></a>}
+      <a class="cm-panel" href={u(P.page('costs'))}><strong>כמה עולה עורך דין</strong><span class="cap">איך נקבע שכר הטרחה בכל תחום</span></a>
+      <nav class="cm-panel" aria-label="מצבים נוספים"><strong>מצבים נוספים</strong>
+        <ul class="hub-more">{others.map((x) => <li><a href={u(P.life(x.slug))}>{x.t}</a></li>)}</ul></nav>
+    </aside>
+  </div>
+</Base>
