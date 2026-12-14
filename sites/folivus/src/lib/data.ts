@@ -200,7 +200,7 @@ const score = (f: Firm) => {
   return SETTINGS.show_google_ratings && f.google.rating != null ? Math.max(own, 0) * 0.7 + Number(f.google.rating) * 0.3 : own;
 };
 // 14.12.2026 (owner): after the paid places, the order is by the number of verified reviews on the site; when none
-// of them has any, by the number of Google reviews (only a stored count can be used, and none is stored today);
+// of them has any, by the number of Google reviews (kept in fol_firms by gplaces-rating, refreshed daily in turns);
 // then the old order (fit to the area, review score, distance, name) breaks ties
 const siteN = (f: Firm) => f.reviewCount || f.reviews.length || 0;
 const gN = (f: Firm) => Number(f.google?.count) || 0;

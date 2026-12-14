@@ -19,7 +19,7 @@ const wa = f.extended?.whatsapp ? 'https://wa.me/972' + String(f.extended.whatsa
 const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : '';
 const H = level === 2 ? 'h2' : 'h3';
 const km = here && c ? (here.slug === c.slug ? 0 : cityKm(here, c)) : null;
-const g = SETTINGS.show_google_ratings && f.google.rating != null ? Number(f.google.rating).toFixed(1) : '';
+const g = f.google.rating != null && Number(f.google.count) > 0 ? Number(f.google.rating).toFixed(1) : ''; // stored by gplaces-rating (owner 14.12.2026)
 const id = 'fr-' + f.slug + (promo ? '-ad' : '');
 const T = await trust();
 const ranked = T.ranked.has(f.id), answers = T.answers.get(f.id) || 0;

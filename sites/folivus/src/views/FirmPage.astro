@@ -30,6 +30,9 @@ const readAreas = ars.slice(0, 3).map((a) => {
   return { a, guides: articles().filter((x) => x.areas.includes(a.slug)).slice(0, 3), qn: qs.length, fh: a.he.replace(/^עורך-דין-/, '') };
 });
 const { score, count } = scoreOf(f);
+// 14.12.2026 (owner): Google rating kept in our data and refreshed by a daily check; no read per visit when we have it
+const gStored = !!f.google.placeId && f.google.rating != null && Number(f.google.count) > 0;
+const gUri = 'https://www.google.com/maps/place/?q=place_id:' + f.google.placeId;
 const tel = f.phone.replace(/[^0-9+]/g, '');
 const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '') : '';
 const site = /^https?:\/\/[^\s"<>]+$/i.test(f.website || '') ? f.website : ''; // only a real web address becomes a link (never javascript: or data:)
@@ -105,7 +108,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
               <Rating score={score} count={count} />
               <span class="facts">{ext?.founded && <span>פועל משנת {ext.founded}</span>}{ext?.languages?.length > 0 && <span>שפות: {ext.languages.join(', ')}</span>}
                 </span>
-              {f.google.placeId && PLACES_KEY && <span class="g-rate" data-gplace={f.google.placeId} hidden></span>}
+              {gStored ? <span class="g-rate">דירוג בגוגל: <a class="lnk" href={gUri} target="_blank" rel="noopener nofollow">★ {Number(f.google.rating).toFixed(1)} · {Number(f.google.count).toLocaleString('he-IL')} ביקורות</a></span> : f.google.placeId && PLACES_KEY && <span class="g-rate" data-gplace={f.google.placeId} hidden></span>}
             </div>
             {(f.phone || site || wa) && (
               <div class="no-print" style="display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-4)">
@@ -190,7 +193,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
             ))}</div>
           </>
         ) : <div class="rv-empty"><span>עדיין אין ביקורות מאומתות על המשרד. לקוחות של המשרד יכולים להיות הראשונים לכתוב.</span><a class="btn btn-p" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>}
-        {f.google.placeId && PLACES_KEY && <p class="g-rate g-rate-rv" data-gplace={f.google.placeId} data-gplace-label="גם ב" hidden></p>}
+        {gStored ? <p class="g-rate g-rate-rv">גם בגוגל: <a class="lnk" href={gUri} target="_blank" rel="noopener nofollow">{Number(f.google.count).toLocaleString('he-IL')} ביקורות, דירוג ★ {Number(f.google.rating).toFixed(1)}</a></p> : f.google.placeId && PLACES_KEY && <p class="g-rate g-rate-rv" data-gplace={f.google.placeId} data-gplace-label="גם ב" hidden></p>}
         {count > 0 && <div class="flex"><a class="btn btn-s" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>}
         <p class="cap">הלקוח מאמת את עצמו בקוד חד פעמי, והביקורת עוברת בדיקה לפני פרסום. מוצגות גם ביקורות שליליות.</p>
       </section>

@@ -15,6 +15,8 @@ const c = cityBySlug(f.city);
 const first = area && f.areas.includes(area) ? [area, ...f.areas.filter((a) => a !== area)] : f.areas;
 const ars = first.slice(0, compact ? 2 : 3).map((s) => areaBySlug(s)?.name).filter(Boolean);
 const { score, count } = scoreOf(f);
+// 14.12.2026 (owner): the Google rating and count kept in our data (gplaces-rating, refreshed by a daily check)
+const gC = Number(f.google?.count) || 0; const gR = f.google?.rating != null ? Number(f.google.rating).toFixed(1) : '';
 const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : '';
 const site = /^https?:\/\//.test(f.website || '') && !/example\.com/.test(f.website) ? f.website : '';
 // a preview stand-in from the sample list has no page of its own when the build reads the real firms: it links to the
@@ -33,6 +35,7 @@ const href = built ? u(P.firm(f.slug)) : u(P.page('join'));
     </div>
   </div>
   {!compact && <p class="lc-r">{count ? <><span class="score num">{fmtScore(score)}</span><span>{count === 1 ? 'חוות דעת מאומתת אחת' : `${count} חוות דעת מאומתות`}</span></> : <span class="cap">עוד אין חוות דעת מאומתות</span>}</p>}
+  {!compact && gC > 0 && <p class="lc-g"><span class="lc-gs num">★ {gR}</span><span>{gC.toLocaleString('he-IL')} ביקורות בגוגל</span></p>}
   <div class="lc-a">
     {tel && <a class="btn btn-p btn-sm" href={tel}><Icon name="phone" size={16} />{compact ? <span>התקשרות</span> : <bdi dir="ltr" class="num">{f.phone}</bdi>}<span class="sr"> התקשרות אל {f.name}</span></a>}
     {site ? <a class="btn btn-s btn-sm" href={site} target="_blank" rel={ad && !f.isSample ? "sponsored noopener" : "noopener"}><span>לאתר המשרד</span><span class="sr"> (נפתח בחלון חדש)</span></a> : <a class="btn btn-s btn-sm" href={href}>{built ? 'לפרופיל' : 'איך מופיעים כאן'}</a>}
