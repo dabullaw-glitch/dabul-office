@@ -1,0 +1,51 @@
+---
+// 14.12.2026 (owner): all the articles, 12 per page, with a topic filter (topic = the area's group)
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { articles, areas, fmtDate } from '../lib/data';
+import { readMinutes } from '../lib/md';
+import { breadcrumbs, itemList, collection } from '../lib/schema';
+import { artTopics, ART_PER_PAGE, allArticlesPath } from '../lib/artTopics';
+const { path, topic = '', page = 1 } = Astro.props as any;
+const topics = artTopics();
+const t = topics.find((x) => x.slug === topic);
+const list = t ? t.items : articles();
+const pages = Math.max(1, Math.ceil(list.length / ART_PER_PAGE));
+const shown = list.slice((page - 1) * ART_PER_PAGE, page * ART_PER_PAGE);
+const an = (s: string) => areas().find((a) => a.slug === s);
+const base = [{ name: 'דף הבית', path: '' }, { name: 'מדריכים ומאמרים', path: P.page('articles') }];
+const crumbs = [...base, { name: 'כל המאמרים', path: allArticlesPath() }, ...(t ? [{ name: t.name, path: allArticlesPath(t.slug) }] : []), ...(page > 1 ? [{ name: 'עמוד ' + page, path }] : [])];
+const title = (t ? 'מאמרים בנושא ' + t.name : 'כל המאמרים המשפטיים') + (page > 1 ? ' · עמוד ' + page : '');
+const description = t ? `כל המאמרים והמדריכים בנושא ${t.name}, מהחדש לישן, עם כותב, מקורות ותאריך עדכון.` : 'כל המאמרים והמדריכים המשפטיים באתר, מהחדש לישן, עם אפשרות לסנן לפי נושא.';
+---
+<Base title={title} description={description} path={path} nav="articles" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, shown.map((a) => ({ name: a.title, path: P.article(a.he) })))]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">ארכיון המאמרים</p>
+    <h1 class="h1">{t ? 'מאמרים בנושא ' + t.name : 'כל המאמרים'}</h1>
+    <p class="facts"><span><b class="num">{list.length}</b> מאמרים</span>{pages > 1 && <><span aria-hidden="true">·</span><span>עמוד <b class="num">{page}</b> מתוך <b class="num">{pages}</b></span></>}</p>
+  </div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
+    <nav class="art-topics" aria-label="סינון לפי נושא">
+      <a href={u(allArticlesPath())} aria-current={!t ? 'page' : undefined}>הכל <span class="num">{articles().length}</span></a>
+      {topics.map((x) => <a href={u(allArticlesPath(x.slug))} aria-current={t?.slug === x.slug ? 'page' : undefined}>{x.name} <span class="num">{x.items.length}</span></a>)}
+    </nav>
+    {shown.length ? (
+      <div class="art-grid">{shown.map((a) => (
+        <a class="art-card" href={u(P.article(a.he))}>
+          <span class="cap">{an(a.areas[0])?.name || 'מדריך'} · {readMinutes(a.body)} דק׳ קריאה</span>
+          <h2>{a.title}</h2>
+          {a.description && <p class="muted">{a.description}</p>}
+          <span class="cap art-d">עודכן {fmtDate(a.updated)}</span>
+        </a>
+      ))}</div>
+    ) : <div class="empty">אין עדיין מאמרים בנושא הזה.</div>}
+    {pages > 1 && (
+      <nav class="art-pager" aria-label="מעבר בין עמודים">
+        {page > 1 ? <a href={u(allArticlesPath(t?.slug, page - 1))} rel="prev">הקודם</a> : <span class="off">הקודם</span>}
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === page ? <span class="cur num" aria-current="page">{n}</span> : <a class="num" href={u(allArticlesPath(t?.slug, n))}>{n}</a>)}
+        {page < pages ? <a href={u(allArticlesPath(t?.slug, page + 1))} rel="next">הבא</a> : <span class="off">הבא</span>}
+      </nav>
+    )}
+  </div>
+</Base>

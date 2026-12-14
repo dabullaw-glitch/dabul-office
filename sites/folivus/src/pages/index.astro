@@ -73,9 +73,11 @@ const description = BRAND.description;
     const hq = document.querySelector<HTMLInputElement>('[data-hq]'); const hs = document.getElementById('h-sugg') as HTMLUListElement | null;
     if (hq && hs) {
       const all: [string, string][] = JSON.parse(hs.dataset.areas || '[]'); let cur = -1;
+      // 14.12.2026 (owner): the fixed list shown before typing, two per row
+      const TOP = ['מקרקעין', 'דיני משפחה', 'פלילי', 'התחדשות עירונית', 'ירושה וצוואות', 'ייפוי כוח מתמשך', 'אפוטרופסות', 'דיני עבודה', 'הוצאה לפועל', 'נזיקין'];
       const close = () => { hs.hidden = true; hq.setAttribute('aria-expanded', 'false'); cur = -1; };
       const draw = () => {
-        const q = hq.value.trim(); const list = (q ? all.filter(([n]) => n.includes(q)) : all).slice(0, 8);
+        const q = hq.value.trim(); const list = q ? all.filter(([n]) => n.includes(q)).slice(0, 8) : TOP.map((t) => all.find(([n]) => n === t)).filter((x): x is [string, string] => !!x);
         if (!list.length) return close();
         hs.replaceChildren(...list.map(([n, h], i) => { const li = document.createElement('li'); li.id = 'h-sg-' + i; li.setAttribute('role', 'option'); const a = document.createElement('a'); a.href = h; a.textContent = n; li.append(a); return li; }));
         const cap = document.createElement('li'); cap.className = 'h-sugg-cap'; cap.setAttribute('role', 'presentation'); cap.textContent = q ? 'לחיצה פותחת את עמוד התחום. Enter מחפש בכל האתר.' : 'תחומים נפוצים'; hs.prepend(cap);

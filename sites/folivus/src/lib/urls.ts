@@ -1,6 +1,7 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
 import { P } from '../config/routes';
+import { artTopics, allArticlesPath } from './artTopics';
 import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, REGIONS, type Firm } from './data';
 import { OFFICES, officeSlug } from '../data/offices';
 import { EVENTS } from '../data/life';
@@ -102,7 +103,9 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
     cities: cities().map((c) => ({ c, here: fs.filter((f) => f.city === c.slug) })).filter((x) => x.here.length >= MIN_FIRMS_INDEXED)
       .map(({ c, here }) => ({ path: P.city(c.he), lastmod: newest(here.map((f) => ymd(f.collectedAt))), title: 'עורכי דין ב' + c.name })),
     firms: fs.filter((f) => !f.isSample).map((f) => ({ path: P.firm(f.slug), lastmod: ymd(f.collectedAt), title: f.name })), // sample firms are noindex
-    articles: articles().map((a) => ({ path: P.article(a.he), lastmod: isoDate(a.updated && a.published && +a.updated < +a.published ? a.published : a.updated), title: a.title })),
+    articles: [...articles().map((a) => ({ path: P.article(a.he), lastmod: isoDate(a.updated && a.published && +a.updated < +a.published ? a.published : a.updated), title: a.title })),
+      { path: allArticlesPath(), lastmod: newest(articles().map((a) => isoDate(a.updated))), title: 'כל המאמרים' },
+      ...artTopics().map((t) => ({ path: allArticlesPath(t.slug), lastmod: newest(t.items.map((a) => isoDate(a.updated))), title: 'מאמרים בנושא ' + t.name }))],
     tools: tools().map((t) => ({ path: P.tool(t.he), lastmod: isoDate(t.updated), title: t.name })),
     courts: [...courts().map((c) => ({ path: P.court(c.he), lastmod: isoDate(c.updated), title: c.name })), { path: P.page('offices'), lastmod: '2026-12-10', title: 'לשכות הוצאה לפועל ורישום מקרקעין' }, ...OFFICES.map((o) => ({ path: P.office(officeSlug(o)), lastmod: '2026-12-10', title: o.name }))],
   };

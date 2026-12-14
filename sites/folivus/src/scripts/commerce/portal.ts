@@ -102,9 +102,15 @@ function firmPanel(x: any): HTMLElement {
       </fieldset>
       <div class="field"><label>שורה קצרה על המשרד (עד 90 תווים)</label><input data-p="tagline" maxlength="90" value="${esc(d.tagline || '')}" /></div>
       <div class="field"><label>תיאור המשרד (40 עד 1500 תווים, בלי קישורים)</label><textarea data-p="description" maxlength="1500" rows="6">${esc(d.description || '')}</textarea></div>
-      <div class="row2"><div class="field"><label>לוגו (PNG, JPG או WEBP, עד 500KB)</label><input type="file" accept="image/png,image/jpeg,image/webp" data-up="logo" /><input type="hidden" data-p="logo" value="${esc(d.logo || '')}" /></div>
-      <div class="field"><label>תמונות (עד 6, עד 1.5MB כל אחת)</label><input type="file" accept="image/png,image/jpeg,image/webp" data-up="photo" multiple /></div></div>
-      <div class="cm-photos" data-photos>${(d.photos || []).map((p: string) => `<img src="${esc(p)}" alt="" data-ph="${esc(p)}" title="לחיצה מסירה את התמונה" />`).join('')}</div>
+      <fieldset class="field cm-fs"><legend>לוגו ותמונות</legend>
+        <div class="cm-logo"><span class="cm-logo-pv" data-logo-pv>${d.logo ? `<img src="${esc(d.logo)}" alt="הלוגו של המשרד" />` : '<span class="xs muted">אין לוגו</span>'}</span>
+          <div class="stack gp6"><strong>לוגו המשרד</strong><span class="xs muted">מופיע בראש עמוד המשרד ובכרטיס שלו ברשימות. PNG, JPG או WEBP, עד 500KB.</span>
+          <div class="flex"><label class="btn btn-line btn-sm cm-upbtn">העלאת לוגו<input type="file" accept="image/png,image/jpeg,image/webp" data-up="logo" /></label><button type="button" class="btn btn-line btn-sm" data-logo-rm ${d.logo ? '' : 'hidden'}>הסרת הלוגו</button></div></div>
+          <input type="hidden" data-p="logo" value="${esc(d.logo || '')}" /></div>
+        <div class="cm-logo"><div class="stack gp6"><strong>תמונות</strong><span class="xs muted">עד 6 תמונות, עד 1.5MB כל אחת. בעמוד הן מוצגות באותו גודל עם גלילה ביניהן. לחיצה על תמונה כאן מסירה אותה.</span>
+          <div class="flex"><label class="btn btn-line btn-sm cm-upbtn">הוספת תמונות<input type="file" accept="image/png,image/jpeg,image/webp" data-up="photo" multiple /></label></div></div></div>
+        <div class="cm-photos" data-photos>${(d.photos || []).map((p: string) => `<img src="${esc(p)}" alt="" data-ph="${esc(p)}" title="לחיצה מסירה את התמונה" />`).join('')}</div>
+      </fieldset>
       <div class="row2"><div class="field"><label>קישור לסרטון (יוטיוב או וימאו)</label><input data-p="video" dir="ltr" value="${esc(d.video || '')}" /></div>
       <div class="field"><label>וואטסאפ (מספר נייד)</label><input data-p="whatsapp" dir="ltr" value="${esc(d.whatsapp || '')}" /></div></div>
       <div class="field"><label>שנת הקמה</label><input data-p="founded" inputmode="numeric" maxlength="4" value="${esc(d.founded || '')}" /></div>
@@ -136,6 +142,14 @@ function firmPanel(x: any): HTMLElement {
     });
     const drawPhotos = () => { $('[data-photos]', pane).innerHTML = photos.map((p) => `<img src="${esc(p)}" alt="" data-ph="${esc(p)}" title="לחיצה מסירה את התמונה" />`).join(''); };
     $('[data-photos]', pane).addEventListener('click', (e) => { const p = (e.target as HTMLElement).dataset.ph; if (p) { photos = photos.filter((x) => x !== p); drawPhotos(); } });
+    // 14.12.2026 (owner): the logo with a preview and a remove button
+    const setLogo = (url: string) => {
+      ($('[data-p="logo"]', pane) as HTMLInputElement).value = url;
+      const pv = $('[data-logo-pv]', pane); pv.replaceChildren();
+      if (url) { const im = document.createElement('img'); im.src = url; im.alt = 'הלוגו של המשרד'; pv.append(im); } else { const sp = document.createElement('span'); sp.className = 'xs muted'; sp.textContent = 'אין לוגו'; pv.append(sp); }
+      ($('[data-logo-rm]', pane) as HTMLElement).hidden = !url;
+    };
+    $('[data-logo-rm]', pane).addEventListener('click', () => { setLogo(''); say(msg, 'הלוגו הוסר. לא לשכוח לשמור או לפרסם.', 'ok'); });
     $$('[data-up]', pane).forEach((inp) => inp.addEventListener('change', async () => {
       for (const file of [...((inp as HTMLInputElement).files || [])]) {
         if (inp.dataset.up === 'photo' && photos.length >= 6) { say(msg, 'אפשר עד 6 תמונות.', 'bad'); break; }
@@ -143,9 +157,10 @@ function firmPanel(x: any): HTMLElement {
         say(msg, 'מעלים...', 'info');
         const r = await api('upload', { firm: f.id, kind: inp.dataset.up, data }, true);
         if (r.status !== 200) { say(msg, errText(r), 'bad'); continue; }
-        if (inp.dataset.up === 'logo') ($('[data-p="logo"]', pane) as HTMLInputElement).value = r.url; else { photos.push(r.url); drawPhotos(); }
+        if (inp.dataset.up === 'logo') setLogo(r.url); else { photos.push(r.url); drawPhotos(); }
         say(msg, 'הקובץ הועלה. לא לשכוח לשמור או לפרסם.', 'ok');
       }
+      (inp as HTMLInputElement).value = '';
     }));
     $('[data-prev]', pane).addEventListener('click', () => {
       const p = collect(); const box = $('[data-preview]', pane); box.classList.remove('cm-hidden');

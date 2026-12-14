@@ -107,3 +107,10 @@
 .cm-linkbox{display:grid;gap:var(--sp-8);margin:var(--sp-10) 0 var(--sp-6)}
 .cm-linkbox input{width:100%;margin:0;text-overflow:ellipsis}
 .cm-linkbtns{display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-4)}
+/* 14.12.2026 (owner): logo with a preview, photos as a clear block */
+.cm-logo{display:flex;gap:var(--sp-16);align-items:center;flex-wrap:wrap;padding:var(--sp-12) 0}
+.cm-logo-pv{width:96px;height:96px;flex:none;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line-2);border-radius:var(--r);background:var(--white);overflow:hidden}
+.cm-logo-pv img{width:100%;height:100%;object-fit:contain;padding:6px}
+.cm-upbtn{cursor:pointer;position:relative}
+.cm-upbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.cm-photos img{cursor:pointer}

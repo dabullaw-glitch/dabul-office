@@ -56,6 +56,8 @@ import ReportPage from '../views/ReportPage.astro';
 import RegionPage from '../views/RegionPage.astro';
 import SiteMapPage from '../views/SiteMapPage.astro';
 import AddFirmPage from '../views/AddFirmPage.astro';
+import ArticlesAll from '../views/ArticlesAll.astro';
+import { artTopics, ART_PER_PAGE, allArticlesPath } from '../lib/artTopics';
 
 export async function getStaticPaths() {
   const out: { params: { path: string }; props: any }[] = [];
@@ -75,6 +77,11 @@ export async function getStaticPaths() {
   add(P.page('search'), 'search');
   add(P.page('articles'), 'articles');
   for (const a of articles()) add(P.article(a.he), 'article', { article: a.slug });
+  { // 14.12.2026: the articles archive, paged, and one archive per topic
+    const pages = (n: number) => Math.max(1, Math.ceil(n / ART_PER_PAGE));
+    for (let i = 1; i <= pages(articles().length); i++) add(allArticlesPath(undefined, i), 'articlesAll', { page: i });
+    for (const t of artTopics()) for (let i = 1; i <= pages(t.items.length); i++) add(allArticlesPath(t.slug, i), 'articlesAll', { topic: t.slug, page: i });
+  }
   for (const a of authors().filter((x) => x.type === 'Person')) add(P.author(a.slug), 'author', { author: a.slug });
   add(P.page('tools'), 'tools');
   for (const t of tools()) add(P.tool(t.he), 'tool', { tool: t.slug });
@@ -111,7 +118,7 @@ export async function getStaticPaths() {
 const props = Astro.props as any;
 const V: Record<string, any> = {
   sitemapPage: SiteMapPage, addFirm: AddFirmPage, areas: AreasIndex, cities: CitiesIndex, area: AreaPage, city: CityPage, firm: FirmPage, search: SearchPage,
-  articles: ArticlesIndex, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
+  articles: ArticlesIndex, articlesAll: ArticlesAll, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, providers: ProvidersPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
   forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, lifeHub: LifeHubPage, legalAid: LegalAidPage, feeTariff: FeeTariffPage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage, region: RegionPage,

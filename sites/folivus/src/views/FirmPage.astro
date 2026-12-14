@@ -112,7 +112,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
                 {f.phone && <a class="btn btn-w btn-lg" href={'tel:' + tel} data-firm-phone><Icon name="phone" size={18} /><span>{f.phone}</span></a>}
                 {site && <a class="btn btn-o btn-lg" href={site} data-firm-site target="_blank" rel="noopener nofollow"><Icon name="globe" size={18} /><span>לאתר המשרד</span></a>}
                 {wa && <a class="btn btn-o btn-lg" href={wa} target="_blank" rel="noopener nofollow" data-firm-wa><Icon name="chat" size={18} /><span>וואטסאפ</span></a>}
-                {f.google.placeId && <a class="btn btn-o btn-lg show-lg" href={'https://www.google.com/maps/place/?q=place_id:' + f.google.placeId} target="_blank" rel="noopener nofollow"><Icon name="link" size={18} /><span>לביקורות בגוגל</span></a>}
               </div>
             )}
             {navTo && <p class="small no-print fnav">ניווט למשרד: <a class="lnk" href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(navTo)} target="_blank" rel="noopener">גוגל מפות</a><span aria-hidden="true"> · </span><a class="lnk" href={'https://waze.com/ul?q=' + encodeURIComponent(navTo)} target="_blank" rel="noopener">וייז</a></p>}
@@ -126,12 +125,18 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
   <div class="wrap cols" style="padding-top:var(--sp-28);padding-bottom:var(--sp-40)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
       {ext ? (
-        <section id="about" aria-labelledby="ab-h" class="stack gp16" style="scroll-margin-top:120px">
+        <section id="about" aria-labelledby="ab-h" class="stack gp16 f-about" style="scroll-margin-top:120px">
           <h2 id="ab-h" class="h2" style="font-size:var(--fs-26)">על המשרד</h2>
-          {ext.description && <p class="prose" style="font-size:var(--fs-17);line-height:1.75;color:var(--text-2)">{ext.description}</p>}
+          {ext.description && <div class="prose f-desc">{String(ext.description).split(/\n\s*\n|\n/).map((x: string) => x.trim()).filter(Boolean).map((x: string) => <p>{x}</p>)}</div>}
           <p class="cap">התיאור נכתב בידי המשרד.</p>
           {ext.photos > 0 && <div class="gallery" aria-label="תמונות מהמשרד">{Array.from({ length: Math.min(3, ext.photos) }).map((_, i) => <span class="ph">תמונה {i + 1} (דוגמה)</span>)}</div>}
-          {Array.isArray(ext.photos) && ext.photos.length > 0 && <div class="gallery">{ext.photos.slice(0, 3).map((p: string, i: number) => <img src={p} alt={`תמונה ${i + 1} מהמשרד`} loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r)" />)}</div>}
+          {/* 14.12.2026 (owner): every photo in the same frame, with scrolling between them */}
+          {Array.isArray(ext.photos) && ext.photos.length > 0 && (
+            <div class="f-gal" data-fgal aria-roledescription="גלריה" aria-label="תמונות מהמשרד">
+              <div class="f-gal-track" data-fgal-track tabindex="0">{ext.photos.slice(0, 6).map((p: string, i: number) => <figure class="f-gal-item"><img src={p} alt={`תמונה ${i + 1} מתוך ${Math.min(6, ext.photos.length)} מהמשרד`} loading="lazy" decoding="async" /></figure>)}</div>
+              {ext.photos.length > 1 && <div class="f-gal-nav"><button type="button" class="f-gal-b" data-fgal-prev aria-label="לתמונה הקודמת"><Icon name="chev" size={20} class="flip" /></button><span class="cap num" data-fgal-n aria-live="polite">1 / {Math.min(6, ext.photos.length)}</span><button type="button" class="f-gal-b" data-fgal-next aria-label="לתמונה הבאה"><Icon name="chev" size={20} /></button></div>}
+            </div>
+          )}
           <div class="factgrid">
             <div><span class="cap">שפות</span><b>{ext.languages?.length ? ext.languages.join(', ') : 'עברית'}</b></div>
             <div><span class="cap">פועל משנת</span><b>{ext.founded || 'לא צוין'}</b></div>
@@ -267,6 +272,17 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
   )}
   <FirmTrack slug={f.slug} />
   <script>import '../scripts/google-rating';</script>
+  <script>
+    // 14.12.2026: photo carousel (scroll snap; the buttons move one photo, the counter follows the scroll)
+    document.querySelectorAll<HTMLElement>('[data-fgal]').forEach((g) => {
+      const t = g.querySelector<HTMLElement>('[data-fgal-track]')!; const items = [...t.children] as HTMLElement[]; const n = g.querySelector<HTMLElement>('[data-fgal-n]');
+      const idx = () => { const r = t.getBoundingClientRect(); let best = 0, d = Infinity; items.forEach((it, i) => { const x = Math.abs(it.getBoundingClientRect().right - r.right); if (x < d) { d = x; best = i; } }); return best; };
+      const go = (i: number) => { const it = items[Math.max(0, Math.min(items.length - 1, i))]; t.scrollBy({ left: it.getBoundingClientRect().right - t.getBoundingClientRect().right, behavior: 'smooth' }); };
+      g.querySelector('[data-fgal-next]')?.addEventListener('click', () => go(idx() + 1));
+      g.querySelector('[data-fgal-prev]')?.addEventListener('click', () => go(idx() - 1));
+      t.addEventListener('scroll', () => { if (n) n.textContent = (idx() + 1) + ' / ' + items.length; }, { passive: true });
+    });
+  </script>
   {!sealOk && <script is:inline>(function(){if(new URLSearchParams(location.search).get('seal')!=='1')return;var h=document.querySelector('.ptitle h1');if(!h)return;var n=document.createElement('p');n.className='seal-no';n.setAttribute('role','status');n.textContent='\u05d4\u05d7\u05d5\u05ea\u05dd \u05d0\u05d9\u05e0\u05d5 \u05d1\u05ea\u05d5\u05e7\u05e3 \u05dc\u05de\u05e9\u05e8\u05d3 \u05d6\u05d4';h.parentNode.insertBefore(n,h);})();</script>}
 </Base>
 <style>
