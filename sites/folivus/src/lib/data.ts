@@ -199,6 +199,11 @@ const score = (f: Firm) => {
   const own = f.rankScore ?? (f.reviewAvg ?? (f.reviews.length ? f.reviews.reduce((s, r) => s + r.rating, 0) / f.reviews.length : 0));
   return SETTINGS.show_google_ratings && f.google.rating != null ? Math.max(own, 0) * 0.7 + Number(f.google.rating) * 0.3 : own;
 };
+// 14.12.2026 (owner): after the paid places, the order is by the number of verified reviews on the site; when none
+// of them has any, by the number of Google reviews (only a stored count can be used, and none is stored today);
+// then the old order (fit to the area, review score, distance, name) breaks ties
+const siteN = (f: Firm) => f.reviewCount || f.reviews.length || 0;
+const gN = (f: Firm) => Number(f.google?.count) || 0;
 const dist = (f: Firm, city?: string) => { if (!city) return 0; const k = cityKm(cityBySlug(f.city), cityBySlug(city)); return k == null ? 999 : k; };
 /** paid (labelled) firms for this area/city first, in daily rotation; then the rest by the published review score, then by name.
  *  The score uses verified reviews only (shiitat ha-dirug page); paying never changes it. */
@@ -206,7 +211,7 @@ export function rankFor(list: Firm[], area?: string, city?: string) {
   const feat = (f: Firm) => featuredHere(f, area, city);
   return {
     featured: list.filter(feat).sort((a, b) => rot(a.slug) - rot(b.slug)),
-    rest: list.filter((f) => !feat(f)).sort((a, b) => fit(b, area) - fit(a, area) || score(b) - score(a) || dist(a, city) - dist(b, city) || a.name.localeCompare(b.name, 'he')),
+    rest: list.filter((f) => !feat(f)).sort((a, b) => siteN(b) - siteN(a) || gN(b) - gN(a) || fit(b, area) - fit(a, area) || score(b) - score(a) || dist(a, city) - dist(b, city) || a.name.localeCompare(b.name, 'he')),
   };
 }
 /** the home page block: national packages (plus the legacy sample plan), in daily rotation */
@@ -221,7 +226,7 @@ export async function homeCards(n = 8): Promise<{ f: Firm; ad: boolean }[]> {
   const out: { f: Firm; ad: boolean }[] = paid.map((f) => ({ f, ad: true }));
   const pin = fs.find((f) => f.slug === HOME_PIN && !f.isSample);
   if (pin && !paid.includes(pin)) out.push({ f: pin, ad: isPaid(pin) });
-  const pool = fs.filter((f) => !f.isSample && !out.some((o) => o.f === f) && f.phone && f.areas.length).sort((a, b) => rot(a.slug) - rot(b.slug));
+  const pool = fs.filter((f) => !f.isSample && !out.some((o) => o.f === f) && f.phone && f.areas.length).sort((a, b) => siteN(b) - siteN(a) || gN(b) - gN(a) || rot(a.slug) - rot(b.slug)); // 14.12.2026 (owner): most verified reviews first, then daily rotation
   for (const f of pool) { if (out.length >= n) break; out.push({ f, ad: false }); }
   return out.slice(0, n);
 }

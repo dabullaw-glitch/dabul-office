@@ -19,7 +19,7 @@ const an = (s: string) => areas().find((a) => a.slug === s);
 const lead = as[0];
 const cover = (an(lead?.areas[0] || '')?.name || 'מדריך').split(' ').slice(0, 2);
 ---
-<Base title={title} description={description} path={path} nav="articles" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, [...as.slice(0, 5).map((a) => ({ name: a.title, path: P.article(a.he) })), ...guides.map((g) => ({ name: g.title + ': מדריך', path: P.area(g.he) }))])]}>
+<Base title={title} description={description} path={path} nav="articles" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, [...as.slice(0, 6).map((a) => ({ name: a.title, path: P.article(a.he) })), ...guides.map((g) => ({ name: g.title + ': מדריך', path: P.area(g.he) }))])]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">מדריכים עם מקורות ותאריך עדכון</p>
     <h1 class="h1">מדריכים ומאמרים</h1>
@@ -36,11 +36,11 @@ const cover = (an(lead?.areas[0] || '')?.name || 'מדריך').split(' ').slice(
             <span class="cap">{an(lead.areas[0])?.name || 'מדריך'} · {readMinutes(lead.body)} דק׳ קריאה · {fmtDate(lead.updated)}{lead.draft && ' · טיוטה'}{lead.isSample && ' · דוגמה'}</span>
             <h3>{lead.title}</h3><p class="muted">{lead.description}</p>
           </a>
-          <div class="glist">{as.slice(1, 5).map((a, i) => (
+          <div class="glist">{as.slice(1, 6).map((a, i) => (
             <a class="gitem" href={u(P.article(a.he))}><span class="gn num">{i + 2}</span><h4>{a.title}</h4><span class="cap">{an(a.areas[0])?.name || 'מדריך'} · {readMinutes(a.body)} דק׳ קריאה{a.draft && ' · טיוטה'}{a.scheduled && ' · מתוזמן'}{a.isSample && ' · דוגמה'}</span></a>
           ))}</div>
         </div>
-        {/* 14.12.2026 (owner): only the latest five here; the rest in the archive */}
+        {/* 14.12.2026 (owner): only the latest six here; the rest in the archive */}
         <div class="art-more">
           <div class="stack gp6"><strong>כל המאמרים במקום אחד</strong><span class="muted">{as.length} מאמרים, מהחדש לישן, עם סינון לפי נושא.</span></div>
           <a class="btn btn-p" href={u(allArticlesPath())}>לכל המאמרים</a>
