@@ -1,0 +1,101 @@
+{
+ "id": "vr-pod-ep07-clip",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/e8687ef1a97d42375add10e2169135ef.mp4?Expires=1797638400&Signature=FFfMoBmK8cYakdypI5rTorPEv5h8CBF~K3JW34d3ysVSEQUXajrHGcjAFQ7Y9op0sTfRJWsUdmILLIVNblEHWYFVow-v74afMhZXZvNfEp3mncho0tVnGjJ5ccnopzJPYjtnHqNI8oZiHkEdrRLQUunlyhOhovILSyWw68a8~WVyCuZFkq-ll0HzT9RPxx6K7hL6UWsxzRPBrk7ovr92RsjYMOuL7JXrIttPFJIIexmgP56wALT~0Aprxcpg51lPaVDhdEbsX4X8XP981alEEQOfcIt7Jt3MsseBV97yChHCtjmHKoM9TciB-d79T49uHxiqBRnJVMvYIdkmvVp7Cg__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "בבניין שלכם מדברים על פינוי בינוי?\nלפני שאתם חותמים, תבדקו שתי שורות בהסכם.\n\nהראשונה: ערבות לפי חוק המכר.\nהיא שומרת עליכם אם הפרויקט נתקע באמצע.\nהיא צריכה להיות כשווי הדירה החדשה, ובתוקף עד שאתם מקבלים את הדירה.\n\nהשנייה: ערבות לשכר הדירה.\nבזמן הבנייה אתם גרים במקום אחר, והיזם משלם את שכר הדירה.\nאבל מה קורה אם הבנייה מתעכבת בשנה?\nאם כתוב שהיזם משלם עד שהדירה החדשה נמסרת, ויש ערבות בנקאית לזה, אתם גרים בשקט.\nואם כתוב רק מספר חודשים, בלי ערבות, אתם עלולים לשלם מהכיס.\n\nועוד דבר: את עורך הדין של הדיירים, אתם בוחרים, ביחד, דרך הנציגות. גם כשהיזם משלם את שכרו.\nכי מה שלא כתוב בהסכם, לא שומר עליכם. ובפרויקט שיכול לקחת שנים, זה הרבה זמן להיות בלי הגנה.\n\nאת הפרק המלא, עם כל מה שצריך לדעת לפני האסיפה,\nתמצאו בפודקאסט נדל״ן בגובה העיניים.",
+ "history": "cinematic,v3,v3,v3,v3,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "cinematic-gold,warm,navy-gold",
+ "plan": {
+  "title": "פינוי בינוי: שתי שורות לבדוק לפני שחותמים",
+  "topic": "התחדשות עירונית",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "שתי",
+   "ערבות",
+   "בשקט.",
+   "מהכיס.",
+   "הנציגות.",
+   "הגנה."
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "פינוי בינוי",
+    "l1": "פינוי בינוי?",
+    "l2": "שתי שורות בהסכם"
+   },
+   {
+    "id": "name",
+    "kind": "name",
+    "say": "לפני שאתם חותמים, תבדקו",
+    "dur": 3,
+    "name": "עו״ד יקיר דבול",
+    "role": "מקרקעין · נתניה"
+   },
+   {
+    "id": "one",
+    "kind": "term",
+    "say": "הראשונה: ערבות לפי חוק",
+    "until": "עד שאתם מקבלים את הדירה.",
+    "kicker": "שורה ראשונה",
+    "text": "ערבות חוק המכר",
+    "sub": "כשווי הדירה החדשה",
+    "subSay": "היא צריכה להיות כשווי"
+   },
+   {
+    "id": "two",
+    "kind": "term",
+    "say": "השנייה: ערבות לשכר הדירה.",
+    "until": "והיזם משלם את שכר הדירה.",
+    "kicker": "שורה שנייה",
+    "text": "ערבות לשכר דירה",
+    "sub": "בזמן הבנייה",
+    "subSay": "בזמן הבנייה אתם גרים"
+   },
+   {
+    "id": "delay",
+    "kind": "boom",
+    "say": "אבל מה קורה אם",
+    "dur": 2.5,
+    "text": "עיכוב?"
+   },
+   {
+    "id": "compare",
+    "kind": "stack",
+    "say": "אם כתוב שהיזם משלם",
+    "until": "אתם עלולים לשלם מהכיס.",
+    "items": [
+     {
+      "say": "אם כתוב שהיזם משלם",
+      "text": "עד המסירה, עם ערבות"
+     },
+     {
+      "say": "ואם כתוב רק מספר",
+      "text": "רק חודשים, בלי ערבות"
+     }
+    ]
+   },
+   {
+    "id": "lawyer",
+    "kind": "stamp",
+    "say": "ועוד דבר: את עורך",
+    "until": "גם כשהיזם משלם את שכרו.",
+    "text": "אתם בוחרים עורך דין",
+    "stampSay": "אתם בוחרים, ביחד, דרך"
+   },
+   {
+    "id": "pod",
+    "kind": "term",
+    "say": "את הפרק המלא, עם",
+    "until": "בפודקאסט נדל״ן בגובה העיניים.",
+    "kicker": "פודקאסט",
+    "text": "נדל״ן בגובה העיניים",
+    "sub": "הפרק המלא",
+    "subSay": "תמצאו בפודקאסט נדל״ן בגובה"
+   }
+  ]
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "id": "vr-pod-ep08-clip",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/9c84ed049293539344ccea7814d53a49.mp4?Expires=1797897600&Signature=AvdchrOTqQTACAPHloUq80xCSwXTZ8Q8q6EG~Tb6Gzr~pNaEgyBCRih5dOSXmLCmkFuGirvZIsMCF7vd9nQLeJAD9nwctwUZgTotZd8OpcRXXvpmSsKerrhzZSW9HRDw4lpFnt1JDAc37CI33wZHrM-RjhW~qmPozpuLPVhNCKd9UNF72O2hbWWTBTSSIIgtE5-5-DWP4t0zrJWCUhksg2iYg0NZ1LM1KMLlIPN~810wpUlf-T2W62ypF2NdiIHsReytAOSeNsq6ml1DTdsRgNbVx1T4vP8djj6tZ7XFC-gkH5QUpZAor3prxjxnEowb7mP~vvBxC1DuVuT3I~I6UQ__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "מצאתם דירה, והמתווך לוחץ שתחליטו עד יום ראשון?\nרגע לפני שאתם עונים, הנה המסלול שכל עסקה טובה צריכה לעבור.\n\nשיחה ראשונה: מה בודקים, ואיפה הסיכונים.\nבדיקות לפני שמתחייבים: נסח טאבו, תיקים בבתי משפט, העירייה, וחובות לוועד הבית.\nכי בעיה שמוצאים לפני החתימה היא נושא למשא ומתן. אחרי החתימה, היא כבר שלכם.\nאחר כך חוזה, עם לוח תשלומים ותאריכים ברורים.\nאנשי מקצוע לפי הצורך: שמאי, מהנדס, בודק בית.\nובסוף, דיווח לרשות המסים, ורישום בטאבו.\nהעסקה לא נגמרת כשמקבלים מפתח. היא נגמרת כשהזכויות רשומות על שמכם.\n\nועם כל עורך דין, תשאלו: מי מטפל בתיק ביום יום, והאם הוא מלווה אתכם עד הטאבו.\n\nאת הפרק המלא, על המשרד ועל כל ששת השלבים,\nתמצאו בפודקאסט נדל״ן בגובה העיניים.",
+ "history": "cinematic,v3,v3,v3,v3,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "cinematic-gold,warm,navy-gold",
+ "plan": {
+  "title": "ששת השלבים של עסקת דירה",
+  "topic": "קניית דירה",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "המסלול",
+   "לפני",
+   "שלכם.",
+   "בטאבו.",
+   "מפתח.",
+   "שמכם."
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "קונים דירה",
+    "l1": "המתווך לוחץ?",
+    "l2": "ששת השלבים"
+   },
+   {
+    "id": "name",
+    "kind": "name",
+    "say": "רגע לפני שאתם עונים,",
+    "dur": 3,
+    "name": "עו״ד יקיר דבול",
+    "role": "מקרקעין · נתניה"
+   },
+   {
+    "id": "steps1",
+    "kind": "stack",
+    "say": "שיחה ראשונה: מה בודקים,",
+    "until": "וחובות לוועד הבית.",
+    "items": [
+     {
+      "say": "שיחה ראשונה: מה בודקים,",
+      "text": "שיחה ראשונה"
+     },
+     {
+      "say": "בדיקות לפני שמתחייבים: נסח",
+      "text": "בדיקות לפני התחייבות"
+     }
+    ]
+   },
+   {
+    "id": "before",
+    "kind": "stamp",
+    "say": "כי בעיה שמוצאים לפני",
+    "until": "היא כבר שלכם.",
+    "text": "לפני החתימה",
+    "stampSay": "אחרי החתימה, היא כבר"
+   },
+   {
+    "id": "steps2",
+    "kind": "stack",
+    "say": "אחר כך חוזה, עם",
+    "until": "ורישום בטאבו.",
+    "items": [
+     {
+      "say": "אחר כך חוזה, עם",
+      "text": "חוזה ולוח תשלומים"
+     },
+     {
+      "say": "אנשי מקצוע לפי הצורך:",
+      "text": "אנשי מקצוע"
+     },
+     {
+      "say": "ובסוף, דיווח לרשות המסים,",
+      "text": "מסים ורישום בטאבו"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "kind": "term",
+    "say": "העסקה לא נגמרת כשמקבלים",
+    "until": "רשומות על שמכם.",
+    "kicker": "סוף העסקה",
+    "text": "רישום על שמכם",
+    "sub": "לא המפתח",
+    "subSay": "היא נגמרת כשהזכויות רשומות"
+   },
+   {
+    "id": "ask",
+    "kind": "stamp",
+    "say": "ועם כל עורך דין,",
+    "until": "מלווה אתכם עד הטאבו.",
+    "text": "מלווה עד הטאבו?",
+    "stampSay": "והאם הוא מלווה אתכם"
+   },
+   {
+    "id": "pod",
+    "kind": "term",
+    "say": "את הפרק המלא, על",
+    "until": "בפודקאסט נדל״ן בגובה העיניים.",
+    "kicker": "פודקאסט",
+    "text": "נדל״ן בגובה העיניים",
+    "sub": "הפרק המלא",
+    "subSay": "תמצאו בפודקאסט נדל״ן בגובה"
+   }
+  ]
+ }
+}
