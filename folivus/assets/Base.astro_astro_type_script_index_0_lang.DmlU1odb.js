@@ -1,0 +1,1 @@
+const e=document.querySelector("[data-totop]");if(e){const o=()=>e.classList.toggle("show",window.scrollY>600);addEventListener("scroll",o,{passive:!0}),o(),e.addEventListener("click",()=>{window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),document.querySelector("header.top a, a")?.focus({preventScroll:!0})})}
