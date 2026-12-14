@@ -89,12 +89,15 @@ const year = new Date().getFullYear();
   {/* bar for lawyers at the top of every public page (owner 12.12.2026); not on the joining, ordering and firm/admin pages */}
   {/* 14.12.2026 (owner): the bar stays at the top of every page while scrolling, inside the sticky header, and leads to the free add form */}
   <header class="top">
-  {!['join', 'portal', 'admin'].some((k) => path === P.page(k as any)) && <a class="lawbar" href={u(P.page('join')) + '#add'}>המשרד שלכם עוד לא במפה? הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a>}
+  {/* 14.12.2026 (owner): the bar also holds the office sign-in and the contact page, on the left, on desktop */}
+  <div class="topbar"><div class="wrap topbar-in">
+    {!['join', 'portal', 'admin'].some((k) => path === P.page(k as any)) && <a class="lawbar" href={u(P.page('join')) + '#add'}>המשרד שלכם עוד לא במפה? הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a>}
+    <nav class="toputil show-lg" aria-label="קישורים מהירים"><a href={u(P.page('portal'))}>כניסה למשרדים</a><a href={u(P.page('contact'))}>צור קשר</a></nav>
+  </div></div>
     <div class="wrap top-in">
       <Logo tagline />
       <form class="hsearch show-lg" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש באתר"><label class="sr-only" for="hdr-q2">חיפוש באתר</label><input id="hdr-q2" name="q" type="search" placeholder="חיפוש עורך דין, תחום או שאלה" autocomplete="off" /><button type="submit" aria-label="חיפוש"><Icon name="search" size={18} /></button></form>
       <div class="top-end">
-        <a class="toplink show-lg" href={u(P.page('portal'))}>כניסה למשרדים</a>
         <a class="btn btn-o show-lg" href={u(P.page('join'))} aria-current={nav === 'join' ? 'page' : undefined}>פרסום לעורכי דין</a>
         <a class="hl hide-lg" href={u(P.page('tools'))}><Icon name="calc" size={18} /><span>כלים</span></a>
         <details class="dd hide-lg" data-dd>
@@ -140,10 +143,10 @@ const year = new Date().getFullYear();
   <footer class="foot on-dark">
     <div class="wrap foot-in">
       <div class="foot-grid show-lg">
-        <div class="foot-col" style="gap:var(--sp-14)"><Logo /><p style="max-width:300px">{BRAND.short}</p><FootSeal /></div>
+        <div class="foot-col" style="gap:var(--sp-14)"><Logo /><ul class="foot-soc" aria-label="מפת הדין ברשתות"><li><a href="https://www.facebook.com/1516646801530619" target="_blank" rel="noopener me" aria-label="מפת הדין בפייסבוק"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg><span>פייסבוק</span></a></li><li><a href="https://www.youtube.com/@lawmapil" target="_blank" rel="noopener me" aria-label="מפת הדין ביוטיוב"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>יוטיוב</span></a></li></ul><p style="max-width:300px">{BRAND.short}</p><FootSeal /></div>
         {FOOT.map((c) => <nav class="foot-col" aria-label={c.t}><strong>{c.t}</strong>{c.l.map((x) => <a href={x.h}>{x.x}</a>)}</nav>)}
       </div>
-      <div class="hide-lg stack gp16"><Logo /><p>{BRAND.short}</p><FootSeal /></div>
+      <div class="hide-lg stack gp16"><Logo /><ul class="foot-soc" aria-label="מפת הדין ברשתות"><li><a href="https://www.facebook.com/1516646801530619" target="_blank" rel="noopener me" aria-label="מפת הדין בפייסבוק"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg><span>פייסבוק</span></a></li><li><a href="https://www.youtube.com/@lawmapil" target="_blank" rel="noopener me" aria-label="מפת הדין ביוטיוב"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>יוטיוב</span></a></li></ul><p>{BRAND.short}</p><FootSeal /></div>
       <div class="facc hide-lg">
         {FOOT.map((c) => <details><summary><span>{c.t}</span><Icon name="chevd" size={18} /></summary><div class="lst">{c.l.map((x) => <a href={x.h}>{x.x}</a>)}</div></details>)}
       </div>
@@ -159,6 +162,7 @@ const year = new Date().getFullYear();
         <a href={u(P.page('privacy'))}>מדיניות פרטיות</a>
         <a href={u(P.page('cookies'))}>מדיניות עוגיות</a>
         <a href={u(P.page('a11y'))}>הצהרת נגישות</a>
+        <a href={u(P.page('sitemapPage'))}>מפת האתר</a>
         <a href={u(P.page('removal'))}>בקשה לתיקון או הסרה</a>
       </nav>
     </div>
@@ -188,6 +192,16 @@ const year = new Date().getFullYear();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((d) => { if (d.open) { setOpen(d, false); d.querySelector('summary')?.focus(); } }); });
     document.addEventListener('click', (e) => { dds.forEach((d) => { if (d.open && !d.contains(e.target as Node)) setOpen(d, false); }); });
+  </script>
+  <button type="button" class="to-top" data-totop aria-label="חזרה לראש העמוד" title="חזרה לראש העמוד"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <script>
+    // back to top (owner 14.12.2026): desktop only (CSS hides it under 1024px), appears after scrolling down
+    const tt = document.querySelector<HTMLButtonElement>('[data-totop]');
+    if (tt) {
+      const on = () => tt.classList.toggle('show', window.scrollY > 600);
+      addEventListener('scroll', on, { passive: true }); on();
+      tt.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (document.querySelector('header.top a, a') as HTMLElement | null)?.focus({ preventScroll: true }); });
+    }
   </script>
 </body>
 </html>

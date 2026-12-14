@@ -22,6 +22,7 @@ export const SEG = {
   a11y: 'הצהרת-נגישות',
   cookies: 'מדיניות-עוגיות',
   contact: 'צור-קשר',
+  sitemapPage: 'מפת-האתר',       // HTML site map for people (14.12.2026), linked from the footer
   about: 'אודות',
   // commerce and operations (noindex; the server function fol-api builds links to these same paths)
   order: 'הזמנה',               // checkout: package, places, firm details, payment

@@ -1,0 +1,40 @@
+---
+// HTML site map for people (owner 14.12.2026): every main section, all practice areas and all cities in one page.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { areas, cities, REGIONS, firms } from '../lib/data';
+import { breadcrumbs } from '../lib/schema';
+const { path } = Astro.props as any;
+const fs = await firms();
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מפת האתר', path }];
+const title = 'מפת האתר';
+const description = 'כל החלקים של מפת הדין בעמוד אחד: עורכי דין לפי תחום ולפי עיר, מאמרים, כלים, פורום, חדשות, בתי משפט ומידע למשרדים.';
+const main: [string, string][] = [
+  ['דף הבית', u('')], ['כל התחומים', u(P.page('areas'))], ['כל הערים', u(P.page('cities'))], ['חיפוש', u(P.page('search'))],
+  ['מאמרים ומדריכים', u(P.page('articles'))], ['מה קורה אצלכם', u(P.page('life'))], ['שאלו עורך דין', u(P.page('forum'))], ['חדשות משפטיות', u(P.page('news'))],
+  ['נבחרי השנה', u(P.page('ranking'))], ['מחשבונים וכלים', u(P.page('tools'))], ['בתי משפט', u(P.page('courts'))], ['לשכות הוצאה לפועל וטאבו', u(P.page('offices'))],
+  ['לשכות הסיוע המשפטי', u(P.page('legalAid'))], ['מילון משפטי', u(P.page('glossary'))], ['כמה עולה עורך דין', u(P.page('costs'))],
+];
+const firmsLinks: [string, string][] = [
+  ['פרסום לעורכי דין', u(P.page('join'))], ['פרסום לנותני שירות', u(P.page('providers'))], ['ניהול פרופיל ואישור בעלות', u(P.page('claim'))],
+  ['כניסה למשרדים', u(P.page('portal'))], ['בקשה לתיקון או הסרה', u(P.page('removal'))],
+];
+const info: [string, string][] = [
+  ['אודות', u(P.page('about'))], ['שיטת הדירוג', u(P.page('method'))], ['מדיניות עריכה', u(P.page('editorial'))], ['צור קשר', u(P.page('contact'))],
+  ['תנאי שימוש', u(P.page('terms'))], ['מדיניות פרטיות', u(P.page('privacy'))], ['מדיניות עוגיות', u(P.page('cookies'))], ['הצהרת נגישות', u(P.page('a11y'))],
+];
+const withFirms = (slug: string) => fs.some((f) => f.city === slug);
+---
+<Base title={title} description={description} path={path} schema={[breadcrumbs(crumbs)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><h1 class="h1">מפת האתר</h1><p class="lead" style="max-width:640px">{description}</p></div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-40);padding-top:var(--sp-40);padding-bottom:var(--sp-56)">
+    <section class="stack gp12" aria-labelledby="sm-main"><h2 class="h2" id="sm-main">עמודים ראשיים</h2><div class="linkgrid">{main.map(([t, h]) => <a href={h}><span>{t}</span></a>)}</div></section>
+    <section class="stack gp12" aria-labelledby="sm-areas"><h2 class="h2" id="sm-areas">עורכי דין לפי תחום</h2><div class="linkgrid">{areas().map((a) => <a href={u(P.area(a.he))}><span>{a.name}</span></a>)}</div></section>
+    <section class="stack gp12" aria-labelledby="sm-cities"><h2 class="h2" id="sm-cities">עורכי דין לפי עיר</h2>
+      {REGIONS.map((r, i) => <div class="stack gp8"><h3 class="h3"><a href={u(P.region(r))}>אזור {r}</a></h3><div class="linkgrid">{cities().filter((c) => c.region === r && withFirms(c.slug)).map((c) => <a href={u(P.city(c.he))}><span>{c.name}</span></a>)}</div></div>)}
+    </section>
+    <section class="stack gp12" aria-labelledby="sm-firms"><h2 class="h2" id="sm-firms">למשרדי עורכי דין</h2><div class="linkgrid">{firmsLinks.map(([t, h]) => <a href={h}><span>{t}</span></a>)}</div></section>
+    <section class="stack gp12" aria-labelledby="sm-info"><h2 class="h2" id="sm-info">מידע על האתר</h2><div class="linkgrid">{info.map(([t, h]) => <a href={h}><span>{t}</span></a>)}</div></section>
+  </div>
+</Base>

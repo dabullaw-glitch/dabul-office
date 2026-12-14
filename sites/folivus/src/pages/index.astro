@@ -52,17 +52,16 @@ const title = `${BRAND.name}: עורכי דין לפי תחום ועיר, שאל
 const description = BRAND.description;
 ---
 <Base title={title} fullTitle description={description} path="" schema={[itemList('תחומי משפט', TOP.map((a) => ({ name: a!.title, path: P.area(a!.he) })))]}>
-  <section class="h-hero h-hero-lines"><svg class="h-contours" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g set:html={heroLines} /></svg><div class="wrap h-hero-in">
+  <section class="h-hero h-hero-lines"><svg class="h-contours" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g set:html={heroLines} /></svg><div class="wrap h-hero-in h-center">
     <div class="stack gp20" style="min-width:0">
       <p class="eyebrow">{BRAND.name} · אינדקס עורכי דין גדול בישראל</p>
       <h1 class="h-title">עורכי דין בכל הארץ,<br /><span class="h-mark">על מפה אחת.</span></h1>
       <p class="lead" style="max-width:560px">מחפשים לפי תחום ועיר, קוראים חוות דעת מאומתות ופונים ישירות למשרד, בלי תיווך ובלי עמלות.</p>
-      <form class="h-search" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
-        <label><span>מה אתם מחפשים?</span><input name="q" type="search" placeholder="לדוגמה: קניית דירה, גירושין, חובות" autocomplete="off" list="h-areas" /></label>
-        <datalist id="h-areas">{areas().map((a) => <option value={a.name} />)}</datalist>
-        <label><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
+      <div class="h-sw"><form class="h-search" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
+        <label><span>מה אתם מחפשים?</span><input name="q" type="search" placeholder="לדוגמה: קניית דירה, גירושין, חובות" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sugg" data-hq /></label>
+                <label><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
         <button type="submit"><Icon name="search" size={18} /><span>מצאו עורך דין</span></button>
-      </form>
+      </form><ul class="h-sugg" id="h-sugg" role="listbox" aria-label="תחומים מתאימים" hidden data-areas={JSON.stringify(areas().map((a) => [a.name, u(P.area(a.he))]))}></ul></div>
       <button type="button" class="h-near" data-near data-cities={JSON.stringify(NEAR)} data-fallback={u(P.page('cities'))}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg><span>עורכי דין קרובים אליי</span></button>
       <p class="h-near-msg cap" data-near-msg hidden></p>
     </div>
@@ -70,6 +69,27 @@ const description = BRAND.description;
   {!sampleMode && <div class="wrap"><dl class="h-nums">{NUMS.map(([n, t]) => <div><dt>{t}</dt><dd class="num">{n.toLocaleString('he-IL')}</dd></div>)}</dl></div>}
   </section>
   <script>
+    // 14.12.2026 (owner): our own suggestion list under the search box instead of the browser's list (it opened badly)
+    const hq = document.querySelector<HTMLInputElement>('[data-hq]'); const hs = document.getElementById('h-sugg') as HTMLUListElement | null;
+    if (hq && hs) {
+      const all: [string, string][] = JSON.parse(hs.dataset.areas || '[]'); let cur = -1;
+      const close = () => { hs.hidden = true; hq.setAttribute('aria-expanded', 'false'); cur = -1; };
+      const draw = () => {
+        const q = hq.value.trim(); const list = (q ? all.filter(([n]) => n.includes(q)) : all).slice(0, 8);
+        if (!list.length) return close();
+        hs.replaceChildren(...list.map(([n, h], i) => { const li = document.createElement('li'); li.id = 'h-sg-' + i; li.setAttribute('role', 'option'); const a = document.createElement('a'); a.href = h; a.textContent = n; li.append(a); return li; }));
+        const cap = document.createElement('li'); cap.className = 'h-sugg-cap'; cap.setAttribute('role', 'presentation'); cap.textContent = q ? 'לחיצה פותחת את עמוד התחום. Enter מחפש בכל האתר.' : 'תחומים נפוצים'; hs.prepend(cap);
+        hs.hidden = false; hq.setAttribute('aria-expanded', 'true'); cur = -1;
+      };
+      hq.addEventListener('focus', draw); hq.addEventListener('input', draw);
+      hq.addEventListener('keydown', (e) => {
+        const opts = [...hs.querySelectorAll<HTMLElement>('[role=option]')]; if (hs.hidden || !opts.length) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === cur))); hq.setAttribute('aria-activedescendant', opts[cur].id); }
+        else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); (opts[cur].querySelector('a') as HTMLAnchorElement).click(); }
+        else if (e.key === 'Escape') close();
+      });
+      document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.h-sw')) close(); });
+    }
     // nearest city by straight line from the visitor's position; if the visitor refuses or the browser cannot tell, go to all cities
     const b = document.querySelector<HTMLButtonElement>('[data-near]'); const msg = document.querySelector<HTMLElement>('[data-near-msg]');
     b?.addEventListener('click', () => {
