@@ -11,7 +11,7 @@ import { BRAND } from '../config/brand';
 import { areas, cities, firms, layer3, fmtDate, cityBySlug, cityKm } from '../lib/data';
 import FirmTile from '../components/FirmTile.astro';
 import Icon from '../components/Icon.astro';
-import { breadcrumbs, qaPage } from '../lib/schema';
+import { breadcrumbs, qaPage, faqPage } from '../lib/schema';
 import '../styles/commerce.css';
 import { editorialIndexable } from '../lib/urls';
 const { path, topic } = Astro.props as any;
@@ -41,7 +41,8 @@ const nearFirms = area ? fs.filter((x) => !x.isSample && x.areas.includes(area.s
 const related = L.topics.filter((x) => x.forum === t.forum && x.slug !== t.slug).slice(0, 6);
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path: P.page('forum') }, { name: f.name, path: P.forum(fh) }, { name: t.title, path }];
 const description = t.seoDescription || (t.body.length > 150 ? t.body.slice(0, 147) + '...' : t.body).replace(/\s+/g, ' ');
-const qa = t.editorial ? null : qaPage({ title: t.title, body: t.body, published: t.published, answers: ans.map((a) => ({ id: a.id, body: a.body, published: a.published, author: a.firmRow!.name, url: P.firm(a.firmRow!.slug), helpful: a.helpful })) }, path);
+// 14.12.2026 (SEO check): an editorial question with a full answer gets FAQPage markup (one question, the site's answer)
+const qa = t.editorial ? (edIndexable && eds[0]?.body ? faqPage([{ q: t.title, a: String(eds[0].body).replace(/\s+/g, ' ').trim() }]) : null) : qaPage({ title: t.title, body: t.body, published: t.published, answers: ans.map((a) => ({ id: a.id, body: a.body, published: a.published, author: a.firmRow!.name, url: P.firm(a.firmRow!.slug), helpful: a.helpful })) }, path);
 ---
 <Base title={t.seoTitle || t.title} description={description} path={path} nav="forum" ogType="article" noindex={ans.length === 0 && !edIndexable} schema={[breadcrumbs(crumbs), qa]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">

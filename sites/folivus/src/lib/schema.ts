@@ -89,7 +89,8 @@ export const firm = (f: Firm, path: string, cityName: string, areaNames: string[
     ...(f.extended?.description ? { description: f.extended.description } : {}),
     // languages: Hebrew plus what the firm's own site states (ISO codes, as schema.org expects)
     knowsLanguage: [...new Set(['he', ...(f.languages || []), ...(Array.isArray(f.extended?.languages) ? f.extended.languages : [])].filter((x) => /^[a-z]{2}$/.test(String(x))))],
-    ...(f.photo && /^https:\/\//.test(f.photo) ? { image: f.photo } : {}),
+    // image: the firm's photo, else its logo, else the first photo it uploaded (14.12.2026)
+    ...((() => { const im = [f.photo, f.extended?.logo, ...(Array.isArray(f.extended?.photos) ? f.extended.photos : [])].find((x) => /^https:\/\//.test(String(x || ''))); return im ? { image: im } : {}; })()),
     ...((f.zoom || f.accessible) ? { amenityFeature: [
       ...(f.zoom ? [{ '@type': 'LocationFeatureSpecification', name: 'פגישות בזום', value: true }] : []),
       ...(f.accessible ? [{ '@type': 'LocationFeatureSpecification', name: 'משרד נגיש', value: true }] : []),
