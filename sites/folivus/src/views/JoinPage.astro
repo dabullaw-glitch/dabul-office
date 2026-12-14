@@ -9,6 +9,7 @@ import LawyerCard from '../components/LawyerCard.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs, faqPage } from '../lib/schema';
 import { plans, addons, type Firm } from '../lib/data';
+import AddFirmForm from '../components/AddFirmForm.astro';
 const { path } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעורכי דין', path }];
 const order = (id: string) => u(P.page('order')) + '?plan=' + id;
@@ -68,11 +69,17 @@ const faq = [
         <p class="lead" style="max-width:640px">כרטיס משרד מורחב, מקום מקודם בראש דף התחום והעיר שלכם, ופניות ישירות למשרד. מחיר שנתי קבוע, ואפשר לשלם בתשלומים.</p>
         <ul class="facts" style="gap:var(--sp-6) var(--sp-20)"><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />מקום בולט ומודגש בצבע</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />הדירוג לא נקנה</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />בלי עמלה על פניות</li></ul>
         <p class="launch" data-launch hidden><b>מחיר השקה:</b> 30% הנחה בשנה הראשונה ל־30 ההזמנות הראשונות. הקוד <b dir="ltr">LAUNCH30</b> נכנס לבד בטופס ההזמנה.</p>
-        <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-w btn-lg" href="#plans">בחירת חבילה</a><a class="btn btn-o btn-lg" href="#compare">השוואת החבילות</a></div>
+        <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-w btn-lg" href="#add">הוספת משרד ללא עלות</a><a class="btn btn-o btn-lg" href="#plans">בחירת חבילה</a><a class="btn btn-o btn-lg" href="#compare">השוואת החבילות</a></div>
       </div>
     </div>
   </section>
 
+  <section class="sec" id="add" aria-labelledby="add-h">
+    <div class="wrap" style="max-width:860px">
+      <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">ללא עלות</p><h2 class="h2" id="add-h">המשרד שלכם עוד לא באתר? הוסיפו אותו</h2><p class="small muted">כרטיס משרד בסיסי, בלי תשלום ובלי חבילה. אחרי שהמשרד נוסף אפשר לאשר עליו בעלות ולעדכן את הפרטים. כבר מופיעים באתר? <a class="lnk" href={u(P.page('claim'))}>לאישור בעלות</a></p></div></div>
+      <AddFirmForm />
+    </div>
+  </section>
   <section class="sec" aria-labelledby="pv-h" style="padding-bottom:0">
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">תצוגה מקדימה</p><h2 class="h2" id="pv-h">כך המשרד שלכם ייראה באתר</h2><p class="small muted">כל מקום בתשלום מסומן בבירור, והדירוג עצמו לא משתנה.</p></div></div>

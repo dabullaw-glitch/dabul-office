@@ -265,3 +265,7 @@ a.lawbar:hover,a.lawbar:focus-visible{color:#FFFFFF;text-decoration:underline;te
 .fee-t th,.fee-t td{text-align:start;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top;line-height:1.5}
 .fee-t th{background:var(--navy);color:#fff;font-weight:600;border-top:0}
 .fee-t td:first-child{width:46%}
+/* 14.12.2026: the lawyers bar is now part of the sticky header, so anchored sections need more room above them */
+html{scroll-padding-top:112px}
+@media (min-width:1024px){html{scroll-padding-top:172px}}
+.prose h2,.prose h3,.gloss > div,.tcat{scroll-margin-top:12px}

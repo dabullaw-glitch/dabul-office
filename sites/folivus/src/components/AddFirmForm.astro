@@ -1,0 +1,73 @@
+---
+// Free "add my firm" form (14.12.2026, owner: firms we did not add can add themselves without a paid package).
+// Two steps: the details and a 6 digit code mailed to the requester. Requests go to the fol-join function; the operations
+// task checks the firm on public sources, adds it and mails the requester a link to take ownership of the profile.
+import { areas, cities } from '../lib/data';
+import { P, u } from '../config/routes';
+const AS = areas().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
+const CS = cities().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
+---
+<div class="addf" data-addf data-claim={u(P.page('claim'))}>
+  <form class="form" novalidate data-addf-form>
+    <div class="row2">
+      <div class="field"><label for="af-name">שם המשרד</label><input id="af-name" name="firm_name" required maxlength="120" autocomplete="organization" /></div>
+      <div class="field"><label for="af-city">עיר</label><select id="af-city" name="city" required><option value="">בחרו עיר</option>{CS.map((c) => <option value={c.slug}>{c.name}</option>)}</select></div>
+    </div>
+    <fieldset class="field"><legend>תחומי עיסוק (עד 6)</legend>
+      <div class="af-areas">{AS.map((a) => <label class="check"><input type="checkbox" name="areas" value={a.slug} /><span>{a.name}</span></label>)}</div>
+    </fieldset>
+    <div class="row2">
+      <div class="field"><label for="af-ph">טלפון המשרד (לא חובה)</label><input id="af-ph" name="phone" type="tel" autocomplete="tel" /></div>
+      <div class="field"><label for="af-web">אתר המשרד (לא חובה)</label><input id="af-web" name="website" type="url" dir="ltr" placeholder="https://" /></div>
+    </div>
+    <div class="field"><label for="af-addr">כתובת המשרד (לא חובה)</label><input id="af-addr" name="address" autocomplete="street-address" /></div>
+    <div class="row2">
+      <div class="field"><label for="af-cn">שם מלא של הפונה</label><input id="af-cn" name="contact_name" required autocomplete="name" /></div>
+      <div class="field"><label for="af-lic">מספר רישיון בלשכה (לא חובה)</label><input id="af-lic" name="license" inputmode="numeric" /></div>
+    </div>
+    <div class="field"><label for="af-mail">מייל</label><input id="af-mail" name="email" type="email" required autocomplete="email" dir="ltr" /><p class="xs muted">נשלח אליו קוד אימות. מייל בדומיין של אתר המשרד יאפשר אחר כך אישור בעלות מיידי.</p></div>
+    <div class="hp" aria-hidden="true"><label>אתר<input name="website_hp" tabindex="-1" autocomplete="off" /></label></div>
+    <label class="check"><input type="checkbox" name="consent" required /><span>קראתי את <a href={u(P.page('privacy'))} target="_blank">מדיניות הפרטיות</a> ומאשר/ת שהפרטים העסקיים יפורסמו בכרטיס המשרד. לא נשלח דיוור שיווקי.</span></label>
+    <div class="msg" data-msg role="status" tabindex="-1"></div>
+    <div><button class="btn btn-pine" type="submit">שליחת הבקשה</button></div>
+  </form>
+  <div class="cm-panel" data-addf-code hidden>
+    <p>שלחנו קוד בן 6 ספרות למייל שכתבתם. הקלידו אותו כדי להשלים את הבקשה.</p>
+    <div class="field"><label for="af-code">קוד</label><input id="af-code" inputmode="numeric" maxlength="6" dir="ltr" /></div>
+    <button type="button" class="btn btn-pine" data-addf-check>אישור</button>
+    <div class="msg" data-msg2 role="status"></div>
+  </div>
+</div>
+<style>.af-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-8) var(--sp-12);background:var(--card)} .addf fieldset{border:0;padding:0;margin:0} .addf legend{font-weight:600;margin-bottom:6px}</style>
+<script>
+  import { DB } from '../config/brand';
+  const box = document.querySelector<HTMLElement>('[data-addf]');
+  if (box) {
+    const form = box.querySelector<HTMLFormElement>('[data-addf-form]')!, msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const pane = box.querySelector<HTMLElement>('[data-addf-code]')!, msg2 = pane.querySelector<HTMLElement>('[data-msg2]')!;
+    const say = (el: HTMLElement, t: string, k = 'info') => { el.textContent = t; el.className = 'msg show ' + (k === 'err' ? 'bad' : k); };
+    const api = async (body: unknown) => { try { const r = await fetch(DB.url + '/functions/v1/fol-join', { method: 'POST', headers: { 'content-type': 'application/json', apikey: DB.key }, body: JSON.stringify(body) }); return { s: r.status, j: await r.json().catch(() => ({})) }; } catch { return { s: 0, j: {} as any }; } };
+    const ERR: Record<string, string> = { firm_name: 'כתבו את שם המשרד.', contact_name: 'כתבו שם מלא.', email: 'כתובת המייל לא תקינה.', phone: 'מספר הטלפון לא תקין.', website: 'כתובת האתר לא תקינה.', areas: 'בחרו לפחות תחום אחד.', consent: 'צריך לאשר את מדיניות הפרטיות.', rate: 'נשלחו יותר מדי בקשות מהרשת הזאת היום. אפשר לנסות שוב מחר.', code: 'הקוד לא נכון.', expired: 'תוקף הקוד פג. שלחו את הבקשה שוב.', tries: 'יותר מדי ניסיונות. שלחו את הבקשה שוב.' };
+    let id = '';
+    box.querySelectorAll<HTMLInputElement>('input[name=areas]').forEach((c) => c.addEventListener('change', () => { if (box.querySelectorAll('input[name=areas]:checked').length > 6) { c.checked = false; say(msg, 'אפשר לבחור עד 6 תחומים.', 'err'); } }));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(form), btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      const body = { action: 'request', firm_name: f.get('firm_name'), city: f.get('city'), areas: f.getAll('areas'), phone: f.get('phone'), website: f.get('website'), address: f.get('address'),
+        contact_name: f.get('contact_name'), license: f.get('license'), email: f.get('email'), website_hp: f.get('website_hp'), consent: f.get('consent') === 'on' };
+      if (!body.city) return say(msg, 'בחרו עיר.', 'err');
+      btn.disabled = true; say(msg, 'שולחים...');
+      const r = await api(body); btn.disabled = false;
+      if (r.j && r.j.exists) { const a = document.createElement('a'); a.href = (box.dataset.claim || '') + '?firm=' + encodeURIComponent(r.j.exists.slug); a.textContent = 'לאישור בעלות על הכרטיס'; say(msg, `המשרד ${r.j.exists.name} כבר מופיע באתר. `, 'ok'); msg.append(a); return; }
+      if (r.s !== 200 || !r.j.ok) return say(msg, ERR[r.j.error] || 'משהו השתבש. נסו שוב בעוד כמה דקות.', 'err');
+      id = r.j.id; form.hidden = true; pane.hidden = false; (pane.querySelector('input') as HTMLInputElement).focus();
+    });
+    pane.querySelector('[data-addf-check]')!.addEventListener('click', async () => {
+      const code = (pane.querySelector('input') as HTMLInputElement).value.trim();
+      if (!/^\d{6}$/.test(code)) return say(msg2, 'הקוד הוא 6 ספרות.', 'err');
+      const r = await api({ action: 'verify', id, code });
+      if (r.s !== 200 || !r.j.ok) return say(msg2, ERR[r.j.error] || 'משהו השתבש. נסו שוב.', 'err');
+      say(msg2, 'הבקשה התקבלה. נבדוק את פרטי המשרד במקורות ציבוריים ונוסיף אותו, בדרך כלל בתוך יום עבודה. אחרי ההוספה נשלח אליכם מייל עם קישור לאישור הבעלות על הכרטיס.', 'ok');
+    });
+  }
+</script>
