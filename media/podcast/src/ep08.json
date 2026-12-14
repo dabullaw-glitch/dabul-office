@@ -1,0 +1,51 @@
+{
+ "ep": "ep08",
+ "n": 8,
+ "title": "פרק 8: יקיר דבול, עורך דין מקרקעין בנתניה",
+ "album": "נדל״ן בגובה העיניים",
+ "artist": "עו״ד יקיר דבול",
+ "gap": 0.7,
+ "voice": "Yakir's own ElevenLabs voice clone via functions/v1/voice, 14.12.2026 (private storage paths; the runner signs them with OIDC)",
+ "parts": [
+  {
+   "h": "פתיח",
+   "path": "podcast/ep08/s01.mp3"
+  },
+  {
+   "h": "הצגת התוכנית",
+   "path": "podcast/ep08/s02.mp3"
+  },
+  {
+   "h": "חלק 1: מי אני ואיך הגעתי לכאן",
+   "path": "podcast/ep08/s03.mp3"
+  },
+  {
+   "h": "חלק 2: במה המשרד עוסק",
+   "path": "podcast/ep08/s04.mp3"
+  },
+  {
+   "h": "חלק 3: איך נראה ליווי של עסקה, צעד אחרי צעד",
+   "path": "podcast/ep08/s05.mp3"
+  },
+  {
+   "h": "תזכורת באמצע הפרק",
+   "path": "podcast/ep08/s06.mp3"
+  },
+  {
+   "h": "חלק 4: שני צדדים לכל עסקה: המשפטי והכלכלי",
+   "path": "podcast/ep08/s07.mp3"
+  },
+  {
+   "h": "חלק 5: איך נפגשים, ואיך זה עובד ביום יום",
+   "path": "podcast/ep08/s08.mp3"
+  },
+  {
+   "h": "מה עושים השבוע",
+   "path": "podcast/ep08/s09.mp3"
+  },
+  {
+   "h": "סיום",
+   "path": "podcast/ep08/s10.mp3"
+  }
+ ]
+}
