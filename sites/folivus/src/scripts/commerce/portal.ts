@@ -107,9 +107,9 @@ function firmPanel(x: any): HTMLElement {
           <div class="stack gp6"><strong>לוגו המשרד</strong><span class="xs muted">מופיע בראש עמוד המשרד ובכרטיס שלו ברשימות. PNG, JPG או WEBP, עד 500KB.</span>
           <div class="flex"><label class="btn btn-line btn-sm cm-upbtn">העלאת לוגו<input type="file" accept="image/png,image/jpeg,image/webp" data-up="logo" /></label><button type="button" class="btn btn-line btn-sm" data-logo-rm ${d.logo ? '' : 'hidden'}>הסרת הלוגו</button></div></div>
           <input type="hidden" data-p="logo" value="${esc(d.logo || '')}" /></div>
-        <div class="cm-logo"><div class="stack gp6"><strong>תמונות</strong><span class="xs muted">עד 6 תמונות, עד 1.5MB כל אחת. בעמוד הן מוצגות באותו גודל עם גלילה ביניהן. לחיצה על תמונה כאן מסירה אותה.</span>
+        <div class="cm-logo"><div class="stack gp6"><strong>תמונות</strong><span class="xs muted">עד 6 תמונות, עד 1.5MB כל אחת. בעמוד הן מוצגות באותו גודל עם גלילה ביניהן. כדי למחוק תמונה לוחצים על הכפתור מחיקה שמתחתיה.</span>
           <div class="flex"><label class="btn btn-line btn-sm cm-upbtn">הוספת תמונות<input type="file" accept="image/png,image/jpeg,image/webp" data-up="photo" multiple /></label></div></div></div>
-        <div class="cm-photos" data-photos>${(d.photos || []).map((p: string) => `<img src="${esc(p)}" alt="" data-ph="${esc(p)}" title="לחיצה מסירה את התמונה" />`).join('')}</div>
+        <div class="cm-photos" data-photos>${(d.photos || []).map((p: string, i: number) => `<figure class="cm-ph"><img src="${esc(p)}" alt="תמונה ${i + 1}" /><button type="button" class="cm-ph-del" data-ph="${esc(p)}" aria-label="מחיקת תמונה ${i + 1}">מחיקה</button></figure>`).join('')}</div>
       </fieldset>
       <div class="row2"><div class="field"><label>קישור לסרטון (יוטיוב או וימאו)</label><input data-p="video" dir="ltr" value="${esc(d.video || '')}" /></div>
       <div class="field"><label>וואטסאפ (מספר נייד)</label><input data-p="whatsapp" dir="ltr" value="${esc(d.whatsapp || '')}" /></div></div>
@@ -140,8 +140,8 @@ function firmPanel(x: any): HTMLElement {
       const from = ($('[data-hfrom]', src) as HTMLInputElement).value, to = ($('[data-hto]', src) as HTMLInputElement).value;
       ['mon', 'tue', 'wed', 'thu'].forEach((k) => { const r = $(`[data-hrow="${k}"]`, pane); ($('[data-hopen]', r) as HTMLInputElement).checked = on; ($('[data-hfrom]', r) as HTMLInputElement).value = from; ($('[data-hto]', r) as HTMLInputElement).value = to; hrow(r); });
     });
-    const drawPhotos = () => { $('[data-photos]', pane).innerHTML = photos.map((p) => `<img src="${esc(p)}" alt="" data-ph="${esc(p)}" title="לחיצה מסירה את התמונה" />`).join(''); };
-    $('[data-photos]', pane).addEventListener('click', (e) => { const p = (e.target as HTMLElement).dataset.ph; if (p) { photos = photos.filter((x) => x !== p); drawPhotos(); } });
+    const drawPhotos = () => { $('[data-photos]', pane).innerHTML = photos.map((p, i) => `<figure class="cm-ph"><img src="${esc(p)}" alt="תמונה ${i + 1}" /><button type="button" class="cm-ph-del" data-ph="${esc(p)}" aria-label="מחיקת תמונה ${i + 1}">מחיקה</button></figure>`).join(''); };
+    $('[data-photos]', pane).addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ph]'); const p = b?.dataset.ph; if (p) { photos = photos.filter((x) => x !== p); drawPhotos(); say(msg, 'התמונה נמחקה מהרשימה. כדי שזה יופיע בעמוד צריך לשמור או לפרסם.', 'ok'); } });
     // 14.12.2026 (owner): the logo with a preview and a remove button
     const setLogo = (url: string) => {
       ($('[data-p="logo"]', pane) as HTMLInputElement).value = url;
