@@ -384,3 +384,5 @@ html:has(.j-jump){scroll-padding-top:118px}
 .lc-gs{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:6px;background:var(--paper-2);color:var(--text);font-weight:700;font-size:var(--fs-13,13px)}
 .phead .g-rate{color:var(--on-ink-muted)}
 .phead .g-rate a{color:var(--on-ink);font-weight:600}
+/* 14.12.2026 (owner): rating lines in the lists, plain and on one line */
+.frf .frr{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}

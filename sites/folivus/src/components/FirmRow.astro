@@ -31,12 +31,11 @@ const langs = (f.languages || []).filter((l) => l !== 'he' && LANGS[l]);
     <div class="fb">
       <H><a href={href}>{f.name}</a></H>
       <p class="m">{c?.name}{' · ' + [fitArea?.name, ...others].filter(Boolean).join(', ')}{km != null && km > 0 ? ` · כ־${km} ק״מ` : ''}</p>
-      {(g || count > 0 || answers > 0) && <p class="frf">{g && <span class="frs"><b class="num">★ {g}</b>{f.google.count ? <span class="num"> · {f.google.count} ביקורות בגוגל</span> : <span> בגוגל</span>}</span>}{count > 0 && <span class="frs"><b class="num">{fmtScore(score)}</b><span class="num"> · {count} חוות דעת מאומתות</span></span>}{answers > 0 && <span class="num">{answers} תשובות בפורום</span>}</p>}
-      {(f.isSample || f.claimed || f.licenseChecked || ranked || langs.length > 0 || f.zoom || f.accessible) && <span class="badges">
+      {(g || count > 0 || answers > 0) && <p class="frf">{g && <span class="frr"><b class="num">★ {g}</b>{f.google.count ? <span class="num"> · {f.google.count} ביקורות בגוגל</span> : <span> בגוגל</span>}</span>}{count > 0 && <span class="frr"><b class="num">{fmtScore(score)}</b><span class="num"> · {count} חוות דעת מאומתות</span></span>}{answers > 0 && <span class="num">{answers} תשובות בפורום</span>}</p>}
+      {(f.isSample || f.licenseChecked || ranked || langs.length > 0 || f.zoom || f.accessible) && <span class="badges">
         {f.isSample && <span class="smp">משרד לדוגמה</span>}
         {f.licenseChecked && <span class="smp ok">רישיון נבדק{f.licenseYear ? ' · ' + f.licenseYear : ''}</span>}
         {ranked && <span class="smp gold">נבחרי השנה {T.year}</span>}
-        {f.claimed && <span class="smp">המשרד אישר את הפרטים</span>}
         {langs.length > 0 && <span class="smp">{langs.map((l) => LANGS[l]).join(', ')}</span>}
         {f.zoom && <span class="smp">פגישה בזום</span>}
         {f.accessible && <span class="smp">משרד נגיש</span>}

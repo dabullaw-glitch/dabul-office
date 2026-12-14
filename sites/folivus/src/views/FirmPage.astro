@@ -98,7 +98,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
           <FirmTile f={f} lg />
           <div class="stack gp8" style="min-width:0">
             <div class="row-top">
-              <span class="cap">{ext ? 'פרופיל מורחב' : 'פרופיל בסיסי · פרטים ממקורות ציבוריים'}{f.claimed ? ' · המשרד אישר את הפרטים' : ''}</span>
+              <span class="cap">{ext ? 'פרופיל מורחב' : 'פרופיל בסיסי · פרטים ממקורות ציבוריים'}</span>
               {f.isSample && <span class="sample-b">נתוני דוגמה</span>}
               {sealOk && <span class="seal-ok">החותם בתוקף לשנת {SY}</span>}
             </div>
@@ -266,13 +266,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
       </div>
     </aside>
   </div>
-  {(f.phone || site || wa) && (
-    <div class="sbar no-print" role="region" aria-label="פעולות מהירות">
-      {f.phone && <a class="btn btn-p btn-lg" href={'tel:' + tel} style="flex:2 1 0" data-firm-phone><Icon name="phone" size={18} /><span>התקשרות</span></a>}
-      {wa && <a class="btn btn-s btn-lg" href={wa} target="_blank" rel="noopener nofollow" aria-label="וואטסאפ למשרד" style="flex:0 0 52px;padding:0" data-firm-wa><Icon name="chat" size={20} /></a>}
-      {site && <a class="btn btn-s btn-lg" href={site} target="_blank" rel="noopener nofollow" aria-label="לאתר המשרד" style={ext ? 'flex:0 0 52px;padding:0' : 'flex:1 1 0'} data-firm-site><Icon name="globe" size={20} />{!ext && <span>לאתר</span>}</a>}
-    </div>
-  )}
+  {/* 14.12.2026 (owner): no sticky call bar on phones, the buttons at the top of the page are enough */}
   <FirmTrack slug={f.slug} />
   <script>import '../scripts/google-rating';</script>
   <script>
@@ -296,6 +290,5 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
   .fnav{margin:0;color:var(--muted)}
   /* phones and tablets: room under the last line, so the round accessibility button (it sits just above the sticky
      call bar) never covers the end of the page content */
-  @media (max-width:1023.98px){ .sbar{margin-top:64px} }
   .lawyers li{border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-10) var(--sp-12);background:var(--card);display:flex;flex-direction:column;gap:var(--sp-2)}
 </style>
