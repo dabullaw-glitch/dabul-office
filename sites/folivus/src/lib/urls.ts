@@ -73,7 +73,7 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
   return {
     pages: [
       { path: '', lastmod: now, title: 'דף הבית' },
-      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'legalAid', 'feeTariff', 'numbers', 'firmsAz', 'report2026'] as const)
+      ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'addFirm', 'sitemapPage', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'legalAid', 'feeTariff', 'numbers', 'firmsAz', 'report2026'] as const)
         .map((k) => ({ path: P.page(k), ...(k === 'news' && newsDay ? { lastmod: newsDay } : {}) })),
       // situation hubs (13.12.2026)
       ...EVENTS.map((e) => ({ path: P.life(e.slug), title: e.t })),

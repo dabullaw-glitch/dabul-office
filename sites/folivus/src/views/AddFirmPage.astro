@@ -1,0 +1,59 @@
+---
+// Free "add my firm" page (owner 14.12.2026: the join page is split in two; this page only adds a firm that is not on
+// the site yet, the sales page is /הצטרפות-משרדים/). The form itself is AddFirmForm (fol-join).
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import AddFirmForm from '../components/AddFirmForm.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, faqPage } from '../lib/schema';
+const { path } = Astro.props as any;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'הוספת משרד', path }];
+const title = 'הוספת משרד עורכי דין לאינדקס ללא עלות';
+const description = 'המשרד שלכם עוד לא מופיע במפת הדין? ממלאים פרטים, מאשרים את המייל בקוד, ואנחנו בודקים ומעלים את הכרטיס תוך יום עבודה. ללא עלות.';
+const faq = [
+  { q: 'למה אפשר לבחור רק 2 תחומים?', a: 'הכרטיס הבסיסי מציג את שני התחומים העיקריים של המשרד. בכל אחת מהחבילות אפשר להציג עד 10 תחומים.' },
+  { q: 'כמה זמן לוקחת הבדיקה?', a: 'בדרך כלל עד יום עבודה. אנחנו בודקים שהמשרד קיים באתר שלו, בכרטיס העסק שלו בגוגל או בחיפוש של לשכת עורכי הדין. אם חסר פרט, נכתוב לכם במייל.' },
+  { q: 'המשרד כבר מופיע באתר. מה עושים?', a: 'הטופס מזהה משרד קיים לפי הטלפון או האתר, ומעביר אתכם לאישור בעלות על הכרטיס הקיים, כדי שלא ייווצרו שני כרטיסים לאותו משרד.' },
+  { q: 'יש התחייבות או תשלום כלשהו?', a: 'לא. הכרטיס הבסיסי נשאר באתר ללא עלות. אם תרצו להופיע ראשונים ברשימה של התחום בעיר שלכם, אפשר לבחור חבילה בכל שלב.' },
+];
+---
+<Base title={title} description={description} path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">ללא עלות</p>
+    <h1 class="h1">הוספת משרד לאינדקס</h1>
+    <p class="lead" style="max-width:640px">המשרד שלכם עוד לא מופיע במפת הדין? ממלאים את הפרטים, מאשרים את המייל בקוד, ואנחנו בודקים ומעלים את הכרטיס תוך יום עבודה.</p>
+    <ul class="af-facts"><li><Icon name="check" size={16} />ללא עלות</li><li><Icon name="check" size={16} />כ־3 דקות</li><li><Icon name="check" size={16} />אפשר לעדכן בכל זמן</li></ul>
+  </div></div></section>
+
+  <div class="wrap af-lay">
+    <section class="af-main" aria-labelledby="af-h">
+      <h2 class="h3" id="af-h">פרטי המשרד</h2>
+      <p class="small muted" style="margin-bottom:var(--sp-16)">אחרי השליחה יגיע קוד למייל. אחרי הקוד אנחנו בודקים את הפרטים ומעלים את הכרטיס.</p>
+      <AddFirmForm />
+    </section>
+    <aside class="af-side">
+      <div class="af-box"><h2 class="h4">מה קורה אחרי השליחה</h2><ol><li>מקלידים את הקוד שהגיע למייל.</li><li>אנחנו בודקים שהמשרד קיים: באתר שלו, בגוגל או בחיפוש של לשכת עורכי הדין.</li><li>הכרטיס עולה לאתר, ומגיע אליכם מייל עם קישור אליו ולאישור בעלות.</li></ol></div>
+      <div class="af-box"><h2 class="h4">מה יש בכרטיס הבסיסי</h2><ul><li>שם, עיר, טלפון, אתר וכתובת</li><li>עד 2 תחומי עיסוק</li><li>חוות דעת מאומתות ותגובה להן</li><li>הופעה ברשימות לפי תחום ועיר</li></ul></div>
+      <div class="af-box af-gold"><h2 class="h4">רוצים להופיע ראשונים?</h2><p class="small">בחבילה מקומית המשרד מוצג בראש הרשימה של התחום בעיר שלכם, עם כרטיס מורחב, תמונות ווואטסאפ.</p><a class="btn btn-o" href={u(P.page('join')) + '#plans'}><span>לחבילות</span><Icon name="arrow" size={16} /></a></div>
+    </aside>
+  </div>
+
+  <section class="sec sec-alt"><div class="wrap" style="max-width:860px"><Faq items={faq} /></div></section>
+  <div class="j-cross"><div class="wrap">רוצים להופיע ראשונים ברשימה? <a href={u(P.page('join'))}>לחבילות לעורכי דין <span aria-hidden="true">←</span></a></div></div>
+</Base>
+<style>
+  .af-facts{display:flex;flex-wrap:wrap;gap:var(--sp-6) var(--sp-20);margin:var(--sp-8) 0 0;padding:0;list-style:none;font-size:var(--fs-14)}
+  .af-facts li{display:inline-flex;gap:var(--sp-6);align-items:center}
+  .af-lay{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-24);padding-block:var(--sp-32) var(--sp-48);align-items:start}
+  @media (min-width:1024px){.af-lay{grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr);gap:var(--sp-32)}.af-side{position:sticky;top:180px}}
+  .af-main{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-24)}
+  .af-side{display:grid;gap:var(--sp-16)}
+  .af-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-20)}
+  .af-box h2{margin-bottom:var(--sp-10)}
+  .af-box ol,.af-box ul{margin:0;padding-inline-start:18px;display:grid;gap:var(--sp-8);font-size:var(--fs-14)}
+  .af-box ol{list-style:decimal}.af-box ul{list-style:disc}
+  .af-gold{background:var(--brass-soft);border-color:var(--brass-line)}
+  .af-gold p{margin:0 0 var(--sp-12)}
+</style>

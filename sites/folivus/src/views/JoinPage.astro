@@ -8,9 +8,10 @@ import Faq from '../components/Faq.astro';
 import LawyerCard from '../components/LawyerCard.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs, faqPage } from '../lib/schema';
-import { plans, addons, type Firm } from '../lib/data';
-import AddFirmForm from '../components/AddFirmForm.astro';
+import { plans, addons, firms, cities, areas, type Firm } from '../lib/data';
 const { path } = Astro.props as any;
+const FS = await firms();
+const NUMS: [string, string][] = [[FS.length.toLocaleString('he-IL'), 'משרדים באינדקס'], [String(new Set(FS.map((f) => f.city)).size), 'ערים'], [String(areas().length), 'תחומי משפט'], ['0 ₪', 'עמלה על פנייה']];
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעורכי דין', path }];
 const order = (id: string) => u(P.page('order')) + '?plan=' + id;
 // prices and what each package includes come from src/data/plans.json (the static mirror of fol_plans)
@@ -60,27 +61,23 @@ const faq = [
 ];
 ---
 <Base title="פרסום לעורכי דין: פרופיל, חבילות קידום ותוספות" description="פרופיל ללא עלות לכל משרד, וחבילות קידום שמסומנות בבירור. בלי עמלה על פניות, והדירוג לא ניתן לרכישה. מחירים לשנה, לפני מע״מ." path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
-  <section class="phead">
+  <section class="phead j-hero">
     <div class="wrap">
       <Crumbs items={crumbs} />
-      <div class="phead-in">
+      <div class="j-hero-in"><div class="phead-in">
         <p class="eyebrow">פרסום לעורכי דין</p>
         <h1 class="h1" style="max-width:760px">הלקוחות כבר מחפשים. תנו להם למצוא אתכם.</h1>
         <p class="lead" style="max-width:640px">כרטיס משרד מורחב, מקום מקודם בראש דף התחום והעיר שלכם, ופניות ישירות למשרד. מחיר שנתי קבוע, ואפשר לשלם בתשלומים.</p>
         <ul class="facts" style="gap:var(--sp-6) var(--sp-20)"><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />מקום בולט ומודגש בצבע</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />הדירוג לא נקנה</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />בלי עמלה על פניות</li></ul>
         <p class="launch" data-launch hidden><b>מחיר השקה:</b> 30% הנחה בשנה הראשונה ל־30 ההזמנות הראשונות. הקוד <b dir="ltr">LAUNCH30</b> נכנס לבד בטופס ההזמנה.</p>
-        <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-w btn-lg" href="#add">הוספת משרד ללא עלות</a><a class="btn btn-o btn-lg" href="#plans">בחירת חבילה</a><a class="btn btn-o btn-lg" href="#compare">השוואת החבילות</a></div>
+        <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-gold btn-lg" href="#plans">לבחירת חבילה</a><a class="btn btn-o btn-lg" href="#preview">איך זה נראה באתר</a></div>
       </div>
+      <dl class="j-nums">{NUMS.map(([n, t]) => <div><dd class="num">{n}</dd><dt>{t}</dt></div>)}</dl></div>
     </div>
   </section>
+  <nav class="j-jump" aria-label="ניווט בעמוד"><div class="wrap"><a href="#preview">איך זה נראה</a><a href="#plans">חבילות</a><a href="#compare">מה כלול</a><a href="#addons">עוד מקומות</a><a href="#steps">איך מצטרפים</a><a href="#faq">שאלות</a><a class="j-jump-cta" href="#plans">לבחירת חבילה <span aria-hidden="true">←</span></a></div></nav>
 
-  <section class="sec" id="add" aria-labelledby="add-h">
-    <div class="wrap" style="max-width:860px">
-      <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">ללא עלות</p><h2 class="h2" id="add-h">המשרד שלכם עוד לא באתר? הוסיפו אותו</h2><p class="small muted">כרטיס משרד בסיסי, בלי תשלום ובלי חבילה. אחרי שהמשרד נוסף אפשר לאשר עליו בעלות ולעדכן את הפרטים. כבר מופיעים באתר? <a class="lnk" href={u(P.page('claim'))}>לאישור בעלות</a></p></div></div>
-      <AddFirmForm />
-    </div>
-  </section>
-  <section class="sec" aria-labelledby="pv-h" style="padding-bottom:0">
+  <section class="sec j-rv" id="preview" aria-labelledby="pv-h" style="padding-bottom:0">
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">תצוגה מקדימה</p><h2 class="h2" id="pv-h">כך המשרד שלכם ייראה באתר</h2><p class="small muted">כל מקום בתשלום מסומן בבירור, והדירוג עצמו לא משתנה.</p></div></div>
       <div class="jpv">
@@ -101,7 +98,7 @@ const faq = [
     </div>
   </section>
 
-  <section class="sec" id="plans" aria-labelledby="pl-h">
+  <section class="sec j-rv" id="plans" aria-labelledby="pl-h">
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">4 דרכים להופיע</p><h2 class="h2" id="pl-h">בחרו כמה רחוק תגיעו</h2><p class="small muted">המחירים לשנה, לפני מע״מ. התשלום בכרטיס אשראי, בתשלום אחד או בתשלומים. חידוש אוטומטי רק בהסכמה מפורשת.</p></div></div>
       <div class="plans" style="padding-top:var(--sp-12)">
@@ -119,7 +116,7 @@ const faq = [
     </div>
   </section>
 
-  <section class="sec sec-alt" id="compare" aria-labelledby="cmp-h">
+  <section class="sec sec-alt j-rv" id="compare" aria-labelledby="cmp-h">
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">טבלת השוואה</p><h2 class="h2" id="cmp-h">מה כלול בכל חבילה</h2></div></div>
       <div class="panel show-lg" style="overflow:hidden">
@@ -146,7 +143,7 @@ const faq = [
     </div>
   </section>
 
-  <section class="sec" id="addons" aria-labelledby="ad-h">
+  <section class="sec j-rv" id="addons" aria-labelledby="ad-h">
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">תוספות</p><h2 class="h2" id="ad-h">עוד מקומות להיראות בהם</h2><p class="small muted">כל תוספת נקנית בנפרד ומסומנת בתווית משלה.</p></div></div>
       <div class="addons">
@@ -160,7 +157,7 @@ const faq = [
     </div>
   </section>
 
-  <section class="sec sec-alt" aria-labelledby="st-h">
+  <section class="sec sec-alt j-rv" id="steps" aria-labelledby="st-h">
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">איך זה עובד</p><h2 class="h2" id="st-h">4 שלבים, ואתם באוויר</h2></div><a class="more show-md" href={u(P.page('order'))}><span>להתחלה</span><Icon name="arrow" size={18} /></a></div>
       <ol class="howsteps">
@@ -172,7 +169,24 @@ const faq = [
       <a class="btn btn-s btn-lg btn-block hide-md" href={u(P.page('order'))} style="margin-top:var(--sp-16)"><span>להתחלה</span><Icon name="arrow" size={18} /></a>
     </div>
   </section>
-  <section class="sec"><div class="wrap" style="max-width:860px"><Faq items={faq} /></div></section>
+  <section class="sec j-rv" id="faq"><div class="wrap" style="max-width:860px"><Faq items={faq} /></div></section>
+  <section class="j-band"><div class="wrap"><div><h2 class="h2">מוכנים להופיע ראשונים בעיר שלכם?</h2><p>בוחרים חבילה, והמקום עולה לאתר מיד אחרי התשלום.</p></div><a class="btn btn-gold btn-lg" href="#plans">לבחירת חבילה</a></div></section>
+  <div class="j-cross" data-add-url={u(P.page('addFirm'))}><div class="wrap">המשרד שלכם עוד לא באתר? <a href={u(P.page('addFirm'))}>הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a></div></div>
+  <script>
+    // 14.12.2026: the free add form moved to its own page; old links to #add go there. Sections fade in, and the page
+    // navigation marks the part being read.
+    const addUrl = document.querySelector<HTMLElement>('[data-add-url]')?.dataset.addUrl;
+    if (location.hash === '#add' && addUrl) location.replace(addUrl);
+    const rv = [...document.querySelectorAll<HTMLElement>('.j-rv')];
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rv.forEach((r) => r.classList.add('j-rv-h'));
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('j-rv-h'); io.unobserve(e.target); } }), { threshold: 0.08 });
+      rv.forEach((r) => io.observe(r));
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.j-jump a:not(.j-jump-cta)')];
+      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+      rv.forEach((r) => r.id && io2.observe(r));
+    }
+  </script>
   <script>
     const s = document.getElementById('cmp-p') as HTMLSelectElement | null;
     s?.addEventListener('change', () => document.querySelectorAll<HTMLElement>('[data-cmp-p]').forEach((d) => (d.hidden = d.dataset.cmpP !== s.value)));

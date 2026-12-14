@@ -25,7 +25,7 @@ const CS = cities().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
       <div class="field"><label for="af-cn">שם מלא של הפונה</label><input id="af-cn" name="contact_name" required autocomplete="name" /></div>
       <div class="field"><label for="af-lic">מספר רישיון בלשכה (לא חובה)</label><input id="af-lic" name="license" inputmode="numeric" /></div>
     </div>
-    <div class="field"><label for="af-mail">מייל</label><input id="af-mail" name="email" type="email" required autocomplete="email" dir="ltr" /><p class="xs muted">נשלח אליו קוד אימות. מייל בדומיין של אתר המשרד יאפשר אחר כך אישור בעלות מיידי.</p></div>
+    <div class="field"><label for="af-mail">מייל</label><input id="af-mail" name="email" type="email" required autocomplete="email" dir="ltr" /><p class="xs muted">לכתובת הזו יישלח קוד אימות.</p></div>
     <div class="hp" aria-hidden="true"><label>אתר<input name="website_hp" tabindex="-1" autocomplete="off" /></label></div>
     <label class="check"><input type="checkbox" name="consent" required /><span>קראתי את <a href={u(P.page('privacy'))} target="_blank">מדיניות הפרטיות</a> ומאשר/ת שהפרטים העסקיים יפורסמו בכרטיס המשרד. לא נשלח דיוור שיווקי.</span></label>
     <div class="msg" data-msg role="status" tabindex="-1"></div>
@@ -38,7 +38,7 @@ const CS = cities().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
     <div class="msg" data-msg2 role="status"></div>
   </div>
 </div>
-<style>.af-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-8) var(--sp-12);background:var(--card)} .addf fieldset{border:0;padding:0;margin:0} .addf legend{font-weight:600;margin-bottom:6px}</style>
+<style>.af-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-8) var(--sp-12);background:var(--card)} .addf fieldset{border:0;padding:0;margin:0} .addf legend{font-weight:600;margin-bottom:6px} .addf .row2{align-items:end}</style>
 <script>
   import { DB } from '../config/brand';
   const box = document.querySelector<HTMLElement>('[data-addf]');

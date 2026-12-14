@@ -313,3 +313,31 @@ html{scroll-padding-top:112px}
 .h-hero-lines{overflow:visible;z-index:5}
 .h-hero-lines .h-contours{clip-path:inset(0)}
 body:has(.sx-ck:not([hidden])) .to-top{bottom:110px}
+/* join (sales) page, 14.12.2026: dark hero with numbers, sticky page navigation, sections fade in, closing band */
+.j-hero{background:var(--navy-2,#121A2B);color:var(--on-ink)}
+.j-hero .h1,.j-hero h1{color:#fff}
+.j-hero .lead,.j-hero .crumbs,.j-hero .crumbs a{color:var(--on-ink-muted)}
+.j-hero .eyebrow{color:var(--brass-on-ink)}
+.j-hero .facts li{color:var(--on-ink)}
+.j-hero .btn-o{color:#fff;border-color:rgba(255,255,255,.35)}
+.j-hero-in{display:grid;gap:var(--sp-32);align-items:center}
+@media (min-width:1024px){.j-hero-in{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}}
+.j-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12);margin:0}
+.j-nums div{border:1px solid var(--ink-line);border-radius:var(--r-lg);padding:var(--sp-16);display:flex;flex-direction:column-reverse}
+.j-nums dd{margin:0;font-size:30px;font-weight:700;color:#fff}
+.j-nums dt{font-size:var(--fs-13);color:var(--on-ink-muted)}
+.j-jump{position:sticky;top:62px;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+@media (min-width:1024px){.j-jump{top:155px}}
+html:has(.j-jump){scroll-padding-top:118px}
+@media (min-width:1024px){html:has(.j-jump){scroll-padding-top:212px}}
+.j-jump .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.j-jump a,.j-jump a:visited{padding:13px 12px;font-weight:600;font-size:var(--fs-14);color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s}
+.j-jump a.on,.j-jump a:hover{color:var(--text);border-bottom-color:var(--brass-line)}
+.j-jump a.j-jump-cta{margin-inline-start:auto;color:var(--brass)}
+.j-rv{transition:opacity .6s ease,transform .6s ease}
+.j-rv.j-rv-h{opacity:0;transform:translateY(18px)}
+.j-band{background:var(--navy-2,#121A2B);color:var(--on-ink);padding-block:var(--sp-40)}
+.j-band .wrap{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-20);flex-wrap:wrap}
+.j-band h2{color:#fff}.j-band p{margin:6px 0 0;color:var(--on-ink-muted)}
+.j-cross{background:var(--brass-soft);border-top:1px solid var(--brass-line);padding-block:var(--sp-16);text-align:center;font-size:var(--fs-15)}
+.j-cross a{color:var(--brass);font-weight:700}

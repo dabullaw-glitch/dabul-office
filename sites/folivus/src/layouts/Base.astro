@@ -44,7 +44,7 @@ const FOOT = [
   { t: 'תחומים', l: [...groups.map((g, i) => ({ h: u(P.page('areas')) + '#g-' + i, x: g.group })), { h: u(P.page('areas')), x: `כל ${areas().length} התחומים` }] },
   { t: 'ערים', l: [...topCities.slice(0, 4).map((c) => ({ h: u(P.city(c!.he)), x: c!.name })), { h: u(P.page('cities')), x: 'כל הערים' }] },
   { t: 'מידע', l: [{ h: u(P.page('life')), x: 'מה קורה אצלכם' }, { h: u(P.page('articles')), x: 'מדריכים ומאמרים' }, { h: u(P.page('costs')), x: 'כמה עולה עורך דין' }, { h: u(P.page('feeTariff')), x: 'מחירון שכר טרחה' }, { h: u(P.page('legalAid')), x: 'סיוע משפטי' }, { h: u(P.page('glossary')), x: 'מילון משפטי' }, { h: u(P.page('courts')), x: 'בתי משפט' }, { h: u(P.page('numbers')), x: 'עורכי דין במספרים' }, { h: u(P.page('report2026')), x: 'מפת הדין 2026 במספרים' }, { h: u(P.page('firmsAz')), x: 'משרדים לפי א״ב' }, { h: u(P.page('tools')), x: 'כלים' }, { h: u(P.page('editorial')), x: 'מדיניות עריכה' }] },
-  { t: BRAND.name, l: [{ h: u(P.page('method')), x: 'איך מדרגים' }, { h: u(P.page('join')), x: 'פרסום לעורכי דין' }, { h: u(P.page('providers')), x: 'פרסום לנותני שירות' }, { h: u(P.page('order')) + '?plan=sponsored-article', x: 'פרסום כתבה אצלנו' }, { h: u(P.page('sponsored')), x: 'כתבות ממומנות' }, { h: u(P.page('portal')), x: 'כניסה למשרדים' }, { h: u(P.page('about')), x: 'אודות' }, { h: u(P.page('contact')), x: 'צור קשר' }] },
+  { t: BRAND.name, l: [{ h: u(P.page('method')), x: 'איך מדרגים' }, { h: u(P.page('join')), x: 'פרסום לעורכי דין' }, { h: u(P.page('addFirm')), x: 'הוספת משרד ללא עלות' }, { h: u(P.page('providers')), x: 'פרסום לנותני שירות' }, { h: u(P.page('order')) + '?plan=sponsored-article', x: 'פרסום כתבה אצלנו' }, { h: u(P.page('sponsored')), x: 'כתבות ממומנות' }, { h: u(P.page('portal')), x: 'כניסה למשרדים' }, { h: u(P.page('about')), x: 'אודות' }, { h: u(P.page('contact')), x: 'צור קשר' }] },
 ];
 const top = ['real-estate', 'divorce', 'labor-law', 'criminal', 'inheritance-wills', 'car-accidents'].map((s) => areas().find((a) => a.slug === s)).filter(Boolean);
 const year = new Date().getFullYear();
@@ -91,7 +91,7 @@ const year = new Date().getFullYear();
   <header class="top">
   {/* 14.12.2026 (owner): the bar also holds the office sign-in and the contact page, on the left, on desktop */}
   <div class="topbar"><div class="wrap topbar-in">
-    {!['join', 'portal', 'admin'].some((k) => path === P.page(k as any)) && <a class="lawbar" href={u(P.page('join')) + '#add'}>המשרד שלכם עוד לא במפה? הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a>}
+    {!['join', 'addFirm', 'portal', 'admin'].some((k) => path === P.page(k as any)) && <a class="lawbar" href={u(P.page('addFirm'))}>המשרד שלכם עוד לא במפה? הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a>}
     <nav class="toputil show-lg" aria-label="קישורים מהירים"><a href={u(P.page('portal'))}>כניסה למשרדים</a><a href={u(P.page('contact'))}>צור קשר</a></nav>
   </div></div>
     <div class="wrap top-in">
