@@ -18,6 +18,7 @@ accessibility:
 official_page: https://www.gov.il/he/government-service-branches/magistrates_courts_reception_of_the_public_katsrin
 related_courts:
 - district-court-nazareth
+- druze-court-buqata
 sources:
 - title: בית משפט השלום בקצרין - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/magistrates_courts_reception_of_the_public_katsrin
