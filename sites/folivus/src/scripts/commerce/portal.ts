@@ -98,7 +98,7 @@ function firmPanel(x: any): HTMLElement {
         <div class="field"><label>עיר</label><select data-b="city_slug"><option value="">בחרו עיר</option>${TG.cities.map((c: any) => `<option value="${esc(c.slug)}" ${c.slug === B.city_slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
         <div class="row2"><div class="field"><label>טלפון המשרד</label><input data-b="phone" dir="ltr" inputmode="tel" value="${esc(B.phone || '')}" /></div>
         <div class="field"><label>אתר המשרד (מתחיל ב https://)</label><input data-b="website" dir="ltr" value="${esc(B.website || '')}" /></div></div>
-        <div class="field"><label>תחומי עיסוק (עד 10, אפשר לבחור כמה בלחיצה ארוכה או עם מקש קונטרול)</label><select data-b="areas" multiple size="6">${TG.areas.map((a: any) => `<option value="${esc(a.slug)}" ${(B.areas || []).includes(a.slug) ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
+        <fieldset class="field cm-fs"><legend>תחומי עיסוק (עד 10) <span class="xs muted" data-areas-n></span></legend><div class="cm-checks">${TG.areas.map((a: any) => `<label class="check"><input type="checkbox" data-area value="${esc(a.slug)}" ${(B.areas || []).includes(a.slug) ? 'checked' : ''} /><span>${esc(a.name)}</span></label>`).join('')}</div></fieldset>
       </fieldset>
       <div class="field"><label>שורה קצרה על המשרד (עד 90 תווים)</label><input data-p="tagline" maxlength="90" value="${esc(d.tagline || '')}" /></div>
       <div class="field"><label>תיאור המשרד (40 עד 1500 תווים, בלי קישורים)</label><textarea data-p="description" maxlength="1500" rows="6">${esc(d.description || '')}</textarea></div>
@@ -109,19 +109,30 @@ function firmPanel(x: any): HTMLElement {
       <div class="field"><label>וואטסאפ (מספר נייד)</label><input data-p="whatsapp" dir="ltr" value="${esc(d.whatsapp || '')}" /></div></div>
       <div class="field"><label>שנת הקמה</label><input data-p="founded" inputmode="numeric" maxlength="4" value="${esc(d.founded || '')}" /></div>
       <fieldset class="field" style="border:0;padding:0"><legend>שפות שירות</legend><div class="flex" style="flex-wrap:wrap">${LANGS.map((l) => `<label class="check"><input type="checkbox" data-lang value="${l}" ${(d.languages || []).includes(l) ? 'checked' : ''} /><span>${l}</span></label>`).join('')}</div></fieldset>
-      <fieldset class="field" style="border:0;padding:0"><legend>שעות פעילות (למשל 09:00-18:00, ריק = סגור)</legend><div class="cm-kv">${DAYS.map(([k, n]) => `<label>${n}<input data-h="${k}" dir="ltr" value="${esc((d.hours || {})[k] || '')}" /></label>`).join('')}</div></fieldset>
+      <fieldset class="field cm-fs"><legend>שעות פעילות</legend><div class="cm-hours">${DAYS.map(([k, n]) => { const [o, c] = String((d.hours || {})[k] || '').split('-'); const open = !!(o && c); return `<div class="cm-hrow" data-hrow="${k}"><span class="cm-hday">${n}</span><label class="check"><input type="checkbox" data-hopen ${open ? 'checked' : ''} /><span>פתוח</span></label><span class="cm-htimes" ${open ? '' : 'hidden'}><input type="time" step="900" data-hfrom value="${esc(open ? o : '09:00')}" aria-label="${n}: משעה" /><span aria-hidden="true">עד</span><input type="time" step="900" data-hto value="${esc(open ? c : '18:00')}" aria-label="${n}: עד שעה" /></span><span class="cm-hclosed xs muted" ${open ? 'hidden' : ''}>סגור</span></div>`; }).join('')}</div><button type="button" class="btn btn-line btn-sm mt1" data-hcopy>העתקת השעות של יום ראשון לימים שני עד חמישי</button></fieldset>
       <div class="flex mt2"><button type="button" class="btn btn-line btn-sm" data-save>שמירת טיוטה</button><button type="button" class="btn btn-line btn-sm" data-prev>תצוגה מקדימה</button><button type="button" class="btn btn-pine btn-sm" data-submit>בדיקה ופרסום</button></div>
       <div class="cm-preview mt2 cm-hidden" data-preview></div>
       <p class="xs muted mt1">לפני פרסום יש בדיקה אוטומטית: בלי לשון הפלגה, בלי הבטחת תוצאות ובלי קישורים בתוך התיאור. משרד בחבילה בתשלום מסומן "משרד מקודם".</p>`;
     let photos: string[] = [...(d.photos || [])];
     const bv = (k: string) => ($(`[data-b="${k}"]`, pane) as HTMLInputElement).value.trim();
     const collect = () => ({
-      base: { address: bv('address'), city_slug: bv('city_slug'), phone: bv('phone'), website: bv('website'), areas: [...($('[data-b="areas"]', pane) as HTMLSelectElement).selectedOptions].map((o) => o.value) },
+      base: { address: bv('address'), city_slug: bv('city_slug'), phone: bv('phone'), website: bv('website'), areas: $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value) },
       tagline: ($('[data-p="tagline"]', pane) as HTMLInputElement).value, description: ($('[data-p="description"]', pane) as HTMLTextAreaElement).value,
       logo: ($('[data-p="logo"]', pane) as HTMLInputElement).value, photos, video: ($('[data-p="video"]', pane) as HTMLInputElement).value,
       whatsapp: ($('[data-p="whatsapp"]', pane) as HTMLInputElement).value, founded: ($('[data-p="founded"]', pane) as HTMLInputElement).value,
       languages: $$('[data-lang]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value),
-      hours: Object.fromEntries($$('[data-h]', pane).map((i) => [i.dataset.h, (i as HTMLInputElement).value.trim()]).filter(([, v]) => v)),
+      hours: Object.fromEntries($$('[data-hrow]', pane).filter((r) => ($('[data-hopen]', r) as HTMLInputElement).checked).map((r) => [r.dataset.hrow, `${($('[data-hfrom]', r) as HTMLInputElement).value}-${($('[data-hto]', r) as HTMLInputElement).value}`]).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(String(v)))),
+    });
+    // 14.12.2026: areas as checkboxes (up to 10) and hours as open/closed rows with from and to
+    const areasN = () => { const n = $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).length; $('[data-areas-n]', pane).textContent = `(נבחרו ${n})`; return n; };
+    areasN();
+    $$('[data-area]', pane).forEach((c) => c.addEventListener('change', () => { if (areasN() > 10) { (c as HTMLInputElement).checked = false; areasN(); say(msg, 'אפשר לבחור עד 10 תחומים.', 'bad'); } }));
+    const hrow = (r: HTMLElement) => { const on = ($('[data-hopen]', r) as HTMLInputElement).checked; ($('.cm-htimes', r) as HTMLElement).hidden = !on; ($('.cm-hclosed', r) as HTMLElement).hidden = on; };
+    $$('[data-hrow]', pane).forEach((r) => $('[data-hopen]', r).addEventListener('change', () => hrow(r)));
+    $('[data-hcopy]', pane).addEventListener('click', () => {
+      const src = $('[data-hrow="sun"]', pane); const on = ($('[data-hopen]', src) as HTMLInputElement).checked;
+      const from = ($('[data-hfrom]', src) as HTMLInputElement).value, to = ($('[data-hto]', src) as HTMLInputElement).value;
+      ['mon', 'tue', 'wed', 'thu'].forEach((k) => { const r = $(`[data-hrow="${k}"]`, pane); ($('[data-hopen]', r) as HTMLInputElement).checked = on; ($('[data-hfrom]', r) as HTMLInputElement).value = from; ($('[data-hto]', r) as HTMLInputElement).value = to; hrow(r); });
     });
     const drawPhotos = () => { $('[data-photos]', pane).innerHTML = photos.map((p) => `<img src="${esc(p)}" alt="" data-ph="${esc(p)}" title="לחיצה מסירה את התמונה" />`).join(''); };
     $('[data-photos]', pane).addEventListener('click', (e) => { const p = (e.target as HTMLElement).dataset.ph; if (p) { photos = photos.filter((x) => x !== p); drawPhotos(); } });
@@ -169,8 +180,8 @@ function firmPanel(x: any): HTMLElement {
     const fixed = new URL(root.dataset.review || '/', location.origin).href + '?firm=' + encodeURIComponent(f.slug);
     const msg = `שלום, תודה שבחרתם במשרד ${f.name}. נשמח אם תכתבו חוות דעת כנה וקצרה על השירות שקיבלתם: ${fixed}`;
     rv.insertAdjacentHTML('afterbegin', `<div class="cm-slot mb2"><strong>קישור קבוע לחוות דעת</strong><p class="small">אפשר לשים אותו בחתימה של המייל, באתר שלכם או בוואטסאפ. כל חוות דעת עדיין עוברת אימות לפני שהיא מתפרסמת.</p>
-      <div class="field"><label>הקישור</label><input readonly value="${esc(fixed)}" data-fixed-link dir="ltr" /></div>
-      <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-p btn-sm" data-fixed-copy>העתקת הקישור</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a></p>
+      <div class="cm-linkbox"><label class="xs muted" for="cm-fixed-link">הקישור</label><input id="cm-fixed-link" readonly value="${esc(fixed)}" data-fixed-link dir="ltr" />
+      <div class="cm-linkbtns"><button type="button" class="btn btn-p btn-sm" data-fixed-copy>העתקת הקישור</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a></div></div>
       <p class="xs muted">אסור לבקש חוות דעת חיובית דווקא, ואסור לתת הטבה תמורת חוות דעת.</p></div>`);
     $('[data-fixed-copy]', rv).addEventListener('click', async (e) => {
       const b = e.currentTarget as HTMLButtonElement; const inp = $('[data-fixed-link]', rv) as HTMLInputElement;

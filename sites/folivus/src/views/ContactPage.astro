@@ -14,7 +14,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'צור קשר', pa
     <div>
       <p class="note warn"><Icon name="info" /><span>הטופס מגיע לצוות האתר בלבד. האתר לא מעביר פניות למשרדים ולא נותן ייעוץ משפטי. כדי לפנות למשרד, השתמשו בטלפון או באתר שמופיעים בעמוד שלו.</span></p>
       <div class="mt2"><FormShell kind="lead" ok="תודה. ההודעה התקבלה." submit="שליחה">
-        <div class="field"><label for="k-topic">נושא</label><select id="k-topic" name="topic"><option>שאלה על האתר</option><option>תיקון במידע</option><option>נגישות</option><option>פרסום ושיתופי פעולה</option><option>ביטול עסקה או החזר כספי</option><option>פרטיות: עיון, תיקון או מחיקה</option><option>אחר</option></select></div>
+        <div class="field"><label for="k-topic">נושא</label><select id="k-topic" name="topic"><option>שאלה על האתר</option><option>תיקון במידע</option><option>נגישות</option><option>פרסום ושיתופי פעולה</option><option value="בעלות על כרטיס של משרד">בעלות על כרטיס של משרד (כבר יש לו בעלים)</option><option>ביטול עסקה או החזר כספי</option><option>פרטיות: עיון, תיקון או מחיקה</option><option>אחר</option></select></div>
         <div class="row2">
           <div class="field"><label for="k-name">שם מלא</label><input id="k-name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="k-ph">טלפון</label><input id="k-ph" name="phone" type="tel" required autocomplete="tel" /></div>
@@ -32,4 +32,8 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'צור קשר', pa
       </ul></div>
     </aside>
   </div>
+  <script>
+    // ?topic=owner from the claim page: a listing that already has an owner (14.12.2026)
+    try { if (new URLSearchParams(location.search).get('topic') === 'owner') { const s = document.getElementById('k-topic') as HTMLSelectElement | null; if (s) s.value = 'בעלות על כרטיס של משרד'; } } catch {}
+  </script>
 </Base>

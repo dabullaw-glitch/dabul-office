@@ -91,3 +91,19 @@
 .ad-prev{border:1px dashed var(--line-2);border-radius:var(--r-lg);padding:var(--sp-16);background:var(--card);margin-bottom:var(--sp-12)}
 .ad-prev img{max-width:100%}
 #admin textarea{width:100%}
+/* firm area, profile tab (owner 14.12.2026): tidy areas, hours and the review link */
+.cm-fs{border:0;padding:0;margin:0 0 var(--sp-16)}
+.cm-fs legend{font-weight:700;margin-bottom:var(--sp-8)}
+.cm-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--sp-6) var(--sp-16);max-height:260px;overflow:auto;padding:var(--sp-10);border:1px solid var(--line);border-radius:var(--r)}
+.cm-checks .check{margin:0}
+.cm-hours{display:grid;gap:var(--sp-6)}
+.cm-hrow{display:grid;grid-template-columns:72px 92px 1fr;align-items:center;gap:var(--sp-10);padding:var(--sp-6) var(--sp-10);border:1px solid var(--line);border-radius:var(--r)}
+.cm-hrow .check{margin:0}
+.cm-hday{font-weight:700}
+.cm-htimes{display:flex;align-items:center;gap:var(--sp-8);flex-wrap:wrap}
+.cm-htimes input{width:auto;min-width:0;max-width:130px;margin:0}
+.cm-htimes[hidden],.cm-hclosed[hidden]{display:none!important}
+@media (max-width:480px){.cm-hrow{grid-template-columns:1fr 1fr}.cm-htimes,.cm-hclosed{grid-column:1/-1}}
+.cm-linkbox{display:grid;gap:var(--sp-8);margin:var(--sp-10) 0 var(--sp-6)}
+.cm-linkbox input{width:100%;margin:0;text-overflow:ellipsis}
+.cm-linkbtns{display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-4)}

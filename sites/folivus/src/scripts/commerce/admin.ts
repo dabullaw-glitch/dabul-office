@@ -180,7 +180,7 @@ type Tab = { t: string; op?: string; args?: any; cols?: Col[]; acts?: [string, s
 const TABS: Record<string, Tab> = {
   overview: { t: 'מה מחכה לי', fn: () => overview() },
   firms: { t: 'משרדים', fn: () => firmsTab() },
-  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['name', 'שם המבקש'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'מספר רישיון'], ['domain_match', 'המייל מאתר המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה']] },
+  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['name', 'שם המבקש'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'מספר רישיון'], ['domain_match', 'מייל בדומיין של אתר המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה']] },
   removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['kind', 'מה מבקשים', (v) => (v === 'remove' ? 'הסרה' : v === 'fix' ? 'תיקון' : esc(v))], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', st], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'לטפל עד', date]], acts: [['fix_to_inbox', 'הכנת עדכון לכרטיס'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
   inbox: { t: 'פניות במייל', fn: () => inboxTab() },
   reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['firm_id', 'משרד', firmI], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'למה נעצרה', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
@@ -219,7 +219,7 @@ const groupOf = (tab: string) => GROUPS.find((g) => g[2].includes(tab)) || GROUP
 const HELP: Record<string, string> = {
   overview: 'כל מה שמחכה לטיפול שלך, במקום אחד. לוחצים על כרטיס כדי להגיע ישר למסך.',
   firms: 'כל המשרדים באתר. מחפשים לפי שם ולוחצים "פתיחה" כדי לראות הכול על המשרד ולפעול עליו.',
-  claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. "אישור" מראה קודם את המייל שיישלח, ורק אחר כך מאשרים.',
+  claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. כל בקשה מאושרת רק כאן, ביד. "אישור" מראה קודם אם המייל בדומיין של אתר המשרד ואת המייל שיישלח, ורק אחר כך מאשרים.',
   removals: 'בקשות לתקן פרטים או להסיר משרד. בקשה שאומתה במייל אפשר לטפל בה מיד.',
   inbox: 'מיילים שמשרדים שלחו לכתובת האתר. לכל פנייה הוכן שינוי מוצע ותשובה, ושום דבר לא נשלח בלי אישורך.',
   reviews: 'חוות דעת שנעצרו לבדיקה. מפרסמים חוות דעת אמיתית, ודוחים פרסומת, קללות או פרטים אישיים.',
@@ -538,11 +538,20 @@ async function orderCancel(o: any, refund: boolean) {
 const frame = (html: string) => `<iframe sandbox="" title="תצוגה מקדימה של המייל" style="width:100%;height:560px;border:1px solid #E6E2D8;border-radius:8px;background:#fff" srcdoc="${esc(html)}"></iframe>`;
 const offerBox = (checked: boolean) => `<label class="check"><input type="checkbox" data-with-offer ${checked ? 'checked' : ''} /><span>לצרף את החבילות והקישורים האישיים (אם מותר: לא ברשימת ההסרה ולא נשלח למשרד ב 30 הימים האחרונים)</span></label>`;
 // claims: approving shows the mail first; the second click approves the claim and sends that mail
+// 14.12.2026 owner: every claim is approved here by hand. What supports the request is shown first, in plain words.
+const claimCheck = (c: any) => {
+  const dom = String(c.email || '').split('@')[1] || '';
+  const line1 = c.domain_match
+    ? `<p class="note ok"><b>המייל של המבקש (${esc(c.email)}) הוא בדומיין של אתר המשרד (${esc(dom)}).</b> זה מחזק את הבקשה.</p>`
+    : `<p class="note warn"><b>המייל של המבקש (${esc(c.email)}) לא בדומיין של אתר המשרד.</b> כדאי לאמת בטלפון של המשרד או לפי מספר רישיון לפני האישור.</p>`;
+  const line2 = c.verified_at ? '<p class="small">המבקש אימת את המייל בקוד.</p>' : '<p class="note warn"><b>המבקש עוד לא אימת את המייל בקוד.</b></p>';
+  return line1 + line2 + `<p class="small">שם: ${esc(c.name || '')}${c.phone ? `, טלפון: <span dir="ltr">${esc(c.phone)}</span>` : ''}${c.license_no ? `, מספר רישיון: ${esc(c.license_no)}` : ''}</p>`;
+};
 async function claimPreview(c: any, withOffer = true) {
   const q = await call(A('claim_preview', { id: c.id, include_offer: withOffer }));
   if (q.status !== 200) return ok(q);
   const box = document.createElement('div'); box.className = 'cm-panel mt2'; box.setAttribute('data-preview', '');
-  box.innerHTML = `<h2>אישור בעלות: ${firmS(c.firm_slug)}</h2><p class="small">המייל יישלח אל ${esc(q.to)}. נושא: <b>${esc(q.subject)}</b></p><p class="small muted">${esc(q.offer_note)}</p>${offerBox(withOffer)}
+  box.innerHTML = `<h2>אישור בעלות: ${firmS(c.firm_slug)}</h2>${claimCheck(c)}<p class="small">המייל יישלח אל ${esc(q.to)}. נושא: <b>${esc(q.subject)}</b></p><p class="small muted">${esc(q.offer_note)}</p>${offerBox(withOffer)}
     ${frame(q.html)}<div class="flex mt2"><button type="button" class="btn btn-pine btn-sm" data-cok>אישור הבעלות ושליחת המייל</button>${btn('data-cno', 'ביטול')}</div>`;
   $$('[data-preview]', view).forEach((x) => x.remove()); view.prepend(box); box.scrollIntoView({ behavior: 'smooth' });
   $('[data-with-offer]', box).addEventListener('change', (e) => claimPreview(c, (e.target as HTMLInputElement).checked));

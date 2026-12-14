@@ -22,18 +22,18 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'ניהול פרו�
     <div>
       <ol class="howsteps h3c" style="margin-bottom:var(--sp-32)">
         <li><b class="num">1</b><p class="h4">מאתרים את המשרד</p><p class="muted small">בוחרים את המשרד מהרשימה. לא מוצאים? <a href={u(P.page('join')) + '#add'}>הוסיפו את המשרד ללא עלות</a>.</p></li>
-        <li><b class="num">2</b><p class="h4">מאמתים</p><p class="muted small">בקוד במייל. מייל בדומיין של אתר המשרד מאושר מיד, ומייל אחר נבדק ידנית.</p></li>
+        <li><b class="num">2</b><p class="h4">מאמתים</p><p class="muted small">בקוד במייל. אחר כך הצוות שלנו בודק את הבקשה ומאשר אותה ביד, כדי שכרטיס לא יעבור לאדם הלא נכון.</p></li>
         <li><b class="num">3</b><p class="h4">מעדכנים</p><p class="muted small">אחרי האישור נכנסים לאזור המשרדים ומעדכנים את הפרופיל.</p></li>
       </ol>
       <h2>בקשה לאישור בעלות</h2>
-      <form class="form" data-cm-form="claim" data-portal={u(P.page('portal'))} novalidate>
+      <form class="form" data-cm-form="claim" data-portal={u(P.page('portal'))} data-contact={u(P.page('contact')) + '?topic=owner'} novalidate>
         <div class="field fpick"><label for="c-firm-q">המשרד</label>
           <input class="inp fpick-q" id="c-firm-q" type="search" placeholder="הקלידו שם משרד, שם עורך דין או עיר" autocomplete="off" hidden aria-controls="c-firm-res" />
           <ul class="fpick-res" id="c-firm-res" role="listbox" aria-label="תוצאות חיפוש משרד" hidden></ul>
           <p class="fpick-sel small" hidden></p>
           <select id="c-firm" name="firm" required><option value="">בחרו משרד</option>{fs.map((f) => <option value={f.slug}>{f.name}{cityBySlug(f.city) ? ', ' + cityBySlug(f.city)!.name : ''}</option>)}</select>
         </div>
-        <p class="small muted">נשלח קוד אימות למייל שתכתבו. מייל בדומיין של אתר המשרד (למשל office@שם-המשרד.co.il) מאושר מיד. ממייל אחר, הבקשה עוברת אימות ידני קצר (מספר רישיון או טלפון המשרד).</p>
+        <p class="small muted">נשלח קוד אימות למייל שתכתבו. אחרי האימות הבקשה עוברת בדיקה ידנית שלנו. מייל בדומיין של אתר המשרד (למשל office@שם-המשרד.co.il) מקצר את הבדיקה. ממייל אחר נבדוק גם מספר רישיון או טלפון המשרד.</p>
         <div class="row2">
           <div class="field"><label for="c-name">שם מלא</label><input id="c-name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="c-lic">מספר רישיון בלשכת עורכי הדין (לא חובה)</label><input id="c-lic" name="license" inputmode="numeric" /></div>

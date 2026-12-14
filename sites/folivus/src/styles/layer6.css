@@ -269,3 +269,7 @@ a.lawbar:hover,a.lawbar:focus-visible{color:#FFFFFF;text-decoration:underline;te
 html{scroll-padding-top:112px}
 @media (min-width:1024px){html{scroll-padding-top:172px}}
 .prose h2,.prose h3,.gloss > div,.tcat{scroll-margin-top:12px}
+/* mega menu on the dark nav (owner 14.12.2026): the links inside the white panel use the dark text color, not the light nav color */
+.nav .mega-panel a,.mega-panel a{color:var(--text)!important;font-weight:500}
+.nav .mega-panel a:hover,.mega-panel a:hover{color:var(--accent)!important;background:transparent}
+.nav .mega-panel a.mega-all,.mega-panel a.mega-all{color:var(--accent)!important;font-weight:700}

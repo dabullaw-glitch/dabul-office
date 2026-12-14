@@ -13,7 +13,7 @@ const CS = cities().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
       <div class="field"><label for="af-name">שם המשרד</label><input id="af-name" name="firm_name" required maxlength="120" autocomplete="organization" /></div>
       <div class="field"><label for="af-city">עיר</label><select id="af-city" name="city" required><option value="">בחרו עיר</option>{CS.map((c) => <option value={c.slug}>{c.name}</option>)}</select></div>
     </div>
-    <fieldset class="field"><legend>תחומי עיסוק (עד 6)</legend>
+    <fieldset class="field"><legend>תחומי עיסוק (עד 2 בכרטיס הבסיסי)</legend>
       <div class="af-areas">{AS.map((a) => <label class="check"><input type="checkbox" name="areas" value={a.slug} /><span>{a.name}</span></label>)}</div>
     </fieldset>
     <div class="row2">
@@ -49,7 +49,7 @@ const CS = cities().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
     const api = async (body: unknown) => { try { const r = await fetch(DB.url + '/functions/v1/fol-join', { method: 'POST', headers: { 'content-type': 'application/json', apikey: DB.key }, body: JSON.stringify(body) }); return { s: r.status, j: await r.json().catch(() => ({})) }; } catch { return { s: 0, j: {} as any }; } };
     const ERR: Record<string, string> = { firm_name: 'כתבו את שם המשרד.', contact_name: 'כתבו שם מלא.', email: 'כתובת המייל לא תקינה.', phone: 'מספר הטלפון לא תקין.', website: 'כתובת האתר לא תקינה.', areas: 'בחרו לפחות תחום אחד.', consent: 'צריך לאשר את מדיניות הפרטיות.', rate: 'נשלחו יותר מדי בקשות מהרשת הזאת היום. אפשר לנסות שוב מחר.', code: 'הקוד לא נכון.', expired: 'תוקף הקוד פג. שלחו את הבקשה שוב.', tries: 'יותר מדי ניסיונות. שלחו את הבקשה שוב.' };
     let id = '';
-    box.querySelectorAll<HTMLInputElement>('input[name=areas]').forEach((c) => c.addEventListener('change', () => { if (box.querySelectorAll('input[name=areas]:checked').length > 6) { c.checked = false; say(msg, 'אפשר לבחור עד 6 תחומים.', 'err'); } }));
+    box.querySelectorAll<HTMLInputElement>('input[name=areas]').forEach((c) => c.addEventListener('change', () => { if (box.querySelectorAll('input[name=areas]:checked').length > 2) { c.checked = false; say(msg, 'בכרטיס הבסיסי אפשר לבחור עד 2 תחומים. בחבילות בתשלום אפשר להוסיף עוד.', 'err'); } }));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(form), btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
