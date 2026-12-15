@@ -119,8 +119,11 @@ export const readMinutes = (s: string) => Math.max(1, Math.round(words(s) / 200)
 /** Glossary links (12.12.2026): the first time a glossary term that has its own page appears in running text, it links
  *  to that page. Only text outside links, headings, code, tables' heads and figures is touched; at most `max` links per
  *  page; a Hebrew prefix letter (ו, ה, ב, ל, מ, ש, כ) before the term is allowed. */
-export function linkTerms(html: string, terms: { term: string; href: string }[], max = 8): string {
-  const list = terms.filter((t) => t.term.trim().length >= 3).sort((a, b) => b.term.length - a.term.length);
+export function linkTerms(html: string, terms: { term: string; href: string; cls?: string }[], max = 8, self = ''): string {
+  // 15.12.2026: also links to other pages of the site (areas, tools, guides; cls 'il'); one link per page address, never to the page itself
+  const seenHref = new Set<string>([self].filter(Boolean));
+  const list = terms.filter((t) => t.term.trim().length >= 3 && t.href !== self).sort((a, b) => b.term.length - a.term.length)
+    .filter((t, i, l) => l.findIndex((x) => x.term === t.term) === i);
   if (!list.length) return html;
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const used = new Set<string>(); let n = 0; let skip = 0;
@@ -130,7 +133,7 @@ export function linkTerms(html: string, terms: { term: string; href: string }[],
     if (skip || n >= max || !part.trim()) return part;
     let out = part;
     for (const t of list) {
-      if (n >= max || used.has(t.term)) continue;
+      if (n >= max || used.has(t.term) || seenHref.has(t.href)) continue;
       const re = new RegExp(`(^|[^\\u05D0-\\u05EAA-Za-z0-9])([והבלמשכ]{0,2})(${esc(t.term)})(?=$|[^\\u05D0-\\u05EAA-Za-z0-9])`);
       const m = out.match(re);
       if (!m || m.index == null) continue;
@@ -138,8 +141,8 @@ export function linkTerms(html: string, terms: { term: string; href: string }[],
       const before = out.slice(0, m.index);
       if ((before.match(/<a /g) || []).length > (before.match(/<\/a>/g) || []).length) continue;
       const at = m.index + m[1].length + m[2].length;
-      out = out.slice(0, at) + `<a class="gl" href="${t.href}">${m[3]}</a>` + out.slice(at + m[3].length);
-      used.add(t.term); n++;
+      out = out.slice(0, at) + `<a class="${t.cls || 'gl'}" href="${t.href}">${m[3]}</a>` + out.slice(at + m[3].length);
+      used.add(t.term); seenHref.add(t.href); n++;
     }
     return out;
   }).join('');

@@ -5,6 +5,7 @@
 // After the text: related guides with covers, more guides of the field, cities for the area.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
+import RelatedHub from '../components/RelatedHub.astro';
 import Icon from '../components/Icon.astro';
 import Toc from '../components/Toc.astro';
 import Faq from '../components/Faq.astro';
@@ -15,7 +16,7 @@ import ArticleMore from '../components/ArticleMore.astro';
 import NextSteps from '../components/NextSteps.astro';
 import { BRAND } from '../config/brand';
 import { P, u, abs } from '../config/routes';
-import { articles, areas, fmtDate, noYear, termLinks } from '../lib/data';
+import { articles, areas, fmtDate, noYear, termLinks, siteLinks } from '../lib/data';
 import { render, readMinutes, dropSection, linkTerms } from '../lib/md';
 import { SEAL } from '../lib/mark';
 import { breadcrumbs, article as articleLd, faqPage } from '../lib/schema';
@@ -26,7 +27,7 @@ const a = articles().find((x) => x.slug === article)!;
 // "## שאלות נפוצות" section is left out
 const r = render(a.faq.length ? dropSection(a.body, /^שאלות נפוצות/) : a.body);
 // the writers end many guides with their own "general information" line; the page has one note line for that
-const html = linkTerms(r.html, await termLinks()).replace(/(<hr\s*\/?>\s*)?<p><em>[^<]*מידע כללי[^<]*<\/em><\/p>\s*$/, '');
+const html = linkTerms(r.html, await siteLinks(), 12, u(P.article(a.he))).replace(/(<hr\s*\/?>\s*)?<p><em>[^<]*מידע כללי[^<]*<\/em><\/p>\s*$/, '');
 const toc = r.toc;
 const ars = a.areas.map((s) => areas().find((x) => x.slug === s)).filter(Boolean) as any[];
 const main = ars[0];
@@ -78,6 +79,7 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
       <Toc items={toc} mobile />
       <div class="prose" set:html={html} />
       <NextSteps areas={a.areas} />
+      <RelatedHub area={a.areas[0]} parts={['terms']} n={6} />
       <Faq items={a.faq} />
       <Sources items={a.sources} updated={fmtDate(a.updated)} />
       <p class="art-note"><Icon name="info" size={17} /><span>מידע כללי, לא ייעוץ משפטי. כל מקרה שונה, ולפני החלטה כדאי להתייעץ עם עורך דין. המדריך נכתב ונערך{editorial ? ' בידי מערכת האתר' : ''} לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>.</span></p>

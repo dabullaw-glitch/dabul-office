@@ -3,6 +3,7 @@
 // the form drawn from the tool's JSON spec, the result on ink, then how it works, FAQ and sources.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
+import RelatedHub from '../components/RelatedHub.astro';
 import Icon from '../components/Icon.astro';
 import PaidSlots from '../components/PaidSlots.astro';
 import Faq from '../components/Faq.astro';
@@ -91,6 +92,7 @@ const dv = (i: any) => (i.default !== undefined && i.default !== null && typeof 
       </section>
       <Faq items={faq} />
       <Sources items={t.sources} updated={updated} />
+      <RelatedHub area={t.area} parts={['articles', 'questions', 'terms']} />
     </div>
     <aside class="stack gp16">
       {area && (

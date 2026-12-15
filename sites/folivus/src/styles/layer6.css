@@ -386,3 +386,8 @@ html:has(.j-jump){scroll-padding-top:118px}
 .phead .g-rate a{color:var(--on-ink);font-weight:600}
 /* 14.12.2026 (owner): rating lines in the lists, plain and on one line */
 .frf .frr{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+/* 15.12.2026: internal links in running text and the "עוד באתר" block */
+.prose a.il,.answer-b a.il{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.prose a.il:hover,.answer-b a.il:hover{color:var(--accent);text-decoration-color:currentColor}
+.answer-b a.gl{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--gold);text-underline-offset:4px}
+.rh .rh-more{color:var(--text-2);text-decoration:underline;text-underline-offset:3px;width:max-content}

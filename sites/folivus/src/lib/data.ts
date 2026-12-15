@@ -469,6 +469,29 @@ export async function termLinks(except = ''): Promise<{ term: string; href: stri
   return (await glossary()).filter((t) => t.page && t.slug !== except).map((t) => ({ term: t.term, href: u(P.term(t.slug)) }));
 }
 
+// 15.12.2026 (owner: "חייב קישורים פנימיים בין המאמרים ובין התכנים ובין כל התוכן שיש באתר"): the words in running text that
+// link to other pages of the site, for linkTerms(): glossary terms (cls gl), "עורך דין <תחום>" and the longer area names to
+// the area page, tool names to the tool, and a guide's short title (the part before a colon) to the guide.
+let _siteLinks: { term: string; href: string; cls?: string }[] | null = null;
+export async function siteLinks(): Promise<{ term: string; href: string; cls?: string }[]> {
+  if (_siteLinks) return _siteLinks;
+  const { u, P } = await import('../config/routes');
+  const out: { term: string; href: string; cls?: string }[] = [...(await termLinks())];
+  for (const a of areas()) {
+    const href = u(P.area(a.he));
+    const t = a.he.replace(/-/g, ' ');
+    out.push({ term: t, href, cls: 'il' }, { term: t.replace(/^עורך דין/, 'עורכת דין'), href, cls: 'il' }, { term: t.replace(/^עורך דין/, 'עורכי דין'), href, cls: 'il' });
+    if (a.name.length >= 4) out.push({ term: a.name, href, cls: 'il' }); // the area's own name ("התחדשות עירונית", "גירושין")
+  }
+  for (const t of tools()) if (!t.draft && t.name.length >= 8) out.push({ term: t.name, href: u(P.tool(t.he)), cls: 'il' });
+  for (const g of articles()) {
+    const short = g.title.split(/[:：]/)[0].trim();
+    const w = short.split(/\s+/).length;
+    if (short !== g.title && w >= 2 && w <= 6) out.push({ term: short, href: u(P.article(g.he)), cls: 'il' });
+  }
+  return (_siteLinks = out);
+}
+
 export const NEWS_KIND: Record<string, string> = { news: 'עדכון', ruling: 'פסיקה', law: 'חקיקה', regulation: 'תקנות', procedure: 'נוהל' };
 
 export const LANGS: Record<string, string> = { he: 'עברית', en: 'אנגלית', ru: 'רוסית', ar: 'ערבית', fr: 'צרפתית', am: 'אמהרית', es: 'ספרדית', yi: 'יידיש' };

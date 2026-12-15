@@ -1,0 +1,42 @@
+---
+// "עוד באתר בנושא" (15.12.2026, owner: internal links between all the content): under a question, a glossary term, a
+// tool, a guide or an update, links to the other kinds of content in the same area: guides, questions with answers,
+// glossary terms and tools, plus the area's lawyers page. Only pages that exist; the current page is left out.
+// Same look as "מה עושים עכשיו" (linkgrid).
+import { P, u } from '../config/routes';
+import { areas, articles, glossary, tools, layer3 } from '../lib/data';
+type Part = 'articles' | 'questions' | 'terms' | 'tools';
+const { area: aslug, parts = ['articles', 'questions', 'terms', 'tools'], exclude = '', n = 4 } = Astro.props as { area?: string; parts?: Part[]; exclude?: string; n?: number };
+const A = areas().find((x) => x.slug === aslug);
+const groupAreas = new Set(areas().filter((x) => A && x.group === A.group).map((x) => x.slug));
+const L = await layer3();
+const G = await glossary();
+const pick = <T,>(same: T[], near: T[]) => [...same, ...near.filter((x) => !same.includes(x))].slice(0, n);
+const arts = !A || !parts.includes('articles') ? [] : pick(articles().filter((x) => x.areas.includes(A.slug)), articles().filter((x) => x.areas.some((s) => groupAreas.has(s))))
+  .filter((x) => u(P.article(x.he)) !== exclude).map((x) => ({ href: u(P.article(x.he)), t: x.title }));
+const forum = A ? L.forums.find((f) => f.area === A.slug) : null;
+const qs = !forum || !parts.includes('questions') ? [] : L.topics.filter((t) => t.forum === forum.slug && t.answers > 0 && u(P.topic(t.slug)) !== exclude)
+  .slice(0, n + 2).map((t) => ({ href: u(P.topic(t.slug)), t: t.title }));
+const terms = !A || !parts.includes('terms') ? [] : pick(G.filter((t) => t.page && t.area === A.slug), G.filter((t) => t.page && groupAreas.has(t.area)))
+  .filter((t) => u(P.term(t.slug)) !== exclude).map((t) => ({ href: u(P.term(t.slug)), t: t.term }));
+const tl = !A || !parts.includes('tools') ? [] : tools().filter((t) => !t.draft && t.area === A.slug && u(P.tool(t.he)) !== exclude).slice(0, 3).map((t) => ({ href: u(P.tool(t.he)), t: t.name }));
+const blocks = [
+  { h: 'מדריכים בנושא', c: 'מדריך', items: arts, more: { href: u(P.page('articles')), t: 'לכל המדריכים' } },
+  { h: 'שאלות ותשובות בנושא', c: 'שאלה', items: qs, more: forum ? { href: u(P.forum(A!.he.replace(/^עורך-דין-/, ''))), t: 'לכל השאלות בנושא' } : null },
+  { h: 'מונחים במילון המשפטי', c: 'מונח', items: terms, more: { href: u(P.page('glossary')), t: 'למילון המשפטי' } },
+  { h: 'כלים ומחשבונים', c: 'כלי', items: tl, more: null },
+].filter((b) => b.items.length);
+const uid = 'rh-' + Math.random().toString(36).slice(2, 8);
+---
+{A && blocks.length > 0 && (
+  <section class="next-steps stack gp16 rh" aria-labelledby={uid}>
+    <h2 class="h3" id={uid} style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עוד באתר: {A.name}</h2>
+    {blocks.map((b) => (
+      <div class="stack gp8"><h3 class="h4">{b.h}</h3>
+        <div class="linkgrid one">{b.items.map((x) => <a href={x.href}><span>{x.t}</span><span class="c">{b.c}</span></a>)}</div>
+        {b.more && <a class="cap rh-more" href={b.more.href}>{b.more.t}</a>}
+      </div>
+    ))}
+    <a class="cap rh-more" href={u(P.area(A.he))}>{A.title}: רשימת משרדים ומדריך לתחום</a>
+  </section>
+)}

@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
+import RelatedHub from '../components/RelatedHub.astro';
 import { P, u } from '../config/routes';
-import { areas, layer3, fmtDate, NEWS_KIND, termLinks } from '../lib/data';
+import { areas, layer3, fmtDate, NEWS_KIND, termLinks, siteLinks } from '../lib/data';
 import { render, linkTerms } from '../lib/md';
 import { breadcrumbs, newsArticle } from '../lib/schema';
 import { BRAND } from '../config/brand';
@@ -32,9 +33,10 @@ const docTitle = withBrand.length <= 60 ? withBrand : clip(head, 59);
     <article class="prose" style="min-width:0">
       <img class="news-cover" src={cover} alt="" width="1200" height="420" loading="eager" decoding="async" />
       <p class="lead">{n.summary}</p>
-      {n.body && <Fragment set:html={linkTerms(render(n.body).html, await termLinks(), 5)} />}
+      {n.body && <Fragment set:html={linkTerms(render(n.body).html, await siteLinks(), 6)} />}
       <p class="note">מקור: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב במילים שלנו בידי מערכת האתר, על סמך הידיעה במקור. הוא מידע כללי ואינו ייעוץ משפטי.</p>
       <NextSteps areas={n.areas} />
+      <RelatedHub area={n.areas[0]} parts={['articles', 'terms']} />
     </article>
     <aside class="stack gp12" style="min-width:0">
       {rel.map((a) => <a class="cm-panel" href={u(P.area(a.he))}><strong>{a.title}</strong><span class="cap">רשימת משרדים ומדריך לתחום</span></a>)}
