@@ -16,10 +16,15 @@ const heSlug = (t) => String(t).replace(/["'׳״?!:,.()]/g, ' ').replace(/[^֐-�
   .trim().split(/[\s-]+/).filter(Boolean).slice(0, 9).join('-');
 
 try {
-  const q = 'fol_articles?select=slug,title,description,area_slug,author_slug,body_md,sources,faq,published_at,updated_at&order=published_at.desc&limit=2000';
-  const r = await fetch(`${URL_}/rest/v1/${q}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
-  if (!r.ok) throw new Error('http ' + r.status);
-  const rows = await r.json();
+  const q = 'fol_articles?select=slug,title,description,area_slug,author_slug,body_md,sources,faq,published_at,updated_at&order=published_at.desc,slug';
+  // all pages of 1,000 (the database answers at most 1,000 rows per request), 15.12.2026
+  const rows = [];
+  for (let off = 0; ; off += 1000) {
+    const r = await fetch(`${URL_}/rest/v1/${q}&limit=1000&offset=${off}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const page = await r.json(); rows.push(...page);
+    if (page.length < 1000) break;
+  }
   for (const f of fs.readdirSync(DIR)) if (f.startsWith('db-')) fs.unlinkSync(path.join(DIR, f)); // fresh each build
   const mine = new Set(fs.readdirSync(DIR).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')));
   let n = 0;

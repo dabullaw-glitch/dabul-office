@@ -1,6 +1,7 @@
 // Build-time data. Content (guides, articles, courts, tools) comes from the content/ folder, which
 // scripts/sync-content.mjs fills from the writers' folder. Firms come from Supabase (fol_firms) when FOL_DB=1 and the
 // tables exist; otherwise from the sample file. Everything is read once per build and cached.
+import { restAll } from './restAll';
 import { sealYear } from './seal';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -136,9 +137,9 @@ export async function firms(): Promise<Firm[]> {
     try {
       const cols = 'id,slug,name,city_slug,address,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
       const fx = process.env.FOL_L3_FIXTURE ? JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')).fol_firms : null; // local check only
-      const r = fx ? new Response(JSON.stringify(fx)) : await fetch(`${DB.url}/rest/v1/fol_firms?select=${cols}&order=name`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } });
+      const r = fx ? { ok: true, status: 200, rows: fx as any[] } : await restAll(DB.url, DB.key, `fol_firms?select=${cols}&order=name`); // all pages (15.12.2026)
       if (r.ok) {
-        const rows: any[] = await r.json();
+        const rows: any[] = r.rows;
         _firms = rows.map((f) => ({
           id: f.id, slug: f.slug, name: noDash(f.name), city: f.city_slug, address: noDash(f.address), phone: f.phone || '', website: f.website || '',
           areas: f.areas || [], hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: f.is_sample, source: f.source,
@@ -381,8 +382,8 @@ async function pub<T = any>(q: string): Promise<T[]> {
     return fx[t] || [];
   }
   try {
-    const r = await fetch(`${DB.url}/rest/v1/${q}`, { headers: { apikey: DB.key, Authorization: `Bearer ${DB.key}` } });
-    return r.ok ? await r.json() : [];
+    const r = await restAll(DB.url, DB.key, q); // all pages, not only the first 1,000 rows (15.12.2026)
+    return r.ok ? r.rows : [];
   } catch { return []; }
 }
 export type Forum = { slug: string; area: string; name: string; intro: string; moderator: string | null; moderatorUntil: string | null; sort: number };
