@@ -27,7 +27,9 @@ function walk(d) {
         .replace(/יקיר דבול - משרד עורכי דין/g, '')
         // the accessibility coordinator, named in the accessibility statement (owner decision 7.12.2026)
         .replace(/עו״ד יקיר דבול/g, '').replace(/yakir-dabul-law/g, '').replace(/https?:\/\/(www\.)?dabullaw\.co\.il\/?/g, '').replace(/dabullaw\.co\.il/g, '')
-        .replace(/<span>יקיר<\/span><i><\/i><span>דבול<\/span>/g, '').replace(/"m":\["יקיר","דבול"\]/g, '');
+        .replace(/<span>יקיר<\/span><i><\/i><span>דבול<\/span>/g, '').replace(/"m":\["יקיר","דבול"\]/g, '')
+        // another lawyer whose family name is "בן יקיר" (e.g. עו"ד טלי בן יקיר, Raanana) is a different firm, not the owner
+        .replace(/בן[ -]יקיר/g, '').replace(/ben-yakir/gi, '');
       for (const [re, name] of rules) {
         const m = t.match(re);
         if (m) { bad++; if (bad < 40) console.error(`[check] ${name} in ${path.relative(dist, p)}: ...${t.slice(Math.max(0, m.index - 50), m.index + 50).replace(/\s+/g, ' ')}...`); }
