@@ -17,17 +17,10 @@ export const organization = () => ({
   // E-E-A-T: where the site explains how content is written and checked, and how lists and ranking are built
   publishingPrinciples: abs(P.page('editorial')), ethicsPolicy: abs(P.page('method')),
   ...(BRAND.email ? { email: BRAND.email } : {}),
-  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: abs(P.page('contact')), availableLanguage: 'he', ...(BRAND.email ? { email: BRAND.email } : {}), ...(BRAND.phone ? { telephone: BRAND.phone } : {}) },
-  // who operates the site (disclosed in the footer, About, terms 10 and llms.txt): the law office, as parent organization
-  ...(BRAND.legalName ? { parentOrganization: operator() } : {}),
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: abs(P.page('contact')), availableLanguage: 'he', ...(BRAND.email ? { email: BRAND.email } : {}) },
+  // 15.12.2026 (owner): the hidden markup no longer names the law office as parent organization, nor its address or phone
 });
 
-// the operator and seller of the site (owner decision 7.12.2026). Only facts from config/brand.ts.
-export const operator = () => ({
-  '@type': 'LegalService', '@id': abs('') + '#operator', name: BRAND.legalName,
-  address: { '@type': 'PostalAddress', streetAddress: 'רזיאל 1', addressLocality: 'נתניה', addressCountry: 'IL' },
-  ...(BRAND.phone ? { telephone: BRAND.phone } : {}),
-});
 
 export const website = () => ({
   '@type': 'WebSite', '@id': siteId(), url: abs(''), name: BRAND.name, alternateName: altNames(), inLanguage: 'he-IL', publisher: { '@id': orgId() },
