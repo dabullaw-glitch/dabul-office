@@ -19,6 +19,7 @@ official_page: https://www.gov.il/he/government-service-branches/family_courts_r
 related_courts:
 - district-court-beer-sheva
 - magistrates-court-beer-sheva
+- sharia-court-beer-sheva
 sources:
 - title: בית המשפט לענייני משפחה בבאר שבע - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/family_courts_reception_of_the_public_beer_sheva

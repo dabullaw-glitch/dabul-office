@@ -30,7 +30,7 @@ const local = city ? all.filter((f) => f.city === city.slug) : [];
 const r = rankFor(local);
 const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scoreOf(a).score || a.name.localeCompare(b.name, 'he')).slice(0, 4);
 ---
-<Base title={`${c.name}: כתובת ושעות`} description={`${c.name}${c.address ? ', ' + c.address : ''}. שעות קבלת קהל, דרכי הגעה, טלפון ומה כדאי לדעת לפני דיון.`.slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), faqPage(c.faq)]}>
+<Base title={`${c.name}: ${c.address ? 'כתובת ושעות' : 'טלפון ואזור שיפוט'}`} description={(c.address ? `${c.name}, ${c.address}. שעות קבלת קהל, דרכי הגעה, טלפון ומה כדאי לדעת לפני דיון.` : `${c.name}: מי שייך לבית הדין, טלפון, איך מגישים תביעה או בקשה ומה להביא לדיון.`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), faqPage(c.faq)]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -38,7 +38,7 @@ const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scor
         <p class="eyebrow">{courtType(c.type)?.[2] || 'בית משפט'}{c.district ? ' · מחוז ' + c.district.replace(/^מחוז\s*/, '') : ''} {c.draft && <span class="draft-b">טיוטה</span>}</p>
         <h1 class="h1">{c.name}</h1>
         {c.hold && <p class="note warn"><Icon name="info" size={18} /><span>עמוד בבדיקה: הפרטים עוד לא אושרו מול הרשימה הרשמית. הוא מוצג רק בגרסת התצוגה ולא מופיע ברשימות, במפה או במפת האתר.</span></p>}
-        <p class="lead" style="max-width:620px">כתובת, שעות ומה להביא לדיון. ומשרדים ונותני שירות שעובדים מול בית המשפט.</p>
+        <p class="lead" style="max-width:620px">{c.address ? 'כתובת, שעות ומה להביא לדיון.' : 'טלפון, אזור שיפוט ומה להביא לדיון.'} ומשרדים ונותני שירות שעובדים מול בית המשפט.</p>
         <div class="flex">
           {map && <a class="btn btn-w btn-lg" href={map} target="_blank" rel="noopener"><Icon name="pin" size={18} /><span>ניווט לבית המשפט</span></a>}
           {c.officialPage && <a class="btn btn-o btn-lg" href={c.officialPage} target="_blank" rel="noopener"><Icon name="link" size={18} /><span>לעמוד הרשמי</span></a>}

@@ -19,6 +19,7 @@ official_page: https://www.gov.il/he/government-service-branches/family_courts_r
 related_courts:
 - district-court-tel-aviv
 - magistrates-court-tel-aviv
+- sharia-court-jaffa
 sources:
 - title: בית המשפט לענייני משפחה בתל אביב-יפו - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/family_courts_reception_telaviv_court

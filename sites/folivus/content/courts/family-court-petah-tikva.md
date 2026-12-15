@@ -19,6 +19,7 @@ official_page: https://www.gov.il/he/government-service-branches/family_courts_r
 related_courts:
 - district-court-center-lod
 - magistrates-court-petah-tikva
+- sharia-court-taibe
 sources:
 - title: בית המשפט לענייני משפחה בפתח תקווה - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/family_courts_reception_of_the_public_petah_tikva
