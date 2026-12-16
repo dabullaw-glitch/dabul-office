@@ -294,3 +294,4 @@ a.hx-vcard:hover .hx-play{transform:translate(-50%,-50%) scale(1.12)}
 
 .hx-nw{white-space:nowrap}
 .hx-search{position:relative;z-index:5}
+html:has(.hx-hero){overflow-anchor:none}

@@ -237,6 +237,8 @@ const description = BRAND.description;
 </div>
 
 <script>
+  // 16.12.2026: the page opened a few pixels down (fonts above the hero finished loading after the browser placed the scroll), so the hero looked cut. Back to the very top when the page starts near it.
+  addEventListener('load', () => { if (!location.hash && scrollY > 0 && scrollY < 80) scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); });
   // search suggestions under the box (14.12.2026, kept as it was) and "near me"
   const hq = document.querySelector<HTMLInputElement>('[data-hq]'); const hs = document.getElementById('h-sugg') as HTMLUListElement | null;
   if (hq && hs) {
