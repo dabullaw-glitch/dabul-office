@@ -24,8 +24,8 @@
 .hx-js .hx-rv.in{opacity:1;transform:none}
 
 /* hero */
-.hx-hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(90% 120% at 50% 0%,#24406A 0%,var(--n2) 46%,#0A1424 100%)}
-.hx-bg{position:absolute;inset:0;pointer-events:none}
+.hx-hero{position:relative;color:#fff;background:radial-gradient(90% 120% at 50% 0%,#24406A 0%,var(--n2) 46%,#0A1424 100%)}
+.hx-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .hx-orb{position:absolute;border-radius:50%;filter:blur(10px)}
 .hx-orb.a{width:560px;height:560px;top:-220px;inset-inline-start:-140px;background:radial-gradient(circle,rgba(198,160,89,.32),rgba(198,160,89,0) 68%);animation:hx-drift 16s ease-in-out infinite}
 .hx-orb.b{width:640px;height:640px;bottom:-320px;inset-inline-end:-180px;background:radial-gradient(circle,rgba(31,75,122,.7),rgba(31,75,122,0) 68%);animation:hx-drift 20s ease-in-out infinite reverse}
@@ -293,3 +293,4 @@ a.hx-vcard:hover .hx-play{transform:translate(-50%,-50%) scale(1.12)}
 @media (prefers-reduced-motion:reduce){.hx *{animation:none!important;transition:none!important}.hx-js .hx-rv{opacity:1;transform:none}}
 
 .hx-nw{white-space:nowrap}
+.hx-search{position:relative;z-index:5}
