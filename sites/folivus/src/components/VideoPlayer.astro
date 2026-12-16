@@ -1,0 +1,25 @@
+---
+// 16.12.2026: a light YouTube player. The page loads only the poster (a frame of the video); YouTube's player loads after a
+// click, from youtube-nocookie.com, so pages stay fast and no YouTube cookies are set before the visitor chooses to watch.
+import { u } from '../config/routes';
+import { clock, type Video } from '../lib/videos';
+const { v, eager = false } = Astro.props as { v: Video; eager?: boolean };
+---
+<div class="vplay" data-yt={v.id} data-title={v.title}>
+  <button type="button" class="vplay-b" aria-label={`הפעלת הסרטון: ${v.title} (${clock(v.dur)} דקות)`}>
+    <img src={u(v.poster)} alt="" width="540" height="960" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <span class="vplay-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg></span>
+    <span class="vplay-d num" aria-hidden="true">{clock(v.dur)}</span>
+  </button>
+</div>
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('.vplay[data-yt]')) {
+    const b = el.querySelector('button'); if (!b) continue;
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${el.dataset.yt}?autoplay=1&rel=0&playsinline=1`;
+      f.title = el.dataset.title || 'סרטון'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.loading = 'eager'; el.replaceChildren(f); el.classList.add('on'); f.focus();
+    }, { once: true });
+  }
+</script>

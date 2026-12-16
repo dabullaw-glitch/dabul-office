@@ -14,6 +14,8 @@ import AuthorBox from '../components/AuthorBox.astro';
 import ArticleAside from '../components/ArticleAside.astro';
 import ArticleMore from '../components/ArticleMore.astro';
 import NextSteps from '../components/NextSteps.astro';
+import VideoBox from '../components/VideoBox.astro';
+import { videoForArticle } from '../lib/videos';
 import { BRAND } from '../config/brand';
 import { P, u, abs } from '../config/routes';
 import { articles, areas, fmtDate, noYear, termLinks, siteLinks } from '../lib/data';
@@ -23,6 +25,7 @@ import { breadcrumbs, article as articleLd, faqPage } from '../lib/schema';
 import '../styles/articles.css';
 const { path, article } = Astro.props as any;
 const a = articles().find((x) => x.slug === article)!;
+const vid = await videoForArticle(a.slug, a.areas); // 16.12.2026: "סרטון בנושא"
 // the FAQ appears once: when the front matter has faq (printed below and marked up as FAQPage), the body's own
 // "## שאלות נפוצות" section is left out
 const r = render(a.faq.length ? dropSection(a.body, /^שאלות נפוצות/) : a.body);
@@ -78,6 +81,7 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
       )}
       <Toc items={toc} mobile />
       <div class="prose" set:html={html} />
+      {vid && <VideoBox v={vid} />}
       <NextSteps areas={a.areas} />
       <RelatedHub area={a.areas[0]} parts={['terms']} n={6} />
       <Faq items={a.faq} />

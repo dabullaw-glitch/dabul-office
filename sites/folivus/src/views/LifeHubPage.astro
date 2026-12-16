@@ -11,6 +11,9 @@ import { P, u } from '../config/routes';
 import { areas, articles, cities, firms, rankFor, tools, layer3, glossary } from '../lib/data';
 import { breadcrumbs, faqPage } from '../lib/schema';
 import { EVENTS } from '../data/life';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import { videoFor, clock } from '../lib/videos';
+import { videoObject } from '../lib/schema';
 
 const { path, event } = Astro.props as any;
 const e = EVENTS.find((x) => x.slug === event)!;
@@ -31,18 +34,25 @@ const inArea = main ? fs.filter((f) => f.areas.includes(main.slug)) : [];
 const { featured, rest } = rankFor(inArea, main?.slug);
 const terms = (await glossary()).filter((t) => t.page && e.areas.includes(t.area)).slice(0, 8);
 const others = EVENTS.filter((x) => x !== e);
+const vid = await videoFor(e.slug); // 16.12.2026: the situation's short video at the top, once it is on YouTube
 
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מה קורה אצלכם', path: P.page('life') }, { name: e.t, path }];
 const title = `${e.t}: מה עושים עכשיו`;
 const desc = `${e.d} מה עושים קודם, מתי לפנות לעורך דין, מה להביא לפגישה הראשונה, ומשרדים בתחום לפי עיר.`;
 ---
-<Base title={title} description={desc} path={path} nav="articles" schema={[breadcrumbs(crumbs), faqPage(e.faq)]}>
+<Base title={title} description={desc} path={path} nav="articles" schema={[breadcrumbs(crumbs), faqPage(e.faq), vid ? videoObject(vid) : null]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">מה קורה אצלכם · מדריך לפי מצב</p><h1 class="h1">{e.t}</h1>
     <div class="short"><strong>בקצרה</strong><p>{e.intro}</p></div>
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
     <div class="stack gp32" style="min-width:0">
+      {vid && (
+        <section class="hub-s hub-vid" aria-labelledby="hs-vid"><h2 class="h3" id="hs-vid">בסרטון: {e.t}, מה עושים קודם</h2>
+          <div class="vmain sm"><VideoPlayer v={vid} eager />
+            <div class="stack gp12" style="min-width:0"><p>הצעדים הראשונים בפחות מדקה (<span class="num">{clock(vid.dur)}</span>). הכול מופיע גם בכתב כאן למטה.</p>
+              <a class="lnk cap" href={u(vid.path)}>לעמוד הסרטון</a><a class="lnk cap" href={u(P.page('videos'))}>לכל הסרטונים</a></div></div></section>)}
+
       <section class="hub-s" aria-labelledby="hs-steps"><h2 class="h3" id="hs-steps">מה עושים קודם</h2>
         <ol class="hub-steps">{e.steps.map((s) => <li>{s}</li>)}</ol></section>
 

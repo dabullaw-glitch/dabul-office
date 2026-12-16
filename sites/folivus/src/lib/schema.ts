@@ -138,3 +138,12 @@ export const newsArticle = (n: { title: string; summary: string; published: stri
   '@type': 'NewsArticle', '@id': abs(path) + '#news', headline: n.title, description: n.summary, datePublished: n.published, dateModified: n.published,
   mainEntityOfPage: abs(path), author: { '@id': orgId() }, publisher: { '@id': orgId() }, isBasedOn: n.url, inLanguage: 'he-IL', image: abs('og/default.png'),
 });
+
+// 16.12.2026: one short video (on the site's YouTube channel). Real values only: the YouTube id, the upload time, the length
+// of the file, a frame of the video as the image, and the video's own on-screen text as the transcript.
+export const videoObject = (v: { id: string; title: string; description: string; at: string; dur: number; poster: string; og: string; path: string; transcript?: string }) => ({
+  '@type': 'VideoObject', '@id': abs(v.path) + '#video', name: v.title, description: v.description,
+  thumbnailUrl: [abs(v.poster), abs(v.og)], uploadDate: v.at || undefined, duration: `PT${Math.floor(v.dur / 60) ? Math.floor(v.dur / 60) + 'M' : ''}${v.dur % 60}S`,
+  embedUrl: `https://www.youtube.com/embed/${v.id}`, url: abs(v.path), sameAs: `https://www.youtube.com/watch?v=${v.id}`,
+  inLanguage: 'he', isFamilyFriendly: true, publisher: { '@id': orgId() }, ...(v.transcript ? { transcript: v.transcript } : {}),
+});

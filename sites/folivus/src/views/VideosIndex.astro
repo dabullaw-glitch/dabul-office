@@ -1,0 +1,48 @@
+---
+// 16.12.2026 (owner): every video of the site's YouTube channel in one place, newest first, with a topic filter.
+// Linked from the footer ("מידע"), not from the top menu (owner). Built only when at least one video is up.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, itemList, collection, videoObject } from '../lib/schema';
+import { videos, clock } from '../lib/videos';
+import { fmtDate } from '../lib/data';
+const { path } = Astro.props as any;
+const vs = await videos();
+const topics = [...new Map(vs.map((v) => [v.topic, v.topicName])).entries()];
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'סרטונים', path }];
+const title = 'סרטונים משפטיים קצרים: מה עושים קודם';
+const description = 'סרטונים קצרים של פחות מדקה לכל מצב בחיים: קונים דירה, מתגרשים, פוטרתם, נפטר הורה ועוד. הצעדים הראשונים בשפה פשוטה, ולכל סרטון מדריך מלא באתר.';
+---
+<Base title={title} description={description} path={path} nav=""
+  schema={[breadcrumbs(crumbs), collection(title, path, description), itemList(title, vs.map((v) => ({ name: v.title, path: v.path }))), ...vs.map((v) => videoObject(v))]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">מפת הדין ביוטיוב</p>
+    <h1 class="h1">סרטונים</h1>
+    <div class="short"><strong>בקצרה</strong><p>לכל מצב בחיים סרטון קצר: מה עושים קודם, בפחות מדקה. מתחת לכל סרטון יש את כל הצעדים בכתב, ומשם אפשר להמשיך למדריך המלא ולעורכי דין בתחום.</p></div>
+    <p class="facts"><span><b class="num">{vs.length}</b> {vs.length === 1 ? 'סרטון' : 'סרטונים'}</span><span aria-hidden="true">·</span><span>סרטון חדש בכל שבוע</span></p>
+  </div></div></section>
+  <div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
+    {topics.length > 1 && (
+      <div class="art-topics vf" role="group" aria-label="סינון לפי נושא">
+        <button type="button" aria-pressed="true" data-t="">הכל <span class="num">{vs.length}</span></button>
+        {topics.map(([s, n]) => <button type="button" aria-pressed="false" data-t={s}>{n} <span class="num">{vs.filter((v) => v.topic === s).length}</span></button>)}
+      </div>
+    )}
+    <ul class="vgrid" role="list">{vs.map((v) => (
+      <li data-t={v.topic}><a class="vcard" href={u(v.path)}>
+        <span class="vcard-p"><img src={u(v.poster)} alt="" width="540" height="960" loading="lazy" decoding="async" /><span class="vplay-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg></span><span class="vplay-d num">{clock(v.dur)}</span></span>
+        <span class="cap">{v.topicName}{v.at && <> · {fmtDate(v.at)}</>}</span>
+        <b>{v.title}</b>
+      </a></li>
+    ))}</ul>
+    <p class="note">הסרטונים עולים גם לערוץ <a href="https://www.youtube.com/@lawmapil" target="_blank" rel="noopener">מפת הדין ביוטיוב</a>. המידע כללי ואינו ייעוץ משפטי.</p>
+  </div>
+</Base>
+<script>
+  const bs = document.querySelectorAll<HTMLButtonElement>('.vf button');
+  for (const b of bs) b.addEventListener('click', () => {
+    for (const x of bs) x.setAttribute('aria-pressed', String(x === b));
+    for (const li of document.querySelectorAll<HTMLElement>('.vgrid li')) li.hidden = !!b.dataset.t && li.dataset.t !== b.dataset.t;
+  });
+</script>

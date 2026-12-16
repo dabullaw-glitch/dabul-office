@@ -1,0 +1,13 @@
+---
+// 16.12.2026: "סרטון בנושא" box for area pages and guides: the poster, the title and a link to the video's page.
+import { P, u } from '../config/routes';
+import { clock, type Video } from '../lib/videos';
+const { v } = Astro.props as { v: Video };
+---
+<aside class="vbox" aria-label="סרטון בנושא">
+  <a class="vbox-a" href={u(v.path)}>
+    <img src={u(v.poster)} alt="" width="540" height="960" loading="lazy" decoding="async" />
+    <span class="vbox-t"><span class="cap">סרטון בנושא · <span class="num">{clock(v.dur)}</span></span><b>{v.title}</b><span class="cap muted">{v.event.d}</span></span>
+  </a>
+  <a class="lnk cap" href={u(P.page('videos'))}>לכל הסרטונים</a>
+</aside>

@@ -6,6 +6,7 @@ import { allArticlesPath } from '../lib/artTopics';
 import { P, u } from '../config/routes';
 import { areas, cities, REGIONS, firms } from '../lib/data';
 import { breadcrumbs } from '../lib/schema';
+import { videos } from '../lib/videos';
 const { path } = Astro.props as any;
 const fs = await firms();
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מפת האתר', path }];
@@ -13,7 +14,7 @@ const title = 'מפת האתר';
 const description = 'כל החלקים של מפת הדין בעמוד אחד: עורכי דין לפי תחום ולפי עיר, מאמרים, כלים, פורום, חדשות, בתי משפט ומידע למשרדים.';
 const main: [string, string][] = [
   ['דף הבית', u('')], ['כל התחומים', u(P.page('areas'))], ['כל הערים', u(P.page('cities'))], ['חיפוש', u(P.page('search'))],
-  ['מאמרים ומדריכים', u(P.page('articles'))], ['כל המאמרים', u(allArticlesPath())], ['מה קורה אצלכם', u(P.page('life'))], ['שאלו עורך דין', u(P.page('forum'))], ['חדשות משפטיות', u(P.page('news'))],
+  ['מאמרים ומדריכים', u(P.page('articles'))], ['כל המאמרים', u(allArticlesPath())], ['מה קורה אצלכם', u(P.page('life'))], ...((await videos()).length ? [['סרטונים', u(P.page('videos'))] as [string, string]] : []), ['שאלו עורך דין', u(P.page('forum'))], ['חדשות משפטיות', u(P.page('news'))],
   ['נבחרי השנה', u(P.page('ranking'))], ['מחשבונים וכלים', u(P.page('tools'))], ['בתי משפט', u(P.page('courts'))], ['לשכות הוצאה לפועל וטאבו', u(P.page('offices'))],
   ['לשכות הסיוע המשפטי', u(P.page('legalAid'))], ['מילון משפטי', u(P.page('glossary'))], ['כמה עולה עורך דין', u(P.page('costs'))],
 ];

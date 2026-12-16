@@ -1,0 +1,56 @@
+---
+// 16.12.2026: one video: the player, what the video says (the situation's first steps, as shown on screen), and the way on:
+// the situation's full guide, the area's firms and guides, other videos.
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, videoObject } from '../lib/schema';
+import { videos, clock } from '../lib/videos';
+import { areas, articles, fmtDate } from '../lib/data';
+const { path, video } = Astro.props as any;
+const vs = await videos();
+const v = vs.find((x) => x.slug === video)!;
+const e = v.event;
+const as = e.areas.map((s) => areas().find((a) => a.slug === s)).filter(Boolean) as any[];
+const own = e.art ? articles().find((a) => a.slug === e.art) : undefined;
+const others = vs.filter((x) => x !== v).slice(0, 6);
+const transcript = `${e.t}? מה עושים קודם, ב־${e.steps.length} צעדים. ` + e.steps.map((s, i) => `${i + 1}. ${s}`).join(' ');
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'סרטונים', path: P.page('videos') }, { name: e.t, path }];
+const title = `${v.title} (סרטון)`;
+---
+<Base title={title} description={v.description} path={path} nav="" ogType="video.other" ogImage={v.og}
+  schema={[breadcrumbs(crumbs), videoObject({ ...v, transcript })]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
+    <p class="eyebrow">סרטון · <span class="num">{clock(v.dur)}</span> דקות{v.at && <> · עלה ב־{fmtDate(v.at)}</>}</p>
+    <h1 class="h1">{v.title}</h1>
+  </div></div></section>
+  <div class="wrap fgrid" style="padding-block:var(--sp-28) var(--sp-56)">
+    <div class="stack gp32" style="min-width:0">
+      <div class="vmain">
+        <VideoPlayer v={v} eager />
+        <div class="stack gp16" style="min-width:0">
+          <section class="hub-s" aria-labelledby="vs-steps"><h2 class="h3" id="vs-steps">מה אומרים בסרטון</h2>
+            <ol class="hub-steps">{e.steps.map((s) => <li>{s}</li>)}</ol></section>
+          <p class="row gp12 wrap-r">
+            <a class="btn btn-s" href={u(P.life(e.slug))}>{e.t}: המדריך המלא</a>
+            <a class="lnk cap" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">לצפייה ביוטיוב</a>
+          </p>
+        </div>
+      </div>
+      <section class="hub-s" aria-labelledby="vs-more"><h2 class="h3" id="vs-more">להמשך קריאה</h2>
+        <div class="linkgrid one">
+          <a href={u(P.life(e.slug))}><span><b>{e.t}: מה עושים עכשיו</b></span><span class="c">מתי לפנות לעורך דין ומה להביא</span></a>
+          {own && <a href={u(P.article(own.he))}><span>{own.title}</span><span class="c">מדריך</span></a>}
+          {as.map((a) => <a href={u(P.area(a.he))}><span>{a.title}</span><span class="c">משרדים ומדריך תחום</span></a>)}
+        </div></section>
+      <p class="note">המידע כללי ואינו ייעוץ משפטי. כל מקרה שונה, ולפני החלטה כדאי להתייעץ עם עורך דין.</p>
+    </div>
+    <aside class="stack gp12" style="min-width:0">
+      {others.length > 0 && <nav class="cm-panel" aria-label="סרטונים נוספים"><strong>סרטונים נוספים</strong>
+        <ul class="hub-more">{others.map((x) => <li><a href={u(x.path)}>{x.title}</a></li>)}</ul>
+        <a class="lnk cap" href={u(P.page('videos'))}>לכל הסרטונים</a></nav>}
+      <a class="cm-panel" href={u(P.page('life'))}><strong>מה קורה אצלכם</strong><span class="cap">מדריכים לפי מצב בחיים</span></a>
+    </aside>
+  </div>
+</Base>

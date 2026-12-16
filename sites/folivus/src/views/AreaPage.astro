@@ -20,6 +20,8 @@ import { breadcrumbs, itemList, faqPage, guide, collection } from '../lib/schema
 import { scoreOf } from '../lib/ui';
 import { MIN_FIRMS_INDEXED, areaCityIndexable } from '../lib/urls';
 import NearOffices from '../components/NearOffices.astro';
+import VideoBox from '../components/VideoBox.astro';
+import { videosForArea } from '../lib/videos';
 // area + city pages (12.12.2026): the government offices that matter for the area, with official addresses
 const OFF_KINDS: Record<string, string[]> = {
   'real-estate': ['land'], 'urban-renewal': ['land'], condominium: ['land'], 'inheritance-wills': ['land'], 'planning-building': ['land'], 'construction-defects': ['land'],
@@ -28,6 +30,7 @@ const OFF_KINDS: Record<string, string[]> = {
 
 const { path, area: aslug, city: cslug } = Astro.props as any;
 const a = areaBySlug(aslug)!;
+const vid = (await videosForArea(aslug))[0]; // 16.12.2026: "סרטון בנושא" when a video of this area is on YouTube
 const c = cslug ? cityBySlug(cslug)! : null;
 const all = await firms();
 const inArea = all.filter((f) => f.areas.includes(a.slug));
@@ -180,6 +183,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
           <div class="prose"><p>{a.intro}</p><p>מדריך מלא לתחום, עם מקורות ותאריך עדכון, נמצא בכתיבה ויתפרסם כאן.</p></div>
         </section>
       )}
+      {vid && <VideoBox v={vid} />}
       <Faq items={faq} />
 
       {((!c && ts.length > 0) || arts.length > 0) && (

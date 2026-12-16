@@ -5,7 +5,8 @@ import { artTopics, allArticlesPath } from './artTopics';
 import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, REGIONS, type Firm } from './data';
 import { OFFICES, officeSlug } from '../data/offices';
 import { EVENTS } from '../data/life';
-export type Entry = { path: string; lastmod?: string; title?: string };
+import { videos } from './videos';
+export type Entry = { path: string; lastmod?: string; title?: string; video?: { id: string; title: string; description: string; thumb: string; dur: number; at: string } };
 
 /** a list page (city, or area in a city) is indexed only with at least this many firms; below it the page is noindex */
 export const MIN_FIRMS_INDEXED = 5;
@@ -107,6 +108,9 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
       { path: allArticlesPath(), lastmod: newest(articles().map((a) => isoDate(a.updated))), title: 'כל המאמרים' },
       ...artTopics().map((t) => ({ path: allArticlesPath(t.slug), lastmod: newest(t.items.map((a) => isoDate(a.updated))), title: 'מאמרים בנושא ' + t.name }))],
     tools: tools().map((t) => ({ path: P.tool(t.he), lastmod: isoDate(t.updated), title: t.name })),
+    // 16.12.2026: the videos page and one page per video, with the video's details for Google's video search
+    videos: await (async () => { const vs = await videos(); return vs.length ? [{ path: P.page('videos'), lastmod: ymd(vs[0].at), title: 'סרטונים' },
+      ...vs.map((v) => ({ path: v.path, lastmod: ymd(v.at), title: v.title, video: { id: v.id, title: v.title, description: v.description, thumb: v.og, dur: v.dur, at: v.at } }))] : []; })(),
     courts: [...courts().map((c) => ({ path: P.court(c.he), lastmod: isoDate(c.updated), title: c.name })), { path: P.page('offices'), lastmod: '2026-12-10', title: 'לשכות הוצאה לפועל ורישום מקרקעין' }, ...OFFICES.map((o) => ({ path: P.office(officeSlug(o)), lastmod: '2026-12-10', title: o.name }))],
   };
 }

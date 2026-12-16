@@ -14,6 +14,8 @@ import { BRAND, PREVIEW } from '../config/brand';
 import { P, u, abs } from '../config/routes';
 import { areas, cities, areaGroups, firms } from '../lib/data';
 import { organization, website, graph } from '../lib/schema';
+import { videos } from '../lib/videos';
+const HAS_VIDEOS = (await videos()).length > 0; // 16.12.2026 (owner): the videos page is linked from the footer, under מידע, not from the top menu
 
 type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string; lang?: string };
 const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png', lang = 'he' } = Astro.props as Props;
@@ -52,7 +54,7 @@ const seoCities = ['tel-aviv', 'jerusalem', 'haifa', 'netanya', 'beer-sheva', 'r
 const FOOT = [
   { t: 'תחומים', l: [...groups.map((g, i) => ({ h: u(P.page('areas')) + '#g-' + i, x: g.group })), { h: u(P.page('areas')), x: `כל ${areas().length} התחומים` }] },
   { t: 'ערים', l: [...topCities.slice(0, 4).map((c) => ({ h: u(P.city(c!.he)), x: c!.name })), { h: u(P.page('cities')), x: 'כל הערים' }] },
-  { t: 'מידע', l: [{ h: u(P.page('life')), x: 'מה קורה אצלכם' }, { h: u(P.page('articles')), x: 'מדריכים ומאמרים' }, { h: u(P.page('costs')), x: 'כמה עולה עורך דין' }, { h: u(P.page('feeTariff')), x: 'מחירון שכר טרחה' }, { h: u(P.page('legalAid')), x: 'סיוע משפטי' }, { h: u(P.page('glossary')), x: 'מילון משפטי' }, { h: u(P.page('courts')), x: 'בתי משפט' }, { h: u(P.page('numbers')), x: 'עורכי דין במספרים' }, { h: u(P.page('report2026')), x: 'מפת הדין 2026 במספרים' }, { h: u(P.page('firmsAz')), x: 'משרדים לפי א״ב' }, { h: u(P.page('tools')), x: 'כלים' }, { h: u(P.page('editorial')), x: 'מדיניות עריכה' }] },
+  { t: 'מידע', l: [{ h: u(P.page('life')), x: 'מה קורה אצלכם' }, ...(HAS_VIDEOS ? [{ h: u(P.page('videos')), x: 'סרטונים' }] : []), { h: u(P.page('articles')), x: 'מדריכים ומאמרים' }, { h: u(P.page('costs')), x: 'כמה עולה עורך דין' }, { h: u(P.page('feeTariff')), x: 'מחירון שכר טרחה' }, { h: u(P.page('legalAid')), x: 'סיוע משפטי' }, { h: u(P.page('glossary')), x: 'מילון משפטי' }, { h: u(P.page('courts')), x: 'בתי משפט' }, { h: u(P.page('numbers')), x: 'עורכי דין במספרים' }, { h: u(P.page('report2026')), x: 'מפת הדין 2026 במספרים' }, { h: u(P.page('firmsAz')), x: 'משרדים לפי א״ב' }, { h: u(P.page('tools')), x: 'כלים' }, { h: u(P.page('editorial')), x: 'מדיניות עריכה' }] },
   { t: BRAND.name, l: [{ h: u(P.page('method')), x: 'איך מדרגים' }, { h: u(P.page('join')), x: 'פרסום לעורכי דין' }, { h: u(P.page('addFirm')), x: 'הוספת משרד ללא עלות' }, { h: u(P.page('providers')), x: 'פרסום לנותני שירות' }, { h: u(P.page('order')) + '?plan=sponsored-article', x: 'פרסום כתבה אצלנו' }, { h: u(P.page('sponsored')), x: 'כתבות ממומנות' }, { h: u(P.page('portal')), x: 'כניסה למשרדים' }, { h: u(P.page('about')), x: 'אודות' }, { h: u(P.page('contact')), x: 'צור קשר' }] },
 ];
 const top = ['real-estate', 'divorce', 'labor-law', 'criminal', 'inheritance-wills', 'car-accidents'].map((s) => areas().find((a) => a.slug === s)).filter(Boolean);
