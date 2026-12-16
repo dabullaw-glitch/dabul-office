@@ -295,3 +295,10 @@ a.hx-vcard:hover .hx-play{transform:translate(-50%,-50%) scale(1.12)}
 .hx-nw{white-space:nowrap}
 .hx-search{position:relative;z-index:5}
 html:has(.hx-hero){overflow-anchor:none}
+/* 16.12.2026 (owner): on phones the hero looked lighter than on desktop - the glow spots cover most of a small screen. Phones only: smaller, softer glows and a deeper base, like the desktop look. */
+@media (max-width:760px){
+  .hx-hero{background:radial-gradient(120% 90% at 50% 0%,#1C3456 0%,var(--n2) 50%,#0A1424 100%)}
+  .hx-orb.a{width:300px;height:300px;top:-150px;inset-inline-start:-120px;opacity:.55}
+  .hx-orb.b{width:340px;height:340px;bottom:-200px;inset-inline-end:-140px;opacity:.7}
+  .hx-dots{opacity:.6}
+}
