@@ -6,6 +6,9 @@ import { P, u } from '../config/routes';
 import { areas, articles } from '../lib/data';
 import { breadcrumbs, itemList } from '../lib/schema';
 import { EVENTS } from '../data/life';
+import { BRAND } from '../config/brand';
+import { LIFE_ILL, NEWS_ILL, newsIll, artSvg } from '../lib/homeArt';
+import '../styles/home27.css';
 
 const { path } = Astro.props as any;
 const an = (s: string) => areas().find((a) => a.slug === s);
@@ -18,12 +21,12 @@ const title = 'מה קורה אצלכם? מדריכים לפי מצב בחיים
     <p class="eyebrow">מדריך שלב אחרי שלב · איזה עורך דין צריך</p><h1 class="h1">מה קורה אצלכם?</h1>
     <p class="lead" style="max-width:680px">בוחרים את המצב, וקוראים מה עושים קודם. בכל מצב יש עמוד מלא: מה עושים קודם, מתי לפנות לעורך דין, מה להביא לפגישה הראשונה, מדריכים, כלים ומשרדים לפי עיר.</p>
   </div></div></section>
-  <div class="wrap life" style="padding-block:var(--sp-28) var(--sp-56)">
-    {EVENTS.map((e) => { const a = ar(e.art); const as = e.areas.map(an).filter(Boolean); return (
-      <section class="life-c"><h2><a href={u(P.life(e.slug))}>{e.t}</a></h2><p>{e.d}</p>
+  <div class="hx hx-plain"><div class="wrap life" style="padding-block:var(--sp-28) var(--sp-56)">
+    {EVENTS.map((e, i) => { const a = ar(e.art); const as = e.areas.map(an).filter(Boolean); return (
+      <section class="life-c lc2"><a class="hx-art" href={u(P.life(e.slug))} tabindex="-1" aria-hidden="true"><Fragment set:html={artSvg('l' + i, LIFE_ILL[e.slug] || NEWS_ILL[newsIll(e.areas)] || '', i % 7)} /><span class="hx-atext"><span class="k">{as[0]?.name}</span><span class="t">{e.t}?</span><span class="s">מה עושים קודם, ב־{e.steps.length} צעדים</span><span class="b">{BRAND.name}</span></span></a><div class="life-b"><h2><a href={u(P.life(e.slug))}>{e.t}</a></h2><p>{e.d}</p>
         <div class="stack gp6"><a href={u(P.life(e.slug))}><b>מה עושים עכשיו: </b>צעדים, מה להביא ומשרדים</a>{a ? <a href={u(P.article(a.he))}><b>למדריך: </b>{a.title}</a> : as[0]?.guide && <a href={u(P.area(as[0]!.he))}><b>למדריך: </b>{as[0]!.title}, מה חשוב לדעת</a>}
           {as.map((x) => <a href={u(P.area(x!.he))}>{x!.title}: משרדים</a>)}
-          {as[0] && <a href={u(P.forum(as[0]!.he.replace(/^עורך-דין-/, '')))}>לשאול בפורום {as[0]!.name}</a>}</div>
+          {as[0] && <a href={u(P.forum(as[0]!.he.replace(/^עורך-דין-/, '')))}>לשאול בפורום {as[0]!.name}</a>}</div></div>
       </section>); })}
-  </div>
+  </div></div>
 </Base>

@@ -1,0 +1,71 @@
+/* Layer 7, 16.12.2026: the rest of the site in the line of the new home page (owner: "לרענן את העיצוב בכל שאר העמודים
+   באתר, שיתאים לעיצוב החדש ... להמשיך על אותו קו"). Same colours and fonts; page heads get the home's glow, rings and
+   dots, cards get rounder corners and lift on hover, section links get the gold underline, buttons the gold gradient.
+   Only looks: no text, order or links change here. */
+:root{--l7-n1:#0E1A2B;--l7-n2:#142338;--l7-n3:#1F3350;--l7-g:#C6A059;--l7-gh:#E7C978;--l7-gd:#8A6A2F;--l7-gl:#F3EAD7;--l7-ln:#E1E4EA}
+
+/* page heads: the hero's light (navy glow, a gold glow at the start corner, faint rings and dots) */
+.phead{position:relative;overflow:hidden;background:radial-gradient(90% 140% at 50% -10%,#24406A 0%,var(--l7-n2) 50%,#0A1424 100%)!important;color:#fff}
+.phead::before{content:"";position:absolute;width:520px;height:520px;top:-260px;inset-inline-start:-160px;border-radius:50%;background:radial-gradient(circle,rgba(198,160,89,.28),rgba(198,160,89,0) 68%);pointer-events:none}
+.phead::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='%23E3C98F' stroke-opacity='.14' stroke-width='1.2'%3E%3Ccircle cx='450' cy='450' r='140'/%3E%3Ccircle cx='450' cy='450' r='220'/%3E%3Ccircle cx='450' cy='450' r='305'/%3E%3Ccircle cx='450' cy='450' r='395'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(rgba(231,201,120,.16) 1px,transparent 1.2px);
+  background-size:900px 900px,28px 28px;background-repeat:no-repeat,repeat;background-position:calc(100% + 260px) 50%,0 0;
+  -webkit-mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.35));mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.35))}
+[dir=rtl] .phead::after{background-position:-260px 50%,0 0}
+.phead>.wrap{position:relative;z-index:1}
+.phead .eyebrow{color:var(--l7-gh)!important;font-weight:600}
+.phead .h1{letter-spacing:-.3px}
+
+/* section heads */
+.shead-l{text-decoration:none!important;border-bottom:2px solid var(--l7-g);padding-bottom:2px!important}
+.skick{color:var(--l7-gd)}
+.on-dark .skick,.phead .skick{color:var(--l7-gh)}
+
+/* buttons */
+.btn{border-radius:12px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,var(--l7-gh),var(--l7-g))!important;color:var(--l7-n1)!important;border:0!important;box-shadow:0 12px 26px -14px rgba(198,160,89,.85)}
+.btn-gold:hover{filter:brightness(1.05)}
+
+/* chips: pills that warm on hover */
+.chip{border-radius:999px;border-color:var(--l7-ln)!important;transition:border-color .2s,background .2s,transform .2s}
+.chip:hover{border-color:var(--l7-g)!important;background:var(--l7-gl)!important;transform:translateY(-1px)}
+
+/* cards: rounder, softer border, lift on hover */
+.card,.lc,.fr:not(.frow-flat),.life-c,.h-tools a,.h-info a,.news-more a{border-radius:18px;border-color:var(--l7-ln)}
+.lc,.card,.life-c{box-shadow:0 18px 40px -32px rgba(20,35,56,.45)}
+.lc,.life-c,a.card{transition:transform .3s,box-shadow .3s,border-color .3s}
+.lc:hover,.life-c:hover,a.card:hover{transform:translateY(-4px);box-shadow:0 26px 50px -30px rgba(20,35,56,.55);border-color:rgba(198,160,89,.55)}
+.lc{overflow:hidden;padding-top:0}
+.lc::before{content:"";display:block;height:46px;margin-inline:calc(-1 * var(--sp-18));margin-bottom:calc(-1 * var(--sp-6));background:linear-gradient(135deg,var(--l7-n3),var(--l7-n1))}
+.lc .lc-top{margin-top:-28px}
+.lc .lc-top>:first-child{box-shadow:0 8px 18px -10px rgba(20,35,56,.55);border:3px solid #fff;border-radius:14px}
+.lc .lc-n{margin-top:26px}
+.lc-g .lc-gs{color:var(--l7-gd)}
+
+/* life situation cards with a drawing on top (index of situations) */
+.life-c.lc2{padding:0;overflow:hidden;border-top:1px solid var(--l7-ln)!important;gap:0}
+.life-c.lc2 .hx-art{border-radius:0}
+.life-b{padding:20px;display:flex;flex-direction:column;gap:10px}
+.hx-plain{background:transparent!important}
+
+/* news: cards with their own covers */
+.newsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.newscard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--l7-ln);border-radius:18px;overflow:hidden;color:var(--text);text-decoration:none;transition:transform .3s,box-shadow .3s,border-color .3s}
+.newscard img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+.newscard .nc-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px}
+.newscard strong{font-size:var(--fs-18);line-height:1.4}
+.newscard .muted{font-size:var(--fs-14);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.newscard b{color:var(--l7-gd)}
+.newscard:hover{transform:translateY(-4px);box-shadow:0 22px 44px -28px rgba(20,35,56,.55);border-color:rgba(198,160,89,.55)}
+@media (max-width:1000px){.newsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.newsgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* covers and pictures inside articles and news */
+.art-cover img,.prose .news-cover{border-radius:18px}
+
+/* rows of guides and questions: a gold mark on hover */
+.qrow,.newsrow{transition:background .2s}
+.qrow:hover strong,.newsrow:hover strong{color:var(--l7-gd)}
+
+@media (prefers-reduced-motion:reduce){.lc,.life-c,.chip,.btn,.newscard{transition:none!important}}

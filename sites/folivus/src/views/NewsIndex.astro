@@ -1,10 +1,12 @@
 ---
+// 16.12.2026: cards with each item's own cover (lib/newsCover.ts), in the home page's style.
 // Legal news from official bodies and reliable news and legal sites (list: fn/fol-api/portal.ts NEWS_HOSTS). Our own summary + credit and a link to the source.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { P, u } from '../config/routes';
 import { areas, layer3, fmtDate, NEWS_KIND } from '../lib/data';
 import { breadcrumbs, collection, itemList } from '../lib/schema';
+import { newsCoverName } from '../lib/newsCover';
 const { path } = Astro.props as any;
 const L = await layer3();
 const list = L.news;
@@ -20,12 +22,15 @@ const description = 'עדכונים משפטיים מהרשות השופטת, מ
     <p class="lead" style="max-width:680px">סיכום קצר בשפה פשוטה של עדכונים מהרשות השופטת, מהכנסת, ממשרדי הממשלה ומאתרי חדשות מוכרים. בכל ידיעה יש קרדיט וקישור למקור.</p>
   </div></div></section>
   <div class="wrap" style="padding-block:var(--sp-28) var(--sp-56)">
-    {list.length ? <div class="newslist">{list.map((n) => (
-      <a class="newsrow" href={u(P.newsItem(n.slug))}>
-        <span class="cap"><b>{NEWS_KIND[n.kind] || 'עדכון'}</b> · {fmtDate(n.published)} · מקור: {n.source}</span>
-        <strong>{n.title}</strong>
-        <span class="muted">{n.summary}</span>
-        {n.areas.length > 0 && <span class="cap">{n.areas.map(an).filter(Boolean).join(' · ')}</span>}
+    {list.length ? <div class="newsgrid">{list.map((n, i) => (
+      <a class="newscard" href={u(P.newsItem(n.slug))}>
+        <img src={u('covers/' + newsCoverName(n) + '.svg')} width="1200" height="630" alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+        <span class="nc-b">
+          <span class="cap"><b>{NEWS_KIND[n.kind] || 'עדכון'}</b> · {fmtDate(n.published)} · מקור: {n.source}</span>
+          <strong>{n.title}</strong>
+          <span class="muted">{n.summary}</span>
+          {n.areas.length > 0 && <span class="cap">{n.areas.map(an).filter(Boolean).join(' · ')}</span>}
+        </span>
       </a>
     ))}</div> : <div class="empty">הידיעות הראשונות יעלו בקרוב.</div>}
   </div>

@@ -1,164 +1,294 @@
 ---
-// Home (10.12.2026, owner approved the sketch after the upgrade plan): one big search, six main areas and the cities,
-// a few firm cards, life situations, tools, three guides and three news items, how the site works, and one band at
-// the end for lawyers (profile and the yearly ranking), apart from the public part. Same look as before.
+// Home (16.12.2026, owner approved the sketch "מפת הדין: דף בית חדש" and asked to build it on the site): a centred hero
+// with one search, the site's numbers counting up, ten main areas with their own icons, six firm cards in two rows (the
+// seal and the "משרד מומלץ" ribbon only on firms with a paid package), six life situations with their own drawings,
+// the newest guides with their covers, cities and areas as bars, how it works, the short videos, the news with their own
+// covers, tools, the forum, a few words about the index, and one band for lawyers with the packages. Header and footer
+// are the site's own (Base). The older home is in the git history (before 16.12.2026).
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import LawyerCard from '../components/LawyerCard.astro';
-import { BRAND, PREVIEW } from '../config/brand';
+import FirmTile from '../components/FirmTile.astro';
+import { BRAND } from '../config/brand';
 import { P, u } from '../config/routes';
-import { areas, cities, firms, tools, articles, courts, featuredCards, homeCards, layer3, fmtDate, NEWS_KIND, REGIONS } from '../lib/data';
-import { OFFICES } from '../data/offices';
+import { areas, cities, firms, tools, articles, featuredCards, homeCards, layer3, areaBySlug, cityBySlug, isPaid, NEWS_KIND, REGIONS, plans } from '../lib/data';
 import { itemList } from '../lib/schema';
 import { readMinutes } from '../lib/md';
 import { EVENTS } from '../data/life';
-import { contours } from '../lib/covers';
+import { videos, clock } from '../lib/videos';
+import { LIFE_ILL, AREA_ICON, artSvg, rings } from '../lib/homeArt';
+import { newsCoverName } from '../lib/newsCover';
 import { groupIcon } from '../lib/ui';
+import '../styles/home27.css';
 
 const fs = await firms();
 const L = await layer3();
-const featuredAll = await featuredCards(undefined, 8);
+const featuredAll = await featuredCards(undefined, 6);
 // preview builds keep the sample cards; a real build fills the block from the directory (homeCards)
 const sampleMode = featuredAll.length > 0 && featuredAll.every((f) => f.isSample);
-const cardsAll = sampleMode ? featuredAll.map((f) => ({ f, ad: true })) : await homeCards(8);
-// full rows on a four column grid (4 or 8 cards); fewer than 4 are shown as they are
-const featured = cardsAll.slice(0, 4);
-const allSample = sampleMode;
-const anyAd = featured.some((c) => c.ad && !c.f.isSample);
-const an = (s: string) => areas().find((a) => a.slug === s);
-// six main areas under the search (owner 10.12.2026); every other area is one click away ("כל התחומים")
-const TOP = ['real-estate', 'family-law', 'labor-law', 'criminal', 'torts', 'insolvency'].map(an).filter(Boolean);
-// the cities with the most firms, with their count
-const TOPCITIES = cities().map((c) => ({ c, n: fs.filter((f) => f.city === c.slug).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
-const SUB: Record<string, string> = { 'real-estate': 'קנייה, מכירה, התחדשות עירונית', 'family-law': 'גירושין, משמורת, מזונות', 'labor-law': 'פיטורים, זכויות, שכר', 'inheritance-wills': 'צו ירושה, צוואה, התנגדות', criminal: 'חקירה, כתב אישום, ערעור', traffic: 'נקודות, שלילה, תאונות', torts: 'תאונות, רשלנות', insolvency: 'הסדר חובות, הפטר', tax: 'מס שבח, מס רכישה, השגות', corporate: 'הקמה, הסכמי מייסדים', consumer: 'תביעות קטנות, ביטול עסקה', immigration: 'אשרות, מעמד' };
+const cards = (sampleMode ? featuredAll.map((f) => ({ f, ad: true })) : await homeCards(6)).slice(0, 6);
 const count = (s: string) => fs.filter((f) => f.areas.includes(s)).length;
-const arts = articles().slice(0, 3);
-const TOOLS = ['purchase-tax', 'severance-pay', 'statutory-inheritance', 'child-support-estimate'].map((s) => tools().find((t) => t.slug === s)).filter(Boolean);
-const news = L.news.slice(0, 3);
-const cyc = L.cycles.find((c) => c.phase === 'published') || L.cycles[0];
-// until a list is published the tiles say when it will be (no link to a list that does not exist yet)
-const rankLive = cyc?.phase === 'published';
-const dmy = (s: string | null | undefined) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ''; };
-// faint contour lines behind the hero (the "map" of the name): drawn once at build time, coloured in CSS
-const heroLines = contours('hero-map', 300, 400, 13, 44, 1) + contours('hero-corner', 1380, 40, 7, 40, 1);
-// hero (owner approved 12.12.2026, no picture beside it): the site's numbers, all counted at build time from the directory and the content
-const NUMS: [number, string][] = [
-  [fs.length, 'משרדי עורכי דין'], [new Set(fs.map((f) => f.city)).size, 'ערים'], [areas().length, 'תחומי משפט'],
-  [L.topics.filter((t) => t.answers > 0).length, 'שאלות שעורכי דין ענו'], [tools().length, 'מחשבונים ומסמכים'], [courts().length + OFFICES.length, 'בתי משפט ולשכות'],
-];
-// "near me": the browser's location (only after the visitor allows it) picks the nearest city page; nothing is sent anywhere
+const answered = L.topics.filter((t) => t.answers > 0);
+const NUMS: [number, string][] = [[fs.length, 'משרדי עורכי דין במפה'], [areas().length, 'תחומי משפט'], [new Set(fs.map((f) => f.city)).size, 'ערים בכל הארץ'], [answered.length, 'שאלות שעורכי דין ענו עליהן']];
+// the ten areas with the most firms, each with its icon (the group icon for an area without its own)
+const TOP = areas().map((a) => ({ a, n: count(a.slug) })).sort((x, y) => y.n - x.n).slice(0, 10);
+const TOPCITIES = cities().map((c) => ({ c, n: fs.filter((f) => f.city === c.slug).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 12);
+const cMax = TOPCITIES[0]?.n || 1, aMax = TOP[0]?.n || 1;
+// six situations with their own drawing
+const LIFE = ['קונים-דירה', 'מתגרשים', 'פוטרתי-מהעבודה', 'נפטר-הורה', 'זומנתי-לחקירה', 'שכירות-דירה'].map((s) => EVENTS.find((e) => e.slug === s)).filter(Boolean);
+const arts = articles().slice(0, 5);
+const an = (s: string) => areaBySlug(s)?.name || '';
+const dmy = (s: any) => { const d = s instanceof Date ? s : new Date(s); return isNaN(+d) ? '' : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+const news = L.news.slice(0, 4);
+const vids = await videos();
+// the strip shows the uploaded videos first; the places left go to the next ones, marked "בקרוב" and not linked
+const ALLV = ['lm-01', 'lm-02', 'lm-03', 'lm-04', 'lm-05', 'lm-06', 'lm-07', 'lm-08'];
+const soon = ALLV.filter((b) => !vids.some((v) => v.file.startsWith(b))).slice(0, Math.max(0, 6 - vids.length));
+const TOOLS = ['purchase-tax', 'statutory-inheritance', 'severance-pay', 'child-support-estimate'].map((s) => tools().find((t) => t.slug === s)).filter(Boolean);
+// the forum teaser: the newest question that has a lawyer's answer
+const qt = answered[0];
+const qa = qt ? L.answers.find((a) => a.topic === qt.id) : undefined;
+const qaFirm = qa?.firm ? fs.find((f) => f.id === qa.firm) : undefined;
+const plain = (s: string) => String(s || '').replace(/[#*_>`\[\]()]/g, '').replace(/\s+/g, ' ').trim();
+const clip = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '...');
+const PLANS = plans().filter((p) => p.id !== 'free');
 const NEAR = cities().filter((c) => c.lat != null && c.lng != null && fs.some((f) => f.city === c.slug)).map((c) => [c.lat, c.lng, u(P.city(c.he))]);
+const domainOf = (w: string) => { try { return new URL(w).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const DAYS_HE: Record<string, string> = { sun: 'א׳', mon: 'ב׳', tue: 'ג׳', wed: 'ד׳', thu: 'ה׳', fri: 'ו׳', sat: 'ש׳' };
+// opening hours as one short line ("א׳ עד ה׳, 9:00 עד 18:00") only when every open weekday has the same hours
+const hoursLine = (h: Record<string, string> | null) => {
+  if (!h || typeof h !== 'object') return '';
+  const open = Object.keys(DAYS_HE).map((k) => [k, h[k]] as [string, string]).filter(([, v]) => v && !/סגור|closed/i.test(String(v)));
+  if (!open.length) return '';
+  return open.every(([, v]) => v === open[0][1]) ? `${DAYS_HE[open[0][0]]} עד ${DAYS_HE[open[open.length - 1][0]]}, ${String(open[0][1]).replace(/\s*-\s*/, ' עד ')}` : '';
+};
+const waOf = (p: string) => { const d = String(p || '').replace(/\D/g, ''); return /^05\d{8}$/.test(d) ? 'https://wa.me/972' + d.slice(1) : ''; };
+const ICON = {
+  pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lang: '<path d="M4 5h9M8.5 3v2M6 5c1 3 3 5.5 6 7M11 5c-1 4-3.5 7-7 9M13 21l4-10 4 10M14.5 17h5"/>',
+  wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a4.6 4.6 0 0 1-2.2-2.2l.8-1-1-2z"/>',
+  check: '<path d="M5 12l5 5L20 7"/>',
+};
+const si = (k: keyof typeof ICON, s = 17) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[k]}</svg>`;
+const star = (op: number) => `<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l3 6.6 7 .7-5.3 4.8 1.6 7L12 17.5 5.7 21l1.6-7L2 9.3l7-.7z" fill="currentColor" fill-opacity="${op}"/></svg>`;
+const stars = (r: number) => [0, 1, 2, 3, 4].map((i) => star(i < Math.floor(r) ? 1 : i === Math.floor(r) && r % 1 >= 0.5 ? 0.5 : 0.25)).join('');
+const band = `<svg viewBox="0 0 400 86" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${rings(320, 40, 6, 14, 18, 2, 0.18)}</svg>`;
+const FEAT6: [string, string, string, string][] = [
+  ['real-estate', 'מדריך משרדים', `${fs.length.toLocaleString('he-IL')} משרדים לפי תחום ועיר, עם חוות דעת מאומתות.`, P.page('areas')],
+  ['inheritance-wills', 'מדריכים בשפה פשוטה', 'מה עושים כשקונים דירה, מתגרשים או מקבלים ירושה.', P.page('articles')],
+  ['criminal', 'שאלו עורך דין', 'שאלה בלי פרטים מזהים, ותשובה מעורך דין מהתחום.', P.page('forum')],
+  ['insolvency', 'מחשבונים ומסמכים', 'מס רכישה, פיצויים, ירושה, והסכמים מוכנים למילוי.', P.page('tools')],
+  ['enforcement', 'חדשות משפטיות', 'פסקי דין וחקיקה חדשה, בקצרה ובשפה ברורה.', P.page('news')],
+  ['labor-law', 'כמה עולה עורך דין', 'טווחי שכר טרחה מקובלים לפי סוג השירות.', P.page('costs')],
+];
+const CHIPS: [string, string, string][] = [['מקרקעין בתל אביב', 'real-estate', 'tel-aviv'], ['גירושין בחיפה', 'divorce', 'haifa'], ['ירושה בירושלים', 'inheritance-wills', 'jerusalem'], ['דיני עבודה בנתניה', 'labor-law', 'netanya']];
 const title = `${BRAND.name}: עורכי דין לפי תחום ועיר, שאלות ותשובות ומידע משפטי`;
 const description = BRAND.description;
 ---
-<Base title={title} fullTitle description={description} path="" schema={[itemList('תחומי משפט', TOP.map((a) => ({ name: a!.title, path: P.area(a!.he) })))]}>
-  <section class="h-hero h-hero-lines"><svg class="h-contours" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g set:html={heroLines} /></svg><div class="wrap h-hero-in h-center">
-    <div class="stack gp20" style="min-width:0">
-      <p class="eyebrow">{BRAND.name} · אינדקס עורכי דין גדול בישראל</p>
-      <h1 class="h-title">עורכי דין בכל הארץ,<br /><span class="h-mark">על מפה אחת.</span></h1>
-      <p class="lead" style="max-width:560px">מחפשים לפי תחום ועיר, קוראים חוות דעת מאומתות ופונים ישירות למשרד, בלי תיווך ובלי עמלות.</p>
-      <div class="h-sw"><form class="h-search" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
-        <label><span>מה אתם מחפשים?</span><input name="q" type="search" placeholder="לדוגמה: קניית דירה, גירושין, חובות" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sugg" data-hq /></label>
-                <label><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
-        <button type="submit"><Icon name="search" size={18} /><span>מצאו עורך דין</span></button>
-      </form><ul class="h-sugg" id="h-sugg" role="listbox" aria-label="תחומים מתאימים" hidden data-areas={JSON.stringify(areas().map((a) => [a.name, u(P.area(a.he))]))}></ul></div>
-      <button type="button" class="h-near" data-near data-cities={JSON.stringify(NEAR)} data-fallback={u(P.page('cities'))}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg><span>עורכי דין קרובים אליי</span></button>
-      <p class="h-near-msg cap" data-near-msg hidden></p>
+<Base title={title} fullTitle description={description} path="" schema={[itemList('תחומי משפט', TOP.map((x) => ({ name: x.a.title, path: P.area(x.a.he) })))]}>
+<div class="hx">
+  <section class="hx-hero">
+    <div class="hx-bg" aria-hidden="true"><div class="hx-orb a"></div><div class="hx-orb b"></div><div class="hx-dots"></div>
+      <svg class="hx-rings" viewBox="0 0 1300 1300" focusable="false">{[180, 260, 345, 435, 530, 630].map((r, i) => <circle cx="650" cy="650" r={r} style={`animation-delay:${i * 0.6}s`} />)}</svg></div>
+    <div class="wrap hx-hin">
+      {!sampleMode && <span class="hx-pill"><i></i>{NUMS[0][0].toLocaleString('he-IL')} משרדים · {NUMS[1][0]} תחומים · {NUMS[2][0]} ערים</span>}
+      <h1>עורכי דין בכל הארץ,<br /><span class="hx-shine">על מפה אחת.</span></h1>
+      <p class="hx-sub">מחפשים לפי תחום ועיר, קוראים חוות דעת מאומתות ופונים ישירות למשרד. בלי תיווך, ובלי עמלה.</p>
+      <div class="hx-search">
+        <div class="h-sw hx-swr"><form class="hx-frow" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
+          <label class="hx-fld"><span>איזה עורך דין?</span><input name="q" type="search" placeholder="תחום, בעיה או שם משרד. לדוגמה: קניית דירה" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sugg" data-hq /></label>
+          <label class="hx-fld hx-city"><span>עיר</span><select name="city"><option value="">כל הארץ</option>{REGIONS.map((r) => <optgroup label={'אזור ' + r}>{cities().filter((c) => c.region === r).map((c) => <option value={c.he}>{c.name}</option>)}</optgroup>)}</select></label>
+          <button type="submit" class="hx-btn hx-gold hx-go">מצאו עורך דין</button>
+        </form>
+        <ul class="h-sugg" id="h-sugg" role="listbox" aria-label="תחומים מתאימים" hidden data-areas={JSON.stringify(areas().map((a) => [a.name, u(P.area(a.he))]))}></ul></div>
+        <div class="hx-chips"><span>חיפושים נפוצים:</span>
+          {CHIPS.map(([t, a, c]) => { const ar = areaBySlug(a); const ci = cityBySlug(c); return ar && ci ? <a href={u(P.areaCity(ar.he, ci.he))}>{t}</a> : null; })}
+          <button type="button" class="hx-near" data-near data-cities={JSON.stringify(NEAR)} data-fallback={u(P.page('cities'))}><Fragment set:html={si('pin', 14)} />עורכי דין קרובים אליי</button>
+        </div>
+        <p class="hx-near-msg" data-near-msg hidden></p>
+      </div>
+      <div class="hx-trust"><span><Fragment set:html={si('check', 18)} />חוות דעת מאומתות</span><span><Fragment set:html={si('check', 18)} />פנייה ישירה למשרד</span><span><Fragment set:html={si('check', 18)} />מדריכים בשפה פשוטה</span></div>
     </div>
-  </div>
-  {!sampleMode && <div class="wrap"><dl class="h-nums">{NUMS.map(([n, t]) => <div><dt>{t}</dt><dd class="num">{n.toLocaleString('he-IL')}</dd></div>)}</dl></div>}
   </section>
-  <script>
-    // 14.12.2026 (owner): our own suggestion list under the search box instead of the browser's list (it opened badly)
-    const hq = document.querySelector<HTMLInputElement>('[data-hq]'); const hs = document.getElementById('h-sugg') as HTMLUListElement | null;
-    if (hq && hs) {
-      const all: [string, string][] = JSON.parse(hs.dataset.areas || '[]'); let cur = -1;
-      // 14.12.2026 (owner): the fixed list shown before typing, two per row
-      const TOP = ['מקרקעין', 'דיני משפחה', 'פלילי', 'התחדשות עירונית', 'ירושה וצוואות', 'ייפוי כוח מתמשך', 'אפוטרופסות', 'דיני עבודה', 'הוצאה לפועל', 'נזיקין'];
-      const close = () => { hs.hidden = true; hq.setAttribute('aria-expanded', 'false'); cur = -1; };
-      const draw = () => {
-        const q = hq.value.trim(); const list = q ? all.filter(([n]) => n.includes(q)).slice(0, 8) : TOP.map((t) => all.find(([n]) => n === t)).filter((x): x is [string, string] => !!x);
-        if (!list.length) return close();
-        hs.replaceChildren(...list.map(([n, h], i) => { const li = document.createElement('li'); li.id = 'h-sg-' + i; li.setAttribute('role', 'option'); const a = document.createElement('a'); a.href = h; a.textContent = n; li.append(a); return li; }));
-        const cap = document.createElement('li'); cap.className = 'h-sugg-cap'; cap.setAttribute('role', 'presentation'); cap.textContent = q ? 'לחיצה פותחת את עמוד התחום. Enter מחפש בכל האתר.' : 'תחומים נפוצים'; hs.prepend(cap);
-        hs.hidden = false; hq.setAttribute('aria-expanded', 'true'); cur = -1;
-      };
-      hq.addEventListener('focus', draw); hq.addEventListener('input', draw);
-      hq.addEventListener('keydown', (e) => {
-        const opts = [...hs.querySelectorAll<HTMLElement>('[role=option]')]; if (hs.hidden || !opts.length) return;
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === cur))); hq.setAttribute('aria-activedescendant', opts[cur].id); }
-        else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); (opts[cur].querySelector('a') as HTMLAnchorElement).click(); }
-        else if (e.key === 'Escape') close();
-      });
-      document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.h-sw')) close(); });
-    }
-    // nearest city by straight line from the visitor's position; if the visitor refuses or the browser cannot tell, go to all cities
-    const b = document.querySelector<HTMLButtonElement>('[data-near]'); const msg = document.querySelector<HTMLElement>('[data-near-msg]');
-    b?.addEventListener('click', () => {
-      const list: [number, number, string][] = JSON.parse(b.dataset.cities || '[]'); const fb = b.dataset.fallback || '/';
-      if (!('geolocation' in navigator)) { location.href = fb; return; }
-      b.disabled = true; if (msg) { msg.hidden = false; msg.textContent = 'מאתרים את המיקום שלכם...'; }
-      navigator.geolocation.getCurrentPosition((p) => {
-        const { latitude: la, longitude: lo } = p.coords; let best = fb, d = Infinity;
-        for (const [a, g, h] of list) { const k = (a - la) ** 2 + ((g - lo) * Math.cos(la * Math.PI / 180)) ** 2; if (k < d) { d = k; best = h; } }
-        location.href = best;
-      }, () => { b.disabled = false; if (msg) msg.textContent = 'לא קיבלנו את המיקום. אפשר לבחור עיר בחיפוש או ברשימת הערים.'; }, { timeout: 10000, maximumAge: 600000 });
-    });
-  </script>
 
-  <section class="h-band"><div class="wrap stack gp20">
-    <div class="shead"><div class="stack gp4"><span class="skick">מוצאים עורך דין</span><h2 class="h2">תחומי המשפט המבוקשים</h2></div><a class="shead-l" href={u(P.page('areas'))}>כל {areas().length} התחומים</a></div>
-    <div class="h-areas h-areas-ic">{TOP.map((a) => <a href={u(P.area(a!.he))}><span class="h-ar-ic" set:html={groupIcon(a!.group, 28)} /><span class="h-ar-t"><strong>{a!.name}</strong><span class="cap">{SUB[a!.slug] || ''}</span></span><span class="cap num">{count(a!.slug) || ''}</span></a>)}</div>
-    <div class="shead" style="margin-top:var(--sp-16)"><div class="stack gp4"><span class="skick">לפי מקום</span><h2 class="h2">עורכי דין לפי עיר</h2></div><a class="shead-l" href={u(P.page('cities'))}>לכל הערים</a></div>
-    <nav class="chips" aria-label="ערים">{TOPCITIES.map((x) => <a class="chip" href={u(P.city(x.c.he))}>{x.c.name} <span class="c num">{x.n}</span></a>)}</nav>
+  {!sampleMode && <section class="hx-counters"><div class="wrap"><div class="hx-cgrid hx-rv">{NUMS.map(([n, t], i) => <div><strong data-count={n} class={'num' + (i === 3 ? ' g' : '')}>{n.toLocaleString('he-IL')}</strong><span>{t}</span></div>)}</div></div></section>}
+
+  <section class="hx-sec" id="areas"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">חיפוש לפי תחום</span><h2>באיזה תחום אתם צריכים עזרה?</h2></div><a href={u(P.page('areas'))} class="hx-all">לכל {areas().length} התחומים</a></div>
+    <div class="hx-atiles">{TOP.map(({ a, n }) => <a href={u(P.area(a.he))} class="hx-atile hx-rv"><span class="hx-aic" set:html={AREA_ICON[a.slug] || groupIcon(a.group, 30)} /><strong>{a.name}</strong><span class="hx-m">{n.toLocaleString('he-IL')} משרדים</span></a>)}</div>
+    <p class="hx-addline">עורכי דין בתחומים האלה? <a href={u(P.page('addFirm'))}>הוסיפו את המשרד ללא עלות</a> או <a href={u(P.page('join'))}>הכירו את החבילות</a></p>
   </div></section>
 
-  {featured.length > 0 && <section class="wrap stack gp16" style="padding-block:var(--sp-48) var(--sp-8)" aria-labelledby="feat-h">
-    <div class="shead"><div class="stack gp4"><span class="skick">{allSample ? 'פרופילים מקודמים' : 'מהמאגר'}</span><h2 class="h2" id="feat-h">{allSample ? 'עורכי דין נבחרים' : 'משרדי עורכי דין באתר'}</h2><p class="cap">{allSample ? 'כרטיסים לדוגמה בגרסת התצוגה. כאן יופיעו משרדים שבחרו לקדם את הפרופיל שלהם.' : anyAd ? 'משרדים מהמאגר. חלק מהכרטיסים מוצגים כאן בתשלום, וזה אינו משפיע על הדירוג.' : 'מבחר משרדים מהמאגר. הבחירה מתחלפת כל יום ואינה דירוג.'}</p></div><a class="shead-l" href={u(P.page('search'))}>לחיפוש מלא</a></div>
-    <div class="lc-grid">{featured.map((c) => <LawyerCard f={c.f} ad={c.ad} />)}</div>
-  </section>}
-
-  <section class="h-green on-dark" style="margin-top:var(--sp-40)"><div class="wrap stack gp16">
-    <div class="shead"><div class="stack gp4"><span class="skick">מדריכים לפי מצב</span><h2 class="h2">מה קורה אצלכם?</h2></div><a class="shead-l" href={u(P.page('life'))}>לכל המצבים</a></div>
-    <div class="life life-row">{EVENTS.slice(0, 6).map((e) => { return <a class="life-c" href={u(P.life(e.slug))}><h3 style="font:700 var(--fs-20)/1.25 var(--serif)">{e.t}</h3><p>{e.d}</p><span class="k ok">למדריך</span></a>; })}</div>
-  </div></section>
-
-  {TOOLS.length > 0 && <section class="h-tools-band"><div class="wrap stack gp16">
-    <div class="shead"><div class="stack gp4"><span class="skick">כלים לשימוש הציבור</span><h2 class="h2">מחשבונים, מסמכים ומדריכים</h2></div><a class="shead-l" href={u(P.page('tools'))}>לכל הכלים</a></div>
-    <div class="h-tools">{TOOLS.map((t) => <a href={u(P.tool(t!.he))}><span class="k">{t!.type === 'calculator' ? 'מחשבון' : 'מחולל מסמכים'}</span><strong>{t!.name}</strong><span class="cap">{t!.description}</span></a>)}</div>
+  {cards.length > 0 && <section class="hx-sec hx-pt0" aria-labelledby="feat-h"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">{sampleMode ? 'כרטיסים לדוגמה' : 'משרדים באתר'}</span><h2 id="feat-h">משרדי עורכי דין באזורכם</h2><p>משרדים שבחרו חבילה מסומנים בחותם "משרד מומלץ". הסדר ברשימות לא משתנה בגלל תשלום.</p></div><a href={u(P.page('cities'))} class="hx-all">לחיפוש לפי עיר</a></div>
+    <div class="hx-fgrid">{cards.map(({ f, ad }) => {
+      const paid = ad && !f.isSample && isPaid(f);
+      const ars = f.areas.slice(0, 3).map(an).filter(Boolean);
+      const gR = f.google?.rating != null ? Number(f.google.rating) : 0; const gC = Number(f.google?.count) || 0; const own = f.reviewCount || f.reviews.length || 0;
+      const site = /^https?:\/\//.test(f.website || '') && !/example\.com/.test(f.website) ? f.website : '';
+      const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : ''; const wa = waOf(f.phone); const hl = hoursLine(f.hours);
+      const href = f.isSample ? u(P.page('join')) : u(P.firm(f.slug));
+      return <article class="hx-fcard hx-rv" data-fol-card={f.isSample ? undefined : f.slug}>
+        <div class="hx-fband"><Fragment set:html={band} />{paid && <span class="hx-rib">★ משרד מומלץ</span>}{paid && <img class="hx-fseal" src={u('seal/permanent/medal-dark.svg') + '?v=3'} width="66" height="73" alt="חותם משרד מומלץ" loading="lazy" decoding="async" />}{f.isSample && <span class="hx-rib">לדוגמה</span>}</div>
+        <div class="hx-fin">
+          <div class="hx-flogo"><FirmTile f={f} lg /></div>
+          <div class="hx-ftitle"><h3><a href={href}>{f.name}</a>{f.claimed && <span class="hx-vfy" title="פרופיל מאומת" set:html={si('check', 11)} />}</h3><span class="hx-m">{f.claimed ? 'פרופיל מאומת · ' : ''}{cityBySlug(f.city)?.name}</span></div>
+          {(gC > 0 || own > 0) && <div class="hx-frate">{gC > 0 && <><span class="hx-big num">{gR.toFixed(1)}</span><span class="hx-stars" set:html={stars(gR)} /></>}<small>{gC > 0 && <><span class="hx-gm">גוגל</span> {gC.toLocaleString('he-IL')} ביקורות</>}{gC > 0 && own > 0 && ' · '}{own > 0 && `${own} חוות דעת באתר`}</small></div>}
+          {ars.length > 0 && <div class="hx-fchips">{ars.map((a) => <span>{a}</span>)}</div>}
+          <div class="hx-finfo">
+            {f.address && <div><Fragment set:html={si('pin')} /><span>{f.address}</span></div>}
+            {f.phone && <div><Fragment set:html={si('phone')} /><bdi dir="ltr" class="num">{f.phone}</bdi></div>}
+            {site && <div><Fragment set:html={si('web')} /><a href={site} target="_blank" rel={paid ? 'sponsored noopener' : 'noopener'} dir="ltr">{domainOf(site)}</a></div>}
+            {hl && <div><Fragment set:html={si('clock')} /><span>{hl}</span></div>}
+            {(f.languages || []).length > 0 && <div><Fragment set:html={si('lang')} /><span>{(f.languages || []).join(', ')}</span></div>}
+          </div>
+          <div class="hx-fbtns"><a href={href} class="hx-btn hx-navy">לפרופיל המשרד</a>{tel && <a href={tel} class="hx-ib" aria-label={'התקשרות אל ' + f.name} set:html={si('phone', 20)} />}{wa && <a href={wa} class="hx-ib hx-wa" target="_blank" rel="noopener" aria-label={'וואטסאפ אל ' + f.name} set:html={si('wa', 20)} />}</div>
+        </div>
+      </article>; })}</div>
+    <div class="hx-slot hx-rv"><div><strong>המשרד שלכם יכול להופיע כאן.</strong> <span>מקום בדף הבית, בראש דף התחום והעיר, וכרטיס משרד מורחב.</span></div><div class="hx-row"><a href={u(P.page('join'))} class="hx-btn hx-navy">לחבילות</a><a href={u(P.page('addFirm'))} class="hx-btn hx-ghost">הוספה ללא עלות</a></div></div>
   </div></section>}
 
-  <section class="wrap h-two" style="padding-block:var(--sp-48)">
-    <div class="stack gp12">
-      <div class="shead"><div class="stack gp4"><span class="skick">מידע משפטי</span><h2 class="h2">מדריכים</h2></div><a class="shead-l" href={u(P.page('articles'))}>לכל המדריכים</a></div>
-      <div class="qlist">{arts.map((a) => <a class="qrow" href={u(P.article(a.he))}><span class="cap">{an(a.areas[0])?.name || 'מדריך'}</span><strong>{a.title}</strong><span class="cap">{readMinutes(a.body)} דקות קריאה</span></a>)}</div>
-    </div>
-    <div class="stack gp12">
-      <div class="shead"><div class="stack gp4"><span class="skick">עדכונים</span><h2 class="h2">חדשות ופסיקה</h2></div><a class="shead-l" href={u(P.page('news'))}>לכל החדשות</a></div>
-      <div class="qlist">{news.map((n) => <a class="qrow" href={u(P.newsItem(n.slug))}><span class="cap"><b>{NEWS_KIND[n.kind]}</b> · {fmtDate(n.published)} · {n.source}</span><strong>{n.title}</strong></a>)}</div>
-      <a class="btn btn-s" style="align-self:flex-start" href={u(P.page('forum'))}>יש לכם שאלה? שאלו בפורום</a>
-    </div>
-  </section>
+  <section class="hx-sec hx-pt0" id="life"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">מדריכים לפי מצב בחיים</span><h2>מה קורה אצלכם?</h2><p>בוחרים מה קרה, ומקבלים את הצעדים הראשונים ואת עורכי הדין המתאימים.</p></div><a href={u(P.page('life'))} class="hx-all">לכל {EVENTS.length} המצבים</a></div>
+    <div class="hx-sgrid">{LIFE.map((e, i) => <a href={u(P.life(e!.slug))} class="hx-scard hx-rv">
+      <span class="hx-art"><Fragment set:html={artSvg('s' + i, LIFE_ILL[e!.slug] || '', i)} /><span class="hx-atext"><span class="k">{an(e!.areas[0])}</span><span class="t">{e!.t}?</span><span class="s">מה עושים קודם, ב־{e!.steps.length} צעדים</span><span class="b">{BRAND.name}</span></span></span>
+      <span class="hx-sbody"><span class="hx-steps"><i>{e!.steps.map(() => <b></b>)}</i>{e!.steps.length} צעדים ראשונים</span><span class="hx-m">{e!.d}</span><span class="hx-more">למדריך המלא <span aria-hidden="true">←</span></span></span>
+    </a>)}</div>
+  </div></section>
 
-  <section class="wrap stack gp16" style="padding-block:0 var(--sp-48)">
-    <div class="shead"><div class="stack gp4"><span class="skick">מה מקבלים כאן</span><h2 class="h2">איך מפת הדין עובדת</h2></div><a class="shead-l" href={u(P.page('method'))}>שיטת הדירוג</a></div>
-    <div class="h-info">
-      <a href={u(P.page('method'))}><span class="k ok">חוות דעת מאומתות</span><strong>רק לקוחות שאומתו כותבים</strong><span class="cap">כל חוות דעת עוברת אימות לפני שהיא עולה, ומוצגות גם חוות דעת שאינן מושלמות.</span></a>
-      <a href={u(P.page('about'))}><span class="k ok">פנייה ישירה</span><strong>בלי תיווך ובלי עמלות</strong><span class="cap">הטלפון, האתר והכתובת של כל משרד מופיעים בכרטיס, ופונים אליו ישירות.</span></a>
-      <a href={u(P.page('articles'))}><span class="k ok">מידע עם מקורות</span><strong>כל מדריך עם מקור ותאריך</strong><span class="cap">המדריכים נשענים על חקיקה ופסיקה, ומציינים מתי עודכנו.</span></a>
+  {arts.length > 0 && <section class="hx-sec hx-pt0" id="guides"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">מדריכים חדשים</span><h2>מה כדאי לדעת לפני שפונים לעורך דין</h2></div><a href={u(P.page('articles'))} class="hx-all">לכל המדריכים</a></div>
+    <div class="hx-agrid">
+      <a href={u(P.article(arts[0].he))} class="hx-afeat hx-rv"><img src={u('covers/' + arts[0].slug + '.svg')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="hx-abody"><span class="hx-k">{an(arts[0].areas[0]) || 'מדריך'} · {dmy(arts[0].published)} · {readMinutes(arts[0].body)} דק׳ קריאה</span><strong>{arts[0].title}</strong><span class="hx-m">{clip(arts[0].description, 160)}</span></span></a>
+      <div class="hx-alist">{arts.slice(1).map((a) => <a href={u(P.article(a.he))} class="hx-arow hx-rv"><img src={u('covers/' + a.slug + '.svg')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="hx-abody"><span class="hx-k">{an(a.areas[0]) || 'מדריך'} · {dmy(a.published)}</span><strong>{a.title}</strong><span class="hx-m">{readMinutes(a.body)} דק׳ קריאה</span></span></a>)}</div>
     </div>
-  </section>
+  </div></section>}
 
-  <section class="rank-hero on-dark"><div class="wrap stack gp32">
-    <div class="h-two" style="align-items:center">
-      <div class="stack gp16">
-        <p class="eyebrow">לעורכי דין ולמשרדים</p>
-        <h2 class="h-title" style="font-size:clamp(30px,3.6vw,42px)">המשרד שלכם כבר כאן?</h2>
-        <p class="lead">פרופיל בסיסי ללא עלות. אפשר לעדכן פרטים, לענות בפורום ולפרסם מאמר. כל משרד במאגר נבדק לנבחרי השנה{cyc ? ' ' + cyc.year : ''} גם בלי להירשם.</p>
-        <div class="btnrow"><a class="btn btn-gold" href={u(P.page('claim'))}>לניהול הפרופיל</a><a class="btn btn-o-light" href={u(P.page('ranking'))}>נבחרי השנה</a></div>
-      </div>
-      <div class="h-rank">{['real-estate', 'family-law', 'criminal', 'labor-law', 'torts', 'tax'].map(an).filter(Boolean).map((a) => <a href={u(P.page('ranking'))}><strong>{a!.name}</strong><span>{rankLive ? 'רשימת ' + cyc!.year : cyc?.publishOn ? `תתפרסם ב־${dmy(cyc.publishOn)}` : ''}</span></a>)}</div>
+  <section class="hx-sec hx-pt0" id="cities"><div class="wrap"><div class="hx-igrid">
+    <div class="hx-ibox hx-rv"><span class="hx-k">בנתונים</span><h3>עורכי דין לפי עיר</h3><p>מספר המשרדים במפה בכל עיר. לחיצה פותחת את הרשימה.</p>{TOPCITIES.map((x) => <a href={u(P.city(x.c.he))} class="hx-crow"><span class="cn">{x.c.name}</span><span class="cb"><span class="hx-grow" style={`--w:${Math.round((x.n / cMax) * 100)}%`}></span></span><span class="cv num">{x.n}</span></a>)}<a href={u(P.page('cities'))} class="hx-more">לכל הערים ←</a></div>
+    <div class="hx-ibox hx-rv"><span class="hx-k">בנתונים</span><h3>מספר המשרדים לפי תחום</h3><p>התחומים עם מספר המשרדים הגדול במפה.</p>{TOP.slice(0, 8).map((x) => <a href={u(P.area(x.a.he))} class="hx-crow"><span class="cn">{x.a.name}</span><span class="cb"><span class="hx-grow" style={`--w:${Math.round((x.n / aMax) * 100)}%`}></span></span><span class="cv num">{x.n}</span></a>)}<a href={u(P.page('areas'))} class="hx-more">לכל {areas().length} התחומים ←</a></div>
+  </div></div></section>
+
+  <section class="hx-sec hx-pt0"><div class="wrap"><div class="hx-how hx-rv"><h2>איך זה עובד? שלושה צעדים, בלי תיווך</h2>
+    <div class="hx-steps3">
+      <div><b>1</b><strong>מחפשים לפי תחום ועיר</strong><span>או בוחרים מה קרה לכם, ומקבלים את התחום המתאים.</span></div>
+      <div><b>2</b><strong>משווים לפי חוות דעת</strong><span>חוות דעת מאומתות באתר, ומספר הביקורות בגוגל לצד כל משרד.</span></div>
+      <div><b>3</b><strong>פונים ישירות למשרד</strong><span>בטלפון, בוואטסאפ או בטופס. בלי עמלה ובלי תיווך.</span></div>
+    </div>
+    <p class="hx-howl"><a href={u(P.page('method'))}>איך נקבע הסדר ברשימות</a></p>
+  </div></div></section>
+
+  {vids.length > 0 && <section class="hx-sec hx-pt0"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">סרטונים קצרים</span><h2>חצי דקה, ואתם יודעים מה עושים קודם</h2></div><a href={u(P.page('videos'))} class="hx-all">לכל הסרטונים</a></div>
+    <div class="hx-vstrip">
+      {vids.slice(0, 6).map((v) => <a href={u(v.path)} class="hx-vcard hx-rv"><img src={u(v.poster)} width="540" height="960" alt={v.title} loading="lazy" decoding="async" /><span class="hx-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span><span class="hx-dur num">{clock(v.dur)}</span></a>)}
+      {soon.map((b) => <span class="hx-vcard hx-soon hx-rv"><img src={u('videos/' + b + '.jpg')} width="540" height="960" alt="" loading="lazy" decoding="async" /><span class="hx-dur">בקרוב</span></span>)}
+    </div>
+  </div></section>}
+
+  {news.length > 0 && <section class="hx-sec hx-pt0"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">חדשות משפטיות</span><h2>מה חדש בבתי המשפט ובחקיקה</h2></div><a href={u(P.page('news'))} class="hx-all">לכל החדשות</a></div>
+    <div class="hx-ngrid">{news.map((n) => <a href={u(P.newsItem(n.slug))} class="hx-ncard hx-rv"><img src={u('covers/' + newsCoverName(n) + '.svg')} width="1200" height="630" alt="" loading="lazy" decoding="async" /><span class="hx-nbody"><span class="hx-k">{NEWS_KIND[n.kind] || 'עדכון'} · {dmy(n.published)}</span><strong>{n.title}</strong></span></a>)}</div>
+  </div></section>}
+
+  {TOOLS.length > 0 && <section class="hx-sec hx-dark" id="tools"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">כלים ללא עלות</span><h2>מחשבונים ומסמכים משפטיים</h2><p>חישוב ראשוני בכמה שניות, לפני שמדברים עם עורך דין.</p></div><a href={u(P.page('tools'))} class="hx-all">לכל הכלים</a></div>
+    <div class="hx-tgrid">{TOOLS.map((t) => <a href={u(P.tool(t!.he))} class="hx-tcard hx-rv"><span class="hx-k">{an(t!.area) || (t!.type === 'calculator' ? 'מחשבון' : 'מסמך')}</span><strong>{t!.name}</strong><span class="hx-tm">{clip(t!.description, 70)}</span><span class="hx-tbars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:55%"></i><i style="--h:75%"></i><i style="--h:100%"></i></span><span class="hx-more">לחישוב ←</span></a>)}</div>
+  </div></section>}
+
+  <section class="hx-sec" id="forum"><div class="wrap">
+    <div class="hx-head"><div><span class="hx-k">שאלו עורך דין</span><h2>שואלים, ועורכי דין עונים</h2></div><a href={u(P.page('forum'))} class="hx-all">לכל השאלות</a></div>
+    <div class="hx-qgrid">
+      {qt && qa ? <a class="hx-chat hx-rv" href={u(P.topic(qt.slug))}>
+        <span class="hx-bq">{qt.title}</span>
+        <span class="hx-ba"><small>{qaFirm ? 'תשובה של ' + qaFirm.name : 'תשובה של עורך דין'}</small>{clip(plain(qa.body), 220)}</span>
+        <span class="hx-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="hx-more">לשאלה המלאה ←</span>
+      </a> : <div class="hx-chat"><span class="hx-bq">יש לכם שאלה משפטית? עורכי דין מהתחום עונים באתר.</span></div>}
+      <div class="hx-qside hx-rv"><h3>יש לכם שאלה משפטית?</h3><p>כותבים את השאלה בלי פרטים מזהים, ועורכי דין מהתחום עונים באתר.</p>
+        <div class="hx-qnum"><div><strong class="num">{answered.length.toLocaleString('he-IL')}</strong><span>שאלות נענו</span></div><div><strong class="num">{areas().length}</strong><span>תחומים</span></div></div>
+        <a href={u(P.page('forum'))} class="hx-btn hx-navy" style="align-self:flex-start">לשאול שאלה</a>
+        <span class="hx-lawyers">עורכי דין? עונים בפורום ומציגים את המשרד ליד התשובה. <a href={u(P.page('portal'))}>כניסה למשרדים</a></span></div>
     </div>
   </div></section>
-  <div style="height:var(--sp-56)"></div>
+
+  <section class="hx-sec hx-pt0" id="about"><div class="wrap"><div class="hx-about">
+    <div class="hx-rv">
+      <span class="hx-k">על {BRAND.name}</span>
+      <h2>מדריך עורכי דין ומידע משפטי, במקום אחד</h2>
+      <p class="hx-lead">{BRAND.name} מרכזת שני דברים: מדריך של משרדי עורכי דין בישראל לפי תחום ועיר, ומידע משפטי כללי בשפה פשוטה. כך אפשר להבין את הנושא ולמצוא משרד שעוסק בו, עוד לפני הפגישה הראשונה.</p>
+      <div class="hx-princ">
+        <div><b set:html={si('check', 15)} /><span><strong>מדריך, לא מתווך.</strong> פונים ישירות למשרד. אנחנו לא גובים עמלה על פנייה או על תיק.</span></div>
+        <div><b set:html={si('check', 15)} /><span><strong>חוות דעת מאומתות.</strong> כל חוות דעת עוברת אימות, ומוצגות גם חוות דעת שליליות.</span></div>
+        <div><b set:html={si('check', 15)} /><span><strong>סדר גלוי.</strong> הסדר ברשימות נקבע לפי שיטה גלויה, ותשלום לא משנה אותו.</span></div>
+      </div>
+      <div class="hx-row"><a href={u(P.page('about'))} class="hx-btn hx-navy">עוד על {BRAND.name}</a><a href={u(P.page('method'))} class="hx-btn hx-ghost">איך מדרגים</a></div>
+    </div>
+    <div class="hx-feat6">{FEAT6.map(([k, t, d, p]) => <a href={u(p)} class="hx-rv"><span class="hx-fi" set:html={AREA_ICON[k] || ''} /><span><strong>{t}</strong><span>{d}</span></span></a>)}</div>
+  </div></div></section>
+
+  <section id="join" class="hx-joinwrap"><div class="wrap"><div class="hx-join hx-rv">
+    <div class="hx-jtext"><span class="hx-k">לעורכי דין</span><h2>הלקוחות כבר מחפשים. תנו להם למצוא אתכם.</h2><p>הופעה בסיסית ללא עלות. רוצים יותר? כרטיס משרד מורחב, מקום מקודם בראש דף התחום והעיר, וחותם "משרד מומלץ".</p>
+      <div class="hx-row"><a href={u(P.page('join'))} class="hx-btn hx-gold">לכל החבילות</a><a href={u(P.page('addFirm'))} class="hx-btn hx-ghostd">הוספת משרד ללא עלות</a><a href={u(P.page('portal'))} class="hx-btn hx-ghostd">כניסה למשרדים</a></div></div>
+    <img class="hx-seal" src={u('seal/permanent/medal-dark.svg') + '?v=3'} width="190" height="209" alt="חותם משרד מומלץ" loading="lazy" decoding="async" />
+    <div class="hx-plans"><a href={u(P.page('join'))} class="hx-plan"><span class="hx-k">חבילה</span><strong>שדרוג כרטיס</strong><span>כרטיס משרד מורחב, בלי מקום מקודם בתוצאות.</span><span class="hx-more">לפרטים ←</span></a>{PLANS.map((p) => <a href={u(P.page('join'))} class={'hx-plan' + (p.highlight ? ' hot' : '')}><span class="hx-k">חבילה</span><strong>{p.name}</strong><span>{p.pitch}</span><span class="hx-more">לפרטים ←</span></a>)}</div>
+  </div></div></section>
+</div>
+
+<script>
+  // search suggestions under the box (14.12.2026, kept as it was) and "near me"
+  const hq = document.querySelector<HTMLInputElement>('[data-hq]'); const hs = document.getElementById('h-sugg') as HTMLUListElement | null;
+  if (hq && hs) {
+    const all: [string, string][] = JSON.parse(hs.dataset.areas || '[]'); let cur = -1;
+    const TOP = ['מקרקעין', 'דיני משפחה', 'פלילי', 'התחדשות עירונית', 'ירושה וצוואות', 'ייפוי כוח מתמשך', 'אפוטרופסות', 'דיני עבודה', 'הוצאה לפועל', 'נזיקין'];
+    const close = () => { hs.hidden = true; hq.setAttribute('aria-expanded', 'false'); cur = -1; };
+    const draw = () => {
+      const q = hq.value.trim(); const list = q ? all.filter(([n]) => n.includes(q)).slice(0, 8) : TOP.map((t) => all.find(([n]) => n === t)).filter((x): x is [string, string] => !!x);
+      if (!list.length) return close();
+      hs.replaceChildren(...list.map(([n, h], i) => { const li = document.createElement('li'); li.id = 'h-sg-' + i; li.setAttribute('role', 'option'); const a = document.createElement('a'); a.href = h; a.textContent = n; li.append(a); return li; }));
+      const cap = document.createElement('li'); cap.className = 'h-sugg-cap'; cap.setAttribute('role', 'presentation'); cap.textContent = q ? 'לחיצה פותחת את עמוד התחום. Enter מחפש בכל האתר.' : 'תחומים נפוצים'; hs.prepend(cap);
+      hs.hidden = false; hq.setAttribute('aria-expanded', 'true'); cur = -1;
+    };
+    hq.addEventListener('focus', draw); hq.addEventListener('input', draw);
+    hq.addEventListener('keydown', (e) => {
+      const opts = [...hs.querySelectorAll<HTMLElement>('[role=option]')]; if (hs.hidden || !opts.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === cur))); hq.setAttribute('aria-activedescendant', opts[cur].id); }
+      else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); (opts[cur].querySelector('a') as HTMLAnchorElement).click(); }
+      else if (e.key === 'Escape') close();
+    });
+    document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.h-sw')) close(); });
+  }
+  const b = document.querySelector<HTMLButtonElement>('[data-near]'); const msg = document.querySelector<HTMLElement>('[data-near-msg]');
+  b?.addEventListener('click', () => {
+    const list: [number, number, string][] = JSON.parse(b.dataset.cities || '[]'); const fb = b.dataset.fallback || '/';
+    if (!('geolocation' in navigator)) { location.href = fb; return; }
+    b.disabled = true; if (msg) { msg.hidden = false; msg.textContent = 'מאתרים את המיקום שלכם...'; }
+    navigator.geolocation.getCurrentPosition((p) => {
+      const { latitude: la, longitude: lo } = p.coords; let best = fb, d = Infinity;
+      for (const [a, g, h] of list) { const k = (a - la) ** 2 + ((g - lo) * Math.cos(la * Math.PI / 180)) ** 2; if (k < d) { d = k; best = h; } }
+      location.href = best;
+    }, () => { b.disabled = false; if (msg) msg.textContent = 'לא קיבלנו את המיקום. אפשר לבחור עיר בחיפוש או ברשימת הערים.'; }, { timeout: 10000, maximumAge: 600000 });
+  });
+  // sections come in as they reach the screen; the numbers count up once
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const countUp = (el: HTMLElement) => {
+    const to = +(el.dataset.count || 0); if (reduce || !to) return; let t0 = 0;
+    const f = (t: number) => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e).toLocaleString('he-IL'); if (p < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  };
+  const items = [...document.querySelectorAll<HTMLElement>('.hx-rv')];
+  if (!('IntersectionObserver' in window) || reduce) items.forEach((e) => e.classList.add('in'));
+  else {
+    document.documentElement.classList.add('hx-js');
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return; const el = en.target as HTMLElement;
+      const i = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+      el.style.transitionDelay = Math.min(i, 6) * 70 + 'ms'; el.classList.add('in');
+      el.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp); io.unobserve(el);
+    }), { threshold: 0.12 });
+    items.forEach((e) => io.observe(e));
+  }
+</script>
+<script>import '../scripts/commerce/card-track';</script>
 </Base>

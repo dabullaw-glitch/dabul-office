@@ -7,15 +7,16 @@ import { areas, layer3, fmtDate, NEWS_KIND, termLinks, siteLinks } from '../lib/
 import { render, linkTerms } from '../lib/md';
 import { breadcrumbs, newsArticle } from '../lib/schema';
 import { BRAND } from '../config/brand';
-import { GROUPS } from '../lib/covers';
+import { newsCoverName } from '../lib/newsCover';
 import NextSteps from '../components/NextSteps.astro';
 const { path, item } = Astro.props as any;
 const L = await layer3();
 const n = L.news.find((x) => x.slug === item)!;
 const rel = areas().filter((a) => n.areas.includes(a.slug));
 const more = L.news.filter((x) => x.slug !== n.slug && x.areas.some((a) => n.areas.includes(a))).slice(0, 5);
-// a text-free picture of the item's area group (same pictures as the home cards), so the page does not open on text alone
-const cover = u('covers/pattern-' + Math.max(0, GROUPS.indexOf(rel[0]?.group || 'אזרחי ומסחרי')) + '.svg');
+// 16.12.2026: the item's own cover (drawing of its area, the court or body, the date), also its og:image
+const cover = u('covers/' + newsCoverName(n) + '.svg');
+const og = 'covers/' + newsCoverName(n) + '.png';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path: P.page('news') }, { name: n.title, path }];
 // <title>: the headline up to about 65 characters (cut at a word), then the brand; the page itself keeps the full headline
 // 12.12.2026: the whole <title> stays within about 60 characters so search results show it in full: the brand is added
@@ -24,14 +25,14 @@ const clip = (t: string, k: number) => (t.length <= k ? t : t.slice(0, k).replac
 const head = n.title.trim(); const withBrand = `${head} | ${BRAND.name}`;
 const docTitle = withBrand.length <= 60 ? withBrand : clip(head, 59);
 ---
-<Base title={docTitle} fullTitle description={n.summary.slice(0, 158)} path={path} nav="news" ogType="article" schema={[breadcrumbs(crumbs), newsArticle(n, path)]}>
+<Base title={docTitle} fullTitle description={n.summary.slice(0, 158)} path={path} nav="news" ogType="article" ogImage={og} schema={[breadcrumbs(crumbs), newsArticle(n, path, og)]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">{NEWS_KIND[n.kind] || 'עדכון'} · {fmtDate(n.published)}</p>
     <h1 class="h1">{n.title}</h1>
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)">
     <article class="prose" style="min-width:0">
-      <img class="news-cover" src={cover} alt="" width="1200" height="420" loading="eager" decoding="async" />
+      <img class="news-cover" src={cover} alt="" width="1200" height="630" loading="eager" decoding="async" />
       <p class="lead">{n.summary}</p>
       {n.body && <Fragment set:html={linkTerms(render(n.body).html, await siteLinks(), 6)} />}
       <p class="note">מקור: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב במילים שלנו בידי מערכת האתר, על סמך הידיעה במקור. הוא מידע כללי ואינו ייעוץ משפטי.</p>

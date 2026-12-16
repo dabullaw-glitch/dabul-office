@@ -134,9 +134,9 @@ export const qaPage = (t: { title: string; body: string; published: string; answ
   mainEntity: { '@type': 'Question', name: t.title, text: t.body, dateCreated: t.published, answerCount: t.answers.length, author: { '@type': 'Person', name: 'גולש באתר' },
     suggestedAnswer: t.answers.map((a, i) => ({ '@type': 'Answer', text: a.body, dateCreated: a.published, upvoteCount: a.helpful, url: abs(path) + (a.id ? '#a-' + a.id : '#a' + (i + 1)), author: { '@type': 'Organization', name: a.author, url: abs(a.url) } })) },
 }) : null;
-export const newsArticle = (n: { title: string; summary: string; published: string; url: string }, path: string) => ({
+export const newsArticle = (n: { title: string; summary: string; published: string; url: string }, path: string, image = 'og/default.png') => ({
   '@type': 'NewsArticle', '@id': abs(path) + '#news', headline: n.title, description: n.summary, datePublished: n.published, dateModified: n.published,
-  mainEntityOfPage: abs(path), author: { '@id': orgId() }, publisher: { '@id': orgId() }, isBasedOn: n.url, inLanguage: 'he-IL', image: abs('og/default.png'),
+  mainEntityOfPage: abs(path), author: { '@id': orgId() }, publisher: { '@id': orgId() }, isBasedOn: n.url, inLanguage: 'he-IL', image: abs(image),
 });
 
 // 16.12.2026: one short video (on the site's YouTube channel). Real values only: the YouTube id, the upload time, the length
