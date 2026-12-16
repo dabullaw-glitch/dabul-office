@@ -20,6 +20,7 @@ related_courts:
 - sharia-court-haifa
 - family-court-krayot
 - family-court-tiberias
+- sharia-appeals-court
 sources:
 - title: "תקנות הקאדים (קביעת מושבם ואזורי שיפוטם של בתי הדין השרעיים) (תיקון), התשפ\"א-2020, קובץ התקנות 8899 (מקום המושב ואזור השיפוט. נבדק 15.12.2026)"
   url: https://www.gov.il/BlobFolder/legalinfo/17-11-2020/he/8899.pdf

@@ -19,6 +19,7 @@ official_page: https://www.gov.il/he/government-service-branches/magistrates_cou
 related_courts:
 - district-court-tel-aviv
 - youth-court-bat-yam
+- traffic-court-bat-yam
 sources:
 - title: בית משפט השלום בבת ים - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/magistrates_courts_reception_of_the_public_bat_yam

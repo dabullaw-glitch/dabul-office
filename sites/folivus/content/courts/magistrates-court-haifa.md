@@ -20,6 +20,7 @@ related_courts:
 - district-court-haifa
 - youth-court-haifa
 - local-affairs-court-haifa
+- traffic-court-haifa
 sources:
 - title: בית משפט השלום בחיפה - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/magistrates_courts_reception_of_the_public_haifa

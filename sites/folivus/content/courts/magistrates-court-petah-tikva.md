@@ -20,6 +20,7 @@ related_courts:
 - district-court-center-lod
 - youth-court-petah-tikva
 - local-affairs-court-petah-tikva
+- traffic-court-petah-tikva
 sources:
 - title: בית משפט השלום בפתח תקווה - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/magistrates_courts_reception_of_the_public_petah_tikva
