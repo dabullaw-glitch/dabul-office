@@ -1,4 +1,4 @@
-// "אתר מומלץ" seal that firms put on their own websites (layer 4). Design: concept 1 "רוזטה מלכותית", approved by the
+// "משרד מומלץ" seal (until 16.12.2026 "אתר מומלץ") that firms put on their own websites (layer 4). 16.12.2026: new design, see medalFace. Old design: concept 1 "רוזטה מלכותית", approved by the
 // owner 7.12.2026: a serrated, pleated gold rosette with a laurel wreath on a deep green (or ivory) enamel face.
 // Plain SVG, no script. Text is drawn as outlines (an <img> cannot load fonts) from the font files in
 // src/assets/seal-fonts (Frank Ruhl Libre for Hebrew, Cinzel for the year and the address; both SIL OFL), right to left
@@ -13,8 +13,10 @@ import { visual } from './svgtext';
 import { MARK } from './mark';
 import { BRAND } from '../config/brand';
 
-type FK = 'frank600' | 'frank700' | 'frank800' | 'cinzel700';
-const FONT_FILE: Record<FK, string> = { frank600: 'frank-he-600', frank700: 'frank-he-700', frank800: 'frank-he-800', cinzel700: 'cinzel-la-700' };
+type FK = 'frank600' | 'frank700' | 'frank800' | 'cinzel700' | 'bask400' | 'bask700' | 'as600' | 'as800';
+const FONT_FILE: Record<FK, string> = { frank600: 'frank-he-600', frank700: 'frank-he-700', frank800: 'frank-he-800', cinzel700: 'cinzel-la-700',
+  // 16.12.2026 seal: Libre Baskerville ("LawMap", the year, the address) and Assistant (Hebrew), both SIL OFL
+  bask400: 'baskerville-la-400', bask700: 'baskerville-la-700', as600: 'assistant-he-600', as800: 'assistant-he-800' };
 const fonts = new Map<string, any>();
 const font = (k: FK) => { if (!fonts.has(k)) fonts.set(k, create(fs.readFileSync(path.resolve('src/assets/seal-fonts', FONT_FILE[k] + '.woff2')))); return fonts.get(k); };
 function glyph(c: string, k: FK) {
@@ -202,35 +204,147 @@ function rosette(pen: Pen, cx: number, cy: number, R: number, dark: boolean, yea
   return o;
 }
 
-const label = (year: number) => `${BRAND.name}: אתר מומלץ ${year}`;
-const pre = (shape: string, year: number, dark: boolean) => `lm${shape}${year % 100}${dark ? 'd' : 'l'}-`;
+// ---------- 16.12.2026 seal: "משרד מומלץ" (owner approved sketch 4, 16.12.2026) ----------
+// A gold scalloped medal with a deep navy face (or ivory, the light version), scales, "LawMap" (English, owner), the line
+// "אינדקס עורכי דין בישראל", a gold banner across with "משרד מומלץ" / "על ידי אינדקס עורכי הדין", laurels, the year with
+// three stars (or, in the version without a year, five stars), and LAWMAP.CO.IL along the bottom. Drawn on a 1000 x 1100
+// grid (the round part alone is 1000 x 940 around the centre 500,470). All text is outlines, as above.
+const SC = 500, SCY = 470;
+const Q = (a: number, r: number): [number, number] => [SC + r * Math.cos((a * Math.PI) / 180), SCY + r * Math.sin((a * Math.PI) / 180)];
+Object.assign(GRAD, {
+  nGoldD: `<linearGradient id="#nGoldD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d896"/><stop offset=".16" stop-color="#c79c48"/><stop offset=".34" stop-color="#7f5a1c"/><stop offset=".5" stop-color="#e6c87e"/><stop offset=".66" stop-color="#a9802f"/><stop offset=".84" stop-color="#5f4213"/><stop offset="1" stop-color="#c9a457"/></linearGradient>`,
+  nGoldD2: `<linearGradient id="#nGoldD2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c4b15"/><stop offset=".28" stop-color="#d9b968"/><stop offset=".5" stop-color="#8f6824"/><stop offset=".76" stop-color="#ecd291"/><stop offset="1" stop-color="#7a5719"/></linearGradient>`,
+  nGoldV: `<linearGradient id="#nGoldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfa2"/><stop offset=".45" stop-color="#d1aa58"/><stop offset=".75" stop-color="#9c7329"/><stop offset="1" stop-color="#dcbc6c"/></linearGradient>`,
+  nLeaf: `<linearGradient id="#nLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd08a"/><stop offset=".5" stop-color="#bf9442"/><stop offset="1" stop-color="#7f5a1c"/></linearGradient>`,
+  nBand: `<linearGradient id="#nBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc9c"/><stop offset=".18" stop-color="#d9b464"/><stop offset=".5" stop-color="#b38833"/><stop offset=".78" stop-color="#e2c47a"/><stop offset="1" stop-color="#7d5a1d"/></linearGradient>`,
+  nBandX: `<linearGradient id="#nBandX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-opacity=".35"/><stop offset=".14" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".35"/></linearGradient>`,
+  nTail: `<linearGradient id="#nTail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c59b4a"/><stop offset=".5" stop-color="#8d6524"/><stop offset="1" stop-color="#cfad5f"/></linearGradient>`,
+  nNavy: `<radialGradient id="#nNavy" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#1c3560"/><stop offset=".55" stop-color="#11244a"/><stop offset="1" stop-color="#060f22"/></radialGradient>`,
+  nIvory: `<radialGradient id="#nIvory" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#fffdf7"/><stop offset=".6" stop-color="#f6efdf"/><stop offset="1" stop-color="#e3d5b5"/></radialGradient>`,
+  nNavyR: `<linearGradient id="#nNavyR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#071329"/><stop offset=".5" stop-color="#18305a"/><stop offset="1" stop-color="#071329"/></linearGradient>`,
+  nVig: `<radialGradient id="#nVig" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient>`,
+  nVigL: `<radialGradient id="#nVigL" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#7a5719" stop-opacity="0"/><stop offset="1" stop-color="#7a5719" stop-opacity=".22"/></radialGradient>`,
+  nDsh: `<filter id="#nDsh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-opacity=".4"/></filter>`,
+  nTsh: `<filter id="#nTsh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-opacity=".55"/></filter>`,
+  nLsh: `<filter id="#nLsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-opacity=".5"/></filter>`,
+});
+/** text along the bottom of a circle, upright (letters stand towards the centre), r = baseline radius */
+function arcBottomD(t: string, k: FK, o: { r: number; size: number; track?: number }) {
+  const tr = o.track || 0, chars = visual(t), a = chars.map((c) => adv(c, k, o.size));
+  const total = a.reduce((p, q) => p + q, 0) + tr * (chars.length - 1);
+  const cmds: Cmd[] = []; let x = 0;
+  chars.forEach((c, i) => {
+    if (c !== ' ') {
+      const { g, upm } = glyph(c, k); const s = o.size / upm, u = x + a[i] / 2 - total / 2, th = Math.PI / 2 - u / o.r;
+      const bx = SC + o.r * Math.cos(th), by = SCY + o.r * Math.sin(th), Tx = Math.sin(th), Ty = -Math.cos(th), Ux = -Math.cos(th), Uy = -Math.sin(th);
+      for (const [cc, v] of parse(g.path.toSVG())) {
+        const out: number[] = [];
+        for (let j = 0; j < v.length; j += 2) { const lx = v[j] * s - a[i] / 2, ly = v[j + 1] * s; out.push(bx + lx * Tx + ly * Ux, by + lx * Ty + ly * Uy); }
+        cmds.push([cc, out]);
+      }
+    }
+    x += a[i] + tr;
+  });
+  return { d: emit(cmds), span: total };
+}
+const LEAF = 'M0 0C8-9 9-23 0-38C-9-23-8-9 0 0Z';
+/** a laurel branch from (x0,y0) growing towards ang (deg, 0 = up), bending by side * 8 deg a step, leaves in pairs */
+function branch2(pen: Pen, x0: number, y0: number, ang: number, length: number, n: number, side: number, scale: number) {
+  let o = '', x = x0, y = y0, a = ang, stem = `M${f(x0)} ${f(y0)}`;
+  for (let k = 0; k < n; k++) {
+    const r = (a * Math.PI) / 180, nx = x + (Math.sin(r) * length) / n, ny = y - (Math.cos(r) * length) / n, s = scale * (1 - (0.3 * k) / n);
+    for (const off of [-46, 46]) o += `<path d="${LEAF}" transform="translate(${f(nx)} ${f(ny)}) rotate(${f(a + off)}) scale(${f(s)})"/>`;
+    x = nx; y = ny; a += side * 8; stem += `L${f(x)} ${f(y)}`;
+  }
+  o += `<path d="${LEAF}" transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(scale * 0.6)})"/>`;
+  return `<g filter="${pen.u('nLsh')}" fill="${pen.u('nLeaf')}" stroke="#5c3f0f" stroke-width=".8" stroke-opacity=".6"><path d="${stem}" fill="none" stroke="${pen.u('nLeaf')}" stroke-width="3.2" stroke-opacity="1" stroke-linecap="round"/>${o}</g>`;
+}
+function star2(cx: number, cy: number, r: number) {
+  let d = '';
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.4 : r; d += (i ? 'L' : 'M') + f(cx + rr * Math.cos(a)) + ' ' + f(cy + rr * Math.sin(a)); }
+  return d + 'Z';
+}
+const SCALES = `<g fill="#G"><circle cx="0" cy="-60" r="8"/><rect x="-3.5" y="-54" width="7" height="100" rx="3"/><path d="M-82-34Q0-50 82-34L82-28Q0-44-82-28Z"/><circle cx="-82" cy="-31" r="5"/><circle cx="82" cy="-31" r="5"/><path d="M-112 16Q-82 42-52 16Z"/><path d="M52 16Q82 42 112 16Z"/><path d="M-30 56Q0 40 30 56L34 63L-34 63Z"/><rect x="-48" y="62" width="96" height="7" rx="3"/></g><path d="M-82-29L-109 16M-82-29L-55 16M82-29L55 16M82-29L109 16" stroke="#G" stroke-width="2" fill="none"/>`;
+/** the round medal (no ribbon tails): everything inside the scalloped rim. year null: five stars instead of the year */
+function medalFace(pen: Pen, dark: boolean, year: number | null) {
+  const gold = pen.u('nGoldV'); let o = '';
+  const scal = (r0: number, amp: number, n: number) => { let d = ''; for (let i = 0; i < n * 14; i++) { const a = (i / (n * 14)) * 360, [x, y] = Q(a, r0 + amp * Math.cos((a * n * Math.PI) / 180)); d += (i ? 'L' : 'M') + x + ' ' + y; } return mini(d + 'Z'); };
+  o += `<path d="${scal(434, 13, 32)}" fill="${pen.u('nGoldD')}" filter="${pen.u('nDsh')}"/>`;
+  o += `<path d="${scal(424, 11, 32)}" fill="none" stroke="#fbe9b4" stroke-opacity=".35" stroke-width="1.5"/>`;
+  o += `<circle cx="${SC}" cy="${SCY}" r="404" fill="#4a330c"/><circle cx="${SC}" cy="${SCY}" r="401" fill="${pen.u('nGoldD2')}"/>`;
+  o += `<circle cx="${SC}" cy="${SCY}" r="384" fill="none" stroke="#4a330c" stroke-width="1.5" stroke-opacity=".8"/><circle cx="${SC}" cy="${SCY}" r="372" fill="#3b2909"/>`;
+  o += `<circle cx="${SC}" cy="${SCY}" r="368" fill="${pen.u(dark ? 'nNavy' : 'nIvory')}"/>`;
+  let rays = ''; for (let i = 0; i < 120; i++) { const [x0, y0] = Q(i * 3, 60), [x1, y1] = Q(i * 3, 366); rays += `M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}`; }
+  o += `<path d="${rays}" stroke="${dark ? '#fff' : '#7a5719'}" stroke-opacity="${dark ? '.035' : '.05'}" stroke-width="1.2"/>`;
+  o += `<circle cx="${SC}" cy="${SCY}" r="368" fill="${pen.u(dark ? 'nVig' : 'nVigL')}"/>`;
+  o += `<circle cx="${SC}" cy="${SCY}" r="354" fill="none" stroke="${gold}" stroke-width="1.6"/><circle cx="${SC}" cy="${SCY}" r="346" fill="none" stroke="${gold}" stroke-width="3.2" stroke-dasharray=".1 9" stroke-linecap="round" opacity=".9"/>`;
+  o += `<g transform="translate(${SC} 196) scale(.74)" filter="${pen.u('nTsh')}">${SCALES.replace(/#G/g, gold)}</g>`;
+  // "LawMap" centred (owner, 16.12.2026), the map pin at the top right of the word
+  const ink = dark ? '#f4ecda' : '#12284a';
+  o += pen.emboss(textD('LawMap', 'bask400', { x: SC, y: 348, size: 96, track: 1 }), ink, dark ? 0.55 : 0.12, 2);
+  o += `<g transform="translate(736 252) scale(.6)" filter="${pen.u('nTsh')}"><path d="M0 0C-16 0-27 12-27 27C-27 46 0 70 0 70C0 70 27 46 27 27C27 12 16 0 0 0Z" fill="${gold}"/><circle cx="0" cy="27" r="9.5" fill="${dark ? '#11244a' : '#f6efdf'}"/></g>`;
+  o += `<path d="M314 388H342M658 388H686" stroke="${gold}" stroke-width="2"/>`;
+  o += `<path d="${textD('אינדקס עורכי דין בישראל', 'as600', { x: SC, y: 398, size: 29, track: 0.5 })}" fill="${dark ? '#e0c88e' : '#6e5320'}"/>`;
+  o += branch2(pen, 258, 398, -24, 116, 5, -1, 0.88) + branch2(pen, 742, 398, 24, 116, 5, 1, 0.88);
+  // the banner
+  const bx0 = 118, bx1 = 882, by = 416, bh = 142, sag = 24;
+  const band = `M${bx0} ${by}Q${SC} ${by + sag} ${bx1} ${by}L${bx1} ${by + bh}Q${SC} ${by + bh + sag} ${bx0} ${by + bh}Z`;
+  let b = `<path d="M${bx0 + 36} ${by + 38}L28 ${by + 58}L74 ${by + 120}L34 ${by + 184}L${bx0 + 66} ${by + 176}Z" fill="${pen.u('nTail')}" stroke="#5f4213" stroke-width="1.5"/>`;
+  b += `<path d="M${bx1 - 36} ${by + 38}L972 ${by + 58}L926 ${by + 120}L966 ${by + 184}L${bx1 - 66} ${by + 176}Z" fill="${pen.u('nTail')}" stroke="#5f4213" stroke-width="1.5"/>`;
+  b += `<path d="M44 ${by + 66}L${bx0 + 30} ${by + 60}M52 ${by + 170}L${bx0 + 40} ${by + 166}M956 ${by + 66}L${bx1 - 30} ${by + 60}M948 ${by + 170}L${bx1 - 40} ${by + 166}" stroke="#f3dc9c" stroke-opacity=".35" stroke-width="1.2"/>`;
+  b += `<path d="M${bx0} ${by + bh}L${bx0 + 66} ${by + 176}L${bx0 + 66} ${by + bh + 10}Z" fill="#3b2909"/><path d="M${bx1} ${by + bh}L${bx1 - 66} ${by + 176}L${bx1 - 66} ${by + bh + 10}Z" fill="#3b2909"/>`;
+  b += `<path d="${band}" fill="${pen.u('nBand')}" stroke="#5f4213" stroke-width="1.6"/><path d="${band}" fill="${pen.u('nBandX')}"/>`;
+  b += `<path d="M${bx0 + 10} ${by + 10}Q${SC} ${by + sag + 10} ${bx1 - 10} ${by + 10}" fill="none" stroke="#fbeab8" stroke-width="1.6" stroke-opacity=".75"/>`;
+  b += `<path d="M${bx0 + 10} ${by + bh - 9}Q${SC} ${by + bh + sag - 9} ${bx1 - 10} ${by + bh - 9}" fill="none" stroke="#5f4213" stroke-width="1.6" stroke-opacity=".8"/>`;
+  o += `<g filter="${pen.u('nDsh')}">${b}</g>`;
+  const hl = (d: string, fill: string) => { const id = pen.id(); pen.defs.push(`<path id="${id}" d="${d}"/>`); return `<use href="#${id}" fill="#f8e7b0" fill-opacity=".75" transform="translate(0 1.4)"/><use href="#${id}" fill="${fill}"/>`; };
+  o += hl(textD('משרד מומלץ', 'as800', { x: SC, y: by + 86, size: 86 }), '#0e1b33');
+  o += hl(textD('על ידי אינדקס עורכי הדין', 'as600', { x: SC, y: by + 126, size: 30, track: 0.5 }), '#1a2640');
+  o += branch2(pen, 398, 716, -74, 104, 5, 1, 0.76) + branch2(pen, 602, 716, 74, 104, 5, -1, 0.76);
+  const stars = year == null
+    ? star2(408, 692, 14) + star2(454, 682, 18) + star2(500, 676, 23) + star2(546, 682, 18) + star2(592, 692, 14)
+    : star2(464, 728, 11) + star2(500, 724, 14) + star2(536, 728, 11);
+  const yearInk = dark ? pen.u('nGoldV') : pen.u('goldDk');
+  o += `<g filter="${pen.u('nTsh')}">${year == null ? '' : `<path d="${textD(String(year), 'bask700', { x: SC, y: 690, size: 76, track: 2 })}" fill="${yearInk}"/>`}<path d="${stars}" fill="${gold}"/></g>`;
+  // the address along the bottom, a small gold diamond at each end
+  const addr = arcBottomD(BRAND.domainLabel.toUpperCase(), 'bask400', { r: 334, size: 31, track: 6 });
+  const half = (addr.span / 2 / 334) * (180 / Math.PI) + 3.2;
+  let dm = ''; for (const a of [90 + half, 90 - half]) { const [x, y] = Q(a, 322); dm += `<path d="M0-7L4.2 0 0 7-4.2 0Z" transform="translate(${f(x)} ${f(y)}) rotate(${f(a - 90)})"/>`; }
+  o += `<g filter="${pen.u('nTsh')}" fill="${dark ? gold : pen.u('goldDk')}"><path d="${addr.d}"/>${dm}</g>`;
+  return o;
+}
+const RIBBONS = (pen: Pen) => `<g filter="${pen.u('nDsh')}"><path d="M318 800L222 1048L296 1012L332 1086L430 834Z" fill="${pen.u('nNavyR')}" stroke="${pen.u('nGoldD')}" stroke-width="6" stroke-linejoin="round"/><path d="M682 800L778 1048L704 1012L668 1086L570 834Z" fill="${pen.u('nNavyR')}" stroke="${pen.u('nGoldD')}" stroke-width="6" stroke-linejoin="round"/><path d="M330 846L252 1036M670 846L748 1036" stroke="#b8924a" stroke-opacity=".55" stroke-width="1.6"/><path d="M406 846L330 1040M594 846L670 1040" stroke="#b8924a" stroke-opacity=".35" stroke-width="1.2"/></g>`;
 
-export function medal(year: number, dark: boolean) {
+const label = (year: number | null) => `${BRAND.name}: משרד מומלץ${year == null ? '' : ' ' + year}`;
+const pre = (shape: string, year: number | null, dark: boolean) => `lm${shape}${year == null ? 'n' : year % 100}${dark ? 'd' : 'l'}-`;
+
+/** the medal with its two ribbon tails. year null: the version without a year (owner, 16.12.2026) */
+export function medal(year: number | null, dark: boolean) {
   const pen = new Pen(pre('m', year, dark)), z = sealSize('medal');
-  const o = tail(pen, 78, 150, 52, 246, 34, 13) + tail(pen, 122, 150, 148, 246, 34, 13) + rosette(pen, 100, 96, 93, dark, year);
-  return pen.svg(z.w, z.h, 200, 250, label(year), o);
+  return pen.svg(z.w, z.h, 1000, 1100, label(year), RIBBONS(pen) + medalFace(pen, dark, year));
 }
 
-export function strip(year: number, dark: boolean) {
+export function strip(year: number | null, dark: boolean) {
   const pen = new Pen(pre('s', year, dark)), t = theme(dark), z = sealSize('strip');
   let o = `<rect x="6" y="15" width="318" height="100" rx="9" fill="${pen.u(t.panel)}" filter="${pen.u('drop')}"/>`;
   o += `<rect x="6" y="15" width="318" height="100" rx="9" fill="none" stroke="${pen.u('gold')}" stroke-width="2"/>`;
   o += `<rect x="11.5" y="20.5" width="307" height="89" rx="5.5" fill="none" stroke="${pen.u('gold')}" stroke-width=".7" stroke-opacity=".8"/>`;
-  // text block, right aligned next to the rosette: a line, the brand name, the address with a hairline before it
-  const right = 248, left = 22, l1 = 'אתר זה מומלץ במדריך עורכי הדין', l3 = BRAND.domainLabel.toUpperCase();
-  const s1 = Math.min(17, (right - left) / width(l1, 'frank600', 1));
-  o += `<path d="${textD(l1, 'frank600', { x: right, y: 37, size: s1, anchor: 'right' })}" fill="${t.panelInk}"/>`;
-  o += pen.emboss(textD(BRAND.name, 'frank800', { x: right, y: 80, size: 44, anchor: 'right', track: 0.6 }), pen.u(dark ? 'goldT' : 'goldDk'), dark ? 0.5 : 0.12, 0.9);
-  const w3 = width(l3, 'cinzel700', 10.5, 1.8);
-  o += `<path d="${textD(l3, 'cinzel700', { x: right, y: 103, size: 10.5, anchor: 'right', track: 1.8 })}" fill="${t.panelSub}"/>`;
+  // text block, right aligned next to the medal: "משרד מומלץ", "LawMap", the address (16.12.2026 design)
+  const right = 244, left = 22, l1 = 'משרד מומלץ באינדקס עורכי הדין' /* the year is on the medal; the Hebrew font has no digits */, l3 = BRAND.domainLabel.toUpperCase();
+  const s1 = Math.min(17, (right - left) / width(l1, 'as600', 1));
+  o += `<path d="${textD(l1, 'as600', { x: right, y: 38, size: s1, anchor: 'right' })}" fill="${t.panelInk}"/>`;
+  o += pen.emboss(textD('LawMap', 'bask400', { x: right, y: 80, size: 40, anchor: 'right', track: 0.4 }), pen.u(dark ? 'goldT' : 'goldDk'), dark ? 0.5 : 0.12, 0.9);
+  const w3 = width(l3, 'bask400', 10.5, 1.8);
+  o += `<path d="${textD(l3, 'bask400', { x: right, y: 103, size: 10.5, anchor: 'right', track: 1.8 })}" fill="${t.panelSub}"/>`;
   o += `<path d="M${f(right - w3 - 8)} 99.5H${f(right - w3 - 60)}" stroke="#C9A04A"/>`;
-  o += rosette(pen, 323, 65, 62, dark, year, true);
+  // the round medal, small, at the start (right); its own grid is 1000 wide around 500,470, radius ~447
+  o += `<g transform="translate(${f(318 - 0.142 * 500)} ${f(65 - 0.142 * 470)}) scale(.142)">${medalFace(pen, true, year)}</g>`;
   return pen.svg(z.w, z.h, 390, 130, label(year), o);
 }
 export const SEAL_VARIANTS = ['medal-dark', 'medal-light', 'strip-dark', 'strip-light'] as const;
 /** the size a seal is shown at: the width/height of the SVG itself and of the embed code */
-export function sealSize(v: string) { return v.startsWith('medal') ? { w: 160, h: 200 } : { w: 300, h: 100 }; }
-export const drawSeal = (v: string, year: number) => (v.startsWith('medal') ? medal(year, v.endsWith('dark')) : strip(year, v.endsWith('dark')));
+export function sealSize(v: string) { return v.startsWith('medal') ? { w: 160, h: 176 } : { w: 300, h: 100 }; } // medal 1000 x 1100 grid (16.12.2026)
+export const drawSeal = (v: string, year: number | null) => (v.startsWith('medal') ? medal(year, v.endsWith('dark')) : strip(year, v.endsWith('dark')));
 /** the seal year: from November the next year's seal is out */
 // 7.12.2026: from November the seal moves to next year, except while this year's "נבחרי השנה" list exists and is not
 // published yet: then it waits for the publication (pass the rank cycles; sealYearNow() in lib/data does it).
