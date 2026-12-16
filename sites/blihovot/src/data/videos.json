@@ -138,5 +138,19 @@
   "date": "2026-12-09",
   "guide": "hefter",
   "lesson": "6-hadlut"
+ },
+ {
+  "id": "tzav-ptichat-halichim",
+  "title": "צו לפתיחת הליכים: מה משתנה ביום הצו?",
+  "description": "מה צו לפתיחת הליכי חדלות פירעון מקפיא, אילו חובות מתחילות מאותו יום ומה הוא לא עושה, בפחות מדקה.",
+  "src": "video/tzav-ptichat-halichim.mp4",
+  "poster": "video/tzav-ptichat-halichim.jpg",
+  "captions": "video/tzav-ptichat-halichim.vtt",
+  "w": 1080,
+  "h": 1920,
+  "duration": "PT40S",
+  "date": "2026-12-16",
+  "guide": "tzav-ptichat-halichim",
+  "lesson": "6-hadlut"
  }
 ]

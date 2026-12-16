@@ -5,6 +5,7 @@ description: "מה זה צו לפתיחת הליכי חדלות פירעון, מ
 hub: hadlut-piraon
 published: 2026-10-08
 updated: 2026-10-08
+video: tzav-ptichat-halichim
 order: 2
 tool: saf
 summary:
