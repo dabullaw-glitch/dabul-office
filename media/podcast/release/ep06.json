@@ -20,5 +20,6 @@
   }
  ],
  "note": "held off GitHub Pages until release (tools/podcast/release.py); restored by .github/workflows/podcast-release.yml",
- "restoreNote": "10.12.2026: a day before the release (GitHub ran the 17:35 restore of ep05 only the next morning, so its YouTube upload failed)"
+ "restoreNote": "10.12.2026: a day before the release (GitHub ran the 17:35 restore of ep05 only the next morning, so its YouTube upload failed)",
+ "released": "2026-12-16T03:21:06+00:00"
 }
