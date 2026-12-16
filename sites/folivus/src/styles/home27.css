@@ -291,3 +291,5 @@ a.hx-vcard:hover .hx-play{transform:translate(-50%,-50%) scale(1.12)}
   .hx-atext{width:52%;padding-inline:14px 6px}
 }
 @media (prefers-reduced-motion:reduce){.hx *{animation:none!important;transition:none!important}.hx-js .hx-rv{opacity:1;transform:none}}
+
+.hx-nw{white-space:nowrap}
