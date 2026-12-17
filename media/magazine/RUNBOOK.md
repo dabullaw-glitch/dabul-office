@@ -21,14 +21,18 @@ https://dabullaw.co.il/magazine/ (page id 7776). NOTHING goes out without Yakir'
     fits (e.g. how it appears in a נסח טאבו), "למה זה חשוב לכם", "מתי" and one "שימו לב" line. Facts only from an official
     or reliable source opened this week (the law and section on nevo.co.il / gov.il / kolzchut.org.il); the footer names
     the source. General information, no advice, no promises.
-  * "סיפור מקרה מהמשרד": layout = slide s2 of `template/extras.html`. Take ONE post from the site's case stories category
-    (WordPress category 119 "סיפורי מקרה": GET https://dabullaw.co.il/wp-json/wp/v2/posts?categories=119&per_page=20,
-    through the database http_get if needed). Summarize it in our own words: what happened, what was checked, what the
-    reader can learn. Numbers ONLY as written in that post. Never names of clients. "הסיפור המלא באתר" with the post link
-    in the issue page. When every case story has been used, use a term instead and tell Yakir in the approval message that
-    new case stories are needed.
+  * "סיפור מקרה מהמשרד": layout = slide s2 of `template/extras.html`. Source: the site's case stories page
+    https://dabullaw.co.il/category/%d7%a1%d7%99%d7%a4%d7%95%d7%a8%d7%99-%d7%9e%d7%a7%d7%a8%d7%94/ (Yakir, 17.12.2026:
+    "יש המון סיפורי מקרה"). The page itself holds about 57 short cases in groups (קניית דירה, מכירת דירה, קנייה מקבלן,
+    מיסוי מקרקעין, ירושה מתנה ופירוק שיתוף, התחדשות עירונית, שכירות), each with its own text and a "להרחבה" link; only
+    a few of them are also separate posts (WordPress category 119). Read the page through the database
+    (select content from extensions.http_get('<that url>')) and take ONE case per issue. Skip the cases of the group
+    "חובות והוצאה לפועל" (debts stay out of the magazine). Summarize in our own words: what happened, what was checked,
+    what the reader can learn. Numbers ONLY as written in that case. Never names of clients. In the issue page link the
+    case's "להרחבה" page (or the case stories page). Rotate between the groups. When every case has been used, use a
+    term instead and tell Yakir in the approval message that new case stories are needed.
   * Which one this week and which were used: docs coll 'magazine', id 'extras' = {next: 'term'|'case', terms: [..],
-    cases: [post ids]}. Read it first; never repeat a term or a case story; after the issue is saved, docs_merge it with
+    cases: [case titles exactly as on the page]}. Read it first; never repeat a term or a case story; after the issue is saved, docs_merge it with
     the item added and next flipped. A special edition (like the year-end issue) does not count and does not flip it.
   * The carousel (issue `slides` list, used for Facebook and LinkedIn) keeps at most 10 images: 01 to 09 and 11 (the data
     slide 10 stays in the PDF, the WhatsApp file and the site). LinkedIn keeps the first 8 and the last, so the extra page
