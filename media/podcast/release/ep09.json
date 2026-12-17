@@ -1,0 +1,23 @@
+{
+ "ep": "ep09",
+ "release": "2027-01-04T20:00:00+02:00",
+ "restoreFrom": "2027-01-03T20:00:00+02:00",
+ "heldAt": "2026-12-17T12:20:36+00:00",
+ "files": [
+  {
+   "path": "media/podcast/ep09.mp3",
+   "blob": "e3abc681ec7b819a3e43d34b514fe646ff9ec51e",
+   "bytes": 9515374,
+   "sha256": "f67c1bb72200b19d4e16d6a6e37ae593ffba95359fbe5ba01e10cfa40ec1e3aa",
+   "commit": "e7c3cb94654d6514e07f36802c050f5bdd885b40"
+  },
+  {
+   "path": "media/podcast/ep09.mp4",
+   "blob": "1e4ed6f8e3027926ef5ddafa593ab4a543224603",
+   "bytes": 55271394,
+   "sha256": "548ad8244a9d7659444f94f19f77f96e1b9a64224cb3c6139dea728048f26a11",
+   "commit": "e7c3cb94654d6514e07f36802c050f5bdd885b40"
+  }
+ ],
+ "note": "held off GitHub Pages until release (tools/podcast/release.py); restored by .github/workflows/podcast-release.yml"
+}
