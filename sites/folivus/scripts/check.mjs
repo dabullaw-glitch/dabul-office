@@ -11,7 +11,8 @@ const rules = [
   [/הטוב ביותר|הטובים ביותר/, '"הטוב ביותר"'],
   [/מומח/, '"מומחה"'],
   [/עורכי דין מומלצים|עורך דין מומלץ/, 'paid slots called recommended'],
-  [/דבול|dabul|יקיר|yakir/i, 'law office / owner mention'],
+  // 17.12.2026: was /דבול|dabul|יקיר|yakir/i, which also caught other lawyers whose first name is Yakir (e.g. a Beer Sheva firm)
+  [/דבול|dabul/i, 'law office / owner mention'],
   [/folivus\.com/i, 'hardcoded domain (domain comes from launch.json / SITE_URL)'],
 ];
 let bad = 0;
