@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מגזין הנדל״ן: מהדורה מיוחדת סוף 2026 (הסקיצה שאושרה)</title>
+<style>
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-300-normal.woff2),url(fonts/heebo-latin-300-normal.woff2);font-weight:300}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-400-normal.woff2);font-weight:400;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-800-normal.woff2);font-weight:800;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Kar;src:url(fonts/karantina-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Kar;src:url(fonts/karantina-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Frank;src:url(fonts/frank-ruhl-libre-hebrew-900-normal.woff2);font-weight:900;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Frank;src:url(fonts/frank-ruhl-libre-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-024F,U+2000-206F}
+
+:root{--navy:#17253F;--deep:#0C1524;--gold:#C6A03C;--gold2:#E6CB82;--cream:#F4EEE2;--paper:#FBF8F1;--ink:#18202E;--muted:#5E6676;--line:#DCCFB4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;font-family:Heebo,sans-serif;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 0}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:56px 72px 48px}
+.dark{background:radial-gradient(120% 80% at 80% 0%,#22355A 0%,var(--navy) 45%,var(--deep) 100%);color:#fff}
+.light{background:var(--paper);color:var(--ink)}
+.light::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(23,37,63,.018) 0 2px,transparent 2px 6px);pointer-events:none}
+
+/* masthead strip */
+.top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:16px;font-weight:800;font-size:27px;letter-spacing:.2px}
+.brand img{height:46px}
+.issue{font-size:22px;font-weight:500;opacity:.8;display:flex;gap:12px;align-items:center}
+.issue b{color:var(--gold);font-weight:700}
+.light .top{padding-bottom:22px;border-bottom:2px solid var(--navy)}
+.dark .top .brand{color:#fff}
+
+.kicker{display:flex;align-items:center;gap:16px;color:var(--gold);font-weight:800;font-size:26px;letter-spacing:1px}
+.kicker .n{font-family:Kar;font-size:44px;line-height:1}
+.kicker::after{content:"";flex:1;height:2px;background:linear-gradient(to left,var(--gold),transparent)}
+
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:19px;color:var(--muted);position:relative;z-index:3;gap:24px}
+.dark .foot{color:rgba(255,255,255,.62)}
+.foot .src{max-width:620px;line-height:1.4}
+.foot .pg{font-family:Kar;font-size:34px;color:var(--gold);line-height:1}
+.foot .site{font-weight:700;color:var(--navy)}
+.dark .foot .site{color:#fff}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.num.ltr{display:block}
+
+/* article slides */
+.art h2{font-family:Kar;font-weight:700;font-size:118px;line-height:.92;color:var(--navy);margin:24px 0 40px;text-wrap:balance}
+.art h2 em{font-style:normal;color:var(--gold)}
+.sec{margin-bottom:38px}
+.sec h3{display:inline-flex;align-items:center;gap:12px;font-size:33px;font-weight:800;color:var(--navy);margin-bottom:12px}
+.sec h3::before{content:"";width:14px;height:14px;background:var(--gold);transform:rotate(45deg)}
+.sec p{font-size:34px;line-height:1.55;color:var(--ink)}
+.sec p b{font-weight:700;color:var(--navy)}
+.you{background:var(--navy);color:#fff;border-radius:6px;padding:30px 36px 32px;position:relative}
+.you h3{color:var(--gold2)}
+.you h3::before{background:var(--gold2)}
+.you p{color:#EEF1F6}
+.you p b{color:var(--gold2)}
+.note{display:flex;gap:22px;align-items:center;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:18px 0;margin-bottom:38px;font-size:30px;line-height:1.35;color:var(--ink)}
+.note .big{font-family:Kar;font-weight:700;font-size:84px;color:var(--gold);line-height:.9;white-space:nowrap}
+
+/* opener slides */
+.op .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.op .shade{position:absolute;inset:0;z-index:1}
+.op .body{position:relative;z-index:2;margin-top:auto;margin-bottom:34px}
+.op .num{font-family:Kar;font-weight:700;color:transparent;-webkit-text-stroke:3px var(--gold);line-height:.8;font-size:400px;letter-spacing:-4px;margin-bottom:22px}
+.op .num.fill{color:var(--gold);-webkit-text-stroke:0;background:linear-gradient(180deg,#F1D891,#C6A03C 60%,#9C7A25);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op h2{font-family:Kar;font-weight:700;font-size:128px;line-height:.9;text-wrap:balance;margin:22px 0 26px}
+.op h2 em{font-style:normal;color:var(--gold)}
+.op .sub{font-size:33px;line-height:1.45;color:#DCE2EC;max-width:880px}
+
+/* cover */
+.cover .mast{font-family:Frank;font-weight:900;font-size:176px;line-height:.95;background:linear-gradient(180deg,#F6E3A6 0%,#D7B356 45%,#A9852C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:58px;letter-spacing:-1px}
+.cover .tag{font-size:31px;font-weight:500;color:#E9EDF4;margin-top:10px;display:flex;gap:14px;align-items:center}
+.cover .tag i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);display:inline-block}
+.cover .lead{margin-top:auto;position:relative;z-index:2}
+.cover h1{font-family:Kar;font-weight:700;font-size:136px;line-height:.88;margin:18px 0 30px;text-wrap:balance}
+.cover h1 em{font-style:normal;color:var(--gold)}
+.cover ul{list-style:none;display:grid;gap:12px;margin-bottom:34px}
+.cover li{font-size:31px;font-weight:500;display:flex;gap:16px;align-items:center;color:#F1F3F7}
+.cover li::before{content:"";width:12px;height:12px;border:2px solid var(--gold);transform:rotate(45deg);flex:none}
+.byline{display:flex;align-items:center;gap:18px;border-top:2px solid rgba(198,160,60,.55);padding-top:22px;font-size:26px;color:#fff;font-weight:700;position:relative;z-index:2}
+.byline span{font-weight:400;color:rgba(255,255,255,.75)}
+
+/* split bar graphic */
+.split{display:flex;height:120px;border-radius:6px;overflow:hidden;margin-bottom:26px;font-family:Kar;font-weight:700;font-size:64px}
+.split div{display:flex;align-items:center;padding:0 26px}
+.split .a{flex:20;background:var(--gold);color:var(--deep)}
+.split .b{flex:80;background:rgba(255,255,255,.08);border:2px dashed rgba(230,203,130,.7);border-right:0;color:var(--gold2);justify-content:space-between}
+.split small{font-family:Heebo;font-size:24px;font-weight:500;color:#DCE2EC}
+
+/* chart */
+.chart{display:grid;gap:13px;margin:6px 0 30px}
+.row{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:18px;font-size:28px;font-weight:500}
+.track{position:relative;height:58px}
+.track .mid{position:absolute;top:-6px;bottom:-6px;right:50%;width:2px;background:rgba(255,255,255,.35)}
+.bar{position:absolute;top:9px;height:40px;border-radius:3px;display:flex;align-items:center;font-weight:800;font-size:24px}
+.bar.neg{left:50%;background:linear-gradient(to left,#8C97AB,#C9D0DC);justify-content:flex-start;padding-left:10px;color:var(--deep)}
+.bar.pos{right:50%;background:linear-gradient(to right,#A9852C,#E6CB82);justify-content:flex-end;padding-right:10px;color:var(--deep)}
+.axis{display:flex;justify-content:space-between;font-size:20px;color:rgba(255,255,255,.6);margin:-4px 0 0 0;padding-right:188px}
+.dk .sec p{color:#E3E8F0}
+.dk .sec h3{color:#fff}
+.dk .sec p b{color:var(--gold2)}
+
+/* closing */
+.close .who{position:absolute;left:-30px;bottom:0;height:900px;z-index:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.close .glow{position:absolute;left:-200px;bottom:-200px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(198,160,60,.28),transparent 65%);z-index:0}
+.close .txt{position:relative;z-index:2;width:560px;margin-top:70px}
+.close h2{font-family:Kar;font-weight:700;font-size:150px;line-height:.86;margin:18px 0 28px}
+.close h2 em{font-style:normal;color:var(--gold)}
+.close p{font-size:32px;line-height:1.5;color:#DCE2EC;margin-bottom:26px}
+.card{background:rgba(255,255,255,.06);border:2px solid rgba(198,160,60,.6);border-radius:8px;padding:26px 30px;display:grid;gap:10px;font-size:30px}
+.card b{font-size:34px;color:#fff}
+.card .ph{font-family:Kar;font-size:64px;color:var(--gold);line-height:1}
+.disc{font-size:21px;color:rgba(255,255,255,.55);margin-top:22px;line-height:1.45}
+
+/* annual special edition */
+.ann{background:radial-gradient(70% 45% at 50% 0%,rgba(230,203,130,.20) 0%,transparent 70%),radial-gradient(120% 80% at 80% 10%,#1F3256 0%,#111C30 50%,#070D18 100%);color:#fff}
+.ann .bgimg{position:absolute;inset:0;background:url(img/netanya-night.webp) center 60%/cover;opacity:.22;z-index:0}
+.ann .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,13,24,.85) 0%,rgba(7,13,24,.35) 40%,rgba(7,13,24,.92) 78%,#070D18 100%);z-index:1}
+.ann>*{position:relative;z-index:2}
+.ann .bgimg,.ann .fade{position:absolute}
+.ann .fest{position:absolute;inset:0;z-index:1;pointer-events:none}
+.edition{display:flex;align-items:center;gap:22px;justify-content:center;margin-top:44px;color:var(--gold2);font-weight:800;font-size:25px;letter-spacing:3px}
+.edition::before,.edition::after{content:"";height:1px;width:150px;background:linear-gradient(to left,var(--gold),transparent)}
+.edition::after{background:linear-gradient(to right,var(--gold),transparent)}
+.ann .mast{font-family:Frank;font-weight:900;font-size:112px;line-height:1;text-align:center;margin-top:18px;background:linear-gradient(180deg,#F6E3A6 0%,#D7B356 45%,#A9852C 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.years{position:relative;height:470px;margin-top:20px}
+.years .old{position:absolute;top:0;right:0;left:0;text-align:center;font-family:Kar;font-weight:700;font-size:330px;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(230,203,130,.45);letter-spacing:6px}
+.years .new{position:absolute;top:150px;right:0;left:0;text-align:center;font-family:Kar;font-weight:700;font-size:330px;line-height:1;background:linear-gradient(180deg,#FBEBB8 0%,#E0BE62 40%,#A9852C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:6px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+.ann h1{font-family:Kar;font-weight:700;font-size:96px;line-height:.92;text-align:center;margin-top:8px;text-wrap:balance}
+.ann h1 em{font-style:normal;color:var(--gold)}
+.ann .sub{text-align:center;font-size:29px;color:#DCE2EC;margin-top:16px}
+.chap{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:auto;margin-bottom:30px;border-top:1px solid rgba(198,160,60,.55);border-bottom:1px solid rgba(198,160,60,.55)}
+.chap div{padding:20px 10px;text-align:center;font-size:23px;font-weight:500;color:#E9EDF4;line-height:1.25}
+.chap div+div{border-right:1px solid rgba(198,160,60,.3)}
+.chap b{display:block;font-family:Kar;font-size:44px;color:var(--gold);line-height:1;margin-bottom:6px}
+/* contents */
+.toc h2{font-family:Kar;font-weight:700;font-size:120px;color:var(--navy);line-height:.9;margin:34px 0 10px}
+.toc h2 em{font-style:normal;color:var(--gold)}
+.toc .intro{font-size:30px;line-height:1.5;color:var(--muted);margin-bottom:26px;max-width:880px}
+.toc ol{list-style:none;display:grid}
+.toc li{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;padding:20px 0;border-bottom:1.5px solid var(--line)}
+.toc li .n{font-family:Kar;font-size:76px;color:var(--gold);line-height:.9}
+.toc li .t{font-size:38px;font-weight:800;color:var(--navy)}
+.toc li .t span{display:block;font-size:25px;font-weight:400;color:var(--muted);margin-top:4px}
+.toc li .p{font-family:Kar;font-size:40px;color:var(--navy);text-align:left}
+.editor{display:flex;gap:26px;align-items:center;margin-top:auto;margin-bottom:26px;background:var(--navy);color:#fff;border-radius:6px;padding:26px 30px}
+.editor p{font-size:27px;line-height:1.5;color:#E3E8F0}
+.editor b{color:var(--gold2)}
+/* chapter opener */
+.copen .big{font-family:Kar;font-weight:700;font-size:520px;line-height:.8;color:transparent;-webkit-text-stroke:3px var(--gold);margin-top:120px}
+.copen h2{font-family:Kar;font-weight:700;font-size:150px;line-height:.88;margin:30px 0 26px}
+.copen h2 em{font-style:normal;color:var(--gold)}
+.copen ul{list-style:none;display:grid;gap:14px}
+.copen li{font-size:32px;color:#E3E8F0;display:flex;gap:16px;align-items:center}
+.copen li::before{content:"";width:12px;height:12px;border:2px solid var(--gold);transform:rotate(45deg);flex:none}
+/* numbers */
+.nums h2{font-family:Kar;font-weight:700;font-size:112px;line-height:.9;margin:24px 0 12px}
+.nums h2 em{font-style:normal;color:var(--gold)}
+.nums .lead2{font-size:28px;color:#C9D1DE;margin-bottom:28px}
+.grid6{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid rgba(198,160,60,.45)}
+.grid6>div{padding:26px 8px 24px;border-bottom:1px solid rgba(198,160,60,.45)}
+.grid6>div:nth-child(odd){border-left:1px solid rgba(198,160,60,.3);padding-left:30px}
+.grid6>div:nth-child(even){padding-right:30px}
+.grid6 .c{font-size:30px;font-weight:800;color:#fff}
+.grid6 .v{font-family:Kar;font-size:92px;color:var(--gold);line-height:1;margin:6px 0 2px}
+.grid6 .v small{font-family:Heebo;font-size:26px;font-weight:500;color:#C9D1DE;margin-right:8px}
+.grid6 .d{font-size:25px;color:#C9D1DE}
+.grid6 .d b{color:var(--gold2)}
+.sample{display:inline-block;font-size:21px;color:var(--deep);background:var(--gold2);padding:4px 12px;border-radius:3px;font-weight:700}
+/* timeline */
+.tl h2{font-family:Kar;font-weight:700;font-size:118px;color:var(--navy);line-height:.9;margin:30px 0 30px}
+.tl h2 em{font-style:normal;color:var(--gold)}
+.line{position:relative;padding-right:56px}
+.line::before{content:"";position:absolute;right:15px;top:14px;bottom:14px;width:3px;background:linear-gradient(var(--gold),rgba(198,160,60,.15))}
+.ev{position:relative;margin-bottom:34px}
+.ev::before{content:"";position:absolute;right:-50px;top:12px;width:20px;height:20px;background:var(--paper);border:3px solid var(--gold);transform:rotate(45deg)}
+.ev .m{font-family:Kar;font-size:44px;color:var(--gold);line-height:1}
+.ev .h{font-size:36px;font-weight:800;color:var(--navy);margin:4px 0}
+.ev p{font-size:28px;line-height:1.45;color:var(--ink)}
+/* closing */
+.fin h2{font-family:Kar;font-weight:700;font-size:170px;line-height:.84;margin:18px 0 26px}
+.fin h2 em{font-style:normal;color:var(--gold)}
+.fin .y{font-family:Kar;font-size:240px;line-height:.8;color:transparent;-webkit-text-stroke:2px rgba(230,203,130,.5);position:absolute;top:150px;right:60px;z-index:1}
+</style></head><body>
+<section class="slide ann" id="s1">
+ <div class="bgimg"></div><div class="fade"></div><svg class="fest" viewBox="0 0 1080 1350" width="1080" height="1350" xmlns="http://www.w3.org/2000/svg"><defs>
+<radialGradient id="g1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".45" stop-color="#D9B353"/><stop offset="1" stop-color="#8A6A1E"/></radialGradient>
+<radialGradient id="g2" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#8FA6D1"/><stop offset=".5" stop-color="#2D4778"/><stop offset="1" stop-color="#121F3A"/></radialGradient>
+<radialGradient id="g3" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E9E2D0"/><stop offset="1" stop-color="#A99D82"/></radialGradient>
+</defs><line x1="280" y1="470" x2="368" y2="470" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="368" cy="470" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="279" y1="478" x2="360" y2="502" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="360" cy="502" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="275" y1="486" x2="348" y2="533" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="348" cy="533" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="270" y1="493" x2="317" y2="548" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="317" cy="548" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="262" y1="497" x2="290" y2="558" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="290" cy="558" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="254" y1="500" x2="266" y2="581" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="266" cy="581" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="246" y1="500" x2="234" y2="580" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="234" cy="580" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="238" y1="497" x2="209" y2="561" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="209" cy="561" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="230" y1="493" x2="172" y2="560" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="172" cy="560" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="225" y1="486" x2="160" y2="528" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="160" cy="528" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="221" y1="478" x2="151" y2="499" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="151" cy="499" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="220" y1="470" x2="135" y2="470" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="135" cy="470" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="221" y1="462" x2="140" y2="438" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="140" cy="438" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="225" y1="454" x2="161" y2="413" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="161" cy="413" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="230" y1="447" x2="187" y2="397" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="187" cy="397" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="238" y1="443" x2="203" y2="366" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="203" cy="366" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="246" y1="440" x2="235" y2="365" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="235" cy="365" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="254" y1="440" x2="267" y2="354" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="267" cy="354" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="262" y1="443" x2="295" y2="371" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="295" cy="371" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="270" y1="447" x2="316" y2="394" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="316" cy="394" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="275" y1="454" x2="332" y2="417" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="332" cy="417" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="279" y1="462" x2="364" y2="437" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="364" cy="437" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="868" y1="500" x2="937" y2="500" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="937" cy="500" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="866" y1="508" x2="937" y2="529" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="937" cy="529" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="863" y1="515" x2="917" y2="549" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="917" cy="549" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="858" y1="521" x2="910" y2="581" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="910" cy="581" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="851" y1="525" x2="881" y2="590" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="881" cy="590" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="844" y1="527" x2="855" y2="607" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="855" cy="607" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="836" y1="527" x2="826" y2="599" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="826" cy="599" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="829" y1="525" x2="802" y2="583" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="802" cy="583" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="822" y1="521" x2="776" y2="573" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="776" cy="573" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="817" y1="515" x2="761" y2="551" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="761" cy="551" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="814" y1="508" x2="750" y2="526" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="750" cy="526" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="812" y1="500" x2="736" y2="500" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="736" cy="500" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="814" y1="492" x2="742" y2="471" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="742" cy="471" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="817" y1="485" x2="758" y2="448" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="758" cy="448" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="822" y1="479" x2="779" y2="430" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="779" cy="430" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="829" y1="475" x2="799" y2="410" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="799" cy="410" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="836" y1="473" x2="825" y2="398" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="825" cy="398" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="844" y1="473" x2="853" y2="410" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="853" cy="410" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="851" y1="475" x2="882" y2="407" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="882" cy="407" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="858" y1="479" x2="899" y2="432" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="899" cy="432" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="863" y1="485" x2="923" y2="446" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="923" cy="446" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="866" y1="492" x2="942" y2="470" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="942" cy="470" r="2.5" fill="rgba(255,236,180,.7)"/><rect x="93" y="382" width="9.4" height="5.2" fill="#C6A03C" opacity="0.41" transform="rotate(16 93 382)"/><rect x="241" y="518" width="9.2" height="5.4" fill="#E6CB82" opacity="0.37" transform="rotate(104 241 518)"/><rect x="927" y="298" width="10.6" height="5.2" fill="#C6A03C" opacity="0.69" transform="rotate(97 927 298)"/><rect x="111" y="481" width="10.4" height="3.8" fill="#C6A03C" opacity="0.38" transform="rotate(67 111 481)"/><rect x="222" y="552" width="9.7" height="5.6" fill="#F4EEE2" opacity="0.53" transform="rotate(140 222 552)"/><rect x="485" y="506" width="9.3" height="5.0" fill="#E6CB82" opacity="0.43" transform="rotate(21 485 506)"/><rect x="751" y="496" width="6.6" height="2.4" fill="#8FA6D1" opacity="0.48" transform="rotate(143 751 496)"/><rect x="417" y="545" width="8.8" height="4.4" fill="#E6CB82" opacity="0.60" transform="rotate(169 417 545)"/><rect x="148" y="390" width="9.3" height="4.1" fill="#8FA6D1" opacity="0.79" transform="rotate(50 148 390)"/><rect x="1034" y="208" width="11.3" height="4.0" fill="#C6A03C" opacity="0.77" transform="rotate(27 1034 208)"/><rect x="197" y="293" width="9.0" height="4.4" fill="#C6A03C" opacity="0.83" transform="rotate(75 197 293)"/><rect x="746" y="445" width="11.9" height="5.5" fill="#8FA6D1" opacity="0.79" transform="rotate(118 746 445)"/><rect x="1028" y="552" width="9.2" height="3.5" fill="#8FA6D1" opacity="0.67" transform="rotate(71 1028 552)"/><rect x="67" y="154" width="6.9" height="3.4" fill="#C6A03C" opacity="0.40" transform="rotate(79 67 154)"/><rect x="612" y="459" width="6.6" height="2.6" fill="#FFFFFF" opacity="0.54" transform="rotate(110 612 459)"/><rect x="685" y="731" width="7.0" height="3.9" fill="#8FA6D1" opacity="0.85" transform="rotate(66 685 731)"/><rect x="503" y="424" width="12.0" height="6.4" fill="#E6CB82" opacity="0.59" transform="rotate(26 503 424)"/><rect x="747" y="446" width="10.2" height="4.0" fill="#C6A03C" opacity="0.62" transform="rotate(171 747 446)"/><rect x="29" y="453" width="8.1" height="3.6" fill="#E6CB82" opacity="0.43" transform="rotate(125 29 453)"/><rect x="834" y="456" width="7.8" height="4.3" fill="#8FA6D1" opacity="0.84" transform="rotate(59 834 456)"/><rect x="921" y="634" width="7.8" height="3.7" fill="#F4EEE2" opacity="0.53" transform="rotate(133 921 634)"/><rect x="31" y="128" width="7.5" height="3.8" fill="#FFFFFF" opacity="0.52" transform="rotate(85 31 128)"/><rect x="873" y="580" width="8.9" height="3.6" fill="#FFFFFF" opacity="0.46" transform="rotate(172 873 580)"/><rect x="212" y="243" width="10.9" height="3.8" fill="#8FA6D1" opacity="0.80" transform="rotate(177 212 243)"/><rect x="372" y="528" width="12.3" height="6.6" fill="#E6CB82" opacity="0.59" transform="rotate(164 372 528)"/><rect x="193" y="623" width="13.6" height="7.2" fill="#FFFFFF" opacity="0.58" transform="rotate(16 193 623)"/><rect x="871" y="205" width="11.3" height="4.9" fill="#8FA6D1" opacity="0.62" transform="rotate(176 871 205)"/><rect x="141" y="119" width="13.5" height="6.2" fill="#E6CB82" opacity="0.79" transform="rotate(95 141 119)"/><rect x="892" y="247" width="10.0" height="5.4" fill="#FFFFFF" opacity="0.51" transform="rotate(38 892 247)"/><rect x="588" y="652" width="8.8" height="4.1" fill="#E6CB82" opacity="0.64" transform="rotate(164 588 652)"/><rect x="977" y="383" width="7.2" height="3.4" fill="#8FA6D1" opacity="0.79" transform="rotate(24 977 383)"/><rect x="839" y="506" width="9.8" height="5.2" fill="#C6A03C" opacity="0.63" transform="rotate(31 839 506)"/><rect x="352" y="447" width="12.2" height="7.0" fill="#8FA6D1" opacity="0.38" transform="rotate(87 352 447)"/><rect x="207" y="137" width="10.5" height="5.7" fill="#E6CB82" opacity="0.81" transform="rotate(91 207 137)"/><rect x="479" y="508" width="7.6" height="3.2" fill="#8FA6D1" opacity="0.60" transform="rotate(109 479 508)"/><rect x="872" y="440" width="13.0" height="7.6" fill="#C6A03C" opacity="0.48" transform="rotate(126 872 440)"/><rect x="604" y="723" width="7.0" height="3.2" fill="#F4EEE2" opacity="0.39" transform="rotate(25 604 723)"/><rect x="953" y="739" width="6.8" height="3.9" fill="#C6A03C" opacity="0.43" transform="rotate(134 953 739)"/><rect x="763" y="756" width="7.6" height="3.3" fill="#F4EEE2" opacity="0.71" transform="rotate(61 763 756)"/><rect x="21" y="470" width="9.1" height="4.4" fill="#F4EEE2" opacity="0.50" transform="rotate(127 21 470)"/><rect x="1038" y="183" width="6.8" height="2.8" fill="#C6A03C" opacity="0.37" transform="rotate(175 1038 183)"/><rect x="438" y="459" width="11.6" height="4.3" fill="#8FA6D1" opacity="0.38" transform="rotate(103 438 459)"/><rect x="743" y="386" width="6.1" height="2.3" fill="#E6CB82" opacity="0.48" transform="rotate(48 743 386)"/><rect x="140" y="452" width="13.8" height="5.7" fill="#C6A03C" opacity="0.44" transform="rotate(169 140 452)"/><rect x="1007" y="519" width="8.3" height="4.0" fill="#8FA6D1" opacity="0.44" transform="rotate(137 1007 519)"/><rect x="483" y="538" width="10.4" height="5.9" fill="#F4EEE2" opacity="0.84" transform="rotate(118 483 538)"/><rect x="76" y="592" width="6.4" height="3.3" fill="#FFFFFF" opacity="0.54" transform="rotate(78 76 592)"/><rect x="546" y="741" width="8.3" height="3.9" fill="#8FA6D1" opacity="0.43" transform="rotate(44 546 741)"/><rect x="1039" y="742" width="6.3" height="3.6" fill="#8FA6D1" opacity="0.46" transform="rotate(58 1039 742)"/><rect x="198" y="328" width="10.0" height="4.0" fill="#E6CB82" opacity="0.60" transform="rotate(85 198 328)"/><rect x="5" y="282" width="10.7" height="4.8" fill="#E6CB82" opacity="0.50" transform="rotate(26 5 282)"/><rect x="644" y="607" width="11.8" height="6.0" fill="#F4EEE2" opacity="0.37" transform="rotate(27 644 607)"/><rect x="902" y="690" width="12.5" height="4.8" fill="#F4EEE2" opacity="0.61" transform="rotate(132 902 690)"/><rect x="545" y="653" width="10.7" height="6.1" fill="#E6CB82" opacity="0.69" transform="rotate(149 545 653)"/><rect x="34" y="197" width="9.0" height="4.2" fill="#FFFFFF" opacity="0.38" transform="rotate(173 34 197)"/><rect x="20" y="455" width="6.0" height="3.3" fill="#C6A03C" opacity="0.72" transform="rotate(88 20 455)"/><rect x="543" y="458" width="11.9" height="4.9" fill="#8FA6D1" opacity="0.39" transform="rotate(12 543 458)"/><rect x="287" y="584" width="11.2" height="5.2" fill="#C6A03C" opacity="0.77" transform="rotate(42 287 584)"/><rect x="83" y="702" width="10.9" height="5.6" fill="#FFFFFF" opacity="0.39" transform="rotate(138 83 702)"/><rect x="159" y="275" width="7.1" height="3.3" fill="#FFFFFF" opacity="0.59" transform="rotate(112 159 275)"/><rect x="1050" y="175" width="8.3" height="4.0" fill="#C6A03C" opacity="0.58" transform="rotate(122 1050 175)"/><rect x="965" y="240" width="6.1" height="2.9" fill="#E6CB82" opacity="0.76" transform="rotate(169 965 240)"/><rect x="1046" y="402" width="13.3" height="7.8" fill="#FFFFFF" opacity="0.39" transform="rotate(70 1046 402)"/><rect x="98" y="596" width="7.1" height="3.9" fill="#FFFFFF" opacity="0.60" transform="rotate(171 98 596)"/><rect x="958" y="567" width="13.0" height="5.8" fill="#C6A03C" opacity="0.43" transform="rotate(90 958 567)"/><rect x="1026" y="553" width="7.1" height="3.1" fill="#F4EEE2" opacity="0.51" transform="rotate(54 1026 553)"/><rect x="907" y="111" width="7.0" height="4.0" fill="#FFFFFF" opacity="0.71" transform="rotate(151 907 111)"/><rect x="974" y="298" width="9.1" height="5.2" fill="#FFFFFF" opacity="0.39" transform="rotate(12 974 298)"/><g transform="translate(70,300) rotate(-8)">
+<path d="M0,99.5 C-14,171.5 18,251.5 -6,511.5" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/>
+<ellipse cx="0" cy="0" rx="75.0" ry="91.5" fill="url(#g1)"/>
+<ellipse cx="-27.0" cy="-40.26" rx="16.5" ry="31.110000000000003" fill="rgba(255,255,255,.45)" transform="rotate(-20 -27.0 -40.26)"/>
+<path d="M-9,89.5 L9,89.5 L0,103.5 Z" fill="url(#g1)"/></g><g transform="translate(190,210) rotate(6)">
+<path d="M0,79.98 C-14,151.98000000000002 18,231.98000000000002 -6,451.98" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/>
+<ellipse cx="0" cy="0" rx="59.0" ry="71.98" fill="url(#g2)"/>
+<ellipse cx="-21.24" cy="-31.671200000000002" rx="12.98" ry="24.473200000000002" fill="rgba(255,255,255,.45)" transform="rotate(-20 -21.24 -31.671200000000002)"/>
+<path d="M-9,69.98 L9,69.98 L0,83.98 Z" fill="url(#g2)"/></g><g transform="translate(95,520) rotate(-4)">
+<path d="M0,71.44 C-14,143.44 18,223.44 -6,363.44" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/>
+<ellipse cx="0" cy="0" rx="52.0" ry="63.44" fill="url(#g3)"/>
+<ellipse cx="-18.72" cy="-27.9136" rx="11.44" ry="21.5696" fill="rgba(255,255,255,.45)" transform="rotate(-20 -18.72 -27.9136)"/>
+<path d="M-9,61.44 L9,61.44 L0,75.44 Z" fill="url(#g3)"/></g><g transform="translate(1015,330) rotate(8)">
+<path d="M0,103.16 C-14,175.16 18,255.16 -6,515.16" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/>
+<ellipse cx="0" cy="0" rx="78.0" ry="95.16" fill="url(#g2)"/>
+<ellipse cx="-28.08" cy="-41.8704" rx="17.16" ry="32.3544" fill="rgba(255,255,255,.45)" transform="rotate(-20 -28.08 -41.8704)"/>
+<path d="M-9,93.16 L9,93.16 L0,107.16 Z" fill="url(#g2)"/></g><g transform="translate(900,215) rotate(-6)">
+<path d="M0,78.76 C-14,150.76 18,230.76 -6,450.76" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/>
+<ellipse cx="0" cy="0" rx="58.0" ry="70.76" fill="url(#g1)"/>
+<ellipse cx="-20.88" cy="-31.134400000000003" rx="12.76" ry="24.058400000000002" fill="rgba(255,255,255,.45)" transform="rotate(-20 -20.88 -31.134400000000003)"/>
+<path d="M-9,68.76 L9,68.76 L0,82.76 Z" fill="url(#g1)"/></g><g transform="translate(1000,560) rotate(5)">
+<path d="M0,69.0 C-14,141.0 18,221.0 -6,361.0" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/>
+<ellipse cx="0" cy="0" rx="50.0" ry="61.0" fill="url(#g1)"/>
+<ellipse cx="-18.0" cy="-26.84" rx="11.0" ry="20.740000000000002" fill="rgba(255,255,255,.45)" transform="rotate(-20 -18.0 -26.84)"/>
+<path d="M-9,59.0 L9,59.0 L0,73.0 Z" fill="url(#g1)"/></g></svg>
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">יקיר דבול · משרד עורכי דין</div><div class="issue"><b>גיליון #11</b> <span class="ltr">31.12.2026</span></div></div>
+ <div class="edition">מהדורה מיוחדת לסוף השנה</div>
+ <div class="mast">מגזין הנדל״ן</div>
+ <div class="years"><div class="old ltr">2026</div><div class="new ltr">2027</div></div>
+ <h1>השנה שהייתה בנדל״ן, <em>והשנה שמגיעה</em></h1>
+ <div class="sub">כל מה שהשתנה, המספרים של השרון, ומה כדאי לדעת לפני 2027</div>
+ <div class="chap">
+  <div><b>01</b>החוק</div><div><b>02</b>המיסים</div><div><b>03</b>המשכנתאות</div><div><b>04</b>השרון במספרים</div><div><b>05</b>מה צפוי ב־2027</div>
+ </div>
+ <div class="byline" style="justify-content:center"><img src="img/logo-d.png" alt="" style="height:40px">עו״ד יקיר דבול</div>
+</section>
+
+<section class="slide light toc" id="s2">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>מהדורה מיוחדת</b> <span>סיכום 2026</span></div></div>
+ <h2>בגיליון <em>המיוחד</em></h2>
+ <div class="intro">גיליון אחד שמסכם שנה שלמה בנדל״ן, בשפה פשוטה. שמרו אותו, הוא יעזור לכם גם ב־2027.</div>
+ <ol>
+  <li><span class="n">01</span><span class="t">מה השתנה בחוק<span>החוקים והפסיקות שנגעו לקונים, למוכרים ולשוכרים</span></span><span class="p">3</span></li>
+  <li><span class="n">02</span><span class="t">המיסים של 2026<span>מס רכישה, מס שבח, ומה עדכנה רשות המסים</span></span><span class="p">6</span></li>
+  <li><span class="n">03</span><span class="t">משכנתאות וריבית<span>מה קרה לריבית ולכללי הבנקים, ומה זה אומר לכם</span></span><span class="p">9</span></li>
+  <li><span class="n">04</span><span class="t">השרון במספרים<span>מחירים ועסקאות בנתניה ובערים סביבה</span></span><span class="p">12</span></li>
+  <li><span class="n">05</span><span class="t">מה צפוי ב־2027<span>התאריכים והשינויים שכדאי לסמן ביומן</span></span><span class="p">15</span></li>
+ </ol>
+ <div class="editor"><p><b>מילה ממני:</b> השנה ליוויתי עשרות משפחות בעסקאות בשרון. בגיליון הזה ריכזתי את מה שהכי חשוב שתדעו לפני השנה הבאה.</p></div>
+ <div class="foot"><div class="src">סקיצה לעיצוב, הנוסח והתוכן ייכתבו מחדש</div><div class="site ltr">dabullaw.co.il</div><div class="pg">2/18</div></div>
+</section>
+
+<section class="slide dark copen" id="s3">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>מהדורה מיוחדת</b> <span>סיכום 2026</span></div></div>
+ <div class="big ltr">01</div>
+ <div class="kicker">פרק ראשון</div>
+ <h2>מה השתנה <em>בחוק</em> השנה</h2>
+ <ul><li>החוקים החדשים שנכנסו לתוקף</li><li>פסקי הדין שישנו עסקאות</li><li>מה זה אומר לקונים ולמוכרים</li></ul>
+ <div class="foot"><div class="src"></div><div class="site ltr">dabullaw.co.il</div><div class="pg">3/18</div></div>
+</section>
+
+<section class="slide dark nums" id="s4">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>מהדורה מיוחדת</b> <span>סיכום 2026</span></div></div>
+ <div class="kicker" style="margin-top:34px"><span class="n">04</span>השרון במספרים</div>
+ <h2>כמה עלתה דירה <em>בשרון ב־2026</em></h2>
+ <div class="lead2">מחיר ממוצע לדירת 4 חדרים, והשינוי לעומת 2025 <span class="sample">מספרים לדוגמה בלבד</span></div>
+ <div class="grid6">
+  <div><div class="c">נתניה</div><div class="v"><span class="ltr">X.XX</span> <small>מיליון ש״ח</small></div><div class="d">שינוי בשנה: <b class="ltr">X%</b></div></div>
+  <div><div class="c">כפר סבא</div><div class="v"><span class="ltr">X.XX</span> <small>מיליון ש״ח</small></div><div class="d">שינוי בשנה: <b class="ltr">X%</b></div></div>
+  <div><div class="c">רעננה</div><div class="v"><span class="ltr">X.XX</span> <small>מיליון ש״ח</small></div><div class="d">שינוי בשנה: <b class="ltr">X%</b></div></div>
+  <div><div class="c">הרצליה</div><div class="v"><span class="ltr">X.XX</span> <small>מיליון ש״ח</small></div><div class="d">שינוי בשנה: <b class="ltr">X%</b></div></div>
+  <div><div class="c">הוד השרון</div><div class="v"><span class="ltr">X.XX</span> <small>מיליון ש״ח</small></div><div class="d">שינוי בשנה: <b class="ltr">X%</b></div></div>
+  <div><div class="c">רמת השרון</div><div class="v"><span class="ltr">X.XX</span> <small>מיליון ש״ח</small></div><div class="d">שינוי בשנה: <b class="ltr">X%</b></div></div>
+ </div>
+ <div class="foot"><div class="src">מקור: נתוני העסקאות באתר הממשלתי, יעודכן בגיליון</div><div class="pg">12/18</div></div>
+</section>
+
+<section class="slide light tl" id="s5">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>מהדורה מיוחדת</b> <span>סיכום 2026</span></div></div>
+ <div class="kicker" style="margin-top:34px"><span class="n">05</span>מה צפוי ב־2027</div>
+ <h2>לסמן <em>ביומן</em></h2>
+ <div class="line">
+  <div class="ev"><div class="m">ינואר</div><div class="h">כותרת של שינוי צפוי</div><p>שורה או שתיים שמסבירות מה משתנה ולמי זה חשוב.</p></div>
+  <div class="ev"><div class="m">מרץ</div><div class="h">כותרת של שינוי צפוי</div><p>שורה או שתיים שמסבירות מה משתנה ולמי זה חשוב.</p></div>
+  <div class="ev"><div class="m">יולי</div><div class="h">כותרת של שינוי צפוי</div><p>שורה או שתיים שמסבירות מה משתנה ולמי זה חשוב.</p></div>
+  <div class="ev"><div class="m">כל השנה</div><div class="h">כותרת של שינוי צפוי</div><p>שורה או שתיים שמסבירות מה משתנה ולמי זה חשוב.</p></div>
+ </div>
+ <div class="foot"><div class="src">סקיצה לעיצוב, התוכן ייבדק מול מקורות רשמיים</div><div class="site ltr">dabullaw.co.il</div><div class="pg">15/18</div></div>
+</section>
+
+<section class="slide dark close fin" id="s6">
+ <div class="glow"></div><svg class="fest" viewBox="0 0 1080 1350" width="1080" height="1350" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;z-index:1"><defs>
+<radialGradient id="g1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".45" stop-color="#D9B353"/><stop offset="1" stop-color="#8A6A1E"/></radialGradient>
+<radialGradient id="g2" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#8FA6D1"/><stop offset=".5" stop-color="#2D4778"/><stop offset="1" stop-color="#121F3A"/></radialGradient>
+<radialGradient id="g3" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E9E2D0"/><stop offset="1" stop-color="#A99D82"/></radialGradient>
+</defs><line x1="354" y1="250" x2="411" y2="250" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="411" cy="250" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="353" y1="257" x2="412" y2="277" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="412" cy="277" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="349" y1="264" x2="397" y2="299" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="397" cy="299" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="344" y1="269" x2="381" y2="321" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="381" cy="321" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="337" y1="273" x2="357" y2="334" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="357" cy="334" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="330" y1="274" x2="330" y2="327" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="330" cy="327" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="323" y1="273" x2="306" y2="323" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="306" cy="323" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="316" y1="269" x2="276" y2="324" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="276" cy="324" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="311" y1="264" x2="265" y2="298" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="265" cy="298" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="307" y1="257" x2="253" y2="275" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="253" cy="275" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="306" y1="250" x2="235" y2="250" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="235" cy="250" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="307" y1="243" x2="249" y2="224" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="249" cy="224" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="311" y1="236" x2="256" y2="196" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="256" cy="196" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="316" y1="231" x2="280" y2="181" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="280" cy="181" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="323" y1="227" x2="303" y2="166" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="303" cy="166" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="330" y1="226" x2="330" y2="171" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="330" cy="171" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="337" y1="227" x2="357" y2="166" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="357" cy="166" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="344" y1="231" x2="384" y2="175" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="384" cy="175" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="349" y1="236" x2="400" y2="199" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="400" cy="199" r="2.5" fill="rgba(255,236,180,.7)"/><line x1="353" y1="243" x2="416" y2="222" stroke="rgba(230,203,130,.35)" stroke-width="2" stroke-linecap="round"/><circle cx="416" cy="222" r="2.5" fill="rgba(255,236,180,.7)"/><g transform="translate(95,200) rotate(-7)"><path d="M0,81.2 C-14,133.2 18,150 -6,170" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/><ellipse cx="0" cy="0" rx="60.0" ry="73.2" fill="url(#g1)"/><ellipse cx="-21.599999999999998" cy="-32.208" rx="13.2" ry="24.888" fill="rgba(255,255,255,.45)" transform="rotate(-20 -21.599999999999998 -32.208)"/><path d="M-9,71.2 L9,71.2 L0,85.2 Z" fill="url(#g1)"/></g><g transform="translate(200,250) rotate(5)"><path d="M0,64.12 C-14,116.12 18,130 -6,150" stroke="rgba(230,203,130,.55)" stroke-width="2" fill="none"/><ellipse cx="0" cy="0" rx="46.0" ry="56.12" fill="url(#g2)"/><ellipse cx="-16.56" cy="-24.6928" rx="10.12" ry="19.0808" fill="rgba(255,255,255,.45)" transform="rotate(-20 -16.56 -24.6928)"/><path d="M-9,54.12 L9,54.12 L0,68.12 Z" fill="url(#g2)"/></g></svg>
+ <div class="y ltr">2027</div>
+ <img class="who" src="img/yakir-cutout.webp" alt="">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>מהדורה מיוחדת</b> <span>סיכום 2026</span></div></div>
+ <div class="txt" style="margin-top:300px">
+  <div class="kicker">להתראות 2026</div>
+  <h2>שנה טובה <em>ומוצלחת</em></h2>
+  <p>תודה שקראתם השנה. מגזין הנדל״ן חוזר כרגיל בשבוע הראשון של 2027.</p>
+  <div class="card"><b>עו״ד יקיר דבול</b><span>רזיאל 1, נתניה</span><span class="ph ltr">09-8613413</span><span class="ltr" style="font-weight:700">dabullaw.co.il</span></div>
+  <div class="disc">המידע במגזין כללי ואינו ייעוץ משפטי.</div>
+ </div>
+ <div class="foot" style="justify-content:flex-end"><div class="pg">18/18</div></div>
+</section>
+</body></html>

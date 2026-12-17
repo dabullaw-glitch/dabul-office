@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מגזין הנדל״ן: עמוד מושג השבוע / סיפור מקרה (דוגמה)</title>
+<style>
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-300-normal.woff2),url(fonts/heebo-latin-300-normal.woff2);font-weight:300}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-400-normal.woff2);font-weight:400;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Heebo;src:url(fonts/heebo-hebrew-800-normal.woff2);font-weight:800;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Heebo;src:url(fonts/heebo-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-024F,U+2000-206F,U+20AA}
+@font-face{font-family:Kar;src:url(fonts/karantina-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Kar;src:url(fonts/karantina-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Frank;src:url(fonts/frank-ruhl-libre-hebrew-900-normal.woff2);font-weight:900;unicode-range:U+0590-05FF,U+FB1D-FB4F}
+@font-face{font-family:Frank;src:url(fonts/frank-ruhl-libre-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-024F,U+2000-206F}
+
+:root{--navy:#17253F;--deep:#0C1524;--gold:#C6A03C;--gold2:#E6CB82;--cream:#F4EEE2;--paper:#FBF8F1;--ink:#18202E;--muted:#5E6676;--line:#DCCFB4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;font-family:Heebo,sans-serif;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 0}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:56px 72px 48px}
+.dark{background:radial-gradient(120% 80% at 80% 0%,#22355A 0%,var(--navy) 45%,var(--deep) 100%);color:#fff}
+.light{background:var(--paper);color:var(--ink)}
+.light::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(23,37,63,.018) 0 2px,transparent 2px 6px);pointer-events:none}
+
+/* masthead strip */
+.top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:16px;font-weight:800;font-size:27px;letter-spacing:.2px}
+.brand img{height:46px}
+.issue{font-size:22px;font-weight:500;opacity:.8;display:flex;gap:12px;align-items:center}
+.issue b{color:var(--gold);font-weight:700}
+.light .top{padding-bottom:22px;border-bottom:2px solid var(--navy)}
+.dark .top .brand{color:#fff}
+
+.kicker{display:flex;align-items:center;gap:16px;color:var(--gold);font-weight:800;font-size:26px;letter-spacing:1px}
+.kicker .n{font-family:Kar;font-size:44px;line-height:1}
+.kicker::after{content:"";flex:1;height:2px;background:linear-gradient(to left,var(--gold),transparent)}
+
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:19px;color:var(--muted);position:relative;z-index:3;gap:24px}
+.dark .foot{color:rgba(255,255,255,.62)}
+.foot .src{max-width:620px;line-height:1.4}
+.foot .pg{font-family:Kar;font-size:34px;color:var(--gold);line-height:1}
+.foot .site{font-weight:700;color:var(--navy)}
+.dark .foot .site{color:#fff}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.num.ltr{display:block}
+
+/* article slides */
+.art h2{font-family:Kar;font-weight:700;font-size:118px;line-height:.92;color:var(--navy);margin:24px 0 40px;text-wrap:balance}
+.art h2 em{font-style:normal;color:var(--gold)}
+.sec{margin-bottom:38px}
+.sec h3{display:inline-flex;align-items:center;gap:12px;font-size:33px;font-weight:800;color:var(--navy);margin-bottom:12px}
+.sec h3::before{content:"";width:14px;height:14px;background:var(--gold);transform:rotate(45deg)}
+.sec p{font-size:34px;line-height:1.55;color:var(--ink)}
+.sec p b{font-weight:700;color:var(--navy)}
+.you{background:var(--navy);color:#fff;border-radius:6px;padding:30px 36px 32px;position:relative}
+.you h3{color:var(--gold2)}
+.you h3::before{background:var(--gold2)}
+.you p{color:#EEF1F6}
+.you p b{color:var(--gold2)}
+.note{display:flex;gap:22px;align-items:center;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:18px 0;margin-bottom:38px;font-size:30px;line-height:1.35;color:var(--ink)}
+.note .big{font-family:Kar;font-weight:700;font-size:84px;color:var(--gold);line-height:.9;white-space:nowrap}
+
+/* opener slides */
+.op .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.op .shade{position:absolute;inset:0;z-index:1}
+.op .body{position:relative;z-index:2;margin-top:auto;margin-bottom:34px}
+.op .num{font-family:Kar;font-weight:700;color:transparent;-webkit-text-stroke:3px var(--gold);line-height:.8;font-size:400px;letter-spacing:-4px;margin-bottom:22px}
+.op .num.fill{color:var(--gold);-webkit-text-stroke:0;background:linear-gradient(180deg,#F1D891,#C6A03C 60%,#9C7A25);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op h2{font-family:Kar;font-weight:700;font-size:128px;line-height:.9;text-wrap:balance;margin:22px 0 26px}
+.op h2 em{font-style:normal;color:var(--gold)}
+.op .sub{font-size:33px;line-height:1.45;color:#DCE2EC;max-width:880px}
+
+/* cover */
+.cover .mast{font-family:Frank;font-weight:900;font-size:176px;line-height:.95;background:linear-gradient(180deg,#F6E3A6 0%,#D7B356 45%,#A9852C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:58px;letter-spacing:-1px}
+.cover .tag{font-size:31px;font-weight:500;color:#E9EDF4;margin-top:10px;display:flex;gap:14px;align-items:center}
+.cover .tag i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);display:inline-block}
+.cover .lead{margin-top:auto;position:relative;z-index:2}
+.cover h1{font-family:Kar;font-weight:700;font-size:136px;line-height:.88;margin:18px 0 30px;text-wrap:balance}
+.cover h1 em{font-style:normal;color:var(--gold)}
+.cover ul{list-style:none;display:grid;gap:12px;margin-bottom:34px}
+.cover li{font-size:31px;font-weight:500;display:flex;gap:16px;align-items:center;color:#F1F3F7}
+.cover li::before{content:"";width:12px;height:12px;border:2px solid var(--gold);transform:rotate(45deg);flex:none}
+.byline{display:flex;align-items:center;gap:18px;border-top:2px solid rgba(198,160,60,.55);padding-top:22px;font-size:26px;color:#fff;font-weight:700;position:relative;z-index:2}
+.byline span{font-weight:400;color:rgba(255,255,255,.75)}
+
+/* split bar graphic */
+.split{display:flex;height:120px;border-radius:6px;overflow:hidden;margin-bottom:26px;font-family:Kar;font-weight:700;font-size:64px}
+.split div{display:flex;align-items:center;padding:0 26px}
+.split .a{flex:20;background:var(--gold);color:var(--deep)}
+.split .b{flex:80;background:rgba(255,255,255,.08);border:2px dashed rgba(230,203,130,.7);border-right:0;color:var(--gold2);justify-content:space-between}
+.split small{font-family:Heebo;font-size:24px;font-weight:500;color:#DCE2EC}
+
+/* chart */
+.chart{display:grid;gap:13px;margin:6px 0 30px}
+.row{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:18px;font-size:28px;font-weight:500}
+.track{position:relative;height:58px}
+.track .mid{position:absolute;top:-6px;bottom:-6px;right:50%;width:2px;background:rgba(255,255,255,.35)}
+.bar{position:absolute;top:9px;height:40px;border-radius:3px;display:flex;align-items:center;font-weight:800;font-size:24px}
+.bar.neg{left:50%;background:linear-gradient(to left,#8C97AB,#C9D0DC);justify-content:flex-start;padding-left:10px;color:var(--deep)}
+.bar.pos{right:50%;background:linear-gradient(to right,#A9852C,#E6CB82);justify-content:flex-end;padding-right:10px;color:var(--deep)}
+.axis{display:flex;justify-content:space-between;font-size:20px;color:rgba(255,255,255,.6);margin:-4px 0 0 0;padding-right:188px}
+.dk .sec p{color:#E3E8F0}
+.dk .sec h3{color:#fff}
+.dk .sec p b{color:var(--gold2)}
+
+/* closing */
+.close .who{position:absolute;left:-30px;bottom:0;height:900px;z-index:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.close .glow{position:absolute;left:-200px;bottom:-200px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(198,160,60,.28),transparent 65%);z-index:0}
+.close .txt{position:relative;z-index:2;width:560px;margin-top:70px}
+.close h2{font-family:Kar;font-weight:700;font-size:150px;line-height:.86;margin:18px 0 28px}
+.close h2 em{font-style:normal;color:var(--gold)}
+.close p{font-size:32px;line-height:1.5;color:#DCE2EC;margin-bottom:26px}
+.card{background:rgba(255,255,255,.06);border:2px solid rgba(198,160,60,.6);border-radius:8px;padding:26px 30px;display:grid;gap:10px;font-size:30px}
+.card b{font-size:34px;color:#fff}
+.card .ph{font-family:Kar;font-size:64px;color:var(--gold);line-height:1}
+.disc{font-size:21px;color:rgba(255,255,255,.55);margin-top:22px;line-height:1.45}
+
+.docwrap{position:relative;height:640px;margin:26px 0 10px}
+.paper{position:absolute;top:10px;right:40px;width:760px;height:600px;background:#FBFAF6;transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.05);padding:46px 56px;color:#222;font-family:"Frank",serif}
+.paper2{position:absolute;top:40px;right:10px;width:760px;height:600px;background:#EFEBE1;transform:rotate(2deg);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.paper .ct{text-align:center;font-family:Heebo;font-weight:700;font-size:25px;letter-spacing:.5px}
+.paper .cn{text-align:center;font-family:Heebo;font-size:19px;color:#555;margin:6px 0 18px}
+.paper .pd{text-align:center;font-family:Heebo;font-weight:800;font-size:30px;text-decoration:underline;margin-bottom:22px}
+.paper .ln{height:13px;background:#D7D3C8;border-radius:2px;margin:15px 0}
+.paper .hl{font-family:Heebo;font-size:27px;line-height:1.5;font-weight:500;background:linear-gradient(transparent 12%,rgba(240,214,120,.85) 12%,rgba(240,214,120,.85) 88%,transparent 88%);padding:0 4px;margin:14px 0}
+.tag2{position:absolute;bottom:0;left:30px;background:var(--gold);color:var(--deep);font-weight:800;font-size:22px;padding:8px 16px;border-radius:3px;z-index:3}
+.op2 h2{font-family:Kar;font-weight:700;font-size:112px;line-height:.9;text-wrap:balance;margin:14px 0 18px}
+.op2 h2 em{font-style:normal;color:var(--gold)}
+.op2 .sub{font-size:31px;line-height:1.45;color:#DCE2EC}
+/* term */
+.term .big{font-family:Kar;font-weight:700;font-size:200px;line-height:.85;color:var(--navy);margin:30px 0 8px}
+.term .def{font-size:36px;line-height:1.45;color:var(--ink);font-weight:500;margin-bottom:26px;max-width:900px}
+.tabu{border:2px solid var(--navy);border-radius:4px;margin-bottom:30px;font-size:24px;background:#fff}
+.tabu .th{background:var(--navy);color:#fff;font-weight:700;padding:10px 18px;display:flex;justify-content:space-between}
+.tabu .tr{display:grid;grid-template-columns:1.2fr 1fr 1.4fr;border-top:1px solid var(--line)}
+.tabu .tr div{padding:10px 18px;border-left:1px solid var(--line)}
+.tabu .tr.h div{font-weight:700;color:var(--navy);background:var(--cream)}
+.tabu .mark{background:rgba(240,214,120,.6);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.two .sec p{font-size:29px}
+.warn{border-top:2px solid var(--line);padding-top:18px;font-size:27px;line-height:1.45;color:var(--ink)}
+.warn b{color:var(--navy)}
+/* case */
+.case .big{font-family:Kar;font-weight:700;font-size:118px;line-height:.9;margin:26px 0 26px;text-wrap:balance}
+.case .big em{font-style:normal;color:var(--gold)}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(198,160,60,.5);border-bottom:1px solid rgba(198,160,60,.5);margin-bottom:30px}
+.facts div{padding:22px 6px}
+.facts div+div{border-right:1px solid rgba(198,160,60,.3);padding-right:28px}
+.facts .k{font-size:24px;color:#C9D1DE}
+.facts .v{font-family:Kar;font-size:84px;color:var(--gold);line-height:1;margin-top:6px}
+.steps{list-style:none;display:grid;gap:22px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:30px;line-height:1.45;color:#E3E8F0}
+.steps li::before{counter-increment:s;content:counter(s);font-family:Kar;font-size:56px;color:var(--gold);line-height:1}
+.steps b{color:#fff}
+.more{margin-top:28px;font-size:27px;color:var(--gold2);font-weight:700}
+</style></head><body>
+<section class="slide light art term" id="s1">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>גיליון #10</b> <span class="ltr">17-23.12.2026</span></div></div>
+ <div class="kicker" style="margin-top:28px">מושג השבוע</div>
+ <div class="big">הערת אזהרה</div>
+ <div class="def">רישום בטאבו שמודיע לכולם שבעל הדירה התחייב לעשות בה עסקה, למשל למכור אותה לכם.</div>
+ <div class="tabu">
+  <div class="th"><span>נסח טאבו</span><span>כך זה נראה בנסח</span></div>
+  <div class="tr h"><div>סוג הרישום</div><div>תאריך</div><div>לטובת</div></div>
+  <div class="tr"><div class="mark">הערת אזהרה סעיף 126</div><div class="ltr" style="text-align:right">00/00/2026</div><div class="mark">שם הקונה</div></div>
+ </div>
+ <div class="two">
+  <div class="sec"><h3>למה זה חשוב לכם</h3><p>אחרי שנרשמה הערה לטובתכם, אי אפשר לרשום על הדירה עסקה שפוגעת בזכות שלכם <b>בלי ההסכמה שלכם</b>.</p></div>
+  <div class="sec"><h3>מתי רושמים</h3><p><b>מיד אחרי החתימה</b> על החוזה, ולפני שמעבירים למוכר סכום משמעותי.</p></div>
+ </div>
+ <div class="warn"><b>שימו לב:</b> הערת אזהרה לא הופכת אתכם לבעלים. הבעלות עוברת רק כשהדירה נרשמת על שמכם.</div>
+ <div class="foot"><div class="src">מקור: סעיף 126 לחוק המקרקעין</div><div class="site ltr">dabullaw.co.il</div><div class="pg">8/11</div></div>
+</section>
+
+<section class="slide dark case" id="s2">
+ <div class="top"><div class="brand"><img src="img/logo-d.png" alt="">מגזין הנדל״ן</div><div class="issue"><b>גיליון #10</b> <span class="ltr">17-23.12.2026</span></div></div>
+ <div class="kicker" style="margin-top:30px">סיפור מקרה מהמשרד</div>
+ <div class="big">פנטהאוז חדש, <em>ומס רכישה שאפשר היה לחסוך</em></div>
+ <div class="facts">
+  <div><div class="k">שווי העסקה</div><div class="v ltr" style="text-align:right">3,385,000 ₪</div></div>
+  <div><div class="k">נחסכו במס הרכישה</div><div class="v" style="text-align:right">כ־<span class="ltr">50,000</span> ₪</div></div>
+ </div>
+ <ol class="steps">
+  <li><span><b>מה קרה:</b> זוג לקוחות הגיע אלינו לפני רכישת פנטהאוז חדש, בעסקה יקרה עם מס רכישה גבוה.</span></li>
+  <li><span><b>מה בדקנו:</b> כאן ייכנס בקצרה מה נבדק בעסקה, לפי הסיפור באתר.</span></li>
+  <li><span><b>מה למדנו:</b> משפט אחד שהקוראים יכולים לקחת לעסקה שלהם.</span></li>
+ </ol>
+ <div class="more">הסיפור המלא באתר, בעמוד סיפורי מקרה</div>
+ <div class="foot"><div class="src">סקיצה: הנוסח ייכתב מתוך סיפור המקרה שבאתר</div><div class="pg">8/11</div></div>
+</section>
+</body></html>
