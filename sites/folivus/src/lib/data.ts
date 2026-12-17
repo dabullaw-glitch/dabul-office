@@ -451,15 +451,15 @@ export async function sealYearNow(d = new Date()): Promise<number> {
 // A database term with the same name replaces the file's one. A term gets its own page only when it has a real
 // explanation (body of at least GLOSS_MIN_BODY characters); short ones stay on the glossary page only.
 export const GLOSS_MIN_BODY = 400;
-export type Term = { term: string; slug: string; def: string; body: string; area: string; source: string; url: string; published: string; page: boolean };
+export type Term = { term: string; slug: string; def: string; body: string; area: string; source: string; url: string; published: string; updated: string; page: boolean };
 let _gloss: Term[] | null = null;
 export async function glossary(): Promise<Term[]> {
   if (_gloss) return _gloss;
-  const rows = process.env.FOL_DB === '1' || process.env.FOL_L3_FIXTURE ? await pub('fol_glossary?select=term,slug,short_def,body_md,area_slug,source_name,source_url,published_at&order=term&limit=20000') : [];
+  const rows = process.env.FOL_DB === '1' || process.env.FOL_L3_FIXTURE ? await pub('fol_glossary?select=term,slug,short_def,body_md,area_slug,source_name,source_url,published_at,updated_at&order=term&limit=20000') : [];
   const db: Term[] = (rows as any[]).filter((r) => r.term && r.short_def && /^[\u05D0-\u05EAa-z0-9]+(-[\u05D0-\u05EAa-z0-9]+)*$/.test(String(r.slug || '')))
-    .map((r) => { const body = noDash(String(r.body_md || '')); return { term: noDash(r.term), slug: r.slug, def: noDash(r.short_def), body, area: r.area_slug || '', source: r.source_name || '', url: /^https:\/\//.test(String(r.source_url || '')) ? r.source_url : '', published: r.published_at || '', page: body.trim().length >= GLOSS_MIN_BODY }; });
+    .map((r) => { const body = noDash(String(r.body_md || '')); return { term: noDash(r.term), slug: r.slug, def: noDash(r.short_def), body, area: r.area_slug || '', source: r.source_name || '', url: /^https:\/\//.test(String(r.source_url || '')) ? r.source_url : '', published: r.published_at || '', updated: r.updated_at || '', page: body.trim().length >= GLOSS_MIN_BODY }; });
   const names = new Set(db.map((t) => t.term));
-  const file: Term[] = (GLOSS as any[]).filter((g) => !names.has(g.term)).map((g) => ({ term: g.term, slug: '', def: g.def, body: '', area: g.area || '', source: '', url: '', published: '', page: false }));
+  const file: Term[] = (GLOSS as any[]).filter((g) => !names.has(g.term)).map((g) => ({ term: g.term, slug: '', def: g.def, body: '', area: g.area || '', source: '', url: '', published: '', updated: '', page: false }));
   _gloss = [...file, ...db].sort((a, b) => a.term.localeCompare(b.term, 'he'));
   return _gloss;
 }

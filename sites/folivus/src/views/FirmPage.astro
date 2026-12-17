@@ -231,7 +231,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
           <div class="linkgrid">{readAreas.flatMap((x) => [
             <a href={u(P.area(x.a.he))}><span>המדריך: {x.a.name}</span><span class="c">מדריך</span></a>,
             ...(x.qn > 0 ? [<a href={u(P.forum(x.fh))}><span>שאלות ותשובות ב{x.a.name}</span><span class="c">{x.qn === 1 ? 'שאלה אחת' : x.qn + ' שאלות'}</span></a>] : []),
-            ...x.guides.map((g) => <a href={u(P.article(g.slug))}><span>{g.title}</span><span class="c">מאמר</span></a>),
+            ...x.guides.map((g) => <a href={u(P.article(g.he))}><span>{g.title}</span><span class="c">מאמר</span></a>),
           ])}</div>
           <p class="cap">מידע כללי באתר, לא של המשרד ולא ייעוץ משפטי.</p>
         </section>

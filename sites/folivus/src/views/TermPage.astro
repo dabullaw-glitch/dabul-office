@@ -8,7 +8,7 @@ import Disclaimer from '../components/Disclaimer.astro';
 import { P, u, abs } from '../config/routes';
 import { areas, glossary, fmtDate, termLinks, siteLinks } from '../lib/data';
 import { render, termIds, linkTerms } from '../lib/md';
-import { breadcrumbs } from '../lib/schema';
+import { breadcrumbs, infoArticle } from '../lib/schema';
 import { BRAND } from '../config/brand';
 const { path, term } = Astro.props as any;
 const G = await glossary();
@@ -22,7 +22,7 @@ const description = t.def.slice(0, 158);
 const schema = [breadcrumbs(crumbs), {
   '@type': 'DefinedTerm', '@id': abs(path) + '#term', name: t.term, description: t.def, url: abs(path),
   inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': abs(P.page('glossary')) + '#terms', name: 'מילון משפטי', url: abs(P.page('glossary')) },
-}];
+}, infoArticle({ title, description: t.def, path, published: t.published, modified: t.updated, about: t.term })];
 const ids = termIds(G.map((x) => x.term)); // the same anchors as the glossary page
 const anchorOf = (x: { term: string }) => u(P.page('glossary')) + '#' + ids[G.findIndex((y) => y.term === x.term)];
 ---

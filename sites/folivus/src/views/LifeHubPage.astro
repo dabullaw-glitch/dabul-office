@@ -9,7 +9,7 @@ import Faq from '../components/Faq.astro';
 import FirmList from '../components/FirmList.astro';
 import { P, u } from '../config/routes';
 import { areas, articles, cities, firms, rankFor, tools, layer3, glossary } from '../lib/data';
-import { breadcrumbs, faqPage } from '../lib/schema';
+import { breadcrumbs, faqPage, infoArticle } from '../lib/schema';
 import { EVENTS } from '../data/life';
 import VideoPlayer from '../components/VideoPlayer.astro';
 import { videoFor, clock } from '../lib/videos';
@@ -40,7 +40,7 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מה קורה אצ
 const title = `${e.t}: מה עושים עכשיו`;
 const desc = `${e.d} מה עושים קודם, מתי לפנות לעורך דין, מה להביא לפגישה הראשונה, ומשרדים בתחום לפי עיר.`;
 ---
-<Base title={title} description={desc} path={path} nav="articles" schema={[breadcrumbs(crumbs), faqPage(e.faq), vid ? videoObject(vid) : null]}>
+<Base title={title} description={desc} path={path} nav="articles" schema={[breadcrumbs(crumbs), infoArticle({ title, description: desc, path, published: own?.published, modified: own?.updated }), faqPage(e.faq), vid ? videoObject(vid) : null]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">מה קורה אצלכם · מדריך לפי מצב</p><h1 class="h1">{e.t}</h1>
     <div class="short"><strong>בקצרה</strong><p>{e.intro}</p></div>

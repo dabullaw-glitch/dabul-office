@@ -14,7 +14,7 @@ import PointsMap from '../components/PointsMap.astro';
 import { P, u } from '../config/routes';
 import { courts, courtsAll, courtType, cities, firms, fmtDate, areaBySlug, rankFor } from '../lib/data';
 import { render } from '../lib/md';
-import { breadcrumbs, courthouse, faqPage } from '../lib/schema';
+import { breadcrumbs, courthouse, faqPage, infoArticle } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
 const { path, court } = Astro.props as any;
 const c = courtsAll().find((x) => x.slug === court)!;
@@ -35,7 +35,7 @@ const local = city ? all.filter((f) => f.city === city.slug) : [];
 const r = rankFor(local);
 const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scoreOf(a).score || a.name.localeCompare(b.name, 'he')).slice(0, 4);
 ---
-<Base title={`${c.name}: ${c.address ? 'כתובת ושעות' : noAddr.t}`} description={(c.address ? `${c.name}, ${c.address}. שעות קבלת קהל, דרכי הגעה, טלפון ומה כדאי לדעת לפני דיון.` : `${c.name}: ${noAddr.d}`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), faqPage(c.faq)]}>
+<Base title={`${c.name}: ${c.address ? 'כתובת ושעות' : noAddr.t}`} description={(c.address ? `${c.name}, ${c.address}. שעות קבלת קהל, דרכי הגעה, טלפון ומה כדאי לדעת לפני דיון.` : `${c.name}: ${noAddr.d}`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), infoArticle({ title: c.name, description: c.address ? `${c.name}, ${c.address}: שעות קבלת קהל, דרכי הגעה ומה כדאי לדעת לפני דיון.` : c.name, path, modified: c.updated }), faqPage(c.faq)]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />

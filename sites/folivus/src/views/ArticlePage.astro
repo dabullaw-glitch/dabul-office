@@ -68,7 +68,7 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
       {/* share (13.12.2026): WhatsApp, Facebook, email and copy link; plain links, no tracking scripts */}
       {!abs(path).includes('github.io') && <div class="share no-print" aria-label="שיתוף המדריך">
         <span class="cap">שיתוף:</span>
-        <a class="sh-b" href={'https://wa.me/?text=' + encodeURIComponent(a.title + ' ' + abs(path))} target="_blank" rel="noopener">וואטסאפ</a>
+        <a class="sh-b" href={'https://api.whatsapp.com/send?text=' + encodeURIComponent(a.title + ' ' + abs(path))} target="_blank" rel="noopener">וואטסאפ</a>
         <a class="sh-b" href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(abs(path))} target="_blank" rel="noopener">פייסבוק</a>
         <a class="sh-b" href={'mailto:?subject=' + encodeURIComponent(a.title) + '&body=' + encodeURIComponent(abs(path))}>מייל</a>
         <button class="sh-b" type="button" data-copy={abs(path)}>העתקת קישור</button>

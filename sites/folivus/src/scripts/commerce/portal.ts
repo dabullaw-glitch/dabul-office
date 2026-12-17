@@ -196,7 +196,7 @@ function firmPanel(x: any): HTMLElement {
     const msg = `שלום, תודה שבחרתם במשרד ${f.name}. נשמח אם תכתבו חוות דעת כנה וקצרה על השירות שקיבלתם: ${fixed}`;
     rv.insertAdjacentHTML('afterbegin', `<div class="cm-slot mb2"><strong>קישור קבוע לחוות דעת</strong><p class="small">אפשר לשים אותו בחתימה של המייל, באתר שלכם או בוואטסאפ. כל חוות דעת עדיין עוברת אימות לפני שהיא מתפרסמת.</p>
       <div class="cm-linkbox"><label class="xs muted" for="cm-fixed-link">הקישור</label><input id="cm-fixed-link" readonly value="${esc(fixed)}" data-fixed-link dir="ltr" />
-      <div class="cm-linkbtns"><button type="button" class="btn btn-p btn-sm" data-fixed-copy>העתקת הקישור</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a></div></div>
+      <div class="cm-linkbtns"><button type="button" class="btn btn-p btn-sm" data-fixed-copy>העתקת הקישור</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a></div></div>
       <p class="xs muted">אסור לבקש חוות דעת חיובית דווקא, ואסור לתת הטבה תמורת חוות דעת.</p></div>`);
     $('[data-fixed-copy]', rv).addEventListener('click', async (e) => {
       const b = e.currentTarget as HTMLButtonElement; const inp = $('[data-fixed-link]', rv) as HTMLInputElement;
@@ -209,7 +209,7 @@ function firmPanel(x: any): HTMLElement {
     // 10.12.2026: a ready message to send to the client, with copy, WhatsApp and email buttons (one link per client)
     const text = `שלום, תודה שבחרתם במשרד ${f.name}. נשמח אם תכתבו חוות דעת כנה וקצרה על השירות שקיבלתם. זה לוקח כדקה. הקישור אישי ותקף 60 יום: ${r.link}`;
     $('[data-invite-out]', rv).innerHTML = `<div class="field"><label>ההודעה ללקוח (הקישור תקף 60 יום, לשימוש אחד)</label><textarea readonly rows="4" data-inv-text>${esc(text)}</textarea></div>
-      <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-p btn-sm" data-inv-copy>העתקת ההודעה</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">שליחה בוואטסאפ</a><a class="btn btn-line btn-sm" href="mailto:?subject=${encodeURIComponent('חוות דעת על ' + f.name)}&body=${encodeURIComponent(text)}">שליחה במייל</a></p>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-p btn-sm" data-inv-copy>העתקת ההודעה</button><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(text)}">שליחה בוואטסאפ</a><a class="btn btn-line btn-sm" href="mailto:?subject=${encodeURIComponent('חוות דעת על ' + f.name)}&body=${encodeURIComponent(text)}">שליחה במייל</a></p>
       <p class="xs muted">לכל לקוח יוצרים קישור חדש. אסור לבקש חוות דעת חיובית דווקא, ואסור לתת הטבה תמורת חוות דעת.</p>`;
     const ta = $('[data-inv-text]', rv) as HTMLTextAreaElement;
     $('[data-inv-copy]', rv).addEventListener('click', async (e) => {

@@ -19,6 +19,8 @@ export const organization = () => ({
   ...(BRAND.email ? { email: BRAND.email } : {}),
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: abs(P.page('contact')), availableLanguage: 'he', ...(BRAND.email ? { email: BRAND.email } : {}) },
   // 15.12.2026 (owner): the hidden markup no longer names the law office as parent organization, nor its address or phone
+  // 17.12.2026: the site's own official channels (the same links as the footer)
+  sameAs: ['https://www.facebook.com/1516646801530619', 'https://www.youtube.com/@lawmapil'],
 });
 
 
@@ -55,6 +57,18 @@ export const article = (a: Article, path: string) => ({
   ...(a.sources.length ? { citation: a.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })) } : {}),
   image: abs('covers/' + a.slug + '.png'), // the article's own cover (src/lib/coverlist.ts draws one per article)
 });
+
+// 17.12.2026: an information page (glossary term, life situation, court) as an Article with its real dates, so AI tools and
+// search engines can read when it was written and checked. Only when a real date exists; never a made-up one.
+export const infoArticle = (o: { title: string; description: string; path: string; published?: string | Date | null; modified?: string | Date | null; about?: string }) => {
+  const pub = o.published ? isoDate(new Date(o.published as any)) : '';
+  const mod = o.modified ? isoDate(new Date(o.modified as any)) : '';
+  if (!pub && !mod) return null;
+  const p = pub || mod, m = mod && mod >= p ? mod : p;
+  return { '@type': 'Article', '@id': abs(o.path) + '#article', headline: o.title, description: noYear(o.description), inLanguage: 'he-IL',
+    mainEntityOfPage: abs(o.path), isPartOf: { '@id': siteId() }, datePublished: p, dateModified: m, author: { '@id': orgId() }, publisher: { '@id': orgId() },
+    image: abs('og/default.png'), ...(o.about ? { about: { '@type': 'Thing', name: o.about } } : {}) };
+};
 
 export const guide = (area: Area, path: string) => area.guide ? ({
   '@type': 'Article', '@id': abs(path) + '#guide', headline: area.guide.seoTitle || area.title, description: noYear(area.description), inLanguage: 'he-IL',
