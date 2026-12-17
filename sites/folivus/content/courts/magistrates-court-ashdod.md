@@ -19,6 +19,7 @@ official_page: https://www.gov.il/he/government-service-branches/magistrates_cou
 related_courts:
 - district-court-beer-sheva
 - youth-court-ashdod
+- traffic-court-ashdod
 sources:
 - title: בית משפט השלום באשדוד - דף קבלת קהל ועמדות שירות ב-gov.il (נבדק 7.12.2026)
   url: https://www.gov.il/he/government-service-branches/magistrates_courts_reception_of_the_public_ashdod

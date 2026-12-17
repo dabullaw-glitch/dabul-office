@@ -21,6 +21,13 @@ related_courts:
 - traffic-court-haifa
 - traffic-court-beer-sheva
 - local-affairs-court-tel-aviv
+- traffic-court-ashdod
+- traffic-court-eilat
+- traffic-court-hadera
+- traffic-court-akko
+- traffic-court-tiberias
+- traffic-court-nazareth
+- traffic-court-safed
 sources:
 - title: חוק הפרות תעבורה מינהליות, התשפ"ד-2024 (אתר הכנסת, נבדק 16.12.2026)
   url: https://fs.knesset.gov.il/25/law/25_lsr_4765655.pdf
@@ -62,7 +69,7 @@ verified:
 - **מ-8.2.2026:** עבירות תעבורה שהקנס עליהן הוא 100 עד 500 ש"ח, חוץ מעבירות מהירות.
 - **מאוגוסט 2026:** גם עבירות שהקנס עליהן הוא 750 עד 1,500 ש"ח, וגם עבירות מהירות.
 
-מי שהוזמן לדיון בבית משפט, למשל על עבירה חמורה, לא מגיש ערר. התיק שלו נדון בבית המשפט לתעבורה. [[court:traffic-court-jerusalem]] [[court:traffic-court-bat-yam]] [[court:traffic-court-petah-tikva]] [[court:traffic-court-haifa]] [[court:traffic-court-beer-sheva]]
+מי שהוזמן לדיון בבית משפט, למשל על עבירה חמורה, לא מגיש ערר. התיק שלו נדון בבית המשפט לתעבורה. [[court:traffic-court-jerusalem]] [[court:traffic-court-bat-yam]] [[court:traffic-court-petah-tikva]] [[court:traffic-court-haifa]] [[court:traffic-court-beer-sheva]] [[court:traffic-court-ashdod]] [[court:traffic-court-eilat]] [[court:traffic-court-hadera]] [[court:traffic-court-akko]] [[court:traffic-court-tiberias]] [[court:traffic-court-nazareth]] [[court:traffic-court-safed]]
 
 אם לא ברור לאיזה מסלול הדוח שלכם שייך, בודקים מה כתוב על גבי הדוח או מתקשרים ל-2317*.
 
