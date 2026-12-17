@@ -127,7 +127,7 @@ about 7 credits (no more "voice 32"). ElevenLabs characters: a lesson's opening 
   editRules, styleRule, editStyles, usedTopics, styleHistory, themeHistory. Scripts and edits must follow all of them.
 - `docs settings/heygen`: the HeyGen recipe (avatar group, looks, lookByType, lookHistory, voice, motionPrompt, engine,
   resolution, aspect, pronunciation list, spokenReplace, avoidWords, publishRule, plan credits, costLog). Use it for every generation.
-- `docs settings/social`: videoSlots (the publishing slots: Sun/Tue/Thu every week, one FIXED hour per weekday since 5.11.2026: `times` follows `days`, Sunday 20:30, Tuesday 12:30, Thursday 17:30; you do not change them) and cadence (per-network rules, 5.11.2026).
+- `docs settings/social`: videoSlots (the publishing slots: Sunday to Thursday every week, ONE video a day, one FIXED hour per weekday since 17.12.2026 (was Sun/Tue/Thu from 5.11.2026): `times` follows `days`, Sunday 20:30, Monday 16:30, Tuesday 12:30, Wednesday 10:30, Thursday 17:30; you do not change them) and cadence (per-network rules, 5.11.2026).
 - Recent rows of `docs prompt` (the scripts list; same list as the teleprompter) for the script format: id, title, type,
   text (short lines, one breath per line), sec, caption (with "המידע כללי ואינו ייעוץ משפטי." and 4 to 6 hashtags),
   takeaway, sources, style 'teleprompter-natural', status, order, created.
@@ -369,7 +369,7 @@ The weekly AI series (vidreq series 'ai-nadlan', Yakir 13.11.2026: one a week) i
 its approved reel goes to the front the same way, so the series really goes out weekly and not in March.
 For each approved reel of an update video that has no `timelyAt` yet:
 1. Make sure it has exactly one planned main row (step 1 below).
-2. Target slot T = the first Sun 20:30 / Tue 12:30 / Thu 17:30 slot more than 24 hours from now (17.11.2026, was 48: news
+2. Target slot T = the first Sun 20:30 / Mon 16:30 / Tue 12:30 / Wed 10:30 / Thu 17:30 slot more than 24 hours from now (17.11.2026, was 48: news
    must go out fast) that is not held by another update video, by a row with pst or result, or by a debt row (Monday rows
    are not slots anyway).
 3. Move the update row to T. Every GENERAL planned main row from T up to the update row's old slot moves ONE slot later,
@@ -386,8 +386,8 @@ Example (done by hand 8.11.2026): the ruling video and the Bank of Israel video 
 15.11, and episodes 3 to 8 of the series and the general videos after them moved two slots later.
 
 Rule (settings/social.queueRule): "להקדים את סרטוני הייגן לראש התור, ואת שאר הרילסים לדחות". The reels function gives an
-approved reel the next FREE day (Yakir 5.11.2026: Sunday, Tuesday and Thursday EVERY week, each day at its own FIXED
-hour, the same every week: Sunday 20:30, Tuesday 12:30, Thursday 17:30 = settings/social.videoSlots.times in the order of
+approved reel the next FREE day (Yakir 17.12.2026: one video EVERY day Sunday to Thursday, each day at its own FIXED
+hour, the same every week: Sunday 20:30, Monday 16:30, Tuesday 12:30, Wednesday 10:30, Thursday 17:30 = settings/social.videoSlots.times in the order of
 days), which is the END of the queue. The reel row carries priority 'heygen' (vr=final sets it). Every run, for each reel with
 priority 'heygen' and status 'approved' that has no `frontAt` yet, do this once:
 
@@ -395,7 +395,7 @@ How the calendar is built (docs coll 'pub', publishing by the postoria function;
 Yakir 5.11.2026: "ראשון, שלישי וחמישי רק סרטונים שלי שאני מדבר", and every video goes out to ALL networks at the SAME time.
 - ONE row per reel, nothing else: owner 'system', kind 'video', at = the reel's publishAt in Israel time exactly (the slot
   hour itself, e.g. 'YYYY-MM-DDT12:30', no +5 minutes), reel = reel id, channels ALWAYS
-  ["facebook","instagram","youtube","tiktok"] on every slot day (Sunday, Tuesday and Thursday alike). Shape: see
+  ["facebook","instagram","youtube","tiktok"] on every slot day (Sunday to Thursday alike). Shape: see
   pub-20261126T1905-system-hg (title "רילס: <name>", text = captions.instagram, textTiktok = captions.tiktok, ytTitle,
   ytDesc, ytTags, series, videoUrl = reel.videoUrl (5.11.2026; older rows have reelPath = reel.path in storage instead),
   reelBytes, staged, note). The row is published from videoUrl (fn/_shared/video-src.js).
@@ -409,14 +409,14 @@ Yakir 5.11.2026: "ראשון, שלישי וחמישי רק סרטונים שלי
 - A row id never changes (ids do not match dates); moving = docs_merge a new `at`.
 - EXCEPTION, debt videos (Yakir 5.11.2026: "את זה אתה יכול לעלות רק לאתר וליוטיוב ביום שני. ולהוציא את זה מכל הסרטונים
   הקבועים של ראשון, שלישי וחמישי"; settings/social.cadence.debtMonday): a video of Yakir on debts, insolvency, liens,
-  enforcement or debt settlement (חובות, חדלות פירעון, עיקול, הוצאה לפועל, הסדר חוב) never takes a Sunday, Tuesday or
-  Thursday slot. Its row is on a MONDAY at 19:00, one per Monday, channels ["youtube"] only (no Facebook, Instagram or
+  enforcement or debt settlement (חובות, חדלות פירעון, עיקול, הוצאה לפועל, הסדר חוב) never takes a general Sunday to Thursday slot.
+  Its row is on a MONDAY at 19:00, one per Monday, channels ["youtube"] only (no Facebook, Instagram or
   TikTok; the site page comes from YouTube through the daily task), with slotRule 'monday-youtube-debt' on the row and on
   the reel, and videoUrl set on the row (a YouTube-only row is not staged by socialpub, which stages Instagram rows only).
-  Such a row is never a swap target in step 2 and is never moved into a Sun/Tue/Thu slot. The reels function gives every
-  approved reel the next Sun/Tue/Thu slot without looking at its topic, so when a NEW debt reel is approved: give its row
+  Such a row is never a swap target in step 2 and is never moved into a general Sun-Thu slot. The reels function gives every
+  approved reel the next free Sun-Thu slot without looking at its topic, so when a NEW debt reel is approved: give its row
   the next free Monday 19:00 (youtube only, slotRule, videoUrl), docs_merge the reel publishAt to match, and close the
-  Sun/Tue/Thu gap it leaves by moving the following rows one slot earlier (each keeps its slot hour and channels).
+  Sun-Thu gap it leaves by moving the following rows one slot earlier (each keeps its slot hour and channels).
 
 Steps:
 1. Row: if no planned main row has reel = <this reel id>, INSERT one (shape above) at the reel's publishAt (Israel time), with all four channels.
@@ -436,7 +436,7 @@ Steps:
    cancelNote:'יקיר 5.11.2026: כל סרטון עולה לכל הרשתות באותו זמן', mergedInto:<main row id>}. Never publish a reel twice.
 5. docs_merge the reel {frontAt: now}. Never touch rows due within 48 hours, staged for Postoria (pst) or published.
    Check at the end: every planned video row from today has a different day, a different reel, the fixed hour of its
-   weekday (Sunday 20:30, Tuesday 12:30, Thursday 17:30) and all four channels, except the debt rows (Monday 19:00,
+   weekday (Sunday 20:30, Monday 16:30, Tuesday 12:30, Wednesday 10:30, Thursday 17:30) and all four channels, except the debt rows (Monday 19:00,
    youtube only, slotRule 'monday-youtube-debt').
 
 ## 6b. פודקאסט (Yakir approved the podcast 5.11.2026; weekly cycle with Telegram buttons since 5.11.2026 12:17)
@@ -549,7 +549,7 @@ Every run, after section 6, check the episode rows (skip rows with test true). Y
   approval), handled by sections 4 to 6 like any request (raw approval, edit, final approval). When it is 'approved' and has
   no pubId: INSERT a pub row `pub-<releaseDate YYYYMMDD>T1300-podcast-epNN-clip` at '<releaseDate>T13:00' for
   podcast/show.clipSlot.channels (since 11.11.2026 YOUTUBE ONLY: Yakir "רק ליוטיוב ולאתר, בלי פייסבוק אינסטגרם וטיקטוק"; the site page comes from the daily YouTube task) with its edited video link and the clip caption,
-  series 'podcast', slotRule 'podcast-clip-wednesday' (Yakir chose Wednesday 13:00 on 5.11.2026). Never a Sun/Tue/Thu slot
+  series 'podcast', slotRule 'podcast-clip-wednesday' (Yakir chose Wednesday 13:00 on 5.11.2026). Never a general Sun-Thu video slot
   and never type 'reel'. docs_merge the vidreq {pubId}.
 
 CATCH-UP WEEK (Yakir approved 11.11.2026 09:33): episode 1 went to Spotify and Apple on Thursday 5.11, and no episode went
@@ -568,7 +568,7 @@ use the next free Monday at the same hours.
 Before anything goes up, Yakir approves it (script, the finished episode, the clip): never skip an approval.
 
 Never create HeyGen media for the podcast outside these steps, never publish without the final approval, never add an
-episode to the feed twice, and never put a podcast item into the fixed Sun/Tue/Thu or Monday slots.
+episode to the feed twice, and never put a podcast item into the fixed Sun-Thu video slots or the Monday debt slot.
 
 ## 8. Course lessons (built 5.11.2026; runs every run, before section 7)
 
