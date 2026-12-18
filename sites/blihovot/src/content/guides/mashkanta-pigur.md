@@ -33,7 +33,7 @@ sources:
     url: "https://www.kolzchut.org.il/he/עיכוב_ביצוע_הליכי_מימוש_משכנתא"
   - title: "כל זכות: מחזור משכנתא"
     url: "https://www.kolzchut.org.il/he/מיחזור_משכנתא"
-related: [masa-umatan-bank, hitnagdut, taktziv]
+related: [masa-umatan-bank, hitnagdut, taktziv, ma-ze-hatzmada]
 ---
 
 פספסתם תשלום משכנתא, או שאתם יודעים שהחודש הבא לא יעבור? קודם כל: **תשלום אחד שלא שולם לא אומר שמוכרים לכם את הדירה**. החוק נותן לבעלי דירת מגורים זמן, והבנק בדרך כלל מעדיף לקבל את הכסף בהסדר ולא דרך הליכי גבייה. אבל הזמן הזה הוא לא זמן לחכות, הוא זמן לפעול.
