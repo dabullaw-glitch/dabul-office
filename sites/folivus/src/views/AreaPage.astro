@@ -61,6 +61,16 @@ const nearCts = c && !cts.length ? courts().filter((x) => ['district', 'magistra
 const byKm = c ? cityCounts.filter((x) => x.c.slug !== c.slug).map((x) => ({ ...x, k: cityKm(c, x.c) })) : [];
 const nearKm = byKm.filter((x) => x.k != null && x.k <= 40).sort((p, q) => p.k! - q.k! || q.n - p.n).slice(0, 6);
 const near = c ? (nearKm.length ? nearKm : byKm.filter((x) => x.c.region === c.region).slice(0, 6)) : [];
+// area + city page FAQ (18.12.2026, growth plan): built only from the site's own data, so every answer stays true
+const nF = list.length === 1 ? 'משרד אחד' : `${list.length} משרדים`;
+const faqLocal = c && list.length ? [
+  { q: `כמה משרדים בתחום ${a.name} יש ב${c.name} במפת הדין?`, a: `במפת הדין ${list.length === 1 ? 'מופיע' : 'מופיעים'} כרגע ${nF} בתחום ${a.name} ב${c.name}. הרשימה מתעדכנת כל יום, ולכל משרד יש כרטיס עם הכתובת, הטלפון ותחומי העיסוק שלו.` },
+  ...(cts.length ? [{ q: `אילו בתי משפט נמצאים ב${c.name}?`, a: `ב${c.name} נמצאים ${cts.slice(0, 4).map((x) => x.name).join(', ')}. בעמוד של כל בית משפט יש כתובת, שעות, חניה ותחבורה ציבורית.` }]
+    : nearCts.length ? [{ q: `מה בית המשפט הקרוב ל${c.name}?`, a: `בית המשפט הקרוב לפי מרחק הוא ${nearCts[0].x.name}, ${nearCts[0].k <= 2 ? 'סמוך למרכז העיר' : `כ־${nearCts[0].k} ק״מ ממרכז העיר`}. בעמוד שלו יש כתובת, שעות ודרכי הגעה.` }] : []),
+  { q: `איך בוחרים ${a.title} ב${c.name}?`, a: `כדאי לבדוק שהמשרד עוסק בתחום באופן קבוע, לקרוא חוות דעת של לקוחות כשיש, ולשאול כבר בפגישה הראשונה על ניסיון בתיקים דומים, על שכר הטרחה ועל לוחות הזמנים. אפשר גם להיעזר במשרד מעיר סמוכה, כי הרבה פגישות נעשות היום בזום.` },
+  ...(near.length ? [{ q: `יש משרדים בתחום ${a.name} בערים הסמוכות ל${c.name}?`, a: `כן. למשל ${near.slice(0, 3).map((x) => `${x.c.name} (${x.n === 1 ? 'משרד אחד' : x.n + ' משרדים'})`).join(', ')}.` }] : []),
+] : [];
+const faqAll = c ? faqLocal : faq;
 const hasCombo = (ar: string) => !!c && all.some((f) => f.city === c.slug && f.areas.includes(ar));
 const h1 = c ? `${a.title} ב${c.name}` : a.title;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'תחומים', path: P.page('areas') }, { name: a.title, path: P.area(a.he) }, ...(c ? [{ name: c.name, path }] : [])];
@@ -78,7 +88,7 @@ const description = c
 const updated = a.guide?.updated ? fmtDate(a.guide.updated) : '';
 const schema = [breadcrumbs(crumbs), collection(h1, path, description),
   list.length ? itemList(h1, [...featured, ...rest].map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null,
-  faqPage(faq), !c ? guide(a, path) : null];
+  faqPage(faqAll), !c ? guide(a, path) : null];
 const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${many}`);
 ---
@@ -184,7 +194,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
         </section>
       )}
       {vid && <VideoBox v={vid} />}
-      <Faq items={faq} />
+      <Faq items={faqAll} />
 
       {((!c && ts.length > 0) || arts.length > 0) && (
         <section aria-labelledby="tg-h" class="stack gp12">

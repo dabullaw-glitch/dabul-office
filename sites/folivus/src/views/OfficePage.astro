@@ -9,6 +9,7 @@ import Faq from '../components/Faq.astro';
 import FirmTile from '../components/FirmTile.astro';
 import { P, u } from '../config/routes';
 import { cities, firms, areaBySlug, rankFor, courtPlaces } from '../lib/data';
+import { areaCityIndexable } from '../lib/urls';
 import { OFFICES, OFFICE_SOURCES, officeBySlug, officeSlug, nearest } from '../data/offices';
 import { breadcrumbs, faqPage } from '../lib/schema';
 const { path, office } = Astro.props as any;
@@ -23,6 +24,11 @@ const local = city ? all.filter((f) => f.city === city.slug && !f.isSample) : []
 const inArea = area ? local.filter((f) => f.areas.includes(area.slug)) : [];
 const r = rankFor(inArea.length >= 3 ? inArea : local, area?.slug, city?.slug);
 const shown = [...r.rest].slice(0, 6);
+// 18.12.2026 (growth plan): links to the lawyers in the fields of this office, in its city when that page is indexed
+const lawyerLinks = (ex ? ['enforcement', 'insolvency', 'banking'] : ['real-estate', 'condominium', 'inheritance-wills', 'urban-renewal']).map((s) => areaBySlug(s)).filter(Boolean).map((a) => {
+  const loc = city && areaCityIndexable(a!.slug, city.slug, all);
+  return { href: loc ? u(P.areaCity(a!.he, city!.he)) : u(P.area(a!.he)), label: loc ? `${a!.title} ב${city!.name}` : a!.title };
+});
 const here = { lat: o.lat, lng: o.lng };
 const nearCourts = nearest(here, courtPlaces().filter((p) => p.type === 'magistrate' || p.type === 'district'), 3);
 const sameKind = nearest(here, OFFICES.filter((x) => x.kind === o.kind && x !== o), 3);
@@ -99,6 +105,12 @@ const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים ב�
         </section>
       )}
 
+      {lawyerLinks.length > 0 && (
+        <section aria-labelledby="ol-h" class="stack gp12">
+          <h2 class="h3" id="ol-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עורכי דין בתחומים של {o.name}</h2>
+          <div class="linkgrid">{lawyerLinks.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div>
+        </section>
+      )}
       <Faq items={faq} />
 
       <section class="small muted">

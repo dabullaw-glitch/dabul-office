@@ -12,7 +12,8 @@ import PaidSlots from '../components/PaidSlots.astro';
 import FirmTile from '../components/FirmTile.astro';
 import PointsMap from '../components/PointsMap.astro';
 import { P, u } from '../config/routes';
-import { courts, courtsAll, courtType, cities, firms, fmtDate, areaBySlug, rankFor } from '../lib/data';
+import { courts, courtsAll, courtType, cities, firms, fmtDate, areaBySlug, rankFor, areas } from '../lib/data';
+import { areaCityIndexable } from '../lib/urls';
 import { render } from '../lib/md';
 import { breadcrumbs, courthouse, faqPage, infoArticle } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
@@ -34,6 +35,23 @@ const all = await firms();
 const local = city ? all.filter((f) => f.city === city.slug) : [];
 const r = rankFor(local);
 const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scoreOf(a).score || a.name.localeCompare(b.name, 'he')).slice(0, 4);
+
+// 18.12.2026 (owner approved the growth plan): the court pages bring the most search traffic, so each one links to the
+// lawyers who work in its fields in its city: the area + city page when it is indexed, else the national area page.
+const TYPE_AREAS: Record<string, string[]> = {
+  family: ['divorce', 'family-law', 'alimony', 'inheritance-wills', 'prenup', 'guardianship'],
+  rabbinical: ['divorce', 'family-law', 'alimony', 'prenup'], sharia: ['family-law', 'divorce', 'inheritance-wills'], druze: ['family-law', 'inheritance-wills'],
+  labor: ['labor-law', 'national-insurance', 'work-accidents'],
+  magistrate: ['real-estate', 'leases', 'torts', 'car-accidents', 'contracts', 'civil-litigation', 'criminal', 'enforcement', 'consumer'],
+  district: ['criminal', 'real-estate', 'civil-litigation', 'insolvency', 'corporate', 'administrative', 'tax'],
+  supreme: ['criminal', 'administrative', 'civil-litigation'], youth: ['criminal', 'family-law'],
+  'local-affairs': ['planning-building', 'condominium', 'traffic'], traffic: ['traffic'], 'traffic-tribunal': ['traffic'],
+};
+const typeKey = c.type === 'magistrates' ? 'magistrate' : c.type;
+const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a.slug === s)).filter(Boolean).map((a) => {
+  const local = city && areaCityIndexable(a!.slug, city.slug, all);
+  return { href: local ? u(P.areaCity(a!.he, city!.he)) : u(P.area(a!.he)), label: local ? `${a!.title} ב${city!.name}` : a!.title };
+});
 ---
 <Base title={`${c.name}: ${c.address ? 'כתובת ושעות' : noAddr.t}`} description={(c.address ? `${c.name}, ${c.address}. שעות קבלת קהל, דרכי הגעה, טלפון ומה כדאי לדעת לפני דיון.` : `${c.name}: ${noAddr.d}`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), infoArticle({ title: c.name, description: c.address ? `${c.name}, ${c.address}: שעות קבלת קהל, דרכי הגעה ומה כדאי לדעת לפני דיון.` : c.name, path, modified: c.updated }), faqPage(c.faq)]}>
   <section class="phead">
@@ -83,6 +101,13 @@ const ranked = [...r.featured, ...r.rest].sort((a, b) => scoreOf(b).score - scor
         <div class="prose" set:html={html} />
         <Disclaimer kind="info" />
       </section>
+      {lawyerLinks.length > 0 && (
+        <section aria-labelledby="cl-h" class="stack gp12">
+          <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cl-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עורכי דין בתחומים של {c.name}</h2></div></div>
+          <p class="small" style="color:var(--muted)">משרדים בתחומים שנדונים בבית המשפט הזה{city ? ` ב${city.name} ובסביבה` : ''}, לפי תחום.</p>
+          <div class="linkgrid">{lawyerLinks.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div>
+        </section>
+      )}
       <Faq items={c.faq} />
       <Sources items={c.sources} updated={updated} />
     </div>
