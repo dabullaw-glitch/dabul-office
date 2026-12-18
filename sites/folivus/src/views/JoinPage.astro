@@ -11,7 +11,7 @@ import { breadcrumbs, faqPage } from '../lib/schema';
 import { plans, addons, firms, cities, areas, type Firm } from '../lib/data';
 const { path } = Astro.props as any;
 const FS = await firms();
-const NUMS: [string, string][] = [[FS.length.toLocaleString('he-IL'), 'משרדים באינדקס'], [String(new Set(FS.map((f) => f.city)).size), 'ערים'], [String(areas().length), 'תחומי משפט'], ['0 ₪', 'עמלה על פנייה']];
+const NUMS: [string, string][] = [[FS.length.toLocaleString('he-IL'), 'משרדים באינדקס'], [String(new Set(FS.map((f) => f.city)).size), 'ערים'], [String(areas().length), 'תחומי משפט']];
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעורכי דין', path }];
 const order = (id: string) => u(P.page('order')) + '?plan=' + id;
 // prices and what each package includes come from src/data/plans.json (the static mirror of fol_plans)
