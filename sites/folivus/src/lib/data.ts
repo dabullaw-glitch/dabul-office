@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { DB, BRAND, PREVIEW, SETTINGS } from '../config/brand';
+// @ts-ignore plain JS module shared with scripts/check.mjs
+import { broken } from '../../scripts/guard-rules.mjs';
 import intros from '../data/area-intros.json';
 import citiesRaw from '../data/cities.json';
 import firmsSample from '../data/firms.sample.json';
@@ -145,6 +147,31 @@ const cleanName = (s: unknown) => {
   t = t.replace(/\s{2,}/g, ' ').replace(/^[\s,|:-]+|[\s,|:-]+$/g, '').trim();
   return t || (orig.replace(/\S*מומח\S*/g, '').trim() || 'משרד עורכי דין');
 };
+// 19.12.2026 (Yakir approved "כן"): firm data comes from outside (Google, the firms' own sites, the firms themselves), and
+// one forbidden word in one firm used to stop the whole site. Every text of a firm now gets plain hyphens, and a text
+// that still breaks a site rule (scripts/guard-rules.mjs, the same rules the final check uses) is left out of that
+// firm's card (the name is cleaned by cleanName). Links and ids are kept. The build log lists what was left out.
+const guardFirm = (f: any) => {
+  const out: string[] = [];
+  const walk = (v: any, key: string): any => {
+    if (typeof v === 'string') {
+      if (/^https?:\/\//.test(v) || ['id', 'slug', 'placeId'].includes(key)) return v;
+      const s = key === 'name' ? cleanName(v) : noDash(v);
+      const why = broken(s);
+      if (!why) return s;
+      out.push(`${key}: ${why}`);
+      return key === 'name' ? 'משרד עורכי דין' : '';
+    }
+    if (Array.isArray(v)) return v.map((x) => walk(x, key));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
+    return v;
+  };
+  const g = walk(f, '');
+  const nameWhy = broken(g.name);
+  if (nameWhy) { out.push(`name: ${nameWhy}`); g.name = 'משרד עורכי דין'; }
+  if (out.length) console.warn(`[data] firm ${f.slug}: left out ${out.join(', ')}`);
+  return g;
+};
 export async function firms(): Promise<Firm[]> {
   if (_firms) return _firms;
   if (process.env.FOL_DB === '1') {
@@ -162,7 +189,7 @@ export async function firms(): Promise<Firm[]> {
           reviewAvg: f.review_avg === null ? null : Number(f.review_avg), reviewCount: f.review_count || 0, rankScore: f.rank_score === null ? null : Number(f.rank_score), hideOthers: !!f.hide_others,
           languages: f.languages || [], zoom: f.zoom, accessible: f.accessible, licenseYear: f.license_year, licenseChecked: !!f.license_checked_at, photo: f.photo_url || '',
           google: { rating: f.google_rating, count: f.google_reviews_count, placeId: f.google_place_id || '', checkedAt: f.google_checked_at || '' }, reviews: [],
-        }));
+        })).map(guardFirm);
         return _firms;
       }
       console.warn('[data] fol_firms not readable, using the sample list:', r.status);

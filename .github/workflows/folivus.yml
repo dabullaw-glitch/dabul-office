@@ -17,6 +17,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read   # 19.12.2026: to see the previous runs (one alert per problem)
+  checks: read
 concurrency: { group: folivus, cancel-in-progress: false }
 jobs:
   check:
@@ -44,14 +46,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      # 19.12.2026 (Yakir approved "כן"): one alert per problem. The building steps may fail without failing the job; the
+      # last step fails the run (which sends GitHub's email) only when the previous build was fine, so a problem that stays
+      # open is reported once and not again on every scheduled retry.
       - name: Install
+        id: inst
+        continue-on-error: true
         working-directory: sites/folivus
         run: npm ci --no-audit --no-fund
       - name: Build preview
+        id: prev
+        if: steps.inst.outcome == 'success'
+        continue-on-error: true
         working-directory: sites/folivus
         env: { SITE_URL: 'https://dabullaw-glitch.github.io', BASE: '/dabul-office/folivus/', PREVIEW: '1', FOL_DB: '1' }
         run: npm run build
       - name: Publish to folivus/
+        if: steps.prev.outcome == 'success'
         run: |
           rm -rf folivus && cp -r sites/folivus/dist folivus && touch folivus/.nojekyll
           # after launch the preview only sends visitors and search engines to the same page on the live domain
@@ -63,12 +74,15 @@ jobs:
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 6; done
       - name: Read launch.json
         id: cfg
+        if: steps.prev.outcome == 'success'
         run: |
           D=$(jq -r '.domain // ""' sites/folivus/launch.json); L=$(jq -r '.live // false' sites/folivus/launch.json)
           if [ -n "$D" ] && ! echo "$D" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'; then echo "bad domain in launch.json"; exit 1; fi
           echo "domain=$D" >> "$GITHUB_OUTPUT"; echo "live=$L" >> "$GITHUB_OUTPUT"
       - name: Production build
-        if: steps.cfg.outputs.domain != ''
+        id: prod
+        if: steps.prev.outcome == 'success' && steps.cfg.outputs.domain != ''
+        continue-on-error: true
         working-directory: sites/folivus
         env:
           SITE_URL: https://${{ steps.cfg.outputs.domain }}
@@ -87,7 +101,7 @@ jobs:
           printf 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n' >> dist/_headers
           node scripts/indexnow.mjs plan || echo "indexnow plan skipped"   # live only: key file + list of new or changed pages
       - name: Publish to folivus-site branch
-        if: steps.cfg.outputs.domain != ''
+        if: steps.prod.outcome == 'success' && steps.cfg.outputs.domain != ''
         run: |
           D=$(mktemp -d); cp -r sites/folivus/dist/. "$D"/
           cd "$D"; git init -q; git checkout -qb folivus-site
@@ -95,6 +109,30 @@ jobs:
           git add -A; git commit -qm "folivus prod $(date -u +%FT%TZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" folivus-site
       - name: IndexNow (live only)
-        if: steps.cfg.outputs.domain != '' && steps.cfg.outputs.live == 'true'
+        if: steps.prod.outcome == 'success' && steps.cfg.outputs.domain != '' && steps.cfg.outputs.live == 'true'
         working-directory: sites/folivus
         run: sleep 120 && node scripts/indexnow.mjs submit || echo "indexnow skipped"
+      - name: One alert per problem
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}', FAILED: "${{ steps.inst.outcome == 'failure' || steps.prev.outcome == 'failure' || steps.prod.outcome == 'failure' }}" }
+        run: |
+          if [ "$FAILED" != "true" ]; then echo "build ok"; exit 0; fi
+          # the last earlier run in which this build job really ran: failed, or failed quietly (a "same-problem" note) -> stay quiet
+          prev=""
+          for rid in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/folivus.yml/runs?status=completed&per_page=40" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
+            job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$rid/jobs" --jq '.jobs[] | select(.name == "build") | "\(.id) \(.conclusion)"' | head -1)
+            jid=${job%% *}; c=${job#* }
+            [ -z "$jid" ] && continue
+            case "$c" in
+              failure) prev=failed; break ;;
+              success) n=$(gh api "repos/$GITHUB_REPOSITORY/check-runs/$jid/annotations" --jq '[.[] | select(.title == "same-problem")] | length' 2>/dev/null || echo 0)
+                       if [ "$n" -gt 0 ]; then prev=failed; else prev=ok; fi; break ;;
+              *) continue ;;
+            esac
+          done
+          if [ "$prev" = "failed" ]; then
+            echo "::warning title=same-problem::The build still fails with a problem that was already reported; no new alert. See the steps above."
+            exit 0
+          fi
+          echo "::error::The build failed (new problem). See the steps above."
+          exit 1
