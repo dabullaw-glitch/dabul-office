@@ -22,7 +22,9 @@ jobs:
         with: { fetch-depth: 0, filter: 'blob:none' }
       - name: links still in use
         run: |
-          curl -fsS -X POST 'https://mgjmnvpnovkewvqevjmz.supabase.co/rest/v1/rpc/media_refs' \
+          # 19.12.2026: the list query sometimes runs past the database's 3 second limit for public requests (error 500);
+          # try up to 5 times, 20 seconds apart. If every try fails the job still stops, so nothing in use is ever moved.
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 20 -X POST 'https://mgjmnvpnovkewvqevjmz.supabase.co/rest/v1/rpc/media_refs' \
             -H 'apikey: sb_publishable_VlbYeA-oSqVs28QSWXtwJA_VoMt8p6j' -H 'content-type: application/json' -d '{}' \
             | python3 -c "import json,sys; print('\n'.join(json.load(sys.stdin)))" > /tmp/refs.txt
           wc -l /tmp/refs.txt

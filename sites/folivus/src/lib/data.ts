@@ -131,6 +131,20 @@ const SAMPLE_REVIEWS: Record<string, Review[]> = {
 let _firms: Firm[] | null = null;
 // firm names and addresses come from the firms' own sites and sometimes carry en/em dashes; the site uses plain hyphens
 const noDash = (s: unknown) => String(s ?? '').replace(/ [\u2013\u2014] /g, ' - ').replace(/[\u2013\u2014]/g, '-');
+// 19.12.2026 (Yakir approved 18.12): names copied from Google sometimes carry words the site check forbids
+// (a firm called "... מומחה לדיני משפחה" stopped every build). The site shows the name without them: a descriptor that
+// starts with such a word is cut off when at least two words stay, otherwise only the word itself is removed.
+const cleanName = (s: unknown) => {
+  const orig = noDash(s);
+  let t = orig.replace(/עורכי דין מומלצים/g, 'עורכי דין').replace(/עורך דין מומלץ/g, 'עורך דין')
+    .replace(/\s*הטוב(ים)? ביותר/g, '').replace(/(^|\s)הכי(?=\s|$)/g, '$1');
+  if (/מומח/.test(t)) {
+    const cut = t.replace(/\s*\S*מומח.*$/, '').replace(/[\s,|:-]+$/, '').trim();
+    t = cut.split(/\s+/).filter(Boolean).length >= 2 ? cut : t.replace(/\S*מומח\S*/g, '');
+  }
+  t = t.replace(/\s{2,}/g, ' ').replace(/^[\s,|:-]+|[\s,|:-]+$/g, '').trim();
+  return t || (orig.replace(/\S*מומח\S*/g, '').trim() || 'משרד עורכי דין');
+};
 export async function firms(): Promise<Firm[]> {
   if (_firms) return _firms;
   if (process.env.FOL_DB === '1') {
@@ -141,7 +155,7 @@ export async function firms(): Promise<Firm[]> {
       if (r.ok) {
         const rows: any[] = r.rows;
         _firms = rows.map((f) => ({
-          id: f.id, slug: f.slug, name: noDash(f.name), city: f.city_slug, address: noDash(f.address), phone: f.phone || '', website: f.website || '',
+          id: f.id, slug: f.slug, name: cleanName(f.name), city: f.city_slug, address: noDash(f.address), phone: f.phone || '', website: f.website || '',
           areas: f.areas || [], hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: f.is_sample, source: f.source,
           sourceUrl: f.source_url || '', collectedAt: f.collected_at || '', featuredAreas: f.featured_areas || [],
           featuredCities: f.featured_cities || [], extended: f.extended || {}, featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,
