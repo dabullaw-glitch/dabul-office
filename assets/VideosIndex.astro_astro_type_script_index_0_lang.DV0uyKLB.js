@@ -1,0 +1,1 @@
+const o=document.querySelectorAll(".vf button");for(const e of o)e.addEventListener("click",()=>{for(const t of o)t.setAttribute("aria-pressed",String(t===e));for(const t of document.querySelectorAll(".vgrid li"))t.hidden=!!e.dataset.t&&t.dataset.t!==e.dataset.t});
