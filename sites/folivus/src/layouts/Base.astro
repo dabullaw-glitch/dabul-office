@@ -54,7 +54,8 @@ const NAV = [
 ];
 const MNAV = [...NAV, { k: 'life', href: u(P.page('life')), label: 'מה קורה אצלכם' }, { k: 'costs', href: u(P.page('costs')), label: 'כמה עולה עורך דין' }, { k: 'glossary', href: u(P.page('glossary')), label: 'מילון משפטי' }];
 const groups = areaGroups().slice(0, 4);
-const seoAreas = ['real-estate', 'divorce', 'labor-law', 'car-accidents', 'criminal', 'inheritance-wills'].map((s) => areas().find((a) => a.slug === s)).filter(Boolean);
+// 20.12.2026 owner: two full rows (5 + 5): four more areas that have firms in all six cities
+const seoAreas = ['real-estate', 'divorce', 'labor-law', 'car-accidents', 'criminal', 'inheritance-wills', 'family-law', 'insolvency', 'medical-malpractice', 'traffic'].map((s) => areas().find((a) => a.slug === s)).filter(Boolean);
 const allFirms = await firms();
 const hasCombo = (a: string, c: string) => allFirms.some((f) => f.city === c && f.areas.includes(a));
 const seoCities = ['tel-aviv', 'jerusalem', 'haifa', 'netanya', 'beer-sheva', 'rishon-lezion'].map((s) => cities().find((c) => c.slug === s)).filter(Boolean);
