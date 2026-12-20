@@ -7,7 +7,7 @@
    The key travels in the address fragment (#office=...), which is never sent to a server; the panel removes it at once.
    Loaded after addon-rank (name order), so the "קידום בגוגל" category already exists; addon-zzzmenu does not touch it. */
 (function (s) {
-  if (!s || s.LAWMAP) return; s.LAWMAP = '20261220b';
+  if (!s || s.LAWMAP) return; s.LAWMAP = '20261220c';
   const n = v => s.esc(v == null ? '' : String(v));
   let st = { k: 'idle' }, busy = false;
 
@@ -38,7 +38,12 @@
     if (w) { try { w.document.write('<!doctype html><meta charset="utf-8"><title>מפת הדין</title><p dir="rtl" style="font-family:system-ui,sans-serif;padding:24px">פותחים את ניהול מפת הדין...</p>'); w.document.close(); } catch { /* blank tab */ } }
     try {
       const sb = window.SB; if (!sb) throw new Error('server');
-      const { data, error } = await sb.functions.invoke('fol-office', { body: { action: 'handoff_create' } });
+      // 20.12.2026 11:36: the office session can be older than an hour; take a fresh sign-in token first and send it explicitly
+      let tok = '';
+      try { const { data: sd } = await sb.auth.getSession(); const ss = sd && sd.session; tok = ss ? ss.access_token : '';
+        if (!ss || (ss.expires_at || 0) * 1000 < Date.now() + 120e3) { const { data: rf } = await sb.auth.refreshSession(); if (rf && rf.session) tok = rf.session.access_token; } } catch { /* try with what we have */ }
+      if (!tok) throw new Error('login');
+      const { data, error } = await sb.functions.invoke('fol-office', { body: { action: 'handoff_create' }, headers: { Authorization: 'Bearer ' + tok } });
       let code = '';
       if (error) { try { code = (await error.context.json()).error || ''; } catch { code = ''; } throw new Error(code || 'server'); }
       if (!data || !/^https:\/\//.test(String(data.url || ''))) throw new Error((data && data.error) || 'server');
