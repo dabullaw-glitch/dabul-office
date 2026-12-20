@@ -64,6 +64,9 @@
 .ad-go{margin-top:var(--sp-8);font-weight:600;text-decoration:underline}
 .cm-kv b.ad-small{font:600 var(--fs-16)/1.4 var(--sans)}
 .ad-acts{display:flex;gap:6px;flex-wrap:wrap}
+/* 20.12.2026: the claims table fits the screen (no sideways scrolling): action buttons one under the other */
+#admin .cm-table td .ad-acts{flex-direction:column;align-items:stretch;min-width:9em}
+#admin .cm-table td{overflow-wrap:anywhere}
 .ad-filter{margin:var(--sp-12) 0 var(--sp-8);max-width:420px}
 .ad-filter input{width:100%}
 .ad-search{display:grid;gap:var(--sp-8);max-width:560px}

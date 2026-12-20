@@ -191,8 +191,8 @@ type Tab = { t: string; op?: string; args?: any; cols?: Col[]; acts?: [string, s
 const TABS: Record<string, Tab> = {
   overview: { t: 'מה מחכה לי', fn: () => overview() },
   firms: { t: 'משרדים', fn: () => firmsTab() },
-  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['advice', 'המלצה', advice], ['name', 'שם המבקש'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'מספר רישיון'], ['domain_match', 'מייל בדומיין של אתר המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה'], ['owner_fix', 'ביטול בעלות או העברה']] },
-  removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['kind', 'מה מבקשים', (v) => (v === 'remove' ? 'הסרה' : v === 'fix' ? 'תיקון' : esc(v))], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', st], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'לטפל עד', date]], acts: [['fix_to_inbox', 'הכנת עדכון לכרטיס'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
+  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['advice', 'המלצה', advice], ['name', 'המבקש', claimant], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה'], ['owner_fix', 'ביטול בעלות או העברה']] },
+  removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['kind', 'מה מבקשים', (v) => (v === 'remove' ? 'הסרה' : v === 'fix' ? 'תיקון' : esc(v))], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', st], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'לטפל עד', date]], acts: [['fix_to_inbox', 'הכנת עדכון לכרטיס'], ['removal_remove', 'הסרה מלאה מהאתר'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
   inbox: { t: 'פניות במייל', fn: () => inboxTab() },
   reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['firm_id', 'משרד', firmI], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'למה נעצרה', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
   lawyers: { t: 'עורכי דין במשרדים', op: 'lawyers', cols: [['created_at', 'נוסף', date], ['full_name', 'שם'], ['role', 'תפקיד'], ['license_no', 'רישיון'], ['firm_id', 'משרד', firmI], ['status', 'מצב', st], ['hidden_reason', 'סיבה']], acts: [['lawyer_hide', 'הסתרה'], ['lawyer_show', 'הצגה']] },
@@ -231,7 +231,7 @@ const HELP: Record<string, string> = {
   overview: 'כל מה שמחכה לטיפול שלך, במקום אחד. לוחצים על כרטיס כדי להגיע ישר למסך.',
   firms: 'כל המשרדים באתר. מחפשים לפי שם ולוחצים "פתיחה" כדי לראות הכול על המשרד ולפעול עליו.',
   claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. ליד כל בקשה פתוחה יש המלצה: לאשר, או לבדוק עוד, עם הסיבות. בעלות שניתנה בטעות מבטלים או מעבירים בכפתור "ביטול בעלות או העברה". כל בקשה מאושרת רק כאן, ביד. "אישור" מראה קודם אם המייל בדומיין של אתר המשרד ואת המייל שיישלח, ורק אחר כך מאשרים.',
-  removals: 'בקשות לתקן פרטים או להסיר משרד. בקשה שאומתה במייל אפשר לטפל בה מיד.',
+  removals: 'בקשות לתקן פרטים או להסיר משרד. בקשת הסרה מטפלים בכפתור "הסרה מלאה מהאתר": המשרד יורד מהאתר לגמרי, לא רק מוסתר. בקשה שאומתה במייל אפשר לטפל בה מיד.',
   inbox: 'מיילים שמשרדים שלחו לכתובת האתר. לכל פנייה הוכן שינוי מוצע ותשובה, ושום דבר לא נשלח בלי אישורך.',
   reviews: 'חוות דעת שנעצרו לבדיקה. מפרסמים חוות דעת אמיתית, ודוחים פרסומת, קללות או פרטים אישיים.',
   lawyers: 'עורכי הדין שמשרדים הוסיפו לכרטיס שלהם.',
@@ -473,7 +473,7 @@ async function load(tab: string) {
 const WHEN: Record<string, (r: any) => boolean> = {
   order_mark_paid: (r) => ['pending', 'review'].includes(r.status), order_cancel: (r) => ['pending', 'review', 'paid'].includes(r.status), order_refund: (r) => r.status === 'paid' && Number(r.total_ils) > 0,
   claim_approve: (r) => ['new', 'verified'].includes(r.status), claim_reject: (r) => ['new', 'verified'].includes(r.status), owner_fix: (r) => r.status === 'approved' && !!r.firm_id,
-  removal_done: (r) => !['done', 'rejected'].includes(r.status), removal_reject: (r) => !['done', 'rejected'].includes(r.status), removal_hide: (r) => !['done', 'rejected'].includes(r.status), fix_to_inbox: (r) => r.kind === 'fix' && !['done', 'rejected'].includes(r.status),
+  removal_done: (r) => !['done', 'rejected'].includes(r.status), removal_reject: (r) => !['done', 'rejected'].includes(r.status), removal_hide: (r) => r.kind !== 'remove' && !['done', 'rejected'].includes(r.status), removal_remove: (r) => r.kind === 'remove' && !['done', 'rejected'].includes(r.status), fix_to_inbox: (r) => r.kind === 'fix' && !['done', 'rejected'].includes(r.status),
   placement_cancel: (r) => r.status === 'active', review_publish: (r) => r.status !== 'published', review_hide: (r) => r.status === 'published', review_reject: (r) => !['published', 'rejected'].includes(r.status),
   lawyer_hide: (r) => r.status !== 'hidden', lawyer_show: (r) => r.status === 'hidden', sponsored_draft: (r) => ['brief', 'changes'].includes(r.status),
 };
@@ -525,6 +525,11 @@ async function tableClick(b: HTMLElement) {
   if (op === 'order_mark_paid') { const v = await ask({ title: `סימון כשולם: ${row.firm_name}`, text: `לסמן שהסכום ${ils(row.total_ils)} הגיע בהעברה בנקאית? החבילה תופעל מיד.`, ok: 'סימון כשולם', fields: [{ id: 'ref', label: 'אסמכתא של ההעברה (מספר או תאריך)' }] }); if (!v) return; extra.ref = v.ref; }
   if (op === 'order_cancel' || op === 'order_refund') return orderCancel(row, op === 'order_refund');
   if (op === 'claim_approve') return claimPreview(row);
+  if (op === 'removal_remove') {
+    if (!(await askYes(`להסיר את ${firmName(row.firm_slug)} מהאתר לגמרי? הפרופיל יירד מכל עמודי האתר בעדכון הקרוב, הבעלות והמייל שנאספו יימחקו, לא יישלחו אליהם יותר מיילים, ותישלח למבקש הודעה שהפרופיל הוסר. אי אפשר להחזיר את זה בלחיצה.`, 'כן, להסיר לגמרי', true))) return;
+    const q = await call(apiOffice('firm_remove', { id: row.id }));
+    ok(q, `המשרד הוסר מהאתר לגמרי. הוא יירד מהעמודים בעדכון הקרוב של האתר.${q.mail === 'sent' ? ' נשלחה למבקש הודעה.' : ''}`); if (q.status === 200) load(current); return;
+  }
   if (op === 'owner_fix') { if (await ownerFix({ id: row.firm_id, slug: row.firm_slug, name: firmName(row.firm_slug) }, (row.owners || []), row.claim_user || '')) load(current); return; }
   if (op === 'fix_to_inbox') { const q = await call(A(op, { id: row.id })); ok(q, q.again ? 'הבקשה כבר נמצאת בפניות במייל.' : 'הבקשה עברה לפניות במייל. שם בודקים, מתקנים ושולחים.'); if (q.status === 200) load('inbox'); return; }
   if (op === 'lawyer_hide') { const v = await ask({ title: `להסתיר את ${row.full_name}?`, ok: 'הסתרה', fields: [{ id: 'r', label: 'סיבה (לא חובה)', optional: true }] }); if (!v) return; extra.reason = v.r; }
@@ -556,6 +561,9 @@ function advice(v: any, r: any): string {
   if (!v) return r.status === 'approved' && (r.owners || []).length ? `<span class="xs muted">הבעלים היום: ${esc((r.owners || []).map((o: any) => o.email).join(', '))}</span>` : '';
   const li = (t: string, a: string[]) => (a && a.length ? `<div class="xs"><b>${t}</b> ${a.map((x) => esc(x)).join('. ')}.</div>` : '');
   return `<div class="note ${v.level === 'approve' ? 'ok' : 'warn'}" style="margin:0;min-width:14em"><b>${esc(v.text)}</b>${li('בעד:', v.yes)}${li('נגד:', v.no)}${li('מה לבדוק:', v.todo)}</div>`;
+}
+function claimant(_v: any, r: any): string {
+  return `<b>${esc(r.name || '')}</b><div class="xs" dir="ltr" style="text-align:right;word-break:break-all">${esc(r.email || '')}</div>${r.phone ? `<div class="xs" dir="ltr" style="text-align:right">${esc(r.phone)}</div>` : ''}<div class="xs">${r.license_no ? 'מספר רישיון: ' + esc(r.license_no) : 'לא מסר מספר רישיון'}</div>`;
 }
 function firmName(slug: string): string { const f = FBS.get(slug); return f ? String(f[2] || slug) : slug; }
 // an ownership given by mistake: remove it, and if the real owner is known, give it to them (fol-api user_add sends them
