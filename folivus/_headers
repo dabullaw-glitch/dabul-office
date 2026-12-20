@@ -23,3 +23,21 @@
   Content-Type: text/plain; charset=utf-8
 /robots.txt
   Content-Type: text/plain; charset=utf-8
+# 20.12.2026 owner: the admin panel opens inside the office system (dabullaw-glitch.github.io) in a frame; only this page,
+# only that origin. Everything else keeps frame-ancestors 'self' and X-Frame-Options SAMEORIGIN.
+/ניהול-האתר
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mgjmnvpnovkewvqevjmz.supabase.co https://places.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://dabullaw-glitch.github.io; upgrade-insecure-requests
+/ניהול-האתר/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mgjmnvpnovkewvqevjmz.supabase.co https://places.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://dabullaw-glitch.github.io; upgrade-insecure-requests
+/%D7%A0%D7%99%D7%94%D7%95%D7%9C-%D7%94%D7%90%D7%AA%D7%A8
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mgjmnvpnovkewvqevjmz.supabase.co https://places.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://dabullaw-glitch.github.io; upgrade-insecure-requests
+/%D7%A0%D7%99%D7%94%D7%95%D7%9C-%D7%94%D7%90%D7%AA%D7%A8/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mgjmnvpnovkewvqevjmz.supabase.co https://places.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://dabullaw-glitch.github.io; upgrade-insecure-requests
