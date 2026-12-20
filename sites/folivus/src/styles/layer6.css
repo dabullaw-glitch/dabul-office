@@ -226,8 +226,11 @@ a.lawbar:hover,a.lawbar:focus-visible{color:#FFFFFF;text-decoration:underline;te
 @media (min-width:1024px){.h-nums{grid-template-columns:repeat(6,minmax(0,1fr))}.h-nums div{border-bottom:0}.h-nums div:nth-child(3n+1){border-inline-start:1px solid var(--ink-line)}.h-nums div:first-child{border-inline-start:0}}
 
 /* glossary links in running text (12.12.2026): quiet dotted underline, the reader's flow stays */
-.prose a.gl{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--gold);text-underline-offset:4px}
-.prose a.gl:hover{color:var(--accent)}
+/* 20.12.2026 (owner: "אין קישורים פנימיים"): links in running text look like links, in the site's link colour */
+.prose a.gl,.prose a.il,.prose a.ra{color:var(--blue);text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:500}
+.prose a.gl:hover,.prose a.il:hover,.prose a.ra:hover{color:var(--accent);text-decoration-thickness:2px}
+.prose p.see-also{margin-block:var(--sp-12,12px);padding:10px 14px;border-inline-start:3px solid var(--accent);background:var(--paper-2);border-radius:6px}
+.prose p.see-also strong{margin-inline-end:6px}
 .next-steps{border-top:1px solid var(--line);padding-top:var(--sp-24);margin-top:var(--sp-24)}
 .launch{margin:0;padding:var(--sp-10) var(--sp-14);border:1px solid var(--gold);border-radius:8px;color:var(--on-ink);background:rgba(198,160,89,.12);max-width:640px}
 .launch b{color:var(--brass-on-ink)}
@@ -388,8 +391,8 @@ html:has(.j-jump){scroll-padding-top:118px}
 /* 14.12.2026 (owner): rating lines in the lists, plain and on one line */
 .frf .frr{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
 /* 15.12.2026: internal links in running text and the "עוד באתר" block */
-.prose a.il,.answer-b a.il{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
-.prose a.il:hover,.answer-b a.il:hover{color:var(--accent);text-decoration-color:currentColor}
+.answer-b a.il,.answer-b a.ra{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.answer-b a.il:hover,.answer-b a.ra:hover{color:var(--accent);text-decoration-color:currentColor}
 .answer-b a.gl{color:inherit;text-decoration:underline dotted;text-decoration-color:var(--gold);text-underline-offset:4px}
 .rh .rh-more{color:var(--text-2);text-decoration:underline;text-underline-offset:3px;width:max-content}
 /* 16.12.2026 (owner): videos section. Light YouTube player (poster first, player after a click), video cards, "סרטון בנושא" box */

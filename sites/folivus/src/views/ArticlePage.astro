@@ -30,7 +30,27 @@ const vid = await videoForArticle(a.slug, a.areas); // 16.12.2026: "סרטון �
 // "## שאלות נפוצות" section is left out
 const r = render(a.faq.length ? dropSection(a.body, /^שאלות נפוצות/) : a.body);
 // the writers end many guides with their own "general information" line; the page has one note line for that
-const html = linkTerms(r.html, await siteLinks(), 12, u(P.article(a.he))).replace(/(<hr\s*\/?>\s*)?<p><em>[^<]*מידע כללי[^<]*<\/em><\/p>\s*$/, '');
+const html0 = linkTerms(r.html, await siteLinks(), 14, u(P.article(a.he))).replace(/(<hr\s*\/?>\s*)?<p><em>[^<]*מידע כללי[^<]*<\/em><\/p>\s*$/, '');
+// 20.12.2026 (owner: "אין קישורים פנימיים... תוודא שזה יהיה קבוע"): every guide links in its text to at least 3 other
+// guides. The links above come from mentions of their topics; when there are fewer than 3, short "קראו גם" lines with
+// related guides (same area first, then the same field) are placed inside the text, after the 2nd, 4th and 6th section.
+const linkedGuides = new Set([...html0.matchAll(/<a class="ra" href="([^"]+)"/g)].map((m) => m[1]));
+const pool = articles().filter((x) => x.slug !== a.slug && !x.draft && !x.isSample);
+const sameArea = pool.filter((x) => x.areas.some((s) => a.areas.includes(s)));
+const mainArea = a.areas.map((s) => areas().find((y) => y.slug === s)).find(Boolean) as any;
+const sameField = mainArea ? pool.filter((x) => x.areas.some((s) => areas().find((y) => y.slug === s)?.group === mainArea.group)) : [];
+const picks = [...sameArea, ...sameField, ...pool].filter((x, i, l) => l.indexOf(x) === i && !linkedGuides.has(u(P.article(x.he)))).slice(0, Math.max(0, 3 - linkedGuides.size));
+let html = html0;
+if (picks.length) {
+  const parts = html.split(/(?=<h2[\s>])/);
+  const at = [2, 4, 6].filter((i) => i < parts.length);
+  picks.forEach((g, k) => {
+    const line = `<p class="see-also"><strong>קראו גם:</strong><a class="ra" href="${u(P.article(g.he))}">${g.title.replace(/[<>&"]/g, '')}</a></p>`;
+    const i = at[k] ?? parts.length - 1;
+    parts[i] += line;
+  });
+  html = parts.join('');
+}
 const toc = r.toc;
 const ars = a.areas.map((s) => areas().find((x) => x.slug === s)).filter(Boolean) as any[];
 const main = ars[0];

@@ -122,7 +122,7 @@ export const readMinutes = (s: string) => Math.max(1, Math.round(words(s) / 200)
 export function linkTerms(html: string, terms: { term: string; href: string; cls?: string }[], max = 8, self = ''): string {
   // 15.12.2026: also links to other pages of the site (areas, tools, guides; cls 'il'); one link per page address, never to the page itself
   const seenHref = new Set<string>([self].filter(Boolean));
-  const list = terms.filter((t) => t.term.trim().length >= 3 && t.href !== self).sort((a, b) => b.term.length - a.term.length)
+  const list = terms.filter((t) => t.term.trim().length >= 3 && t.href !== self).sort((a, b) => b.term.length - a.term.length || (a.cls === 'ra' ? -1 : 0) - (b.cls === 'ra' ? -1 : 0))
     .filter((t, i, l) => l.findIndex((x) => x.term === t.term) === i);
   if (!list.length) return html;
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

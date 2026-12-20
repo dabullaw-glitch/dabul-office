@@ -526,10 +526,13 @@ export async function siteLinks(): Promise<{ term: string; href: string; cls?: s
     if (a.name.length >= 4) out.push({ term: a.name, href, cls: 'il' }); // the area's own name ("התחדשות עירונית", "גירושין")
   }
   for (const t of tools()) if (!t.draft && t.name.length >= 8) out.push({ term: t.name, href: u(P.tool(t.he)), cls: 'il' });
+  // 20.12.2026 (owner: links between the articles, always): a guide's topic, the part of its title before a colon or a
+  // comma (or the whole title when it is short), links to that guide wherever another page mentions it
   for (const g of articles()) {
-    const short = g.title.split(/[:：]/)[0].trim();
+    if (g.draft || g.isSample) continue;
+    const short = g.title.split(/[:：,]/)[0].replace(/[?!.]+$/, '').trim();
     const w = short.split(/\s+/).length;
-    if (short !== g.title && w >= 2 && w <= 6) out.push({ term: short, href: u(P.article(g.he)), cls: 'il' });
+    if (w >= 2 && w <= 7 && short.length >= 6) out.push({ term: short, href: u(P.article(g.he)), cls: 'ra' });
   }
   return (_siteLinks = out);
 }
