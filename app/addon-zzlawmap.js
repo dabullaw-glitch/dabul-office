@@ -7,7 +7,7 @@
    The key travels in the address fragment (#office=...), which is never sent to a server; the panel removes it at once.
    Loaded after addon-rank (name order), so the "קידום בגוגל" category already exists; addon-zzzmenu does not touch it. */
 (function (s) {
-  if (!s || s.LAWMAP) return; s.LAWMAP = '20261220c';
+  if (!s || s.LAWMAP) return; s.LAWMAP = '20261220d';
   const n = v => s.esc(v == null ? '' : String(v));
   let st = { k: 'idle' }, busy = false;
 
@@ -30,48 +30,50 @@
     : code === 'rate' ? 'היו יותר מדי ניסיונות בשעה האחרונה. אפשר לנסות שוב בעוד שעה.'
     : code === 'login' ? 'צריך להתחבר מחדש למערכת המשרד, ואז ללחוץ שוב.' : 'לא הצלחנו לפתוח כרגע. נסו שוב בעוד דקה.';
 
-  // the tab is opened inside the click itself (browsers block a tab opened later), then sent to the panel
-  async function openPanel() {
-    if (busy) return; busy = true; st = { k: 'wait' }; redraw();
-    let w = null;
-    try { w = window.open('', '_blank'); } catch { w = null; }
-    if (w) { try { w.document.write('<!doctype html><meta charset="utf-8"><title>מפת הדין</title><p dir="rtl" style="font-family:system-ui,sans-serif;padding:24px">פותחים את ניהול מפת הדין...</p>'); w.document.close(); } catch { /* blank tab */ } }
+  // 20.12.2026 11:47, Yakir: "תציג את הפאנל ניהול במערכת עצמה שאוכל לראות הכל משם מבפנים בלי לעבור עמוד": the admin
+  // panel is shown inside this screen in a frame (lawmap.co.il allows framing of that page by this origin only). The frame
+  // gets a one-time key, so no email code is needed; the panel asks only for the authenticator code, about once in 12 hours.
+  async function token() {
+    const sb = window.SB; if (!sb) throw new Error('server');
+    let tok = '';
+    try { const { data: sd } = await sb.auth.getSession(); const ss = sd && sd.session; tok = ss ? ss.access_token : '';
+      if (!ss || (ss.expires_at || 0) * 1000 < Date.now() + 120e3) { const { data: rf } = await sb.auth.refreshSession(); if (rf && rf.session) tok = rf.session.access_token; } } catch { /* try with what we have */ }
+    if (!tok) throw new Error('login');
+    const { data, error } = await sb.functions.invoke('fol-office', { body: { action: 'handoff_create' }, headers: { Authorization: 'Bearer ' + tok } });
+    if (error) { let code = ''; try { code = (await error.context.json()).error || ''; } catch { code = ''; } throw new Error(code || 'server'); }
+    if (!data || !/^https:\/\//.test(String(data.url || ''))) throw new Error((data && data.error) || 'server');
+    return data.url;
+  }
+  let frame = null, frameAt = 0, wrap = null;
+  function pos() {
+    if (!wrap) return;
+    const host = document.querySelector('[data-lm-host]');
+    if (!(s.R && s.R.view === 'lawmap') || !host) { wrap.style.display = 'none'; return; }
+    const r = host.getBoundingClientRect();
+    Object.assign(wrap.style, { display: 'block', top: (r.top + window.scrollY) + 'px', left: (r.left + window.scrollX) + 'px', width: r.width + 'px', height: r.height + 'px' });
+  }
+  setInterval(pos, 400); window.addEventListener('resize', pos); window.addEventListener('scroll', pos, true);
+  async function loadFrame(force) {
+    if (busy) return; if (frame && !force && Date.now() - frameAt < 11 * 3600e3) return;
+    busy = true; st = { k: 'wait' };
     try {
-      const sb = window.SB; if (!sb) throw new Error('server');
-      // 20.12.2026 11:36: the office session can be older than an hour; take a fresh sign-in token first and send it explicitly
-      let tok = '';
-      try { const { data: sd } = await sb.auth.getSession(); const ss = sd && sd.session; tok = ss ? ss.access_token : '';
-        if (!ss || (ss.expires_at || 0) * 1000 < Date.now() + 120e3) { const { data: rf } = await sb.auth.refreshSession(); if (rf && rf.session) tok = rf.session.access_token; } } catch { /* try with what we have */ }
-      if (!tok) throw new Error('login');
-      const { data, error } = await sb.functions.invoke('fol-office', { body: { action: 'handoff_create' }, headers: { Authorization: 'Bearer ' + tok } });
-      let code = '';
-      if (error) { try { code = (await error.context.json()).error || ''; } catch { code = ''; } throw new Error(code || 'server'); }
-      if (!data || !/^https:\/\//.test(String(data.url || ''))) throw new Error((data && data.error) || 'server');
-      if (w && !w.closed) { try { w.opener = null; } catch { /* fine */ } w.location.replace(data.url); st = { k: 'opened' }; }
-      else st = { k: 'link', url: data.url, until: Date.now() + 55e3 };
-    } catch (e) {
-      if (w && !w.closed) { try { w.close(); } catch { /* fine */ } }
-      st = { k: 'err', msg: why(e && e.message) };
-    }
+      const url = await token();
+      if (!frame) { frame = document.createElement('iframe'); frame.title = 'ניהול מפת הדין'; frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.style.cssText = 'width:100%;height:100%;border:1px solid #e3e8ea;border-radius:14px;background:#fff;display:block';
+        // the frame lives in its own layer on the page and is laid over this screen, so a redraw of the screen never reloads it
+        wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;z-index:5;display:none'; wrap.appendChild(frame); document.body.appendChild(wrap); }
+      frame.src = url; frameAt = Date.now(); st = { k: 'opened' };
+    } catch (e) { st = { k: 'err', msg: why(e && e.message) }; }
     busy = false; redraw();
   }
-  // a click on the menu row opens the panel right away; the screen itself only shows what happened
-  document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('[data-v="lawmap"]'); if (a) openPanel(); }, true);
-  s.act('lm-open', () => openPanel());
+  s.act('lm-open', () => { loadFrame(true); });
+  s.act('lm-tab', () => { const w = window.open('', '_blank'); token().then(u => { if (w && !w.closed) { try { w.opener = null; } catch { /* fine */ } w.location.replace(u); } }).catch(() => { if (w) w.close(); }); });
 
   s.V.lawmap = { title: 'מפת הדין', render(el) {
-    const msg = st.k === 'wait' ? 'פותחים את ניהול מפת הדין בלשונית חדשה...'
-      : st.k === 'opened' ? 'ניהול מפת הדין נפתח בלשונית חדשה. שם מקלידים רק את 6 הספרות מאפליקציית האימות בטלפון.'
-      : st.k === 'link' && st.until > Date.now() ? 'הדפדפן חסם פתיחה של לשונית חדשה. לוחצים על הכפתור הירוק כדי להיכנס (הכפתור עובד דקה אחת).'
-      : st.k === 'err' ? st.msg : 'לוחצים על הכפתור, וניהול מפת הדין נפתח בלשונית חדשה בלי להקליד מייל וקוד מהמייל.';
-    const link = st.k === 'link' && st.until > Date.now()
-      ? `<a class="btn" style="background:#1f7a4d;color:#fff" href="${n(st.url)}" target="_blank" rel="noopener" data-a="lm-used">כניסה לניהול מפת הדין</a>` : '';
-    el.innerHTML = `<div>${s.pageHead('מפת הדין', 'ניהול האתר מפת הדין: בקשות בעלות, משרדים, חוות דעת, הזמנות ותשלומים.', '')}
-      <div class="card" style="padding:18px;max-width:640px">
-        <p style="margin:0 0 14px${st.k === 'err' ? ';color:#b42318' : ''}">${n(msg)}</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">${link}<button type="button" class="btn" data-a="lm-open"${busy ? ' disabled' : ''}>${st.k === 'opened' ? 'פתיחה שוב' : 'פתיחת ניהול מפת הדין'}</button></div>
-        <p style="margin:14px 0 0;font-size:13px;opacity:.75">בכל פתיחה נוצר מפתח כניסה חד פעמי, שעובד דקה אחת ורק פעם אחת. בכניסה לניהול מתבקש עדיין הקוד מאפליקציית האימות, כדי שאף אחד אחר לא ייכנס גם אם ישיג את הקישור.</p>
-      </div></div>`;
+    if (!frame && !busy && st.k !== 'err') loadFrame(false);
+    const bar = `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px">${st.k === 'err' ? `<span style="color:#b42318">${n(st.msg)}</span>` : st.k === 'wait' ? '<span>טוען את ניהול מפת הדין...</span>' : ''}
+      <button type="button" class="btn" data-a="lm-open"${busy ? ' disabled' : ''}>רענון</button><button type="button" class="btn" data-a="lm-tab">פתיחה בלשונית נפרדת</button></div>`;
+    el.innerHTML = `<div>${s.pageHead('מפת הדין', 'ניהול האתר מפת הדין, כאן בתוך מערכת המשרד. בכניסה הראשונה מקלידים רק את הקוד מאפליקציית האימות.', '')}${bar}<div data-lm-host style="height:calc(100vh - 170px);min-height:620px"></div></div>`;
+    setTimeout(pos, 0);
   } };
-  s.act('lm-used', () => { setTimeout(() => { st = { k: 'opened' }; redraw(); }, 300); });
 })(window.O);
