@@ -35,6 +35,16 @@ export async function apiEdit(op: string, body: Record<string, unknown> = {}): P
     return { ...j, status: r.status };
   } catch { return { status: 0, error: 'network' }; }
 }
+// fol-office (20.12.2026): the entry from the office system, the advice on ownership claims, revoking an ownership
+export async function apiOffice(action: string, body: Record<string, unknown> = {}): Promise<any> {
+  const s = await fresh(); const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
+  if (s) h.authorization = 'Bearer ' + s.access_token;
+  try {
+    const r = await fetch(DB.url + '/functions/v1/fol-office', { method: 'POST', headers: h, body: JSON.stringify({ action, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    return { ...j, status: r.status };
+  } catch { return { status: 0, error: 'network' }; }
+}
 export async function rpc(fn: string, args: Record<string, unknown>): Promise<any> {
   const r = await fetch(`${DB.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: DB.key, 'content-type': 'application/json' }, body: JSON.stringify(args) }).catch(() => null);
   return r && r.ok ? r.json() : null;

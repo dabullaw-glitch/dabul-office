@@ -1,7 +1,7 @@
 // Admin dashboard (7.12.2026). Sign-in: the same email code as the firm area, then a second step with an authenticator
 // app (Supabase auth two-step, TOTP): a one-time setup with a QR code, then a 6-digit code at least every 12 hours.
 // The server refuses every admin call without that second step (aal2) and checks the admin role on every call.
-import { api, api3, apiEdit, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
+import { api, api3, apiEdit, apiOffice, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
 import { DB } from '../../config/brand';
 import { firmPick } from '../firm-pick';
 
@@ -165,6 +165,17 @@ async function showMfa() {
 let who = '';
 async function start() {
   const h = new URLSearchParams(location.hash.slice(1));
+  // 20.12.2026: opened from the office system ("מפת הדין" in its menu) with a one-time key. The key leaves the address bar
+  // before anything else; a session that already passed the authenticator code recently is kept as it is.
+  const officeKey = h.get('office');
+  if (officeKey) {
+    history.replaceState(null, '', location.pathname);
+    if (!(session() && mfaFresh())) {
+      const r = await apiOffice('handoff_redeem', { key: officeKey });
+      if (r.status === 200 && r.session) setSession(r.session);
+      else say(top, 'הקישור מהמערכת של המשרד כבר לא בתוקף (הוא עובד דקה אחת ופעם אחת). פותחים שוב מהתפריט במערכת המשרד, או נכנסים כאן עם המייל.', 'bad');
+    }
+  }
   if (h.get('login')) { const r = await api('login_verify', { token_hash: h.get('login') }); history.replaceState(null, '', location.pathname); if (r.status === 200) setSession(r.session); }
   if (!session()) return showLogin();
   const me = await api('me', {}, true);
@@ -180,7 +191,7 @@ type Tab = { t: string; op?: string; args?: any; cols?: Col[]; acts?: [string, s
 const TABS: Record<string, Tab> = {
   overview: { t: 'מה מחכה לי', fn: () => overview() },
   firms: { t: 'משרדים', fn: () => firmsTab() },
-  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['name', 'שם המבקש'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'מספר רישיון'], ['domain_match', 'מייל בדומיין של אתר המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה']] },
+  claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['advice', 'המלצה', advice], ['name', 'שם המבקש'], ['email', 'מייל'], ['phone', 'טלפון'], ['license_no', 'מספר רישיון'], ['domain_match', 'מייל בדומיין של אתר המשרד', yes], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה'], ['owner_fix', 'ביטול בעלות או העברה']] },
   removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['kind', 'מה מבקשים', (v) => (v === 'remove' ? 'הסרה' : v === 'fix' ? 'תיקון' : esc(v))], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', st], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'לטפל עד', date]], acts: [['fix_to_inbox', 'הכנת עדכון לכרטיס'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
   inbox: { t: 'פניות במייל', fn: () => inboxTab() },
   reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['firm_id', 'משרד', firmI], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'למה נעצרה', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
@@ -219,7 +230,7 @@ const groupOf = (tab: string) => GROUPS.find((g) => g[2].includes(tab)) || GROUP
 const HELP: Record<string, string> = {
   overview: 'כל מה שמחכה לטיפול שלך, במקום אחד. לוחצים על כרטיס כדי להגיע ישר למסך.',
   firms: 'כל המשרדים באתר. מחפשים לפי שם ולוחצים "פתיחה" כדי לראות הכול על המשרד ולפעול עליו.',
-  claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. כל בקשה מאושרת רק כאן, ביד. "אישור" מראה קודם אם המייל בדומיין של אתר המשרד ואת המייל שיישלח, ורק אחר כך מאשרים.',
+  claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. ליד כל בקשה פתוחה יש המלצה: לאשר, או לבדוק עוד, עם הסיבות. בעלות שניתנה בטעות מבטלים או מעבירים בכפתור "ביטול בעלות או העברה". כל בקשה מאושרת רק כאן, ביד. "אישור" מראה קודם אם המייל בדומיין של אתר המשרד ואת המייל שיישלח, ורק אחר כך מאשרים.',
   removals: 'בקשות לתקן פרטים או להסיר משרד. בקשה שאומתה במייל אפשר לטפל בה מיד.',
   inbox: 'מיילים שמשרדים שלחו לכתובת האתר. לכל פנייה הוכן שינוי מוצע ותשובה, ושום דבר לא נשלח בלי אישורך.',
   reviews: 'חוות דעת שנעצרו לבדיקה. מפרסמים חוות דעת אמיתית, ודוחים פרסומת, קללות או פרטים אישיים.',
@@ -451,6 +462,8 @@ async function load(tab: string) {
     const r = await call(T.srv === 3 ? api3('admin_portal', { op: T.op, ...(T.args || {}) }, true) : A(T.op!, T.args || {}));
     if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
     rows = r.rows;
+    // 20.12.2026: the advice line and the current owners come from fol-office; without them the table still works
+    if (tab === 'claims' && rows.length) { const a = await call(apiOffice('claims_advice')); if (a.status === 200 && a.claims) rows.forEach((x: any) => Object.assign(x, a.claims[x.id] || {})); }
     view.innerHTML = rows.length ? `<div class="cm-table"><table><thead><tr>${T.cols!.map((c) => `<th>${c[1]}</th>`).join('')}${T.acts ? '<th>פעולות</th>' : ''}</tr></thead><tbody>${rows.map((row, i) => `<tr data-i="${i}">${T.cols!.map(([k, , f]) => `<td>${f ? f(row[k], row) : esc(row[k] ?? '')}</td>`).join('')}${T.acts ? `<td><div class="ad-acts">${T.acts.filter(([op]) => fits(op, row)).map(([op, t]) => `<button type="button" class="btn btn-line btn-sm" data-act="${op}">${t}</button>`).join('') || '<span class="xs muted">אין פעולה</span>'}</div></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="ad-empty">אין כאן כלום כרגע.</p>';
     handler = tableClick;
   } catch (e) { if (!/mfa|login/.test(String(e))) { view.innerHTML = ''; say(top, 'משהו השתבש. נסו שוב.', 'bad'); } }
@@ -459,7 +472,7 @@ async function load(tab: string) {
 // an action is offered only when it makes sense for the row (no "mark as paid" on a paid order)
 const WHEN: Record<string, (r: any) => boolean> = {
   order_mark_paid: (r) => ['pending', 'review'].includes(r.status), order_cancel: (r) => ['pending', 'review', 'paid'].includes(r.status), order_refund: (r) => r.status === 'paid' && Number(r.total_ils) > 0,
-  claim_approve: (r) => ['new', 'verified'].includes(r.status), claim_reject: (r) => ['new', 'verified'].includes(r.status),
+  claim_approve: (r) => ['new', 'verified'].includes(r.status), claim_reject: (r) => ['new', 'verified'].includes(r.status), owner_fix: (r) => r.status === 'approved' && !!r.firm_id,
   removal_done: (r) => !['done', 'rejected'].includes(r.status), removal_reject: (r) => !['done', 'rejected'].includes(r.status), removal_hide: (r) => !['done', 'rejected'].includes(r.status), fix_to_inbox: (r) => r.kind === 'fix' && !['done', 'rejected'].includes(r.status),
   placement_cancel: (r) => r.status === 'active', review_publish: (r) => r.status !== 'published', review_hide: (r) => r.status === 'published', review_reject: (r) => !['published', 'rejected'].includes(r.status),
   lawyer_hide: (r) => r.status !== 'hidden', lawyer_show: (r) => r.status === 'hidden', sponsored_draft: (r) => ['brief', 'changes'].includes(r.status),
@@ -512,6 +525,7 @@ async function tableClick(b: HTMLElement) {
   if (op === 'order_mark_paid') { const v = await ask({ title: `סימון כשולם: ${row.firm_name}`, text: `לסמן שהסכום ${ils(row.total_ils)} הגיע בהעברה בנקאית? החבילה תופעל מיד.`, ok: 'סימון כשולם', fields: [{ id: 'ref', label: 'אסמכתא של ההעברה (מספר או תאריך)' }] }); if (!v) return; extra.ref = v.ref; }
   if (op === 'order_cancel' || op === 'order_refund') return orderCancel(row, op === 'order_refund');
   if (op === 'claim_approve') return claimPreview(row);
+  if (op === 'owner_fix') { if (await ownerFix({ id: row.firm_id, slug: row.firm_slug, name: firmName(row.firm_slug) }, (row.owners || []), row.claim_user || '')) load(current); return; }
   if (op === 'fix_to_inbox') { const q = await call(A(op, { id: row.id })); ok(q, q.again ? 'הבקשה כבר נמצאת בפניות במייל.' : 'הבקשה עברה לפניות במייל. שם בודקים, מתקנים ושולחים.'); if (q.status === 200) load('inbox'); return; }
   if (op === 'lawyer_hide') { const v = await ask({ title: `להסתיר את ${row.full_name}?`, ok: 'הסתרה', fields: [{ id: 'r', label: 'סיבה (לא חובה)', optional: true }] }); if (!v) return; extra.reason = v.r; }
   const SURE: Record<string, string> = { firm_hide: `להסתיר את ${row.name || 'המשרד'} מהאתר?`, removal_reject: 'לדחות את הבקשה? לא ישתנה שום דבר בכרטיס.', claim_reject: `לדחות את בקשת הבעלות של ${row.name || ''}?`, placement_cancel: 'לבטל את המיקום? הוא יורד מהאתר בעדכון הקרוב, ולא מוחזר כסף אוטומטית.',
@@ -537,6 +551,35 @@ async function orderCancel(o: any, refund: boolean) {
 // ---------- the mail preview: the exact mail, in a sandboxed frame (no script runs with the admin's session) ----------
 const frame = (html: string) => `<iframe sandbox="" title="תצוגה מקדימה של המייל" style="width:100%;height:560px;border:1px solid #E6E2D8;border-radius:8px;background:#fff" srcdoc="${esc(html)}"></iframe>`;
 const offerBox = (checked: boolean) => `<label class="check"><input type="checkbox" data-with-offer ${checked ? 'checked' : ''} /><span>לצרף את החבילות והקישורים האישיים (אם מותר: לא ברשימת ההסרה ולא נשלח למשרד ב 30 הימים האחרונים)</span></label>`;
+// 20.12.2026 owner: a line next to every open claim, "approve" or "check more", with the reasons (fol-office claims_advice)
+function advice(v: any, r: any): string {
+  if (!v) return r.status === 'approved' && (r.owners || []).length ? `<span class="xs muted">הבעלים היום: ${esc((r.owners || []).map((o: any) => o.email).join(', '))}</span>` : '';
+  const li = (t: string, a: string[]) => (a && a.length ? `<div class="xs"><b>${t}</b> ${a.map((x) => esc(x)).join('. ')}.</div>` : '');
+  return `<div class="note ${v.level === 'approve' ? 'ok' : 'warn'}" style="margin:0;min-width:14em"><b>${esc(v.text)}</b>${li('בעד:', v.yes)}${li('נגד:', v.no)}${li('מה לבדוק:', v.todo)}</div>`;
+}
+function firmName(slug: string): string { const f = FBS.get(slug); return f ? String(f[2] || slug) : slug; }
+// an ownership given by mistake: remove it, and if the real owner is known, give it to them (fol-api user_add sends them
+// an access mail first; only then fol-office removes the others and records the transfer). Nothing is sent to the removed person.
+async function ownerFix(f: { id: string; slug: string; name: string }, owners: any[], onlyUser = ''): Promise<boolean> {
+  const who = owners.map((o: any) => o.email).filter(Boolean);
+  const v = await ask({ title: `ביטול בעלות: ${f.name}`, text: `${who.length ? 'הבעלים היום: ' + who.join(', ') + '. ' : ''}אם יודעים מי הבעלים האמיתי, כותבים את המייל שלו: הבעלות עוברת אליו והוא מקבל מייל עם קוד כניסה. אם משאירים ריק, הבעלות רק מבוטלת. לא נשלח שום מייל למי שהבעלות שלו מבוטלת.`, ok: 'המשך', fields: [
+    { id: 'note', label: 'למה מבטלים (נשמר ביומן הפעולות, לא נשלח לאף אחד)', type: 'textarea' },
+    { id: 'to', label: 'המייל של הבעלים האמיתי (לא חובה)', optional: true },
+    { id: 'name', label: 'השם של הבעלים האמיתי (לא חובה)', optional: true },
+    { id: 'method', label: 'איך אימתתם שהוא הבעלים', type: 'select', value: 'phone_call', opts: { phone_call: 'בשיחת טלפון למשרד', document: 'לפי מסמך' } }] });
+  if (!v) return false;
+  const to = v.to.toLowerCase();
+  if (to && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(to)) { say(top, 'המייל של הבעלים האמיתי לא תקין.', 'bad'); return false; }
+  const removing = to ? who.filter((e: string) => e.toLowerCase() !== to) : onlyUser ? owners.filter((o: any) => o.user_id === onlyUser).map((o: any) => o.email) : who;
+  if (!(await askYes(`${removing.length ? 'הבעלות של ' + removing.join(', ') + ' תבוטל, והגישה שלהם לכרטיס תיחסם מיד. ' : ''}${to ? `הבעלות תעבור אל ${to}, והוא יקבל מייל עם קוד כניסה.` : 'הכרטיס יישאר בלי הבעלים האלה.'} לבצע?`, to ? 'כן, להעביר' : 'כן, לבטל', true))) return false;
+  if (to) {
+    const a = await call(A('user_add', { email: to, firm_slug: f.slug, role: 'owner' }));
+    if (a.status !== 200) { ok(a); return false; }
+  }
+  const r = await call(apiOffice('owner_revoke', to ? { firm_id: f.id, note: v.note, transfer_to: to, name: v.name, method: v.method } : { firm_id: f.id, note: v.note, ...(onlyUser ? { user_id: onlyUser } : {}) }));
+  ok(r, to ? `הבעלות עברה אל ${to} ונשלח אליו מייל כניסה.${r.removed && r.removed.length ? ' בוטלה הבעלות של ' + r.removed.join(', ') + '.' : ''}` : `הבעלות בוטלה${r.removed && r.removed.length ? ' (' + r.removed.join(', ') + ')' : ''}.${r.owners_left ? '' : ' לכרטיס אין עכשיו בעלים, והוא יכול לקבל בקשת בעלות חדשה.'}`);
+  return r.status === 200;
+}
 // claims: approving shows the mail first; the second click approves the claim and sends that mail
 // 14.12.2026 owner: every claim is approved here by hand. What supports the request is shown first, in plain words.
 const claimCheck = (c: any) => {
@@ -682,7 +725,7 @@ async function firmCard(f: any) {
       <p class="mt2 flex" style="gap:var(--sp-8);flex-wrap:wrap">${pub ? `<a class="btn btn-line btn-sm" href="${esc(pub[4])}" target="_blank" rel="noopener">לעמוד המשרד באתר</a>` : ''}${f.website ? `<a class="btn btn-line btn-sm" href="${esc(f.website)}" target="_blank" rel="noopener">לאתר של המשרד</a>` : ''}
       ${f.status === 'published' ? btn('data-fhide', 'הסתרת המשרד מהאתר') : btn('data-fshow', 'הצגת המשרד באתר')} <button type="button" class="btn btn-pine btn-sm" data-fgrant>מתן חבילה ללא תשלום</button> ${btn('data-fuser', 'הוספת משתמש למשרד')}</p></div>
     <h3 class="mt2">חבילות (${subsL.length})</h3>${subsL.length ? tbl(['חבילה', 'איפה מופיע', 'התחלה', 'סיום', 'מצב', 'איך ניתן'], subsL.map((p: any) => [esc(p.plan_name), placeN(p), date(p.starts_at), date(p.ends_at), st(p.status), p.manual ? 'ללא תשלום' : p.paid_ils !== null ? 'בתשלום ' + money(p.paid_ils) : ''])) : '<p class="small">אין חבילות. המשרד מופיע ברישום הבסיסי.</p>'}
-    <h3 class="mt2">משתמשים שנכנסים בשם המשרד (${us.length})</h3>${us.length ? tbl(['מייל', 'תפקיד', 'כניסה אחרונה'], us.map((x: any) => [esc(x.email), x.role === 'editor' ? 'עורך' : 'בעלים', x.last_sign_in_at ? date(x.last_sign_in_at) : 'עוד לא נכנס'])) : '<p class="small">אין עדיין משתמשים.</p>'}
+    <h3 class="mt2">משתמשים שנכנסים בשם המשרד (${us.length})</h3>${us.length ? tbl(['מייל', 'תפקיד', 'כניסה אחרונה'], us.map((x: any) => [esc(x.email), x.role === 'editor' ? 'עורך' : 'בעלים', x.last_sign_in_at ? date(x.last_sign_in_at) : 'עוד לא נכנס'])) + `<p class="mt2">${btn('data-fowner', 'ביטול בעלות או העברה לבעלים האמיתי')}</p>` : '<p class="small">אין עדיין משתמשים.</p>'}
     <h3 class="mt2">בקשות בעלות (${cl.length})</h3>${cl.length ? tbl(['תאריך', 'מבקש', 'מייל', 'מצב'], cl.map((x: any) => [date(x.created_at), esc(x.name), esc(x.email), st(x.status)])) : '<p class="small">אין.</p>'}
     <h3 class="mt2">בקשות תיקון והסרה (${rem.length})</h3>${rem.length ? tbl(['תאריך', 'סוג', 'פרטים', 'מצב'], rem.map((x: any) => [date(x.created_at), x.kind === 'remove' ? 'הסרה' : 'תיקון', esc(x.details || ''), st(x.status)])) : '<p class="small">אין.</p>'}
     <h3 class="mt2">חוות דעת אחרונות (${rev.length})</h3>${rev.length ? tbl(['תאריך', 'ציון', 'כותרת', 'מצב'], rev.map((x: any) => [date(x.created_at), esc(x.rating), esc(x.title || ''), st(x.status)])) : '<p class="small">אין חוות דעת שממתינות או חדשות.</p>'}`;
@@ -692,6 +735,7 @@ async function firmCard(f: any) {
     if (t.matches('[data-fshow]')) { if (!(await askYes(`להציג את ${f.name} באתר?`))) return; const q = await call(A('firm_publish', { id: f.id })); ok(q, 'המשרד מוצג.'); if (q.status === 200) { f.status = 'published'; f.hidden_reason = null; firmCard(f); } return; }
     if (t.matches('[data-fgrant]')) { if (await grantDialog(f.slug)) firmCard(f); return; }
     if (t.matches('[data-fuser]')) { if (await userDialog(f.slug)) firmCard(f); return; }
+    if (t.matches('[data-fowner]')) { if (await ownerFix({ id: f.id, slug: f.slug, name: f.name }, us.map((x: any) => ({ user_id: x.user_id, email: x.email })))) firmCard(f); return; }
   };
 }
 // give a package without charge: the same as after a payment, with a 0 ₪ order marked as given by hand
