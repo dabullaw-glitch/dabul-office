@@ -7,15 +7,20 @@
    The key travels in the address fragment (#office=...), which is never sent to a server; the panel removes it at once.
    Loaded after addon-rank (name order), so the "קידום בגוגל" category already exists; addon-zzzmenu does not touch it. */
 (function (s) {
-  if (!s || s.LAWMAP) return; s.LAWMAP = '20261220a';
+  if (!s || s.LAWMAP) return; s.LAWMAP = '20261220b';
   const n = v => s.esc(v == null ? '' : String(v));
   let st = { k: 'idle' }, busy = false;
 
+  // 20.12.2026 11:06, Yakir: "בתפריט בצד ימין מתחת לקידום בגוגל": a row of its own in the side menu, right under
+  // "קידום בגוגל" (not a tab inside it)
   function place() {
     const A = s.AREAS; if (!Array.isArray(A)) return false;
-    if (A.some(a => (a[3] || []).some(v => v[0] === 'lawmap'))) return true;
-    const seo = A.find(a => a[0] === 'seo'); if (!seo || !Array.isArray(seo[3])) return false;
-    seo[3].push(['lawmap', 'מפת הדין']); return true;
+    A.forEach(a => { if (a[0] !== 'lawmap' && Array.isArray(a[3])) { const i = a[3].findIndex(v => v[0] === 'lawmap'); if (i >= 0) a[3].splice(i, 1); } });
+    const seoAt = A.findIndex(a => a[0] === 'seo'); if (seoAt < 0) return false;
+    const at = A.findIndex(a => a[0] === 'lawmap');
+    if (at === seoAt + 1) return true;
+    const item = at >= 0 ? A.splice(at, 1)[0] : ['lawmap', 'מפת הדין', 'scale', [['lawmap', 'מפת הדין']]];
+    A.splice(A.findIndex(a => a[0] === 'seo') + 1, 0, item); return true;
   }
   try { place(); } catch { /* menu stays as is */ }
   let tries = 0; const iv = setInterval(() => { tries++; try { if (place()) { clearInterval(iv); if (s.render) s.render(); } } catch { /* again */ } if (tries > 30) clearInterval(iv); }, 500);
