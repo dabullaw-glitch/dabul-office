@@ -87,6 +87,7 @@ const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 // the registers write a quote mark as "~" (בע~מ); show it as Hebrew gershayim
 const clean = (s) => String(s ?? '').replace(/~/g, '״').replace(/\s+/g, ' ').trim();
 // 20.12.2026: some government fields (site, email) arrive wrapped in <a> markup: keep the text only
+const PAGE_VER = '20261220-2';
 const untag = (s) => clean(String(s ?? '').replace(/<[^>]*>/g, ' '));
 const webUrl = (s) => { const u = untag(s); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
 const dmy = (s) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[1]}.${m[2]}.${m[3]}` : clean(s); };
@@ -395,7 +396,9 @@ export async function onRequest(ctx) {
   if (!R) return env.ASSETS.fetch(request);
   if (!path.endsWith('/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
   const cache = caches.default;
-  const key = new Request(url.toString(), { method: 'GET' });
+  // the code version is part of the cache key, so a change to the pages shows at once instead of after 6 hours
+  const ku = new URL(url.toString()); ku.searchParams.set('__v', PAGE_VER);
+  const key = new Request(ku.toString(), { method: 'GET' });
   const hit = await cache.match(key);
   if (hit) return hit;
   let page = null;
@@ -415,7 +418,7 @@ export async function onRequest(ctx) {
     return new Response(nf.body, { status: 404, headers: { ...SEC, 'cache-control': 'no-store' } });
   }
   const html = render(await shell(env, url.origin), page);
-  const res = new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=1800' } });
+  const res = new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=300' } });
   if (!page.noindex) ctx.waitUntil(cache.put(key, new Response(html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=21600' } })));
   return res;
 }
