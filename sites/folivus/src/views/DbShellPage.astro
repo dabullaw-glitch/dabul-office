@@ -1,0 +1,9 @@
+---
+// Frame for the register pages (20.12.2026). functions/[[path]].js fetches this page, replaces the title, description,
+// canonical and robots, and puts the page body in place of the marker. noindex, not linked, not in the sitemap.
+import Base from '../layouts/Base.astro';
+const { path } = Astro.props as any;
+---
+<Base title="תבנית עמוד מאגר" description="תבנית פנימית לעמודי המאגרים" path={path} noindex nav="dbHub">
+  <div id="db-main"></div>
+</Base>

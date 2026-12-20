@@ -1,0 +1,376 @@
+// "מאגרי מידע" (20.12.2026, owner approved: "מאשר הכל", with the street, and companies + amutot + brokers + appraisers +
+// notaries). Pages are built when someone opens them, from the small gzip files /_reg/<register>/ that the production build
+// writes once a day from the official open data of data.gov.il (scripts/registers.mjs, one download per register). Pages
+// never call data.gov.il per visit: it blocks bursts (403), and search engines crawl in bursts. Only a free-text search by a
+// person may ask the government API, and a failure there falls back to our own name search. Nothing goes to a database.
+// The page frame (header, footer, styles) is the static page /תבנית-מאגר/ of the site itself, so it always matches the site.
+// public/_routes.json sends only the register paths here; every other page of the site stays static (and free).
+
+const API = 'https://data.gov.il/api/3/action/datastore_search';
+const SITE = 'https://lawmap.co.il';
+const PER = 50;
+const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+
+const REG = {
+  'חברות': {
+    k: 'companies', rid: 'f004176c-b85f-4542-8901-7b3176f9a054', id: 'מספר חברה', name: 'שם חברה', city: 'שם עיר',
+    active: { 'סטטוס חברה': 'פעילה' }, detail: true,
+    title: 'חברות בע״מ בישראל', one: 'חברה', many: 'חברות', activeWord: 'פעילות',
+    lead: (t) => `${fmt(t)} חברות פעילות במרשם החברות. הרשימה מתעדכנת כל יום מהמידע הפתוח של רשם החברות, כולל החברות החדשות.`,
+    searchLabel: 'חיפוש לפי שם חברה או מספר חברה', ph: 'לדוגמה: טריקוד, או 517450383',
+    source: 'מאגר החברות של רשם החברות, משרד המשפטים, שמתפרסם כמידע פתוח',
+    lawyer: { href: '/עורך-דין-חברות/', t: 'מחפשים עורך דין לענייני חברות?', d: 'הקמת חברה, הסכם מייסדים, פירוק או סכסוך בין שותפים.', a: 'עורכי דין לדיני חברות' },
+  },
+  'עמותות': {
+    k: 'amutot', rid: 'be5b7935-3922-45d4-9638-08871b17ec95', id: 'מספר עמותה', name: 'שם עמותה בעברית', city: 'כתובת - ישוב',
+    active: { 'סטטוס עמותה': 'רשומה' }, detail: true,
+    title: 'עמותות רשומות בישראל', one: 'עמותה', many: 'עמותות', activeWord: 'רשומות',
+    lead: (t) => `${fmt(t)} עמותות רשומות ברשם העמותות. הרשימה מתעדכנת מהמידע הפתוח של רשות התאגידים.`,
+    searchLabel: 'חיפוש לפי שם עמותה או מספר עמותה', ph: 'לדוגמה: שם העמותה, או 580000000',
+    source: 'מאגר העמותות של רשם העמותות, רשות התאגידים, משרד המשפטים, שמתפרסם כמידע פתוח',
+    lawyer: { href: '/תחומים/', t: 'צריכים עורך דין לעמותה?', d: 'הקמת עמותה, תקנון, ניהול תקין או סכסוך בין חברי העמותה.', a: 'עורכי דין לפי תחום' },
+  },
+  'מתווכי-מקרקעין': {
+    k: 'brokers', rid: 'a0f56034-88db-4132-8803-854bcdb01ca1', id: 'מס רשיון', name: 'שם המתווך', city: 'עיר מגורים',
+    active: null, detail: false,
+    title: 'מתווכי מקרקעין מורשים', one: 'מתווך', many: 'מתווכים', activeWord: 'מורשים',
+    lead: (t) => `${fmt(t)} מתווכי מקרקעין בעלי רישיון בתוקף, לפי פנקס המתווכים של משרד המשפטים. כך בודקים שלמתווך יש רישיון לפני שחותמים איתו.`,
+    searchLabel: 'חיפוש לפי שם מתווך או מספר רישיון', ph: 'לדוגמה: כהן, או 3252607',
+    source: 'מאגר המתווכים המורשים של רשם המתווכים, משרד המשפטים, שמתפרסם כמידע פתוח',
+    lawyer: { href: '/עורך-דין-מקרקעין/', t: 'קונים או מוכרים דירה?', d: 'עורך דין מקרקעין בודק את החוזה ואת הזכויות לפני החתימה.', a: 'עורכי דין למקרקעין' },
+    cols: [['מספר רישיון', 'מס רשיון']],
+  },
+  'שמאי-מקרקעין': {
+    k: 'appraisers', rid: '8540534a-eccd-4568-a677-652d589ed172', id: 'מספר רשיון', name: 'שם שמאי', city: 'עיר',
+    active: null, detail: false,
+    title: 'שמאי מקרקעין רשומים', one: 'שמאי', many: 'שמאים', activeWord: 'רשומים',
+    lead: (t) => `${fmt(t)} שמאי מקרקעין בפנקס שמאי המקרקעין של משרד המשפטים.`,
+    searchLabel: 'חיפוש לפי שם שמאי או מספר רישיון', ph: 'לדוגמה: לוי, או 1386',
+    source: 'מאגר שמאי המקרקעין של מועצת שמאי המקרקעין, משרד המשפטים, שמתפרסם כמידע פתוח',
+    lawyer: { href: '/עורך-דין-מקרקעין/', t: 'צריכים גם עורך דין מקרקעין?', d: 'בעסקה, בהיטל השבחה או בתביעה על שווי נכס.', a: 'עורכי דין למקרקעין' },
+    cols: [['מספר רישיון', 'מספר רשיון']],
+  },
+  'מאגר-הנוטריונים': {
+    k: 'notaries', rid: '3ead5fae-3513-46f8-a458-959ea3e035ae', id: 'מספר תיק רשיון', name: 'שם', city: 'ישוב',
+    active: null, detail: false,
+    title: 'נוטריונים בישראל', one: 'נוטריון', many: 'נוטריונים', activeWord: 'רשומים',
+    lead: (t) => `${fmt(t)} נוטריונים בפנקס הנוטריונים של משרד המשפטים, עם השפות שבהן כל נוטריון עובד.`,
+    searchLabel: 'חיפוש לפי שם נוטריון, עיר או שפה', ph: 'לדוגמה: רוסית, או חיפה',
+    source: 'מאגר הנוטריונים של משרד המשפטים, שמתפרסם כמידע פתוח',
+    lawyer: { href: '/נוטריון/', t: 'מחפשים נוטריון לפי תחום ועיר?', d: 'במפת הדין יש גם משרדי עורכי דין שנותנים שירותי נוטריון.', a: 'משרדים עם שירותי נוטריון' },
+    cols: [['שפות', 'שפות']],
+  },
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+// the registers write a quote mark as "~" (בע~מ); show it as Hebrew gershayim
+const clean = (s) => String(s ?? '').replace(/~/g, '״').replace(/\s+/g, ' ').trim();
+const dmy = (s) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[1]}.${m[2]}.${m[3]}` : clean(s); };
+const enc = (s) => encodeURIComponent(s);
+const base = (seg) => '/' + seg + '/';
+
+async function api(params, ttl = 3600) {
+  const u = API + '?' + new URLSearchParams(params).toString();
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 3500);
+  try {
+    const r = await fetch(u, { signal: ac.signal, cf: { cacheTtl: ttl, cacheEverything: true }, headers: { 'user-agent': 'lawmap.co.il registers (search by a person)' } });
+    if (!r.ok) throw new Error('data.gov.il ' + r.status);
+    const j = await r.json();
+    if (!j.success) throw new Error('data.gov.il failed');
+    return j.result;
+  } finally { clearTimeout(t); }
+}
+
+// our own files (written by scripts/registers.mjs in the production build)
+const COLL = new Intl.Collator('he', { ignorePunctuation: true, sensitivity: 'base', numeric: true });
+const META = new Map();
+async function asset(env, origin, file) {
+  const r = await env.ASSETS.fetch(new Request(origin + '/_reg/' + file));
+  if (!r.ok) throw new Error('missing ' + file);
+  return r;
+}
+async function meta(env, origin, R) {
+  const m = META.get(R.k);
+  if (m && Date.now() - m.t < 600000) return m.v;
+  const v = await (await asset(env, origin, R.k + '/meta.json')).json();
+  META.set(R.k, { t: Date.now(), v });
+  return v;
+}
+async function gzjson(env, origin, file) {
+  const r = await asset(env, origin, file);
+  const ds = r.body.pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(ds).text());
+}
+// rows [from, to) of the alphabetical list
+async function azRows(env, origin, R, M, from, to) {
+  const out = [];
+  for (let c = Math.floor(from / M.chunk); c * M.chunk < to && c < M.chunks; c++) {
+    const part = await gzjson(env, origin, `${R.k}/az/${c}.json.gz`);
+    for (let i = 0; i < part.length; i++) { const g = c * M.chunk + i; if (g >= from && g < to) out.push(part[i]); }
+  }
+  return out;
+}
+const norm = (s) => clean(s).replace(/[^0-9A-Za-zא-ת ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+// names that start with the text: find the chunk by its first name, read it and the next one
+async function prefixSearch(env, origin, R, M, q) {
+  const nq = norm(q); if (!nq) return [];
+  let lo = 0, hi = M.firsts.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (COLL.compare(M.firsts[mid], q) <= 0) lo = mid; else hi = mid - 1; }
+  const out = [];
+  for (let c = Math.max(0, lo); c < Math.min(M.chunks, lo + 2) && out.length < PER; c++) {
+    const part = await gzjson(env, origin, `${R.k}/az/${c}.json.gz`);
+    for (const x of part) if (norm(x[1]).startsWith(nq)) { out.push(x); if (out.length >= PER) break; }
+  }
+  return out;
+}
+const asRec = (R, x) => ({ [R.id]: x[0], [R.name]: x[1], [R.city]: x[2], ...((R.cols || [])[0] ? { [R.cols[0][1]]: x[3] } : {}) });
+
+function pager(path, page, pages, extra = '') {
+  if (pages <= 1) return '';
+  const link = (p, t, cur) => cur ? `<span aria-current="page">${t}</span>` : `<a href="${esc(path + (p > 1 ? '?page=' + p : '') + (extra && p > 1 ? '&' + extra : extra && p === 1 ? '?' + extra : ''))}">${t}</a>`;
+  const out = [];
+  if (page > 1) out.push(link(page - 1, 'הקודם'));
+  const set = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
+  let last = 0;
+  for (const p of set) { if (p - last > 1) out.push('<span>…</span>'); out.push(link(p, fmt(p), p === page)); last = p; }
+  if (page < pages) out.push(link(page + 1, 'הבא'));
+  return `<nav class="pager" aria-label="עמודים">${out.join('')}</nav>`;
+}
+
+const h2 = (t, id = '') => `<h2 class="h3"${id ? ` id="${id}"` : ''} style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">${t}</h2>`;
+const crumbs = (items) => `<nav class="crumbs" aria-label="מיקום באתר">${items.map((x, i) => i === items.length - 1 ? `<span aria-current="page">${esc(x[0])}</span>` : `<a href="${esc(x[1])}">${esc(x[0])}</a><span aria-hidden="true">/</span>`).join('')}</nav>`;
+
+function rowsHtml(R, seg, recs) {
+  if (!recs.length) return '<p class="muted" style="margin:0">לא נמצאו תוצאות.</p>';
+  return '<div class="linkgrid">' + recs.map((r) => {
+    const name = clean(r[R.name]) || '(ללא שם)';
+    const city = clean(r[R.city]);
+    const extra = (R.cols || []).map(([, f]) => clean(r[f])).filter(Boolean).join(' · ');
+    const c = [city, R.detail ? clean(r[R.id]) : extra].filter(Boolean).join(' · ');
+    return R.detail
+      ? `<a href="${esc(base(seg) + clean(r[R.id]) + '/')}"><span>${esc(name)}</span><span class="c">${esc(c)}</span></a>`
+      : `<div class="lg-row" style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-12);min-height:52px;padding:var(--sp-8) var(--sp-16);border-top:1px solid var(--line);font-size:var(--fs-15)"><span>${esc(name)}</span><span class="c" style="color:var(--muted);font-size:var(--fs-13);white-space:nowrap">${esc(c)}</span></div>`;
+  }).join('') + '</div>';
+}
+
+function head(R, seg, items, h1, lead, q = '', withLetters = true) {
+  const lt = withLetters ? `<nav aria-label="אותיות" class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${LETTERS.map((l) => `<a class="btn btn-s" href="${esc(base(seg) + 'א-ב/?letter=' + enc(l))}">${l}</a>`).join('')}</nav>` : '';
+  return `<section class="phead"><div class="wrap">${crumbs(items)}<div class="phead-in">
+<h1 class="h1">${esc(h1)}</h1>${lead ? `<p class="lead" style="max-width:680px">${lead}</p>` : ''}
+<form class="stack gp12" role="search" action="${esc(base(seg))}" method="get" style="max-width:640px"><div class="field"><label class="lbl" for="dbq" style="color:var(--on-ink)">${esc(R.searchLabel)}</label><input class="inp" id="dbq" name="q" type="search" value="${esc(q)}" placeholder="${esc(R.ph)}" autocomplete="off"></div></form>
+${lt}</div></div></section>`;
+}
+
+const foot = (R) => `<section class="card stack gp8"><strong>${esc(R.lawyer.t)}</strong><p style="margin:0">${esc(R.lawyer.d)} <a href="${esc(R.lawyer.href)}">${esc(R.lawyer.a)}</a></p></section>
+<p style="font-size:var(--fs-13);color:var(--muted);margin:0">מקור המידע: ${esc(R.source)}. המידע מוצג כפי שהוא ומתעדכן אוטומטית. מצאתם טעות או רוצים להסיר פרט? <a href="/בקשת-הסרה/">בקשה לתיקון או הסרה</a>.</p>`;
+
+const body = (inner) => `<div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-32);padding-bottom:var(--sp-56)">${inner}</div>`;
+
+const TOP_CITIES = ['תל אביב - יפו', 'ירושלים', 'חיפה', 'ראשון לציון', 'פתח תקווה', 'נתניה', 'אשדוד', 'באר שבע', 'חולון', 'בני ברק', 'רמת גן', 'הרצליה', 'רחובות', 'בת ים', 'כפר סבא', 'רעננה', 'מודיעין-מכבים-רעות', 'הוד השרון', 'אשקלון', 'חדרה', 'רמת השרון', 'ראש העין', 'נס ציונה', 'לוד', 'רמלה', 'קריית אונו', 'גבעתיים', 'אור יהודה', 'יבנה', 'עפולה', 'נצרת', 'טבריה', 'אילת', 'קיסריה', 'זכרון יעקב', 'בית שמש'];
+
+async function hub(env, origin, R, seg, url) {
+  const M = await meta(env, origin, R);
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+  const items = [['דף הבית', '/'], ['מאגרי מידע', '/מאגרי-מידע/'], [R.title, base(seg)]];
+  if (q) {
+    // a number of a record with its own page: go straight to it
+    if (R.detail && /^\d{5,10}$/.test(q)) return { redirect: base(seg) + q + '/' };
+    let recs = (await prefixSearch(env, origin, R, M, q)).map((x) => asRec(R, x));
+    if (recs.length < 10) {
+      try {
+        const p = { resource_id: R.rid, q, limit: String(PER) };
+        if (/^\d{3,10}$/.test(q)) { delete p.q; p.filters = JSON.stringify({ [R.id]: Number(q) }); }
+        const r = await api(p, 1800);
+        const seen = new Set(recs.map((x) => String(x[R.id])));
+        for (const x of r.records || []) if (!seen.has(String(x[R.id])) && (!R.active || Object.entries(R.active).every(([k, v]) => x[k] === v))) recs.push(x);
+      } catch { /* the government API did not answer: our own results are enough */ }
+    }
+    recs = recs.slice(0, PER);
+    const main = head(R, seg, items, R.title, `${recs.length ? 'תוצאות' : 'לא נמצאו תוצאות'} עבור "${esc(q)}".`, q) + body(`<section class="stack gp12">${rowsHtml(R, seg, recs)}</section>` + foot(R));
+    return { title: `${q}: חיפוש ב${R.title}`, desc: `תוצאות חיפוש "${q}" במאגר ${R.title}.`, path: base(seg), main, noindex: true };
+  }
+  let newestBox = '';
+  if (R.detail) {
+    const nw = (await gzjson(env, origin, `${R.k}/new.json.gz`)).slice(0, 12).map((x) => asRec(R, x));
+    newestBox = `<section class="stack gp12">${h2('נוספו לאחרונה')}${rowsHtml(R, seg, nw)}<a href="${esc(base(seg) + 'חדשות/')}">כל ה${R.many} החדשות</a></section>`;
+  }
+  const cities = M.cities.slice(0, 40).map(([c]) => `<a class="btn btn-s" href="${esc(base(seg) + 'עיר/' + enc(c) + '/')}">${esc(c)}</a>`).join('');
+  const more = M.cities.length > 40 ? `<details><summary style="cursor:pointer;padding-top:var(--sp-8)">עוד ${fmt(M.cities.length - 40)} ערים ויישובים</summary><div class="flex" style="flex-wrap:wrap;gap:var(--sp-8);padding-top:var(--sp-8)">${M.cities.slice(40).map(([c]) => `<a class="btn btn-s" href="${esc(base(seg) + 'עיר/' + enc(c) + '/')}">${esc(c)}</a>`).join('')}</div></details>` : '';
+  const main = head(R, seg, items, R.title, esc(R.lead(M.total))) + body(`${newestBox}
+<section class="stack gp12">${h2(`${R.many} לפי עיר`)}<div class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${cities}</div>${more}</section>
+<section class="stack gp12">${h2(`כל ה${R.many} לפי א״ב`)}<p style="margin:0">רשימה מלאה בסדר אלפביתי, עם מעבר בין עמודים. <a href="${esc(base(seg) + 'א-ב/')}">לרשימה המלאה</a></p></section>` + foot(R));
+  return { title: R.title, desc: R.lead(M.total).slice(0, 155), path: base(seg), main };
+}
+
+async function az(env, origin, R, seg, url) {
+  const M = await meta(env, origin, R);
+  const total = M.total;
+  const pages = Math.max(1, Math.ceil(total / PER));
+  const letter = url.searchParams.get('letter');
+  if (letter && LETTERS.includes(letter) && Number.isFinite(M.letters[letter])) {
+    const to = Math.floor(M.letters[letter] / PER) + 1;
+    return { redirect: base(seg) + 'א-ב/' + (to > 1 ? '?page=' + to : '') };
+  }
+  const page = Math.max(1, Math.min(pages, parseInt(url.searchParams.get('page') || '1', 10) || 1));
+  const recs = (await azRows(env, origin, R, M, (page - 1) * PER, page * PER)).map((x) => asRec(R, x));
+  const items = [['דף הבית', '/'], ['מאגרי מידע', '/מאגרי-מידע/'], [R.title, base(seg)], ['לפי א״ב', base(seg) + 'א-ב/']];
+  const span = recs.length ? `${recs[0][R.name]} עד ${recs[recs.length - 1][R.name]}` : '';
+  const h1 = `כל ה${R.many} לפי א״ב` + (page > 1 ? `, עמוד ${fmt(page)}` : '');
+  const main = head(R, seg, items, h1, `${fmt(total)} ${R.many} ${R.activeWord}, ${fmt(PER)} בכל עמוד. ${span ? 'בעמוד הזה: ' + esc(span) + '.' : ''}`) +
+    body(`<section class="stack gp12">${rowsHtml(R, seg, recs)}${pager(base(seg) + 'א-ב/', page, pages)}</section>` + foot(R));
+  return { title: h1 + ` | ${R.title}`, desc: `רשימת ${R.many} ${R.activeWord} בסדר א״ב${page > 1 ? `, עמוד ${page}` : ''}: ${span}`.slice(0, 155), path: base(seg) + 'א-ב/' + (page > 1 ? '?page=' + page : ''), main };
+}
+
+async function cityPage(env, origin, R, seg, url, city) {
+  const M = await meta(env, origin, R);
+  city = clean(city);
+  const ci = M.cities.findIndex(([c]) => c === city);
+  if (ci < 0) return null;
+  const total = M.cities[ci][1];
+  const pages = Math.max(1, Math.ceil(total / PER));
+  const page = Math.max(1, Math.min(pages, parseInt(url.searchParams.get('page') || '1', 10) || 1));
+  const from = (page - 1) * PER, to = page * PER, recs = [];
+  for (let c = Math.floor(from / M.chunk); c * M.chunk < Math.min(to, total); c++) {
+    const part = await gzjson(env, origin, `${R.k}/city/${ci}-${c}.json.gz`);
+    part.forEach((x, i) => { const g = c * M.chunk + i; if (g >= from && g < to) recs.push(asRec(R, x)); });
+  }
+  const path = base(seg) + 'עיר/' + city + '/';
+  const items = [['דף הבית', '/'], ['מאגרי מידע', '/מאגרי-מידע/'], [R.title, base(seg)], [city, path]];
+  const h1 = `${R.many} ב${city}` + (page > 1 ? `, עמוד ${fmt(page)}` : '');
+  const main = head(R, seg, items, h1, `${fmt(total)} ${R.many} ${R.activeWord} ב${esc(city)}, בסדר א״ב.`, '', false) +
+    body(`<section class="stack gp12">${rowsHtml(R, seg, recs)}${pager(base(seg) + 'עיר/' + enc(city) + '/', page, pages)}</section>` + foot(R));
+  return { title: `${R.many} ב${city}` + (page > 1 ? `, עמוד ${page}` : ''), desc: `רשימת ${fmt(total)} ${R.many} ${R.activeWord} ב${city}, מתוך המאגר הרשמי, מתעדכנת אוטומטית.`, path: path + (page > 1 ? '?page=' + page : ''), main };
+}
+
+async function newest(env, origin, R, seg, url) {
+  const all = await gzjson(env, origin, `${R.k}/new.json.gz`);
+  const pages = Math.max(1, Math.ceil(all.length / PER));
+  const page = Math.max(1, Math.min(pages, parseInt(url.searchParams.get('page') || '1', 10) || 1));
+  const recs = all.slice((page - 1) * PER, page * PER).map((x) => asRec(R, x));
+  const path = base(seg) + 'חדשות/';
+  const items = [['דף הבית', '/'], ['מאגרי מידע', '/מאגרי-מידע/'], [R.title, base(seg)], ['חדשות', path]];
+  const h1 = `${R.many} חדשות` + (page > 1 ? `, עמוד ${fmt(page)}` : '');
+  const main = head(R, seg, items, h1, `ה${R.many} שנרשמו לאחרונה, מהחדשה לישנה. מתעדכן כל יום.`) +
+    body(`<section class="stack gp12">${rowsHtml(R, seg, recs)}${pager(path, page, pages)}</section>` + foot(R));
+  return { title: h1 + ` | ${R.title}`, desc: `ה${R.many} החדשות שנרשמו לאחרונה בישראל, לפי המאגר הרשמי. מתעדכן כל יום.`, path: path + (page > 1 ? '?page=' + page : ''), main };
+}
+
+function kv(rows) {
+  return `<div class="kv" style="border-color:var(--line)">${rows.filter(([, v]) => v !== '' && v != null).map(([k, v]) => `<div style="border-color:var(--line)"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+}
+
+async function detail(env, origin, R, seg, id) {
+  if (!/^\d{5,10}$/.test(id)) return null;
+  const M = await meta(env, origin, R);
+  let bucket;
+  try { bucket = await gzjson(env, origin, `${R.k}/id/${Math.floor(Number(id) / M.bucket)}.json.gz`); } catch { return null; }
+  const arr = bucket[id];
+  if (!arr) return null;
+  const x = {}; M.fields.forEach((f, i) => { x[f] = arr[i]; });
+  const name = clean(x[R.name]) || `${R.one} ${id}`;
+  const path = base(seg) + id + '/';
+  let facts, rows, extraBox = '', city, addr, ld;
+  if (R.k === 'companies') {
+    city = clean(x['שם עיר']);
+    addr = [clean(x['שם רחוב']), clean(x['מספר בית'])].filter(Boolean).join(' ');
+    facts = [['מספר חברה', id], ['סטטוס', clean(x['סטטוס חברה'])], ['עיר', city], ['התאגדה', dmy(x['תאריך התאגדות'])]];
+    rows = [['שם החברה', name], ['שם באנגלית', clean(x['שם באנגלית'])], ['מספר חברה', id], ['סוג תאגיד', clean(x['סוג תאגיד'])], ['סטטוס', [clean(x['סטטוס חברה']), clean(x['תת סטטוס'])].filter(Boolean).join(', ')],
+      ['תאריך התאגדות', dmy(x['תאריך התאגדות'])], ['כתובת רשומה', [addr, city].filter(Boolean).join(', ')], ['מיקוד', clean(x['מיקוד'])], ['מטרת החברה', clean(x['מטרת החברה'])], ['תיאור', clean(x['תאור חברה'])],
+      ['חברה ממשלתית', clean(x['חברה ממשלתית'])], ['מגבלות', clean(x['מגבלות'])], ['דוח שנתי אחרון שהוגש', clean(x['שנה אחרונה של דוח שנתי (שהוגש)'])], ['חברה מפרה', clean(x['מפרה']) ? 'כן' : 'לא']];
+    extraBox = `<section class="card stack gp8"><strong>צריכים מידע מלא על החברה?</strong><p style="margin:0">בעלי המניות, הדירקטורים והשעבודים מופיעים בנסח החברה הרשמי, שמוציאים באתר רשם החברות. <a href="https://www.gov.il/he/service/company_extract" rel="noopener" target="_blank">להוצאת נסח רשמי באתר רשם החברות</a></p></section>`;
+    ld = { '@context': 'https://schema.org', '@type': 'Organization', name, identifier: id, ...(city ? { address: { '@type': 'PostalAddress', addressLocality: city, ...(addr ? { streetAddress: addr } : {}), addressCountry: 'IL' } } : {}), ...(x['תאריך התאגדות'] ? { foundingDate: String(x['תאריך התאגדות']).replace(/^(\d{2})\/(\d{2})\/(\d{4}).*$/, '$3-$2-$1') } : {}) };
+  } else {
+    city = clean(x['כתובת - ישוב']);
+    addr = [clean(x['כתובת - רחוב']), clean(x['כתובת - מספר דירה'])].filter(Boolean).join(' ');
+    facts = [['מספר עמותה', id], ['סטטוס', clean(x['סטטוס עמותה'])], ['עיר', city], ['נרשמה', dmy(x['תאריך רישום עמותה'])]];
+    const money = x['מחזור כספי (הכנסות)'];
+    rows = [['שם העמותה', name], ['שם באנגלית', clean(x['שם עמותה באנגלית'])], ['מספר עמותה', id], ['סטטוס', clean(x['סטטוס עמותה'])], ['תאריך רישום', dmy(x['תאריך רישום עמותה'])],
+      ['כתובת', [addr, city].filter(Boolean).join(', ')], ['מיקוד', clean(x['כתובת - מיקוד'])], ['מטרות', clean(x['מטרות עמותה'])], ['סיווג פעילות', clean(x['סיווג פעילות ענפי'])], ['תחום פעילות', clean(x['תחום פעילות משני'])],
+      ['אזורי פעילות', clean(x['איזורי פעילות'])], ['מחזור כספי (הכנסות)', money != null && money !== '' ? fmt(money) + ' ₪' : ''], ['שנת הדוח הכספי האחרון', clean(x['שנת דיווח דוח כספי אחרון'])], ['עובדים', clean(x['כמות עובדים'])], ['מתנדבים', clean(x['כמות מתנדבים'])]];
+    extraBox = `<section class="card stack gp8"><strong>מידע נוסף על העמותה</strong><p style="margin:0">דוחות כספיים, אישור ניהול תקין ופרטים נוספים מופיעים באתר הרשמי של משרד המשפטים. <a href="https://www.guidestar.org.il/organization/${esc(id)}" rel="noopener" target="_blank">לעמוד העמותה בגיידסטאר</a></p></section>`;
+    ld = { '@context': 'https://schema.org', '@type': 'NGO', name, identifier: id, ...(city ? { address: { '@type': 'PostalAddress', addressLocality: city, ...(addr ? { streetAddress: addr } : {}), addressCountry: 'IL' } } : {}) };
+  }
+  const items = [['דף הבית', '/'], ['מאגרי מידע', '/מאגרי-מידע/'], [R.title, base(seg)], [name, path]];
+  const cityLink = city && M.cities.some(([c]) => c === city) ? `<section class="stack gp12">${h2(`עוד ${R.many} ב${esc(city)}`)}<p style="margin:0"><a href="${esc(base(seg) + 'עיר/' + enc(String(x[R.city] || '')) + '/')}">כל ה${R.many} ב${esc(city)}</a></p></section>` : '';
+  const main = `<section class="phead"><div class="wrap">${crumbs(items)}<div class="phead-in"><h1 class="h1">${esc(name)}</h1>
+<div class="facts">${facts.filter(([, v]) => v).map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div></div></div></section>
+<div class="wrap stack" style="gap:var(--sp-24);padding-top:var(--sp-32);padding-bottom:var(--sp-56);max-width:820px">
+<section class="card"><strong>פרטי ה${R.one}</strong>${kv(rows)}</section>${extraBox}
+<section class="card stack gp8"><strong>${esc(R.lawyer.t)}</strong><p style="margin:0">${esc(R.lawyer.d)} <a href="${esc(R.lawyer.href)}">${esc(R.lawyer.a)}</a></p></section>
+${cityLink}
+<p style="font-size:var(--fs-13);color:var(--muted);margin:0">מקור המידע: ${esc(R.source)}. המידע מוצג כפי שהוא ומתעדכן אוטומטית, ואינו מחליף מסמך רשמי. מצאתם טעות? <a href="/בקשת-הסרה/">בקשה לתיקון או הסרה</a>.</p></div>`;
+  const desc = R.k === 'companies'
+    ? `${name}, ח.פ. ${id}: ${clean(x['סטטוס חברה'])}${city ? ', ' + city : ''}. כתובת רשומה, תאריך התאגדות, מטרה ודוח שנתי אחרון, מתוך מרשם החברות.`
+    : `${name}, ע.ר. ${id}: ${clean(x['סטטוס עמותה'])}${city ? ', ' + city : ''}. מטרות, תחום פעילות, כתובת ומחזור כספי, מתוך רשם העמותות.`;
+  return { title: `${name} | ${R.k === 'companies' ? 'ח.פ.' : 'ע.ר.'} ${id}`, desc: desc.slice(0, 160), path, main, ld };
+}
+
+let SHELL = null;
+async function shell(env, origin) {
+  if (SHELL) return SHELL;
+  const r = await env.ASSETS.fetch(new Request(origin + '/' + enc('תבנית-מאגר') + '/'));
+  if (!r.ok) throw new Error('shell ' + r.status);
+  SHELL = await r.text();
+  return SHELL;
+}
+
+function render(tpl, page) {
+  const canon = SITE + page.path.split('/').map((s) => s.includes('?') ? s.split('?').map((x, i) => i ? x : enc(x)).join('?') : enc(s)).join('/');
+  const shellCanon = (tpl.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || '';
+  let h = tpl;
+  if (shellCanon) h = h.split(shellCanon).join(canon);
+  const t = esc(page.title.length > 50 ? page.title : page.title + ' | מפת הדין');
+  h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
+    .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(page.desc)}"`)
+    .replace(/<meta name="robots" content="[^"]*"/, `<meta name="robots" content="${page.noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1'}"`)
+    .replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(page.title)}"`)
+    .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(page.desc)}"`)
+    .replace(/<meta property="og:image:alt" content="[^"]*"/, `<meta property="og:image:alt" content="${esc(page.title)}"`);
+  if (page.ld) h = h.replace('</head>', `<script type="application/ld+json">${JSON.stringify(page.ld).replace(/</g, '\\u003c')}</script></head>`);
+  return h.replace('<div id="db-main"></div>', page.main);
+}
+
+const SEC = {
+  'content-type': 'text/html; charset=utf-8',
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN',
+  'strict-transport-security': 'max-age=31536000',
+  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mgjmnvpnovkewvqevjmz.supabase.co https://places.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests",
+};
+
+export async function onRequest(ctx) {
+  const { request, env } = ctx;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+  let path;
+  try { path = decodeURIComponent(url.pathname); } catch { return env.ASSETS.fetch(request); }
+  const parts = path.split('/').filter(Boolean);
+  const seg = parts[0];
+  const R = REG[seg];
+  if (!R) return env.ASSETS.fetch(request);
+  if (!path.endsWith('/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
+  const cache = caches.default;
+  const key = new Request(url.toString(), { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let page = null;
+  try {
+    if (parts.length === 1) page = await hub(env, url.origin, R, seg, url);
+    else if (parts[1] === 'א-ב' && parts.length === 2) page = await az(env, url.origin, R, seg, url);
+    else if (parts[1] === 'חדשות' && parts.length === 2 && R.detail) page = await newest(env, url.origin, R, seg, url);
+    else if (parts[1] === 'עיר' && parts.length === 3) page = await cityPage(env, url.origin, R, seg, url, parts[2]);
+    else if (parts.length === 2 && R.detail) page = await detail(env, url.origin, R, seg, parts[1]);
+  } catch (e) {
+    // the government register did not answer: a short "try again" page, not cached, so search engines retry later
+    return new Response('<!doctype html><meta charset="utf-8"><title>המאגר לא זמין כרגע</title><p dir="rtl" style="font-family:sans-serif;padding:24px">המאגר הרשמי לא זמין כרגע. נסו שוב בעוד כמה דקות.</p>', { status: 503, headers: { ...SEC, 'retry-after': '600', 'cache-control': 'no-store' } });
+  }
+  if (page && page.redirect) return Response.redirect(url.origin + page.redirect.split('/').map((s) => s.includes('?') ? s.split('?').map((x, i) => i ? x : enc(x)).join('?') : enc(s)).join('/'), 302);
+  if (!page) {
+    const nf = await env.ASSETS.fetch(new Request(url.origin + '/404.html'));
+    return new Response(nf.body, { status: 404, headers: { ...SEC, 'cache-control': 'no-store' } });
+  }
+  const html = render(await shell(env, url.origin), page);
+  const res = new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=1800' } });
+  if (!page.noindex) ctx.waitUntil(cache.put(key, new Response(html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=21600' } })));
+  return res;
+}

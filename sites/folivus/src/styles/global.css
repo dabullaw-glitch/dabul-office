@@ -233,7 +233,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-inline-start:var(--sp
 .foot .logo-d{display:none!important}
 .foot a:hover{color:var(--on-ink);text-decoration:underline;text-underline-offset:3px}
 .foot-in{padding-top:var(--sp-40);padding-bottom:var(--sp-24);display:flex;flex-direction:column;gap:var(--sp-28)}
-.foot-grid{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:var(--sp-32)}
+.foot-grid{display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:var(--sp-28)}
 .foot-col{display:flex;flex-direction:column;gap:var(--sp-10)}
 .foot-col strong{color:var(--on-ink);font-weight:600}
 .facc details{border-top:1px solid var(--ink-line)}

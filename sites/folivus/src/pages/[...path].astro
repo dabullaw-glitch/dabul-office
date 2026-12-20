@@ -58,6 +58,8 @@ import FirmsAzPage from '../views/FirmsAzPage.astro';
 import ReportPage from '../views/ReportPage.astro';
 import RegionPage from '../views/RegionPage.astro';
 import SiteMapPage from '../views/SiteMapPage.astro';
+import DbHubPage from '../views/DbHubPage.astro';
+import DbShellPage from '../views/DbShellPage.astro';
 import AddFirmPage from '../views/AddFirmPage.astro';
 import ArticlesAll from '../views/ArticlesAll.astro';
 import { artTopics, ART_PER_PAGE, allArticlesPath } from '../lib/artTopics';
@@ -112,7 +114,7 @@ export async function getStaticPaths() {
   const pub = new Set(L.cycles.filter((c) => c.phase === 'published').map((c) => c.year)); const done = new Set<string>();
   for (const e of L.entries) { if (!pub.has(e.year)) continue; const f = fs.find((x) => x.id === e.firm); if (!f || done.has(e.year + f.slug)) continue; done.add(e.year + f.slug); add(P.rankVerify(e.year, f.slug), 'verify', { year: e.year, firm: f.slug }); }
   add(P.page('optout'), 'optout');
-  add(P.page('glossary'), 'glossary'); for (const t of (await glossary()).filter((x) => x.page)) add(P.term(t.slug), 'term', { term: t.slug }); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); for (const e of EVENTS) add(P.life(e.slug), 'lifeHub', { event: e.slug }); { const vs = await videos(); if (vs.length) { add(P.page('videos'), 'videos'); for (const v of vs) add(P.video(v.slug), 'video', { video: v.slug }); } } add(P.page('legalAid'), 'legalAid'); add(P.page('feeTariff'), 'feeTariff'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz'); add(P.page('report2026'), 'report2026');
+  add(P.page('glossary'), 'glossary'); for (const t of (await glossary()).filter((x) => x.page)) add(P.term(t.slug), 'term', { term: t.slug }); add(P.page('costs'), 'costs'); add(P.page('life'), 'life'); for (const e of EVENTS) add(P.life(e.slug), 'lifeHub', { event: e.slug }); { const vs = await videos(); if (vs.length) { add(P.page('videos'), 'videos'); for (const v of vs) add(P.video(v.slug), 'video', { video: v.slug }); } } add(P.page('legalAid'), 'legalAid'); add(P.page('feeTariff'), 'feeTariff'); add(P.page('numbers'), 'numbers'); add(P.page('firmsAz'), 'firmsAz'); add(P.page('dbHub'), 'dbHub'); add(P.page('dbShell'), 'dbShell'); add(P.page('report2026'), 'report2026');
   for (const r of REGIONS) add(P.region(r), 'region', { region: r });
   add(P.page('sitemapPage'), 'sitemapPage');
   add(P.page('addFirm'), 'addFirm');
@@ -124,7 +126,7 @@ const V: Record<string, any> = {
   articles: ArticlesIndex, articlesAll: ArticlesAll, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, providers: ProvidersPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,
   order: OrderPage, portal: PortalPage, review: ReviewPage, admin: AdminPage, sponsored: SponsoredPage,
-  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, lifeHub: LifeHubPage, videos: VideosIndex, video: VideoPage, legalAid: LegalAidPage, feeTariff: FeeTariffPage, numbers: NumbersPage, firmsAz: FirmsAzPage, report2026: ReportPage, region: RegionPage,
+  forums: ForumsIndex, forum: ForumPage, topic: TopicPage, newsIndex: NewsIndex, news: NewsPage, sponsoredItem: SponsoredItemPage, ranking: RankingPage, kit: KitPage, verify: VerifyPage, optout: OptoutPage, glossary: GlossaryPage, term: TermPage, lang: LanguagePage, foreign: ForeignLangPage, costs: CostsPage, life: LifePage, lifeHub: LifeHubPage, videos: VideosIndex, video: VideoPage, legalAid: LegalAidPage, feeTariff: FeeTariffPage, numbers: NumbersPage, firmsAz: FirmsAzPage, dbHub: DbHubPage, dbShell: DbShellPage, report2026: ReportPage, region: RegionPage,
 };
 const View = V[props.view];
 ---

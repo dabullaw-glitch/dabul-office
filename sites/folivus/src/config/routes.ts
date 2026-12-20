@@ -45,6 +45,8 @@ export const SEG = {
   feeTariff: 'מחירון-שכר-טרחת-עורכי-דין', // the Bar's recommended minimum fee tariff with a calculator (13.12.2026)  // the Ministry of Justice legal aid offices (13.12.2026)
   numbers: 'עורכי-דין-במספרים',
   report2026: 'מפת-הדין-2026-במספרים', // the yearly report with fixed numbers (10.12.2026)
+  dbHub: 'מאגרי-מידע',            // 20.12.2026 owner: official public registers (companies, amutot, brokers, appraisers, notaries)
+  dbShell: 'תבנית-מאגר',          // noindex frame that functions/[[path]].js fills for the register pages (not linked, not in the sitemap)
   firmsAz: 'משרדים-לפי-א-ב',        // every firm, A to Z by Hebrew letter (one plain link per firm, for visitors and crawlers)    // the directory in numbers, rebuilt with every build
 } as const;
 

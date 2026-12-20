@@ -95,6 +95,14 @@ jobs:
           FOL_FORMS: '1' # 7.12.2026: the contact form sends in the production build (fol_submit + alert and confirmation mail)
         run: |
           rm -rf dist && npm run build
+          # 20.12.2026 owner: "מאגרי מידע". One download per register from data.gov.il, written as small gzip files in
+          # dist/_reg (read by functions/[[path]].js). A register that fails today keeps yesterday's files from the live branch.
+          node scripts/registers.mjs dist/_reg || true
+          for k in $(cat dist/_reg/failed.txt 2>/dev/null); do
+            (git -C ../.. fetch -q --depth 1 origin folivus-site && git -C ../.. archive FETCH_HEAD "_reg/$k" | tar -x -C dist && echo "kept yesterday's $k") || echo "no earlier $k"
+          done
+          node scripts/registers.mjs dist/_reg --sitemaps || true
+          echo "files in dist: $(find dist -type f | wc -l) (Cloudflare Pages free plan limit 20000)"; du -sh dist/_reg || true
           # 8.12.2026: Cloudflare Pages keeps only one block per path, so a second "/*" block replaced the security headers.
           # The pre-launch noindex goes inside the existing "/*" block instead.
           if [ "$LIVE" != "true" ]; then awk 'BEGIN{d=0} {print} /^\/\*$/ && !d {print "  X-Robots-Tag: noindex"; d=1}' dist/_headers > dist/_h && mv dist/_h dist/_headers; fi
@@ -104,6 +112,7 @@ jobs:
         if: steps.prod.outcome == 'success' && steps.cfg.outputs.domain != ''
         run: |
           D=$(mktemp -d); cp -r sites/folivus/dist/. "$D"/
+          cp -r sites/folivus/functions "$D"/functions   # 20.12.2026: register pages (Cloudflare Pages Functions)
           cd "$D"; git init -q; git checkout -qb folivus-site
           git config user.name "site-bot"; git config user.email "site-bot@users.noreply.github.com"
           git add -A; git commit -qm "folivus prod $(date -u +%FT%TZ)"

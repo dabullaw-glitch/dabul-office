@@ -25,10 +25,10 @@ if (mode === 'plan') {
   fs.writeFileSync(path.resolve('dist', keyFile), key);
   const dir = path.resolve('dist/sitemaps');
   const now = new Map();
-  for (const f of fs.readdirSync(dir)) for (const [u, m] of locs(fs.readFileSync(path.join(dir, f), 'utf8'))) now.set(u, m);
+  for (const f of fs.readdirSync(dir).filter((f) => !f.startsWith('reg-'))) for (const [u, m] of locs(fs.readFileSync(path.join(dir, f), 'utf8'))) now.set(u, m);
   const before = new Map();
   const idx = await get(origin + '/sitemap.xml');
-  for (const sm of [...idx.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])) for (const [u, m] of locs(await get(sm))) before.set(u, m);
+  for (const sm of [...idx.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => !u.includes('/sitemaps/reg-'))) for (const [u, m] of locs(await get(sm))) before.set(u, m);
   // indexnow-all.flag (one build only): send every address, e.g. on launch day when the pages were online but hidden
   if (fs.existsSync(path.resolve('indexnow-all.flag'))) { console.log('[indexnow] indexnow-all.flag: sending every address'); before.clear(); }
   const changed = [...now].filter(([u, m]) => !before.has(u) || before.get(u) !== m).map(([u]) => u);
