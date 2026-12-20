@@ -13,6 +13,7 @@ const MIN_CITY = 30;         // a city gets its own pages from this many rows
 const coll = new Intl.Collator('he', { ignorePunctuation: true, sensitivity: 'base', numeric: true });
 const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
 const FINAL = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const strip = (s) => { const t = String(s ?? ''); const m = t.match(/href="(?:mailto:)?([^"]+)"/); return clean(m ? m[1] : t.replace(/<[^>]*>/g, '')); };
 const clean = (s) => String(s ?? '').replace(/~/g, '״').replace(/\s+/g, ' ').trim();
 const firstLetter = (s) => { const c = clean(s).replace(/[^0-9A-Za-zא-ת]/g, '')[0] || ''; const h = FINAL[c] || c; return LETTERS.indexOf(h); };
 
@@ -23,6 +24,11 @@ const REGS = [
     full: ['מספר עמותה', 'שם עמותה בעברית', 'שם עמותה באנגלית', 'סטטוס עמותה', 'תאריך רישום עמותה', 'כתובת - ישוב', 'כתובת - רחוב', 'כתובת - מספר דירה', 'כתובת - מיקוד', 'מטרות עמותה', 'סיווג פעילות ענפי', 'תחום פעילות משני', 'איזורי פעילות', 'מחזור כספי (הכנסות)', 'שנת דיווח דוח כספי אחרון', 'כמות עובדים', 'כמות מתנדבים'] },
   { k: 'brokers', rid: 'a0f56034-88db-4132-8803-854bcdb01ca1', id: 'מס רשיון', name: 'שם המתווך', city: 'עיר מגורים', extra: 'מס רשיון' },
   { k: 'appraisers', rid: '8540534a-eccd-4568-a677-652d589ed172', id: 'מספר רשיון', name: 'שם שמאי', city: 'עיר', extra: 'מספר רשיון' },
+  // 20.12.2026 owner: diplomatic missions (Ministry of Foreign Affairs open data, updated daily)
+  { k: 'embassies', rid: '95ce3d91-34fb-42d2-bcb7-fefdf54cee42', id: 'k_ntz', name: 'shem_mdn', city: 'maamad', extra: 'shem_ntz', minGroup: 1, minRows: 50, bucket: 100000,
+    display: (r) => clean(`${r.maamad || ''} ${r.shem_mdn || ''}`), full: ['shem_mdn', 'shem_ntz', 'maamad', 'address', 'tel', 'fax'] },
+  { k: 'missions', rid: '4d1ce6f0-08d9-4294-a7ae-aae1b29bb769', id: 'k_ntz', name: 'shem_ntz', city: 'ybsht', extra: 'shem_mdn', minGroup: 1, minRows: 50, bucket: 100000,
+    display: (r) => clean(`${r.maamad || ''} ישראל ב${r.shem_ntz || ''}`), full: ['shem_mdn', 'shem_ntz', 'maamad', 'ybsht', 'Address', 'tel', 'fax', 'Kabala', 'Atar', 'email', 'visa_to_mdn', 'visa_to_Israel'] },
   { k: 'notaries', rid: '3ead5fae-3513-46f8-a458-959ea3e035ae', id: 'מספר תיק רשיון', name: 'שם', city: 'ישוב', extra: 'שפות' },
 ];
 
@@ -39,39 +45,53 @@ function parseCSV(text) {
   return rows;
 }
 
-async function download(rid, k) {
-  if (process.env.REG_LOCAL) return fs.readFileSync(path.join(process.env.REG_LOCAL, k + '.csv'), 'utf8'); // tests only
-  const urls = [`https://data.gov.il/datastore/dump/${rid}?bom=true`, `https://data.gov.il/datastore/dump/${rid}`];
+// data.gov.il blocks plain file downloads from servers (403) and blocks bursts of API calls, so the register is read
+// through the official API in pages of 32,000 rows, one call every few seconds (about 30 calls a day for all registers).
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+async function call(params) {
+  const u = 'https://data.gov.il/api/3/action/datastore_search?' + new URLSearchParams(params).toString();
   let last = '';
-  for (const u of urls) {
-    for (let a = 0; a < 3; a++) {
-      try {
-        const r = await fetch(u, { headers: { 'user-agent': 'lawmap.co.il daily register build (once a day)' } });
-        if (r.ok) { const t = await r.text(); if (t.length > 100 && !/^\s*</.test(t)) return t; last = 'not csv'; }
-        else last = 'status ' + r.status;
-      } catch (e) { last = String(e.message || e); }
-      await new Promise((res) => setTimeout(res, 15000 * (a + 1)));
-    }
+  for (let a = 0; a < 4; a++) {
+    try {
+      const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; lawmap.co.il daily register update)', accept: 'application/json' } });
+      if (r.ok) { const j = await r.json(); if (j.success) return j.result; last = 'not success'; } else last = 'status ' + r.status;
+    } catch (e) { last = String(e.message || e); }
+    await sleep(20000 * (a + 1));
   }
   throw new Error(last);
+}
+async function fetchAll(R) {
+  if (process.env.REG_LOCAL) { // tests only: a CSV file per register
+    const rows = parseCSV(fs.readFileSync(path.join(process.env.REG_LOCAL, R.k + '.csv'), 'utf8')); const h = rows.shift().map((x) => x.trim());
+    return rows.filter((r) => r.length >= h.length - 1).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+  }
+  const fields = [...new Set([R.id, R.name, R.city, ...(R.full || []), ...(R.active ? [R.active[0]] : []), ...(R.extra ? [R.extra] : []), ...(R.date ? [R.date] : []), ...(R.more || [])])];
+  const out = []; const LIM = 32000;
+  for (let off = 0; ; off += LIM) {
+    const p = { resource_id: R.rid, limit: String(LIM), offset: String(off), sort: '_id asc', fields: fields.join(',') };
+    if (R.active) p.filters = JSON.stringify({ [R.active[0]]: R.active[1] });
+    const res = await call(p);
+    out.push(...(res.records || []));
+    if (!res.records || res.records.length < LIM || out.length >= res.total) break;
+    await sleep(6000);
+  }
+  return out;
 }
 
 const gz = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, zlib.gzipSync(JSON.stringify(data), { level: 9 })); };
 const parseDate = (s) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? +(m[3] + m[2] + m[1]) : 0; };
 
 async function build(R) {
-  const rows = parseCSV(await download(R.rid, R.k));
-  const hdr = rows.shift().map((h) => h.trim());
-  const ix = (n) => hdr.indexOf(n);
-  for (const n of [R.id, R.name, R.city, ...(R.full || []), ...(R.active ? [R.active[0]] : []), ...(R.extra ? [R.extra] : [])]) if (ix(n) < 0) throw new Error('missing column ' + n);
-  let recs = rows.filter((r) => r.length >= hdr.length - 1 && r[ix(R.id)]);
+  let recs = (await fetchAll(R)).filter((r) => r[R.id] !== undefined && r[R.id] !== null && r[R.id] !== '');
+  if (recs.length && R.name in recs[0] === false && !R.display) throw new Error('missing field ' + R.name);
   const all = recs.length;
-  if (R.active) recs = recs.filter((r) => clean(r[ix(R.active[0])]) === R.active[1]);
-  if (recs.length < 100) throw new Error('too few rows ' + recs.length);
+  if (R.active) recs = recs.filter((r) => clean(r[R.active[0]]) === R.active[1]);
+  const v = (r, n) => r[n];
+  if (recs.length < (process.env.REG_MIN ? +process.env.REG_MIN : (R.minRows || 100))) throw new Error('too few rows ' + recs.length);
   const dir = path.join(OUT, R.k);
   fs.rmSync(dir, { recursive: true, force: true });
   // list row: [id, name, city, extra]
-  const list = recs.map((r) => [clean(r[ix(R.id)]), clean(r[ix(R.name)]), clean(r[ix(R.city)]), R.extra ? clean(r[ix(R.extra)]) : '', R.date ? parseDate(r[ix(R.date)]) : 0, r]);
+  const list = recs.map((r) => [clean(v(r, R.id)), R.display ? R.display(r) : clean(v(r, R.name)), clean(v(r, R.city)), R.extra ? clean(v(r, R.extra)) : '', R.date ? parseDate(v(r, R.date)) : 0, r]);
   list.sort((a, b) => coll.compare(a[1], b[1]) || a[0].localeCompare(b[0]));
   const letters = {};
   for (let i = 0, L = 0; i < list.length && L < LETTERS.length; i++) { const f = firstLetter(list[i][1]); while (L < LETTERS.length && f >= L) { letters[LETTERS[L]] = i; L++; } }
@@ -81,7 +101,7 @@ async function build(R) {
   const byCity = new Map();
   for (const x of list) { if (!x[2]) continue; if (!byCity.has(x[2])) byCity.set(x[2], []); byCity.get(x[2]).push(x); }
   const cities = [];
-  [...byCity.entries()].filter(([, v]) => v.length >= MIN_CITY).sort((a, b) => b[1].length - a[1].length).forEach(([name, v], ci) => {
+  [...byCity.entries()].filter(([, g]) => g.length >= (R.minGroup || MIN_CITY)).sort((a, b) => b[1].length - a[1].length).forEach(([name, v], ci) => {
     cities.push([name, v.length]);
     for (let c = 0; c * CHUNK < v.length; c++) gz(path.join(dir, 'city', ci + '-' + c + '.json.gz'), v.slice(c * CHUNK, (c + 1) * CHUNK).map((x) => x.slice(0, 4)));
   });
@@ -93,9 +113,10 @@ async function build(R) {
   // full records by id bucket (registers with a page per record)
   if (R.full) {
     const buckets = new Map();
-    for (const x of list) { const b = Math.floor(Number(x[0]) / R.bucket); if (!buckets.has(b)) buckets.set(b, {}); buckets.get(b)[x[0]] = R.full.map((n) => clean(x[5][ix(n)])); }
+    for (const x of list) { const b = Math.floor(Number(x[0]) / R.bucket); if (!buckets.has(b)) buckets.set(b, {}); buckets.get(b)[x[0]] = R.full.map((n) => strip(x[5][n])); }
     for (const [b, obj] of buckets) gz(path.join(dir, 'id', b + '.json.gz'), obj);
   }
+  fs.mkdirSync(dir, { recursive: true });
   const meta = { k: R.k, at: new Date().toISOString(), total: list.length, all, chunk: CHUNK, chunks: firsts.length, letters, firsts, cities, fields: R.full || null, bucket: R.bucket || null };
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta));
@@ -108,17 +129,22 @@ if (process.argv.includes('--sitemaps')) {
   console.log('register sitemaps:', n);
   process.exit(0);
 }
+fs.mkdirSync(OUT, { recursive: true });
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 for (const R of REGS) {
+  // once a day: a register already built today (kept from the live site) is not downloaded again
+  try { const m = JSON.parse(fs.readFileSync(path.join(OUT, R.k, 'meta.json'), 'utf8')); if (new Date(m.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }) === today && !process.env.REG_FORCE) { console.log('register', R.k, 'already updated today'); continue; } } catch {}
   try { console.log('register', JSON.stringify(await build(R))); }
   catch (e) { console.log('register FAILED', R.k, e.message); failed.push(R.k); }
-  await new Promise((res) => setTimeout(res, 5000)); // gentle: one download, then a pause
+  await sleep(6000); // gentle: a pause between registers
 }
 fs.writeFileSync(path.join(OUT, 'failed.txt'), failed.join('\n'));
 
 // Sitemaps for search engines: one child sitemap per 45,000 addresses, added to the existing sitemap index.
 // Run with --sitemaps after the files exist (also when yesterday's files were kept).
 export function sitemaps(distDir, site) {
-  const SEG = { companies: 'חברות', amutot: 'עמותות', brokers: 'מתווכי-מקרקעין', appraisers: 'שמאי-מקרקעין', notaries: 'מאגר-הנוטריונים' };
+  const SEG = { companies: 'חברות', amutot: 'עמותות', brokers: 'מתווכי-מקרקעין', appraisers: 'שמאי-מקרקעין', notaries: 'מאגר-הנוטריונים', embassies: 'שגרירויות-בישראל', missions: 'שגרירויות-ישראל' };
+  const GW = { embassies: 'סוג', missions: 'יבשת' };
   const loc = (p) => site.replace(/\/$/, '') + '/' + p.split('/').map(encodeURIComponent).join('/');
   const entries = [];
   for (const [k, seg] of Object.entries(SEG)) {
@@ -126,7 +152,7 @@ export function sitemaps(distDir, site) {
     if (!fs.existsSync(mf)) continue;
     const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
     const day = String(m.at || '').slice(0, 10);
-    const urls = [seg + '/', seg + '/א-ב/', ...m.cities.map(([c]) => seg + '/עיר/' + c + '/')];
+    const urls = [seg + '/', seg + '/א-ב/', ...m.cities.map(([c]) => seg + '/' + (GW[k] || 'עיר') + '/' + c + '/')];
     if (m.fields) { for (let c = 0; c < m.chunks; c++) for (const x of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(distDir, '_reg', k, 'az', c + '.json.gz'))))) urls.push(seg + '/' + x[0] + '/'); }
     for (let i = 0; i * 45000 < urls.length; i++) {
       const name = `reg-${k}-${i + 1}.xml`;
