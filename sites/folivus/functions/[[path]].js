@@ -86,6 +86,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 // the registers write a quote mark as "~" (בע~מ); show it as Hebrew gershayim
 const clean = (s) => String(s ?? '').replace(/~/g, '״').replace(/\s+/g, ' ').trim();
+// 20.12.2026: some government fields (site, email) arrive wrapped in <a> markup: keep the text only
+const untag = (s) => clean(String(s ?? '').replace(/<[^>]*>/g, ' '));
+const webUrl = (s) => { const u = untag(s); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
 const dmy = (s) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[1]}.${m[2]}.${m[3]}` : clean(s); };
 const enc = (s) => encodeURIComponent(s);
 const base = (seg) => '/' + seg + '/';
@@ -178,7 +181,7 @@ function head(R, seg, items, h1, lead, q = '', withLetters = true) {
   const lt = withLetters ? `<nav aria-label="אותיות" class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${LETTERS.map((l) => `<a class="btn btn-s" href="${esc(base(seg) + 'א-ב/?letter=' + enc(l))}">${l}</a>`).join('')}</nav>` : '';
   return `<section class="phead"><div class="wrap">${crumbs(items)}<div class="phead-in">
 <h1 class="h1">${esc(h1)}</h1>${lead ? `<p class="lead" style="max-width:680px">${lead}</p>` : ''}
-<form class="stack gp12" role="search" action="${esc(base(seg))}" method="get" style="max-width:640px"><div class="field"><label class="lbl" for="dbq" style="color:var(--on-ink)">${esc(R.searchLabel)}</label><input class="inp" id="dbq" name="q" type="search" value="${esc(q)}" placeholder="${esc(R.ph)}" autocomplete="off"></div></form>
+<form class="stack gp12" role="search" action="${esc(base(seg))}" method="get" style="max-width:640px"><div class="field"><label class="lbl" for="dbq" style="color:var(--on-ink)">${esc(R.searchLabel)}</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="dbq" name="q" type="search" value="${esc(q)}" placeholder="${esc(R.ph)}" autocomplete="off" enterkeyhint="search" style="flex:1 1 200px;min-width:0"><button class="btn" type="submit" style="height:48px;flex:0 0 auto;min-width:96px;background:var(--brass-on-ink);color:var(--ink);border-color:var(--brass-on-ink)">חיפוש</button></div></div></form>
 ${lt}</div></div></section>`;
 }
 
@@ -305,16 +308,17 @@ async function detail(env, origin, R, seg, id) {
   } else if (R.k === 'embassies' || R.k === 'missions') {
     const abroad = R.k === 'missions';
     city = clean(x[R.city]);
-    const nm2 = abroad ? `${clean(x.maamad)} ישראל ב${clean(x.shem_ntz)}` : `${clean(x.maamad)} ${clean(x.shem_mdn)}`;
+    const kind = clean(x.maamad) || 'נציגות';
+    const nm2 = abroad ? `${kind} ישראל ב${clean(x.shem_ntz)}` : `${kind} ${clean(x.shem_mdn)}`;
     facts = [['מדינה', clean(x.shem_mdn)], ['סוג', clean(x.maamad)], ...(abroad ? [['יבשת', clean(x.ybsht)]] : [])];
     const yn = (v) => (v === 'כן' ? 'נדרשת' : v === 'לא' ? 'לא נדרשת' : clean(v));
     rows = abroad
-      ? [['נציגות', nm2], ['מדינה', clean(x.shem_mdn)], ['עיר', clean(x.shem_ntz)], ['סוג', clean(x.maamad)], ['יבשת', clean(x.ybsht)], ['כתובת', clean(x.Address)], ['טלפון', clean(x.tel)], ['פקס', clean(x.fax)], ['שעות קבלת קהל', clean(x.Kabala)], ['אתר', clean(x.Atar)], ['מייל', clean(x.email)], ['ויזה לישראלים למדינה', yn(x.visa_to_mdn)], ['ויזה לאזרחי המדינה לישראל', yn(x.visa_to_Israel)]]
+      ? [['נציגות', nm2], ['מדינה', clean(x.shem_mdn)], ['עיר', clean(x.shem_ntz)], ['סוג', clean(x.maamad)], ['יבשת', clean(x.ybsht)], ['כתובת', clean(x.Address)], ['טלפון', clean(x.tel)], ['פקס', clean(x.fax)], ['שעות קבלת קהל', clean(x.Kabala)], ['אתר', webUrl(x.Atar)], ['מייל', untag(x.email)], ['ויזה לישראלים למדינה', yn(x.visa_to_mdn)], ['ויזה לאזרחי המדינה לישראל', yn(x.visa_to_Israel)]]
       : [['נציגות', nm2], ['מדינה', clean(x.shem_mdn)], ['שם רשמי', clean(x.shem_ntz)], ['סוג', clean(x.maamad)], ['כתובת', clean(x.address)], ['טלפון', clean(x.tel)], ['פקס', clean(x.fax)]];
     extraBox = abroad
-      ? `<section class="card stack gp8"><strong>לפני שמגיעים</strong><p style="margin:0">שעות הקבלה והשירותים הקונסולריים (דרכון, תעודות, אישורים) מתפרסמים באתר הנציגות${clean(x.Atar) ? `: <a href="${esc(clean(x.Atar))}" rel="noopener" target="_blank">לאתר הנציגות</a>` : '.'} כדאי לבדוק שם אם צריך לקבוע תור מראש.</p></section>`
+      ? `<section class="card stack gp8"><strong>לפני שמגיעים</strong><p style="margin:0">שעות הקבלה והשירותים הקונסולריים (דרכון, תעודות, אישורים) מתפרסמים באתר הנציגות${webUrl(x.Atar) ? `: <a href="${esc(webUrl(x.Atar))}" rel="noopener" target="_blank">לאתר הנציגות</a>` : '.'} כדאי לבדוק שם אם צריך לקבוע תור מראש.</p></section>`
       : `<section class="card stack gp8"><strong>לפני שמגיעים</strong><p style="margin:0">שעות הקבלה והשירותים הקונסולריים משתנים בין נציגויות. כדאי להתקשר לפני ההגעה ולבדוק אם צריך לקבוע תור.</p></section>`;
-    ld = { '@context': 'https://schema.org', '@type': 'GovernmentOffice', name: nm2, ...(clean(x.tel) ? { telephone: clean(x.tel) } : {}), ...(clean(abroad ? x.Address : x.address) ? { address: clean(abroad ? x.Address : x.address) } : {}), ...(clean(x.Atar) ? { url: clean(x.Atar) } : {}) };
+    ld = { '@context': 'https://schema.org', '@type': 'GovernmentOffice', name: nm2, ...(clean(x.tel) ? { telephone: clean(x.tel) } : {}), ...(clean(abroad ? x.Address : x.address) ? { address: clean(abroad ? x.Address : x.address) } : {}), ...(webUrl(x.Atar) ? { url: webUrl(x.Atar) } : {}) };
     x[R.name] = nm2;
   } else {
     city = clean(x['כתובת - ישוב']);

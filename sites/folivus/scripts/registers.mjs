@@ -28,7 +28,7 @@ const REGS = [
   { k: 'embassies', rid: '95ce3d91-34fb-42d2-bcb7-fefdf54cee42', id: 'k_ntz', name: 'shem_mdn', city: 'maamad', extra: 'shem_ntz', minGroup: 1, minRows: 50, bucket: 100000,
     display: (r) => clean(`${r.maamad || ''} ${r.shem_mdn || ''}`), full: ['shem_mdn', 'shem_ntz', 'maamad', 'address', 'tel', 'fax'] },
   { k: 'missions', rid: '4d1ce6f0-08d9-4294-a7ae-aae1b29bb769', id: 'k_ntz', name: 'shem_ntz', city: 'ybsht', extra: 'shem_mdn', minGroup: 1, minRows: 50, bucket: 100000,
-    display: (r) => clean(`${r.maamad || ''} ישראל ב${r.shem_ntz || ''}`), full: ['shem_mdn', 'shem_ntz', 'maamad', 'ybsht', 'Address', 'tel', 'fax', 'Kabala', 'Atar', 'email', 'visa_to_mdn', 'visa_to_Israel'] },
+    display: (r) => clean(`${r.maamad || 'נציגות'} ישראל ב${r.shem_ntz || ''}`), full: ['shem_mdn', 'shem_ntz', 'maamad', 'ybsht', 'Address', 'tel', 'fax', 'Kabala', 'Atar', 'email', 'visa_to_mdn', 'visa_to_Israel'] },
   { k: 'notaries', rid: '3ead5fae-3513-46f8-a458-959ea3e035ae', id: 'מספר תיק רשיון', name: 'שם', city: 'ישוב', extra: 'שפות' },
 ];
 
