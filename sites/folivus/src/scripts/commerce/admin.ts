@@ -679,18 +679,21 @@ function inboxItem(x: any, state: string) {
 async function overview() {
   const [a, b, arts, ib, fp, nd] = await Promise.all([call(A('overview')), call(A('overview2')), articlesData(), call(A('inbox', { state: 'open' })),
     call(api3('admin_portal', { op: 'forum_pending' }, true)), call(api3('admin_portal', { op: 'news_drafts' }, true))]);
+  // 20.12.2026 (owner "מה זה ולמה זה נשאר פתוח?"): the cards count only real items, no test rows and only firms on the site
+  const clean: any = await apiOffice('counts', {}).catch(() => null);
+  const cn = (k: string, fb: number) => (clean && clean.status === 200 && Number.isFinite(Number(clean[k])) ? Number(clean[k]) : fb);
   if (a.status !== 200 || b.status !== 200) { view.innerHTML = ''; return say(top, errText(a.status !== 200 ? a : b), 'bad'); }
   const n = (r: any) => (r && r.status === 200 ? (r.rows || []).length : 0);
   const todo: [string, string, number, string][] = [
     ['claims', 'בקשות בעלות לאישור', Number(b.claims_open) || 0, 'משרד שרוצה לנהל את הכרטיס שלו'],
     ['removals', 'בקשות תיקון או הסרה', Number(a.removals_open) || 0, 'לטפל תוך 14 יום'],
-    ['inbox', 'פניות במייל ממשרדים', n(ib), 'תשובה ושינוי מוכנים, מחכים לאישור'],
+    ['inbox', 'פניות במייל ממשרדים', cn('inbox_open', n(ib)), 'תשובה ושינוי מוכנים, מחכים לאישור'],
     ['reviews', 'חוות דעת לבדיקה', Number(b.reviews_pending) || 0, 'לפרסם או לדחות'],
-    ['orders', 'תשלומים שנעצרו', Number(a.orders_review) || 0, 'סכום לא תואם או מקום שנתפס'],
+    ['orders', 'תשלומים שנעצרו', cn('orders_review', Number(a.orders_review) || 0), 'סכום לא תואם או מקום שנתפס'],
     ['sponsored', 'מאמרים ממומנים לכתיבה', Number(a.sponsored_briefs) || 0, 'הכותבים מטפלים, אפשר לעקוב'],
     ['forum', 'שאלות בפורום לבדיקה', n(fp), 'לפרסם או לדחות'],
     ['news', 'עדכונים משפטיים בטיוטה', n(nd), 'נעצרו בגלל ניסוח, אפשר לערוך'],
-    ['firms:broken', 'אתרי משרדים שלא עונים', Number(a.sites_broken) || 0, 'כדאי לבדוק את הקישור'],
+    ['firms:broken', 'אתרי משרדים שלא עונים', cn('sites_broken', Number(a.sites_broken) || 0), 'כדאי לבדוק את הקישור'],
   ];
   const waiting = todo.filter((x) => x[2] > 0);
   const last = [...(arts?.articles || [])].filter((x: any) => x.published && !x.scheduled).map((x: any) => x.published).sort().pop();
