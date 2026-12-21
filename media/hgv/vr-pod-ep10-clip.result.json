@@ -1,0 +1,87 @@
+{
+ "ok": true,
+ "duration": 50.9,
+ "bytes": 49233480,
+ "style": "v3",
+ "theme": "paper",
+ "build": {
+  "fix": {
+   "r": 0.62,
+   "dx": 0.0,
+   "dy": 0.0,
+   "s": 1.0192,
+   "b": 1.0,
+   "why": "level +0.6 deg"
+  },
+  "style": "v3",
+  "theme": "paper",
+  "clips": 1,
+  "body": 48.06,
+  "total": 50.86,
+  "captions": 46,
+  "sfx": 11,
+  "layout": {
+   "hook": [
+    "band",
+    0.847,
+    0
+   ],
+   "name": [
+    "low",
+    null,
+    null
+   ],
+   "duty": [
+    "band",
+    1.0,
+    0
+   ],
+   "story": [
+    "push",
+    1.0,
+    105
+   ],
+   "ruling": [
+    "push",
+    1.0,
+    105
+   ],
+   "todo": [
+    "band",
+    1.0,
+    0
+   ],
+   "shield": [
+    "band",
+    1.0,
+    0
+   ],
+   "pod": [
+    "band",
+    1.0,
+    0
+   ]
+  }
+ },
+ "align": {
+  "words": 122,
+  "mode": "aligned 120 of 122",
+  "start": 0.0,
+  "end": 47.72
+ },
+ "resolve": {
+  "beats": 8,
+  "missed": [],
+  "keep": [
+   [
+    0.0,
+    48.17
+   ]
+  ]
+ },
+ "warnings": "",
+ "whisper": "model ivrit-ai/whisper-large-v3-turbo-ct2\n16 segments",
+ "at": "2026-12-21T12:36:24Z",
+ "cover": "vr-pod-ep10-clip.cover.jpg",
+ "coverSec": 1.0
+}
