@@ -21,10 +21,24 @@ const PRIVATE = ['/_reg/', '/תבנית-מאגר/', '/search-index.json', '/comm
   // requests (Cloudflare AI Crawl Control, 7 days). The form pages themselves stay open and keep their noindex tag.
   '/*?firm='];
 
+// 21.12.2026: the register pages ("מאגרי מידע") run on Cloudflare Pages Functions, free plan 100,000 calls a day for the
+// whole account. On the first full day crawlers used 90% of it by 10:40 Israel time. Two cuts, without closing the pages to search:
+// (1) no crawler walks the endless query-string copies of a register (?page=, ?letter=, ?q=); every single entry is in the
+//     register sitemaps, so nothing is lost for search;
+// (2) crawlers that only collect training data (not search, not a user's live question) stay out of the registers.
+const REG_SEGS = ['חברות', 'עמותות', 'מתווכי-מקרקעין', 'שמאי-מקרקעין', 'מאגר-הנוטריונים', 'שגרירויות-בישראל', 'שגרירויות-ישראל'];
+const both = (s: string) => [s, encodeURI(s)];
+const REG_QUERY = REG_SEGS.flatMap((s) => both('/' + s + '/')).map((p) => p + '*?');
+const REG_ALL = REG_SEGS.flatMap((s) => both('/' + s + '/'));
+const TRAIN_BOTS = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'meta-externalagent', 'Amazonbot', 'cohere-ai', 'GoogleOther', 'Applebot-Extended', 'Google-Extended'];
+
 export function GET() {
-  const rules = ['Allow: /', ...PRIVATE.map((p) => 'Disallow: ' + p)].join('\n');
+  const base = ['Allow: /', ...PRIVATE.map((p) => 'Disallow: ' + p), ...REG_QUERY.map((p) => 'Disallow: ' + p)];
+  const rules = base.join('\n');
+  const trainRules = [...base, ...REG_ALL.map((p) => 'Disallow: ' + p)].join('\n');
+  const aiOnly = AI_BOTS.filter((b) => !TRAIN_BOTS.includes(b));
   const body = PREVIEW
     ? 'User-agent: *\nDisallow: /\n'
-    : `User-agent: *\n${rules}\n\n${AI_BOTS.map((b) => 'User-agent: ' + b).join('\n')}\n${rules}\n\nSitemap: ${abs('sitemap.xml')}\nSitemap: ${abs('news-sitemap.xml')}\n`;
+    : `User-agent: *\n${rules}\n\n${aiOnly.map((b) => 'User-agent: ' + b).join('\n')}\n${rules}\n\n${TRAIN_BOTS.map((b) => 'User-agent: ' + b).join('\n')}\n${trainRules}\n\nSitemap: ${abs('sitemap.xml')}\nSitemap: ${abs('news-sitemap.xml')}\n`;
   return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
