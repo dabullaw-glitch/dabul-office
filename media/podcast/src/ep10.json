@@ -1,0 +1,51 @@
+{
+ "ep": "ep10",
+ "n": 10,
+ "title": "פרק 10: מוכרים דירה: הדרך מההצעה ועד המסירה, והטעויות של המוכרים",
+ "album": "נדל״ן בגובה העיניים",
+ "artist": "עו״ד יקיר דבול",
+ "gap": 0.7,
+ "voice": "Yakir's own ElevenLabs voice clone via functions/v1/voice, 21.12.2026 (private storage paths; the runner signs them with OIDC)",
+ "parts": [
+  {
+   "h": "פתיח",
+   "path": "podcast/ep10/s01.mp3"
+  },
+  {
+   "h": "הצגת התוכנית",
+   "path": "podcast/ep10/s02.mp3"
+  },
+  {
+   "h": "חלק 1: לפני שמפרסמים",
+   "path": "podcast/ep10/s03.mp3"
+  },
+  {
+   "h": "חלק 2: ההצעה וזיכרון הדברים",
+   "path": "podcast/ep10/s04.mp3"
+  },
+  {
+   "h": "חלק 3: מה חייבים לספר לקונים",
+   "path": "podcast/ep10/s05.mp3"
+  },
+  {
+   "h": "תזכורת באמצע הפרק",
+   "path": "podcast/ep10/s06.mp3"
+  },
+  {
+   "h": "חלק 4: החוזה והכסף",
+   "path": "podcast/ep10/s07.mp3"
+  },
+  {
+   "h": "חלק 5: מהחתימה ועד המסירה",
+   "path": "podcast/ep10/s08.mp3"
+  },
+  {
+   "h": "מה עושים השבוע",
+   "path": "podcast/ep10/s09.mp3"
+  },
+  {
+   "h": "סיום",
+   "path": "podcast/ep10/s10.mp3"
+  }
+ ]
+}
