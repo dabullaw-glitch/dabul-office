@@ -352,6 +352,7 @@ export type Court = {
   slug: string; he: string; name: string; type: string; city: string; address: string; phone: string; hours: string;
   lat: number | null; lng: number | null; sources: Src[]; updated: Date | null; body: string; faq: Faq[];
   district: string; phoneNote: string; officialPage: string; draft: boolean;
+  fax: string; // the court's fax, copied from its official gov.il page (fax_checked says when); empty when not verified
   hold: boolean; // the writers flagged it 'לא לפרסם לפני בירור': never in lists, maps, sitemap or search; page only in the preview
   access: { parking: string; transport: string; notes: string }; related: string[];
 };
@@ -371,7 +372,7 @@ export function courts(): Court[] {
       city: String(fm.city || ''), address: String(fm.address || ''), phone: String(fm.phone || ''), hours,
       lat: typeof fm.lat === 'number' ? fm.lat : null, lng: typeof fm.lng === 'number' ? fm.lng : null, sources: srcs(fm.sources),
       updated: validDay(day(fm.updated)), body: d.body, faq: faqs(fm.faq),
-      district: String(fm.district || ''), phoneNote: String(fm.phone_note || ''), officialPage: String(fm.official_page || ''), draft: isDraft(fm),
+      district: String(fm.district || ''), phoneNote: String(fm.phone_note || ''), fax: /^0\d{1,2}-\d{7}$/.test(String(fm.fax || '')) ? String(fm.fax) : '', officialPage: String(fm.official_page || ''), draft: isDraft(fm),
       hold, access: { parking: String(ac.parking || ''), transport: String(ac.public_transport || ''), notes: String(ac.notes || '') }, related: arr<string>(fm.related_courts),
     } as Court;
   }).filter(Boolean) as Court[];

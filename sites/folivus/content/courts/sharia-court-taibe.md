@@ -8,6 +8,8 @@ district: ''
 address: ''
 phone: '*2631'
 phone_note: "המוקד הארצי של בתי הדין השרעיים, לפי דפי השירות ב-gov.il. מענה בימים א'-ה' 08:00-16:00. מחוץ לישראל: 972-8-6831685"
+fax: 02-6468086
+fax_checked: '2026-12-21'
 hours: ''
 accessibility:
   parking: ''

@@ -131,6 +131,7 @@ export const courthouse = (c: Court, path: string) => ({
   '@type': 'Courthouse', name: c.name, url: abs(path),
   ...(c.address ? { address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: c.city, addressCountry: 'IL' } } : {}),
   ...(c.phone ? { telephone: c.phone } : {}),
+  ...(c.fax ? { faxNumber: c.fax } : {}),
   ...(c.lat && c.lng ? { geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } } : {}),
 });
 

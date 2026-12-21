@@ -77,6 +77,7 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
           {c.address && <div><dt>כתובת</dt><dd>{c.address}</dd></div>}
           {c.hours && <div><dt>שעות</dt><dd>{c.hours}</dd></div>}
           {c.phone && <div><dt>טלפון</dt><dd class="num"><a class="lnk" href={'tel:' + c.phone.replace(/[^0-9+*]/g, '')}>{c.phone}</a>{c.phoneNote && <span class="cap" style="display:block;font-weight:400">{c.phoneNote}</span>}</dd></div>}
+          {c.fax && <div><dt>פקס</dt><dd class="num"><span dir="ltr">{c.fax}</span><span class="cap" style="display:block;font-weight:400">פקס המזכירות, כפי שמופיע בדף הרשמי של בית המשפט ב-gov.il</span></dd></div>}
           {c.district && <div><dt>מחוז</dt><dd>{c.district}</dd></div>}
           {c.access.notes && <div><dt>נגישות</dt><dd>{c.access.notes}</dd></div>}
           {c.access.parking && <div><dt>חניה</dt><dd>{c.access.parking}</dd></div>}
