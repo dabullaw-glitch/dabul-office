@@ -10,7 +10,7 @@ import FirmTile from '../components/FirmTile.astro';
 import { P, u } from '../config/routes';
 import { cities, firms, areaBySlug, rankFor, courtPlaces } from '../lib/data';
 import { areaCityIndexable } from '../lib/urls';
-import { OFFICES, OFFICE_SOURCES, officeBySlug, officeSlug, nearest } from '../data/offices';
+import { OFFICES, OFFICE_SOURCES, officeBySlug, officeSlug, nearest, officeFax, LAND_FAX_CHECKED } from '../data/offices';
 import { breadcrumbs, faqPage } from '../lib/schema';
 import { OFFICE_DEEP } from '../data/officeDeep';
 const { path, office } = Astro.props as any;
@@ -70,6 +70,7 @@ const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים ב�
         <dl class="dl">
           <div><dt>כתובת</dt><dd>{o.address || <span>הכתובת המעודכנת מופיעה <a class="lnk" href={src.list} target="_blank" rel="noopener">ברשימה הרשמית באתר הממשלה</a></span>}</dd></div>
           <div><dt>מוקד טלפוני</dt><dd class="num"><a class="lnk" dir="ltr" href={'tel:' + src.phone}>{src.phone}</a><span class="cap" style="display:block;font-weight:400">{ex ? 'המוקד הארצי של רשות האכיפה והגבייה' : 'המוקד הארצי של רשות המקרקעין לרישום'}</span></dd></div>
+          {officeFax(o) && <div><dt>פקס</dt><dd class="num"><span dir="ltr">{officeFax(o)}</span><span class="cap" style="display:block;font-weight:400">{`פקס הלשכה, כפי שמופיע בדף הלשכה באתר הממשלה (נבדק ${LAND_FAX_CHECKED})`}</span></dd></div>}
           <div><dt>קבלת קהל</dt><dd>בזימון תור מראש. את השעות המעודכנות כדאי לבדוק ברשימה הרשמית לפני הגעה.</dd></div>
           {o.branch && <div><dt>סוג</dt><dd>שלוחה של לשכת רישום, עם מגוון שירותים מצומצם יותר. כדאי לבדוק מראש שהשירות שאתם צריכים ניתן בה.</dd></div>}
         </dl>

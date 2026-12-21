@@ -60,6 +60,25 @@ export const OFFICES: Office[] = [
   L('ראשון לציון', null, 31.96, 34.8),
 ];
 
+/** fax of each land registry office, copied from the office's own page on gov.il (21.12.2026). Only offices whose official
+ *  page shows a fax are listed. Execution offices are not listed: their official pages show no fax. Keyed by city. */
+export const LAND_FAX_CHECKED = '21.12.2026';
+export const LAND_FAX: Record<string, string> = {
+  'תל אביב': '02-6467827',
+  'ירושלים': '02-6467815',
+  'רחובות': '02-6467835',
+  'אשדוד': '073-3929060',
+  'חולון': '02-6467830',
+  'נתניה': '02-6467988',
+  'פתח תקווה': '02-6467833',
+  'עכו': '02-6467432',
+  'חיפה': '02-6467975',
+  'באר שבע': '073-3922251 / 073-3922242',
+  'נצרת': '02-6467819',
+  'חדרה': '02-6467975',
+};
+export const officeFax = (o: Office) => (o.kind === 'land' ? LAND_FAX[o.city] || '' : '');
+
 export const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const R = 6371, r = Math.PI / 180;
   const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
