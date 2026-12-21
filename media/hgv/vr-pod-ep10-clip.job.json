@@ -1,0 +1,101 @@
+{
+ "id": "vr-pod-ep10-clip",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/28958acecc6a4c04982dbc9d3777133f.mp4?Expires=1798502400&Signature=KOMLUPDBgwMYD1tQ2hsWwfG0o1hwP79b1b2toBTMs8ES-IyYkhKRIdVDP991tANSA0texRj0L9u6ahZxWRDAUmJdLqUljU2RCCZ9gzYvl5EO3GweoJKY~vDPsaugVBWbMBJS557QbUExg81yG2XDqwB5qpr0fIeD9HFSl0ERz1UcaLwlwFGgFxaFkPpkq4z9lLMXcrgAB9528bWL9vixnXyYXpfXfsOF-ZWhCVVX-8xtFnlmkx7kb9RxMlJ0Hgur9JQbQbDD0HoL0~bXrP6~~Wqt7xKJlLx4pcYfPxvZMP~Uk77h3a62zXai0zpUXbdT3Oyqx7Rw20LV0bGBJJ5w-g__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "אתם מוכרים דירה, ויש בה רטיבות שחוזרת כל חורף?\nאז יש דבר אחד שאסור לעשות: לשתוק.\n\nהיום בתי המשפט אומרים שגם מי שמוכרים צריכים להיזהר.\nמה שאתם יודעים על הדירה, ושיכול להשפיע על הקונים, צריך לצאת לאור.\n\nבתל אביב, בעל דירה ידע שבבניין כולו יש בעיה של רטיבות, ואמר לקונים שזה אירוע אחד.\nבית המשפט קבע שזו הפרה יסודית, וחייב אותו בפיצוי של עשרה אחוזים ממחיר הדירה.\nוגם אם הקונים לא בדקו מספיק, זה לא מכשיר הסתרה.\n\nאז מה עושים?\nכותבים רשימה כנה: רטיבות, סכסוך עם שכנים, שיפוץ שוועד הבית החליט עליו.\nואת מה שסיפרתם, מכניסים לחוזה בכתב.\nכי הגילוי הוא לא רק חובה. הוא גם ההגנה שלכם.\n\nאת הפרק המלא, על כל הדרך מההצעה ועד המסירה,\nתמצאו בפודקאסט נדל״ן בגובה העיניים.",
+ "history": "boxed,boxed,cinematic,v3,v3,v3,v3,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,boxed-navy,cinematic-gold",
+ "plan": {
+  "title": "מוכרים דירה עם רטיבות? אל תשתקו",
+  "topic": "מכירת דירה",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "לשתוק.",
+   "לאור.",
+   "יסודית,",
+   "בכתב.",
+   "שלכם."
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "מוכרים דירה",
+    "l1": "רטיבות בדירה?",
+    "l2": "אל תשתקו"
+   },
+   {
+    "id": "name",
+    "kind": "name",
+    "say": "היום בתי המשפט אומרים",
+    "dur": 3,
+    "name": "עו״ד יקיר דבול",
+    "role": "מקרקעין · נתניה"
+   },
+   {
+    "id": "duty",
+    "kind": "term",
+    "say": "מה שאתם יודעים על",
+    "until": "צריך לצאת לאור.",
+    "kicker": "חובת גילוי",
+    "text": "מה שאתם יודעים",
+    "sub": "צריך לצאת לאור",
+    "subSay": "צריך לצאת לאור."
+   },
+   {
+    "id": "story",
+    "kind": "stamp",
+    "say": "בתל אביב, בעל דירה",
+    "until": "שזה אירוע אחד.",
+    "text": "אירוע אחד?",
+    "stampSay": "ואמר לקונים שזה אירוע"
+   },
+   {
+    "id": "ruling",
+    "kind": "stamp",
+    "say": "בית המשפט קבע שזו",
+    "until": "אחוזים ממחיר הדירה.",
+    "text": "הפרה יסודית",
+    "stampSay": "שזו הפרה יסודית, וחייב"
+   },
+   {
+    "id": "todo",
+    "kind": "stack",
+    "say": "כותבים רשימה כנה: רטיבות,",
+    "until": "מכניסים לחוזה בכתב.",
+    "items": [
+     {
+      "say": "כותבים רשימה כנה: רטיבות,",
+      "text": "רשימה כנה"
+     },
+     {
+      "say": "ואת מה שסיפרתם, מכניסים",
+      "text": "הכל בחוזה בכתב"
+     }
+    ]
+   },
+   {
+    "id": "shield",
+    "kind": "term",
+    "say": "כי הגילוי הוא לא",
+    "until": "הוא גם ההגנה שלכם.",
+    "kicker": "גילוי",
+    "text": "ההגנה שלכם",
+    "sub": "לא רק חובה",
+    "subSay": "הוא גם ההגנה שלכם."
+   },
+   {
+    "id": "pod",
+    "kind": "term",
+    "say": "את הפרק המלא, על כל",
+    "until": "בפודקאסט נדל״ן בגובה העיניים.",
+    "kicker": "פודקאסט",
+    "text": "נדל״ן בגובה העיניים",
+    "sub": "הפרק המלא",
+    "subSay": "תמצאו בפודקאסט נדל״ן בגובה"
+   }
+  ]
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "id": "vr-pod-ep09-clip",
+ "kind": "reel",
+ "video": "https://files2.heygen.ai/aws_pacific/avatar_tmp/ec0ca1dfd4e041acb0ddb327ccb34cce/0e3203e8b2b01e61325758d75ae24b3f.mp4?Expires=1798156800&Signature=PBVfXY2lAYDJZoxL5w-6HGgeTl3kfrnt5Ua9WR4NSbfrry7b9r~lUBTiCBEUZj3Ce69i1e3IWVfe1i8edneiQejKiulfWWEDn6VeBGLuaQX0s~L8dYiyBhyv7Yl1Xuwc7wCBREReSyoxyX5I27aI6~HQMMT9VQYldBYLrmtrdIlUXA6CuOW3n5mAZMSef86y-bFKc5l9-S3zz5~5jq14mvvHPMCkrhqagw362tBy2IHzak-L29F6YBAll-NR6R4l6y4XAiTnUze~tFzMPp1R~ipjmiBN0srS~YddQHJIpuPlAdnu5kvdez5oyl7f5y3-Bm~tvsOEsJZ-Xhr6AIopsw__&Key-Pair-Id=K3H8X2ML80PLF9",
+ "script": "השוכר הפסיק לשלם?\nיש דבר אחד שאסור לכם לעשות: להחליף את המנעול.\n\nגם לא לנתק חשמל או מים.\nגם אם הוא חייב לכם כסף, וגם אם אתם צודקים.\nפינוי נעשה רק דרך בית המשפט וההוצאה לפועל.\n\nאז מה כן עושים?\nאחד. מכתב התראה. כמה חסר, על אילו חודשים, ועד מתי לשלם.\nשתיים. בודקים את הערבויות. לפני שמשתמשים בהן, מודיעים לשוכר ונותנים לו זמן סביר לתקן.\nשלוש. לא עזר? בודקים בחוזה איך מבטלים אותו נכון, ומגישים תביעה לפינוי.\nיש לזה מסלול מהיר, אבל הוא רק על הפינוי. את הכסף תובעים בנפרד.\n\nוגם במסלול המהיר, זה יכול לקחת כמה חודשים.\nלכן לא מחכים חצי שנה כי לא נעים.\nכל חודש של שתיקה הוא עוד חודש של חוב.\n\nאת הפרק המלא, לשוכרים וגם לבעלי דירות,\nתמצאו בפודקאסט נדל״ן בגובה העיניים.",
+ "history": "boxed,boxed,cinematic,v3,v3,v3,v3,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,cinematic,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,boxed,v3,cinematic,boxed,v3,cinematic,boxed,v3,cinematic,boxed",
+ "avoid": "boxed-navy,boxed-navy,cinematic-gold",
+ "plan": {
+  "title": "השוכר לא משלם? מה אסור לעשות, ומה כן",
+  "topic": "שכירות",
+  "endLine": "מקרקעין ונדל״ן · נתניה",
+  "goldWords": [
+   "המנעול.",
+   "צודקים.",
+   "התראה.",
+   "הערבויות.",
+   "בנפרד.",
+   "חוב."
+  ],
+  "beats": [
+   {
+    "id": "hook",
+    "kind": "hook",
+    "t": 0.05,
+    "dur": 4,
+    "kicker": "שכירות",
+    "l1": "השוכר לא משלם?",
+    "l2": "אל תחליפו מנעול"
+   },
+   {
+    "id": "name",
+    "kind": "name",
+    "say": "גם לא לנתק חשמל",
+    "dur": 3,
+    "name": "עו״ד יקיר דבול",
+    "role": "מקרקעין · נתניה"
+   },
+   {
+    "id": "court",
+    "kind": "stamp",
+    "say": "גם אם הוא חייב",
+    "until": "בית המשפט וההוצאה לפועל.",
+    "text": "רק דרך בית המשפט",
+    "stampSay": "פינוי נעשה רק דרך"
+   },
+   {
+    "id": "steps",
+    "kind": "stack",
+    "say": "אחד. מכתב התראה.",
+    "until": "ומגישים תביעה לפינוי.",
+    "items": [
+     {
+      "say": "אחד. מכתב התראה.",
+      "text": "מכתב התראה"
+     },
+     {
+      "say": "שתיים. בודקים את הערבויות.",
+      "text": "בודקים ערבויות"
+     },
+     {
+      "say": "שלוש. לא עזר?",
+      "text": "תביעה לפינוי"
+     }
+    ]
+   },
+   {
+    "id": "fast",
+    "kind": "term",
+    "say": "יש לזה מסלול מהיר,",
+    "until": "את הכסף תובעים בנפרד.",
+    "kicker": "מסלול מהיר",
+    "text": "רק על הפינוי",
+    "sub": "הכסף בנפרד",
+    "subSay": "את הכסף תובעים בנפרד."
+   },
+   {
+    "id": "wait",
+    "kind": "stamp",
+    "say": "לכן לא מחכים חצי",
+    "until": "עוד חודש של חוב.",
+    "text": "לא מחכים",
+    "stampSay": "כל חודש של שתיקה"
+   },
+   {
+    "id": "pod",
+    "kind": "term",
+    "say": "את הפרק המלא, לשוכרים",
+    "until": "בפודקאסט נדל״ן בגובה העיניים.",
+    "kicker": "פודקאסט",
+    "text": "נדל״ן בגובה העיניים",
+    "sub": "הפרק המלא",
+    "subSay": "תמצאו בפודקאסט נדל״ן בגובה"
+   }
+  ]
+ }
+}
