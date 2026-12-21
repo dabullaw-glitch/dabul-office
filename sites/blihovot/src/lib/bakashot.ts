@@ -53,7 +53,7 @@ const ichud: Helper = {
     const ok = rows.filter((f: Vals) => (f.kind || 'כספי רגיל') === 'כספי רגיל');
     const out = rows.filter((f: Vals) => f.kind && f.kind !== 'כספי רגיל');
     const debt = ok.reduce((s: number, f: Vals) => s + num(f.sum), 0);
-    const years = debt <= 20000 ? 2 : debt <= 100000 ? 3 : 4;
+    const years = debt <= 100000 ? 3 : 4;
     const offer = num(v.offer), months = offer > 0 ? Math.ceil(debt / offer) : Infinity;
     const minBase = Math.ceil(debt / (years * 12)), minExt = Math.ceil(debt / ((years + 3) * 12));
     const m = money(v);

@@ -20,7 +20,7 @@ export const FACTS = {
   interimMonths: { value: 12, label: 'כשנה', src: 'https://www.kolzchut.org.il/he/תקופת_הביניים_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-12-01' },
   rehabYears: { value: 3, label: 'כ-3 שנים', src: 'https://www.kolzchut.org.il/he/צו_לשיקום_כלכלי_(תוכנית_לפירעון_חובות)_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
   trainingHours: { min: 12, max: 20, src: 'https://www.kolzchut.org.il/he/צו_לשיקום_כלכלי_(תוכנית_לפירעון_חובות)_בהליכי_חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)', checked: '2026-10-08' },
-  consolidation: { tiers: [{ upTo: 20000, years: 2 }, { upTo: 100000, years: 3 }, { upTo: Infinity, years: 4 }], extraYears: 3, src: 'https://www.kolzchut.org.il/he/בקשה_לאיחוד_תיקים_של_חייב_בהוצאה_לפועל', checked: '2026-12-01' },
+  consolidation: { tiers: [{ upTo: 100000, years: 3 }, { upTo: Infinity, years: 4 }], extraYears: 3, src: 'https://www.gov.il/he/service/request_for_consolidation_portfolio', checked: '2026-12-21' },
   // Protected net wage per month (Wage Protection Law s.8: income support, column C of the 2nd schedule, by family; daily = 1/25)
   wageProtected: { asOf: '2026', rows: [
     { id: 'single', label: 'יחיד', value: 2596 },
