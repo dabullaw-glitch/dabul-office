@@ -16,13 +16,17 @@ const AI_BOTS = [
 ];
 
 // data files that only the site's own scripts read; nothing for a search result there
-const PRIVATE = ['/_reg/', '/תבנית-מאגר/', '/search-index.json', '/commerce-targets.json', '/admin-articles.json',
+// 21.12.2026: /_reg/ is open again: the register pages are now built in the browser from those files, and a search engine
+// must be allowed to read them to see the page (the files themselves carry X-Robots-Tag: noindex). /_hub/ and /_tpl-reg/ are
+// the inner copies that the register addresses are served from.
+const PRIVATE = ['/_hub/', '/_tpl-reg/', '/תבנית-מאגר/', '/search-index.json', '/commerce-targets.json', '/admin-articles.json',
   // 10.12.2026: the per-firm copies of the form pages (order, review, removal, profile: ?firm=<slug>) took most AI crawler
   // requests (Cloudflare AI Crawl Control, 7 days). The form pages themselves stay open and keep their noindex tag.
   '/*?firm='];
 
-// 21.12.2026: the register pages ("מאגרי מידע") run on Cloudflare Pages Functions, free plan 100,000 calls a day for the
-// whole account. On the first full day crawlers used 90% of it by 10:40 Israel time. Two cuts, without closing the pages to search:
+// 21.12.2026: the register pages ("מאגרי מידע") ran on Cloudflare Pages Functions (free plan: 100,000 calls a day) and
+// crawlers used 90% of it by 10:40 Israel time; they are static now (public/reg/app.js), and these two cuts stay to keep
+// crawling of a few hundred thousand pages sensible:
 // (1) no crawler walks the endless query-string copies of a register (?page=, ?letter=, ?q=); every single entry is in the
 //     register sitemaps, so nothing is lost for search;
 // (2) crawlers that only collect training data (not search, not a user's live question) stay out of the registers.

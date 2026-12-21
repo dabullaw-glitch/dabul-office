@@ -1,10 +1,10 @@
-// "מאגרי מידע" (20.12.2026, owner approved: "מאשר הכל", with the street, and companies + amutot + brokers + appraisers +
-// notaries). Pages are built when someone opens them, from the small gzip files /_reg/<register>/ that the production build
-// writes once a day from the official open data of data.gov.il (scripts/registers.mjs, one download per register). Pages
-// never call data.gov.il per visit: it blocks bursts (403), and search engines crawl in bursts. Only a free-text search by a
-// person may ask the government API, and a failure there falls back to our own name search. Nothing goes to a database.
-// The page frame (header, footer, styles) is the static page /תבנית-מאגר/ of the site itself, so it always matches the site.
-// public/_routes.json sends only the register paths here; every other page of the site stays static (and free).
+// "מאגרי מידע" (20.12.2026; 21.12.2026: no Cloudflare Functions any more). The register pages are static: every
+// register page is the template /_tpl-reg/ (served for /<register>/* by a rewrite in _redirects, written by the build),
+// and this script builds the page in the browser from the small gzip files /_reg/<register>/ that the production build
+// writes once a day from the official open data of data.gov.il (scripts/registers.mjs). Nothing here runs on a server,
+// so there is no daily request limit and no cost. The hub page of each register is also written as real HTML at build
+// time (scripts/reg-hubs.mjs runs this same file in Node), so search engines read it without running scripts.
+// Owner's rule: free only ("אני לא רוצה לשלם"), and nothing may touch the office site or the office system.
 
 const API = 'https://data.gov.il/api/3/action/datastore_search';
 const SITE = 'https://lawmap.co.il';
@@ -87,30 +87,22 @@ const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 // the registers write a quote mark as "~" (בע~מ); show it as Hebrew gershayim
 const clean = (s) => String(s ?? '').replace(/~/g, '״').replace(/\s+/g, ' ').trim();
 // 20.12.2026: some government fields (site, email) arrive wrapped in <a> markup: keep the text only
-const PAGE_VER = '20261220-2';
 const untag = (s) => clean(String(s ?? '').replace(/<[^>]*>/g, ' '));
 const webUrl = (s) => { const u = untag(s); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
 const dmy = (s) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[1]}.${m[2]}.${m[3]}` : clean(s); };
 const enc = (s) => encodeURIComponent(s);
 const base = (seg) => '/' + seg + '/';
 
-async function api(params, ttl = 3600) {
-  const u = API + '?' + new URLSearchParams(params).toString();
-  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 3500);
-  try {
-    const r = await fetch(u, { signal: ac.signal, cf: { cacheTtl: ttl, cacheEverything: true }, headers: { 'user-agent': 'lawmap.co.il registers (search by a person)' } });
-    if (!r.ok) throw new Error('data.gov.il ' + r.status);
-    const j = await r.json();
-    if (!j.success) throw new Error('data.gov.il failed');
-    return j.result;
-  } finally { clearTimeout(t); }
-}
+async function api() { throw new Error('no government API from the browser'); }
 
 // our own files (written by scripts/registers.mjs in the production build)
 const COLL = new Intl.Collator('he', { ignorePunctuation: true, sensitivity: 'base', numeric: true });
 const META = new Map();
+// where the data files come from: the site itself in a browser; the build folder when scripts/reg-hubs.mjs runs this in Node
+let LOAD = (file) => fetch('/_reg/' + file);
+export function setLoader(fn) { LOAD = fn; }
 async function asset(env, origin, file) {
-  const r = await env.ASSETS.fetch(new Request(origin + '/_reg/' + file));
+  const r = await LOAD(file);
   if (!r.ok) throw new Error('missing ' + file);
   return r;
 }
@@ -139,6 +131,16 @@ const norm = (s) => clean(s).replace(/[^0-9A-Za-zא-ת ]/g, '').replace(/\s+/g, 
 // names that start with the text: find the chunk by its first name, read it and the next one
 async function prefixSearch(env, origin, R, M, q) {
   const nq = norm(q); if (!nq) return [];
+  // small registers (brokers, appraisers, notaries, missions): look in every field of every row, so a licence number,
+  // a city or a language finds the right people too. The big two (companies, amutot) search by the start of the name.
+  if (M.chunks <= 40) {
+    const out = [];
+    for (let c = 0; c < M.chunks && out.length < PER; c++) {
+      const part = await gzjson(env, origin, `${R.k}/az/${c}.json.gz`);
+      for (const x of part) if (x.some((v) => norm(v).includes(nq))) { out.push(x); if (out.length >= PER) break; }
+    }
+    return out;
+  }
   let lo = 0, hi = M.firsts.length - 1;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (COLL.compare(M.firsts[mid], q) <= 0) lo = mid; else hi = mid - 1; }
   const out = [];
@@ -352,16 +354,7 @@ ${cityLink}
   return { title: (R.k === 'embassies' || R.k === 'missions') ? `${dispName}: כתובת וטלפון` : `${name} | ${R.k === 'companies' ? 'ח.פ.' : 'ע.ר.'} ${id}`, desc: desc.slice(0, 160), path, main, ld };
 }
 
-let SHELL = null;
-async function shell(env, origin) {
-  if (SHELL) return SHELL;
-  const r = await env.ASSETS.fetch(new Request(origin + '/' + enc('תבנית-מאגר') + '/'));
-  if (!r.ok) throw new Error('shell ' + r.status);
-  SHELL = await r.text();
-  return SHELL;
-}
-
-function render(tpl, page) {
+export function render(tpl, page) {
   const canon = SITE + page.path.split('/').map((s) => s.includes('?') ? s.split('?').map((x, i) => i ? x : enc(x)).join('?') : enc(s)).join('/');
   const shellCanon = (tpl.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || '';
   let h = tpl;
@@ -377,48 +370,68 @@ function render(tpl, page) {
   return h.replace('<div id="db-main"></div>', page.main);
 }
 
-const SEC = {
-  'content-type': 'text/html; charset=utf-8',
-  'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN',
-  'strict-transport-security': 'max-age=31536000',
-  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mgjmnvpnovkewvqevjmz.supabase.co https://places.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests",
-};
 
-export async function onRequest(ctx) {
-  const { request, env } = ctx;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+export { REG, hub, az, cityPage, newest, detail };
+
+// -------- in the browser --------
+const encPath = (p) => p.split('/').map((x) => x.includes('?') ? x.split('?').map((y, i) => i ? y : enc(y)).join('?') : enc(x)).join('/');
+function setMeta(sel, attr, val) { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); }
+function show(page) {
+  const canon = SITE + encPath(page.path);
+  const t = page.title.length > 50 ? page.title : page.title + ' | מפת הדין';
+  document.title = t;
+  setMeta('meta[name="description"]', 'content', page.desc);
+  setMeta('meta[name="robots"]', 'content', page.noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1');
+  setMeta('meta[property="og:title"]', 'content', page.title);
+  setMeta('meta[property="og:description"]', 'content', page.desc);
+  setMeta('meta[property="og:url"]', 'content', canon);
+  let link = document.querySelector('link[rel="canonical"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+  link.href = canon;
+  if (page.ld) { const sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(page.ld); document.head.appendChild(sc); }
+  const box = document.getElementById('db-main');
+  if (box) box.outerHTML = page.main;
+}
+function notFound(text) {
+  setMeta('meta[name="robots"]', 'content', 'noindex, follow');
+  document.title = 'העמוד לא נמצא | מפת הדין';
+  const box = document.getElementById('db-main');
+  if (box) box.outerHTML = `<section class="phead"><div class="wrap"><div class="phead-in"><h1 class="h1">${esc(text)}</h1><p class="lead"><a href="/מאגרי-מידע/">לכל מאגרי המידע</a></p></div></div></section>`;
+}
+async function boot() {
+  const url = new URL(location.href);
   let path;
-  try { path = decodeURIComponent(url.pathname); } catch { return env.ASSETS.fetch(request); }
+  try { path = decodeURIComponent(url.pathname); } catch { return notFound('העמוד לא נמצא'); }
   const parts = path.split('/').filter(Boolean);
   const seg = parts[0];
   const R = REG[seg];
-  if (!R) return env.ASSETS.fetch(request);
-  if (!path.endsWith('/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
-  const cache = caches.default;
-  // the code version is part of the cache key, so a change to the pages shows at once instead of after 6 hours
-  const ku = new URL(url.toString()); ku.searchParams.set('__v', PAGE_VER);
-  const key = new Request(ku.toString(), { method: 'GET' });
-  const hit = await cache.match(key);
-  if (hit) return hit;
+  if (!R) return notFound('העמוד לא נמצא');
+  if (!path.endsWith('/')) { location.replace(url.pathname + '/' + url.search); return; }
+  // the hub page arrives ready (built at build time); it only needs this script for a search
+  const ready = !document.getElementById('db-main');
+  if (ready && parts.length === 1 && !url.searchParams.get('q')) return;
   let page = null;
   try {
-    if (parts.length === 1) page = await hub(env, url.origin, R, seg, url);
-    else if (parts[1] === 'א-ב' && parts.length === 2) page = await az(env, url.origin, R, seg, url);
-    else if (parts[1] === 'חדשות' && parts.length === 2 && R.detail) page = await newest(env, url.origin, R, seg, url);
-    else if (parts[1] === (R.gw || 'עיר') && parts.length === 3) page = await cityPage(env, url.origin, R, seg, url, parts[2]);
-    else if (parts.length === 2 && R.detail) page = await detail(env, url.origin, R, seg, parts[1]);
+    if (parts.length === 1) page = await hub(null, '', R, seg, url);
+    else if (parts[1] === 'א-ב' && parts.length === 2) page = await az(null, '', R, seg, url);
+    else if (parts[1] === 'חדשות' && parts.length === 2 && R.detail) page = await newest(null, '', R, seg, url);
+    else if (parts[1] === (R.gw || 'עיר') && parts.length === 3) page = await cityPage(null, '', R, seg, url, parts[2]);
+    else if (parts.length === 2 && R.detail) page = await detail(null, '', R, seg, parts[1]);
   } catch (e) {
-    // the government register did not answer: a short "try again" page, not cached, so search engines retry later
-    return new Response('<!doctype html><meta charset="utf-8"><title>המאגר לא זמין כרגע</title><p dir="rtl" style="font-family:sans-serif;padding:24px">המאגר הרשמי לא זמין כרגע. נסו שוב בעוד כמה דקות.</p>', { status: 503, headers: { ...SEC, 'retry-after': '600', 'cache-control': 'no-store' } });
+    return notFound('המאגר לא זמין כרגע. נסו שוב בעוד כמה דקות.');
   }
-  if (page && page.redirect) return Response.redirect(url.origin + page.redirect.split('/').map((s) => s.includes('?') ? s.split('?').map((x, i) => i ? x : enc(x)).join('?') : enc(s)).join('/'), 302);
-  if (!page) {
-    const nf = await env.ASSETS.fetch(new Request(url.origin + '/404.html'));
-    return new Response(nf.body, { status: 404, headers: { ...SEC, 'cache-control': 'no-store' } });
+  if (page && page.redirect) { location.replace(encPath(page.redirect)); return; }
+  if (!page) return notFound('העמוד לא נמצא');
+  if (ready) {
+    // a search on the ready hub page: replace the page body
+    const main = document.querySelector('main') || document.body;
+    const tmp = document.createElement('div'); tmp.innerHTML = page.main;
+    const first = main.querySelector('section.phead');
+    if (first) { while (first.nextSibling) first.nextSibling.remove(); first.replaceWith(...tmp.childNodes); }
+    if (page.noindex) setMeta('meta[name="robots"]', 'content', 'noindex, follow');
+    document.title = (page.title.length > 50 ? page.title : page.title + ' | מפת הדין');
+    return;
   }
-  const html = render(await shell(env, url.origin), page);
-  const res = new Response(request.method === 'HEAD' ? null : html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=300' } });
-  if (!page.noindex) ctx.waitUntil(cache.put(key, new Response(html, { status: 200, headers: { ...SEC, 'cache-control': 'public, max-age=21600' } })));
-  return res;
+  show(page);
 }
+if (typeof document !== 'undefined') boot();
