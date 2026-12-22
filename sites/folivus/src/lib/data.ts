@@ -185,7 +185,7 @@ export async function firms(): Promise<Firm[]> {
           id: f.id, slug: f.slug, name: cleanName(f.name), city: f.city_slug, address: noDash(f.address), phone: f.phone || '', website: f.website || '',
           areas: f.areas || [], hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: f.is_sample, source: f.source,
           sourceUrl: f.source_url || '', collectedAt: f.collected_at || '', featuredAreas: f.featured_areas || [],
-          featuredCities: f.featured_cities || [], extended: f.extended || {}, featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,
+          featuredCities: f.featured_cities || [], extended: cardOf(!!f.extended_enabled, f.extended), featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,
           reviewAvg: f.review_avg === null ? null : Number(f.review_avg), reviewCount: f.review_count || 0, rankScore: f.rank_score === null ? null : Number(f.rank_score), hideOthers: !!f.hide_others,
           languages: f.languages || [], zoom: f.zoom, accessible: f.accessible, licenseYear: f.license_year, licenseChecked: !!f.license_checked_at, photo: f.photo_url || '',
           google: { rating: f.google_rating, count: f.google_reviews_count, placeId: f.google_place_id || '', checkedAt: f.google_checked_at || '' }, reviews: [],
@@ -220,7 +220,10 @@ export async function featuredCards(area?: string, n = 4): Promise<Firm[]> {
   return [...paid, ...smp.filter((f) => !paid.includes(f) && (!area || f.areas.includes(area))), ...smp.filter((f) => !paid.includes(f) && area && !f.areas.includes(area))].slice(0, n);
 }
 export const isPaid = (f: Firm) => f.plan !== 'free';
-export const hasExtended = (f: Firm) => !!f.extendedEnabled || ['local', 'regional', 'national', 'basic', 'pro', 'senior', 'extended'].includes(f.plan) || (f.claimed && !!f.extended?.description);
+// 22.12.2026 (owner): a basic card never shows what an upgraded card shows. The paid fields are cut in ONE place (cardOf, where the
+// firms are read), so no page, tile, list or structured data can print them, whatever the table holds. Opening hours are basic.
+export const hasExtended = (f: Firm) => !!f.extendedEnabled || (f.isSample && f.plan !== 'free');
+export const cardOf = (open: boolean, x: any) => (open ? x || {} : x?.hours && Object.keys(x.hours).length ? { hours: x.hours } : {});
 // fair daily rotation among paid firms in the same slot (same order all day, a new order every day; nobody buys first place)
 const rotDay = new Date().toISOString().slice(0, 10);
 const rot = (s: string) => { let h = 2166136261; for (const ch of s + rotDay) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };

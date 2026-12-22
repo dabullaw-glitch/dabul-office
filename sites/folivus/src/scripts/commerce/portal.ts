@@ -74,8 +74,8 @@ function firmPanel(x: any): HTMLElement {
   const msg = $('[data-fmsg]', el);
   const firmUrl = root.dataset.firmBase!.replace('__slug__', encodeURIComponent(f.slug));
   // overview. data-bill: the monthly payment and its cancel button, first thing in the area (22.12.2026, owner)
-  $('[data-pane="over"]', el).innerHTML = `${__MONTHLY__ ? '<div data-bill></div>' : ''}<div class="cm-kv"><div>חבילה<b>${esc(({ free: 'ללא עלות', local: 'מקומית', regional: 'אזורית', national: 'ארצית' } as Record<string, string>)[f.plan] || f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div><div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div><div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
-    <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}. <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. הנתונים נספרים בלי לשמור פרטים על המבקרים.</p>
+  $('[data-pane="over"]', el).innerHTML = `${__MONTHLY__ ? '<div data-bill></div>' : ''}<div class="cm-kv"><div>חבילה<b>${esc(({ free: 'ללא עלות', local: 'מקומית', regional: 'אזורית', national: 'ארצית' } as Record<string, string>)[f.plan] || f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div>${x.stats30 ? `<div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div>` : `<div>צפיות ולחיצות<b>בכרטיס משודרג</b><a href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></div>`}<div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
+    <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}. <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. ${x.stats30 ? 'הנתונים נספרים בלי לשמור פרטים על המבקרים.' : ''}</p>
     <div class="flex mt1" style="flex-wrap:wrap"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a><button type="button" class="btn btn-line btn-sm" data-to-contact>יש בעיה? פנייה אלינו</button></div>`;
   $('[data-to-contact]', el).addEventListener('click', () => { $('[data-tab="contact"]', el).click(); $('[data-m="topic"]', el).focus(); });
   contactPane($('[data-pane="contact"]', el), f, root.dataset.mail!);
@@ -85,7 +85,7 @@ function firmPanel(x: any): HTMLElement {
   rpc('fol_rank_status', { p_firm: f.id }).then((s: any) => {
     if (!s || !s.year) return;
     const an = (a: string) => TG.areas.find((t: any) => t.slug === a)?.name || a;
-    const P: [string, string][] = [['claimed', 'אישור בעלות על הפרופיל'], ['site', 'אתר שעונה'], ['address', 'כתובת'], ['hours', 'שעות פעילות'], ['phone', 'טלפון'], ['about', 'תיאור המשרד']];
+    const P: [string, string][] = [['claimed', 'אישור בעלות על הפרופיל'], ['site', 'אתר שעונה'], ['address', 'כתובת'], ['hours', 'שעות פעילות'], ['phone', 'טלפון']];
     const miss = P.filter(([k]) => s.profile?.[k] === false).map(([, t]) => t); // null = not checked yet, not missing
     rk.innerHTML = `<h3>נבחרי השנה ${esc(s.year)}: איפה אתם עומדים</h3>
       <p class="small">כל משרד במאגר נבדק, בלי צורך להירשם. התנאי היחיד הוא ${esc(s.minReviews)} חוות דעת מאומתות בתחום. תיק מועמדות הוא רשות, ואפשר לצרף אותו מ־${esc(heDate(s.opens))} עד ${esc(heDate(s.closes))}. הרשימות יתפרסמו ב־${esc(heDate(s.publishOn))}.</p>
@@ -97,8 +97,10 @@ function firmPanel(x: any): HTMLElement {
   // the firm's basic details: the saved draft if there is one, else what the site shows now
   const B = d.base || { address: f.address, city_slug: f.city_slug, phone: f.phone, website: f.website, areas: f.areas || [] };
   const pane = $('[data-pane="profile"]', el);
-  if (!f.extended_enabled) pane.innerHTML = `<p>פרופיל מורחב פתוח למשרדים שאישרו בעלות או קנו חבילה או שדרוג כרטיס. <a href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></p>`;
-  else {
+  // a basic card: the office details and the hours are open, the paid fields are closed with one line and a link (the server
+  // drops them too). What was filled in while the card was open is kept, and is back in the form after the upgrade.
+  const open = !!f.extended_enabled;
+  {
     pane.innerHTML = `${x.draft && x.draft.status === 'rejected' ? `<div class="cm-test">הגרסה האחרונה לא פורסמה: ${(x.draft.issues || []).map(esc).join(' ')}</div>` : ''}
       <fieldset class="cm-slot" style="margin:0"><legend class="h4">פרטי המשרד</legend><p class="xs muted">שם המשרד ומספר הרישיון משתנים רק דרך מנהל האתר (עמוד צור קשר).</p>
         <div class="row2"><div class="field"><label>כתובת המשרד</label><input data-b="address" maxlength="160" value="${esc(B.address || '')}" /></div>
@@ -107,6 +109,7 @@ function firmPanel(x: any): HTMLElement {
         <div class="field"><label>אתר המשרד (מתחיל ב https://)</label><input data-b="website" dir="ltr" value="${esc(B.website || '')}" /></div></div>
         <fieldset class="field cm-fs"><legend>תחומי עיסוק (עד 10) <span class="xs muted" data-areas-n></span></legend><div class="cm-checks">${TG.areas.map((a: any) => `<label class="check"><input type="checkbox" data-area value="${esc(a.slug)}" ${(B.areas || []).includes(a.slug) ? 'checked' : ''} /><span>${esc(a.name)}</span></label>`).join('')}</div></fieldset>
       </fieldset>
+      ${open ? '' : `<div class="cm-slot" data-locked><strong>בכרטיס המשודרג</strong><p class="small">לוגו, תמונות, תיאור, סרטון, וואטסאפ, שפות, שנת הקמה ונתוני צפיות ולחיצות נפתחים בשדרוג כרטיס או בחבילה.${d.description || d.logo ? ' מה שמילאתם בעבר נשמר אצלנו, ויחזור לכרטיס אחרי השדרוג.' : ''}</p><p class="mb0"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></p></div>`}<div${open ? '' : ' hidden'}>
       <div class="field"><label>שורה קצרה על המשרד (עד 90 תווים)</label><input data-p="tagline" maxlength="90" value="${esc(d.tagline || '')}" /></div>
       <div class="field"><label>תיאור המשרד (40 עד 1500 תווים, בלי קישורים)</label><textarea data-p="description" maxlength="1500" rows="6">${esc(d.description || '')}</textarea></div>
       <fieldset class="field cm-fs"><legend>לוגו ותמונות</legend>
@@ -122,20 +125,23 @@ function firmPanel(x: any): HTMLElement {
       <div class="field"><label>וואטסאפ (מספר נייד)</label><input data-p="whatsapp" dir="ltr" value="${esc(d.whatsapp || '')}" /></div></div>
       <div class="field"><label>שנת הקמה</label><input data-p="founded" inputmode="numeric" maxlength="4" value="${esc(d.founded || '')}" /></div>
       <fieldset class="field" style="border:0;padding:0"><legend>שפות שירות</legend><div class="flex" style="flex-wrap:wrap">${LANGS.map((l) => `<label class="check"><input type="checkbox" data-lang value="${l}" ${(d.languages || []).includes(l) ? 'checked' : ''} /><span>${l}</span></label>`).join('')}</div></fieldset>
+      </div>
       <fieldset class="field cm-fs"><legend>שעות פעילות</legend><div class="cm-hours">${DAYS.map(([k, n]) => { const [o, c] = String((d.hours || {})[k] || '').split('-'); const open = !!(o && c); return `<div class="cm-hrow" data-hrow="${k}"><span class="cm-hday">${n}</span><label class="check"><input type="checkbox" data-hopen ${open ? 'checked' : ''} /><span>פתוח</span></label><span class="cm-htimes" ${open ? '' : 'hidden'}><input type="time" step="900" data-hfrom value="${esc(open ? o : '09:00')}" aria-label="${n}: משעה" /><span aria-hidden="true">עד</span><input type="time" step="900" data-hto value="${esc(open ? c : '18:00')}" aria-label="${n}: עד שעה" /></span><span class="cm-hclosed xs muted" ${open ? 'hidden' : ''}>סגור</span></div>`; }).join('')}</div><button type="button" class="btn btn-line btn-sm mt1" data-hcopy>העתקת השעות של יום ראשון לימים שני עד חמישי</button></fieldset>
-      <div class="flex mt2"><button type="button" class="btn btn-line btn-sm" data-save>שמירת טיוטה</button><button type="button" class="btn btn-line btn-sm" data-prev>תצוגה מקדימה</button><button type="button" class="btn btn-pine btn-sm" data-submit>בדיקה ופרסום</button></div>
+      <div class="flex mt2"><button type="button" class="btn btn-line btn-sm" data-save>שמירת טיוטה</button><button type="button" class="btn btn-line btn-sm" data-prev ${open ? '' : 'hidden'}>תצוגה מקדימה</button><button type="button" class="btn btn-pine btn-sm" data-submit>בדיקה ופרסום</button></div>
       <div class="cm-preview mt2 cm-hidden" data-preview></div>
-      <p class="xs muted mt1">לפני פרסום יש בדיקה אוטומטית: בלי לשון הפלגה, בלי הבטחת תוצאות ובלי קישורים בתוך התיאור.</p>`;
+      ${open ? '<p class="xs muted mt1">לפני פרסום יש בדיקה אוטומטית: בלי לשון הפלגה, בלי הבטחת תוצאות ובלי קישורים בתוך התיאור.</p>' : ''}`;
     let photos: string[] = [...(d.photos || [])];
     const bv = (k: string) => ($(`[data-b="${k}"]`, pane) as HTMLInputElement).value.trim();
-    const collect = () => ({
+    const hours = () => Object.fromEntries($$('[data-hrow]', pane).filter((r) => ($('[data-hopen]', r) as HTMLInputElement).checked).map((r) => [r.dataset.hrow, `${($('[data-hfrom]', r) as HTMLInputElement).value}-${($('[data-hto]', r) as HTMLInputElement).value}`]).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(String(v))));
+    const all = () => ({
       base: { address: bv('address'), city_slug: bv('city_slug'), phone: bv('phone'), website: bv('website'), areas: $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value) },
       tagline: ($('[data-p="tagline"]', pane) as HTMLInputElement).value, description: ($('[data-p="description"]', pane) as HTMLTextAreaElement).value,
       logo: ($('[data-p="logo"]', pane) as HTMLInputElement).value, photos, video: ($('[data-p="video"]', pane) as HTMLInputElement).value,
       whatsapp: ($('[data-p="whatsapp"]', pane) as HTMLInputElement).value, founded: ($('[data-p="founded"]', pane) as HTMLInputElement).value,
       languages: $$('[data-lang]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value),
-      hours: Object.fromEntries($$('[data-hrow]', pane).filter((r) => ($('[data-hopen]', r) as HTMLInputElement).checked).map((r) => [r.dataset.hrow, `${($('[data-hfrom]', r) as HTMLInputElement).value}-${($('[data-hto]', r) as HTMLInputElement).value}`]).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(String(v)))),
+      hours: hours(),
     });
+    const collect = () => { const p: any = all(); return open ? p : { base: p.base, hours: p.hours }; };
     // 14.12.2026: areas as checkboxes (up to 10) and hours as open/closed rows with from and to
     const areasN = () => { const n = $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).length; $('[data-areas-n]', pane).textContent = `(נבחרו ${n})`; return n; };
     areasN();
