@@ -1,0 +1,25 @@
+---
+// One Google ad (22.12.2026, owner). Only on guides, news, glossary terms and tools; never on lists of firms, firm pages,
+// court pages or the home page, where firms pay for their place. Always labelled "פרסומת". The box is hidden
+// before consent and when Google has no ad for it, so an empty place never leaves a gap. Runs only after the visitor agreed to "marketing".
+import { PREVIEW } from '../config/brand';
+import { ADS_CLIENT, ADS_SLOTS } from '../config/google';
+type Props = { place: 'mid' | 'end' };
+const { place } = Astro.props as Props;
+const slot = ADS_SLOTS[place];
+// one loader per page, then one request per place
+const js = `(function(d){d.documentElement.classList.add('ads-on');if(!d.getElementById('ads-js')){var s=d.createElement('script');s.id='ads-js';s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CLIENT}';d.head.appendChild(s)}(window.adsbygoogle=window.adsbygoogle||[]).push({})})(document);`;
+---
+{!PREVIEW && slot && (
+  <aside class="adbox no-print" aria-label="פרסומת" data-adbox>
+    <span class="adbox-l">פרסומת</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={ADS_CLIENT} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+)}
+{!PREVIEW && slot && <script is:inline type="text/plain" data-consent="marketing" set:html={js} />}
+<style is:global>
+.adbox{display:none;margin-block:var(--sp-24);min-width:0}
+.ads-on .adbox{display:block}
+.adbox:has(ins[data-ad-status="unfilled"]){display:none}
+.adbox-l{display:block;font-size:12px;line-height:1.4;color:var(--muted);text-align:center;margin-bottom:4px}
+</style>

@@ -7,6 +7,7 @@ import RelatedHub from '../components/RelatedHub.astro';
 import Icon from '../components/Icon.astro';
 import PaidSlots from '../components/PaidSlots.astro';
 import Faq from '../components/Faq.astro';
+import AdSlot from '../components/AdSlot.astro';
 import Sources from '../components/Sources.astro';
 import { P, u } from '../config/routes';
 import { tools, areaBySlug, fmtDate } from '../lib/data';
@@ -90,6 +91,7 @@ const dv = (i: any) => (i.default !== undefined && i.default !== null && typeof 
           <li><b class="num">03</b><p class="small">{isGen ? 'מעתיקים, מורידים או מדפיסים, ובודקים לפני שימוש.' : 'בודקים את ההנחות. במקרה מורכב כדאי להתייעץ עם עורך דין.'}</p></li>
         </ol>
       </section>
+      <AdSlot place="end" />
       <Faq items={faq} />
       <Sources items={t.sources} updated={updated} />
       <RelatedHub area={t.area} parts={['articles', 'questions', 'terms']} />

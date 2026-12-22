@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import RelatedHub from '../components/RelatedHub.astro';
 import Disclaimer from '../components/Disclaimer.astro';
+import AdSlot from '../components/AdSlot.astro';
 import { P, u, abs } from '../config/routes';
 import { areas, glossary, fmtDate, termLinks, siteLinks } from '../lib/data';
 import { render, termIds, linkTerms } from '../lib/md';
@@ -37,6 +38,7 @@ const anchorOf = (x: { term: string }) => u(P.page('glossary')) + '#' + ids[G.fi
       <Fragment set:html={linkTerms(render(t.body).html, await siteLinks(), 8, u(P.term(t.slug)))} />
       {t.url && <p class="note">מקור: <a href={t.url} target="_blank" rel="noopener">{t.source || 'מקור רשמי'}</a>. ההסבר נכתב במילים שלנו בידי מערכת {BRAND.name}{t.published ? `, ${fmtDate(t.published)}` : ''}.</p>}
       <Disclaimer kind="info" />
+      <AdSlot place="end" />
       <RelatedHub area={t.area} parts={['articles', 'questions', 'tools']} />
     </article>
     <aside class="stack gp12" style="min-width:0">

@@ -14,6 +14,7 @@ import AuthorBox from '../components/AuthorBox.astro';
 import ArticleAside from '../components/ArticleAside.astro';
 import ArticleMore from '../components/ArticleMore.astro';
 import NextSteps from '../components/NextSteps.astro';
+import AdSlot from '../components/AdSlot.astro';
 import VideoBox from '../components/VideoBox.astro';
 import { videoForArticle } from '../lib/videos';
 import { BRAND } from '../config/brand';
@@ -51,6 +52,11 @@ if (picks.length) {
   });
   html = parts.join('');
 }
+// one ad in the middle of a long guide (22.12.2026): before the 4th heading, only when the text goes on after it
+const secs = html.split(/(?=<h2[\s>])/);
+const adAt = secs.length >= 6 ? 4 : 0;
+const htmlA = adAt ? secs.slice(0, adAt).join('') : html;
+const htmlB = adAt ? secs.slice(adAt).join('') : '';
 const toc = r.toc;
 const ars = a.areas.map((s) => areas().find((x) => x.slug === s)).filter(Boolean) as any[];
 const main = ars[0];
@@ -100,13 +106,14 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
           <ol>{h2s.map((t) => <li><a href={'#' + t.id}>{t.text}</a></li>)}</ol></nav>
       )}
       <Toc items={toc} mobile />
-      <div class="prose" set:html={html} />
+      <div class="prose"><Fragment set:html={htmlA} />{adAt > 0 && <AdSlot place="mid" />}<Fragment set:html={htmlB} /></div>
       {vid && <VideoBox v={vid} />}
       <NextSteps areas={a.areas} />
       <RelatedHub area={a.areas[0]} parts={['terms']} n={6} />
       <Faq items={a.faq} />
       <Sources items={a.sources} updated={fmtDate(a.updated)} />
       <p class="art-note"><Icon name="info" size={17} /><span>מידע כללי, לא ייעוץ משפטי. כל מקרה שונה, ולפני החלטה כדאי להתייעץ עם עורך דין. המדריך נכתב ונערך{editorial ? ' בידי מערכת האתר' : ''} לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>.</span></p>
+      <AdSlot place="end" />
       {!editorial && <AuthorBox a={a.author} reviewer={a.reviewer} />}
       {main && (
         <div class="art-cta on-dark">

@@ -9,7 +9,7 @@ import { P, u } from '../config/routes';
 // OPTIONAL: true only once a statistics or marketing tool is added. Until then the site stores only necessary items,
 // so instead of a consent banner with choices it shows a small one time notice (owner decision 7.12.2026) that does
 // not block the page. Switching this on brings back the 3 button banner with the settings (data-ver must be bumped).
-const OPTIONAL = false;
+const OPTIONAL = true; // 22.12.2026 (owner): Google Analytics and Google AdSense were added, see config/google.ts
 ---
 <aside id="sx" class={'sx' + (OPTIONAL ? '' : ' sx-notice')} data-key="fol" data-ver={OPTIONAL ? '2' : '1'} aria-label="נגישות ועוגיות">
   <button type="button" class="sx-btn" id="sx-a11y-btn" aria-expanded="false" aria-controls="sx-a11y" aria-label="תפריט נגישות">
@@ -32,13 +32,13 @@ const OPTIONAL = false;
   {OPTIONAL ? (
   <section class="sx-ck" id="sx-ck" aria-labelledby="sx-ck-h" hidden>
     <h2 id="sx-ck-h" tabindex="-1">עוגיות באתר</h2>
-    <p>האתר משתמש בעוגיות הכרחיות כדי לעבוד. עוגיות סטטיסטיקה ושיווק יופעלו רק אם תאשרו. <a href={u(P.page('cookies'))}>מדיניות עוגיות</a></p>
+    <p>האתר עובד עם הגדרות הכרחיות. באישור שלכם נפעיל גם מדידה ומודעות של גוגל, שעוזרות להשאיר את המידע באתר ללא תשלום. <a href={u(P.page('cookies'))}>מדיניות עוגיות</a></p>
     <div class="sx-set" id="sx-ck-set" hidden>
       <fieldset>
         <legend>בחרו אילו עוגיות לאשר</legend>
         <label class="sx-opt"><input type="checkbox" checked disabled><span><b>הכרחיות</b> תמיד פעילות. שמירת הבחירות שלכם ואבטחת האתר.</span></label>
-        <label class="sx-opt"><input type="checkbox" name="stats"><span><b>סטטיסטיקה</b> עוזרות לנו להבין איך משתמשים באתר. כרגע לא פועל באתר כלי כזה.</span></label>
-        <label class="sx-opt"><input type="checkbox" name="marketing"><span><b>שיווק</b> מדידת פרסום והצגת מודעות מותאמות. כרגע לא פועל באתר כלי כזה.</span></label>
+        <label class="sx-opt"><input type="checkbox" name="stats"><span><b>סטטיסטיקה</b> עוזרות לנו להבין איך משתמשים באתר (גוגל אנליטיקס).</span></label>
+        <label class="sx-opt"><input type="checkbox" name="marketing"><span><b>שיווק</b> מודעות של גוגל במאמרים ובכלים. הן עוזרות לנו להשאיר את המידע באתר ללא תשלום.</span></label>
       </fieldset>
       <button type="button" class="sx-b sx-b1" data-ck="save">שמירת הבחירה</button>
     </div>
