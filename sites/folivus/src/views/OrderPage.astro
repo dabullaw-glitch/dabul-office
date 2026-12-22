@@ -22,7 +22,7 @@ const sum = `<div class="sum" data-sum><div><span class="cap">בחרו מוצר 
       <ol class="co-steps" aria-label="שלבי ההזמנה" data-steps>
         {STEPS.map((t, i) => <li data-s={String(i + 1)} data-on={i === 0 ? 'true' : 'false'} aria-current={i === 0 ? 'step' : undefined}><span class="sb" aria-hidden="true"></span><span class="st"><span class="n num">{i + 1}</span><span class="show-md">{t}</span><span class="sr">שלב {i + 1}: {t}</span></span></li>)}
       </ol>
-      <p class="small hide-md" style="color:var(--on-ink)"><b data-step-label>שלב 1 מתוך 4 · מוצר</b></p>
+      <p class="small hide-md" style="color:var(--on-ink)"><b data-step-label style="color:var(--on-ink)">שלב 1 מתוך 4 · מוצר</b></p>
     </div>
   </div></section>
   <div class="wrap cols" style="padding-top:var(--sp-24);padding-bottom:var(--sp-32)" id="order" data-targets={u('commerce-targets.json')} data-portal={u(P.page('portal'))} data-claim={u(P.page('claim'))} data-terms={u(P.page('terms'))} data-method={u(P.page('method'))} data-monthly={MD}>

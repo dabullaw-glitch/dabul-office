@@ -28,7 +28,7 @@
  ],
  "monthly": {
   "note": "Monthly prices and article packs, approved by the owner 22.12.2026 (before VAT). enabled is the BUILD switch of the site: false = every page is built exactly as before. The SERVER switch is fol_settings 'monthly'. Turn the server on first, then this file. To look at it without turning it on: MONTHLY=1 npm run build. The checkout always takes the price from the database (fol_plans.price_month). vat_rate and limits repeat fol_settings pay.vat_rate and limits, launch.orders repeats fol_discounts LAUNCH30 max_uses: change both together.",
-  "enabled": false,
+  "enabled": true,
   "price_month": {"card-upgrade": 79, "local": 99, "regional": 199, "national": 329, "court-page": 190, "forum-moderator": 190, "tool-sponsor": 150, "service-provider": 350},
   "packs": [
    {"id": "articles-1", "name": "מאמר אחד", "count": 1, "price": 190},

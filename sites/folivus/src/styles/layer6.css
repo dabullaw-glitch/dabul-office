@@ -450,3 +450,10 @@ html:has(.j-jump){scroll-padding-top:118px}
 .vbox-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .vbox-t b{font:var(--serif-w) var(--fs-18,18px)/1.35 var(--serif)}
 .vbox-a:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+/* order steps on the dark header (22.12.2026): the later light-page rules made the current step dark on dark */
+.phead .co-steps li{color:var(--on-ink-muted)}
+.phead .co-steps .sb{background:var(--ink-line)}
+.phead .co-steps .n{border-color:var(--on-ink-muted)}
+.phead .co-steps li[data-on="true"] .sb{background:var(--brass-on-ink)}
+.phead .co-steps li[aria-current="step"]{color:var(--on-ink)}
+.phead .co-steps li[data-on="true"] .n{background:var(--brass-on-ink);border-color:var(--brass-on-ink);color:var(--navy)}
