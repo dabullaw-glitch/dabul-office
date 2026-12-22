@@ -62,7 +62,7 @@ import DbHubPage from '../views/DbHubPage.astro';
 import DbShellPage from '../views/DbShellPage.astro';
 import AddFirmPage from '../views/AddFirmPage.astro';
 import ArticlesAll from '../views/ArticlesAll.astro';
-import { artTopics, ART_PER_PAGE, allArticlesPath } from '../lib/artTopics';
+import { artTopics, artAreas, ART_PER_PAGE, allArticlesPath } from '../lib/artTopics';
 
 export async function getStaticPaths() {
   const out: { params: { path: string }; props: any }[] = [];
@@ -86,6 +86,7 @@ export async function getStaticPaths() {
     const pages = (n: number) => Math.max(1, Math.ceil(n / ART_PER_PAGE));
     for (let i = 1; i <= pages(articles().length); i++) add(allArticlesPath(undefined, i), 'articlesAll', { page: i });
     for (const t of artTopics()) for (let i = 1; i <= pages(t.items.length); i++) add(allArticlesPath(t.slug, i), 'articlesAll', { topic: t.slug, page: i });
+    for (const t of artAreas()) if (t.items.length) for (let i = 1; i <= pages(t.items.length); i++) add(allArticlesPath(t.slug, i), 'articlesAll', { area: t.area.slug, page: i }); // 22.12.2026
   }
   for (const a of authors().filter((x) => x.type === 'Person')) add(P.author(a.slug), 'author', { author: a.slug });
   add(P.page('tools'), 'tools');

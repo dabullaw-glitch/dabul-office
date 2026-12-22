@@ -354,6 +354,30 @@ html:has(.j-jump){scroll-padding-top:118px}
 .art-topics a:hover{border-color:var(--ink)}
 .art-topics a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .art-topics a[aria-current=page] .num{color:var(--on-ink-muted)}
+/* 22.12.2026 (owner): every area by its own name in the articles archive, under its group. Same chips; on a phone the groups open with a tap */
+.art-fields{flex-direction:column;align-items:flex-start;gap:var(--sp-16)}
+.af-groups{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line)}
+.af-g{border-bottom:1px solid var(--line)}
+.af-g>summary{position:relative;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-12) 0;padding-inline-end:var(--sp-32)}
+.af-g>summary::after{content:"";position:absolute;inset-inline-end:var(--sp-6);top:20px;width:8px;height:8px;border-left:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(-45deg)}
+.af-g[open]>summary::after{transform:rotate(135deg);top:24px}
+.af-t{font:700 var(--fs-16)/1.4 var(--sans);color:var(--text)}
+.af-n{font-size:var(--fs-14);line-height:1.5;color:var(--muted)}
+.af-g[open] .af-n{display:none}
+.af-l{display:flex;flex-wrap:wrap;gap:var(--sp-8);padding-bottom:var(--sp-16)}
+.af-l a{min-height:40px}
+.af-p{display:inline-flex}
+.af-p>a:first-child{border-start-end-radius:0;border-end-end-radius:0}
+.af-p>a+a{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0;color:var(--muted)}
+@media (min-width:720px){
+  .af-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-24) var(--sp-32);border-top:0}
+  .af-groups.one{grid-template-columns:minmax(0,1fr)}
+  .af-g{border-bottom:0}
+  .af-g>summary{padding:0 0 var(--sp-10);pointer-events:none}
+  .af-g>summary::after{display:none}
+  .af-l{padding-bottom:0}
+  .af-l a{min-height:36px}
+}
 .art-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-16)}
 @media (min-width:720px){.art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){.art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

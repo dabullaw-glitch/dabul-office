@@ -1,0 +1,29 @@
+---
+// 22.12.2026 (owner): the archive's filter. Every legal area by its own name, under its group: the area's articles and its
+// guide (an area with no article yet leads to its guide). On a phone the groups open with a tap, on a computer all are open.
+import { P, u } from '../config/routes';
+import { areaGroups, articles } from '../lib/data';
+import { artTopics, artAreas, allArticlesPath } from '../lib/artTopics';
+type Props = { group?: string; area?: string; part: 'all' | 'current' | 'others'; allOn?: boolean };
+const { group = '', area = '', part, allOn = false } = Astro.props as Props; // group, area: of the open page
+const fields = artAreas(), topics = artTopics();
+const groups = areaGroups().filter((g) => part === 'all' || (g.group === group) === (part === 'current'))
+  .map((g) => ({ name: g.group, topic: topics.find((x) => x.name === g.group), fields: g.items.map((a) => fields.find((x) => x.area.slug === a.slug)!) }));
+const guide = (a: { he: string; guide?: unknown }) => u(P.area(a.he)) + (a.guide ? '#guide' : '');
+const word = (a: { guide?: unknown }) => (a.guide ? 'מדריך' : 'עמוד התחום');
+---
+<nav class="art-topics art-fields" aria-label={part === 'others' ? 'תחומים נוספים' : 'מאמרים ומדריכים לפי תחום'}>
+  {part === 'others' ? <h2 class="h3">תחומים נוספים</h2> : <a href={u(allArticlesPath())} aria-current={allOn ? 'page' : undefined}>הכל <span class="num">{articles().length}</span></a>}
+  <div class:list={['af-groups', part === 'current' && 'one']}>{groups.map((g) => (
+    <details class="af-g" open={part === 'current'}>
+      <summary><span class="af-t">{g.name}</span><span class="af-n">{g.fields.map((x) => x.area.name).join(', ')}</span></summary>
+      <div class="af-l">
+        {g.topic && <a href={u(allArticlesPath(g.topic.slug))} aria-current={part === 'current' && !area ? 'page' : undefined}>כל הנושא <span class="num">{g.topic.items.length}</span></a>}
+        {g.fields.map((x) => x.items.length ? (
+          <span class="af-p"><a href={u(allArticlesPath(x.slug))} aria-current={area === x.area.slug ? 'page' : undefined}>{x.area.name} <span class="num">{x.items.length}</span></a><a href={guide(x.area)}>{word(x.area)}<span class="sr"> {x.area.name}</span></a></span>
+        ) : <a href={guide(x.area)}>{x.area.name} <span class="num">{word(x.area)}</span></a>)}
+      </div>
+    </details>
+  ))}</div>
+</nav>
+<script is:inline>if(matchMedia('(min-width:720px)').matches)document.querySelectorAll('.af-g').forEach(function(d){d.open=true})</script>
