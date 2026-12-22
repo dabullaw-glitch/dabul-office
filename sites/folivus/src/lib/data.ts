@@ -250,6 +250,11 @@ const score = (f: Firm) => {
 const siteN = (f: Firm) => f.reviewCount || f.reviews.length || 0;
 const gN = (f: Firm) => Number(f.google?.count) || 0;
 const dist = (f: Firm, city?: string) => { if (!city) return 0; const k = cityKm(cityBySlug(f.city), cityBySlug(city)); return k == null ? 999 : k; };
+/** the firms of one area page (nationwide, or one city): those that belong to it, and the paid places bought for exactly this
+ *  page (22.12.2026). A package is sold for any area and city, so a firm from Netanya that bought Haifa stands on the Haifa page,
+ *  above the ranking, and never inside the ranking of a city that is not its own. */
+export const paidHere = (f: Firm, area: string, city?: string) => isPaid(f) && (f.featuredSlots || []).some((s) => s.area === area && (s.city || undefined) === (city || undefined));
+export const firmsAt = (all: Firm[], area: string, city?: string) => all.filter((f) => (f.areas.includes(area) && (!city || f.city === city)) || paidHere(f, area, city));
 /** paid (labelled) firms for this area/city first, in daily rotation; then the rest by the published review score, then by name.
  *  The score uses verified reviews only (shiitat ha-dirug page); paying never changes it. */
 export function rankFor(list: Firm[], area?: string, city?: string) {

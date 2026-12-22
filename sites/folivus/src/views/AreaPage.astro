@@ -15,7 +15,7 @@ import Sources from '../components/Sources.astro';
 import JoinBand from '../components/JoinBand.astro';
 import { MONTHLY, per } from '../lib/prices';
 import { P, u } from '../config/routes';
-import { termLinks, siteLinks, areaBySlug, areas, cities, cityBySlug, cityKm, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear, type Court, siteLinks } from '../lib/data';
+import { termLinks, siteLinks, areaBySlug, areas, cities, cityBySlug, cityKm, firms, firmsAt, rankFor, articles, tools, courts, fmtDate, layer3, noYear, type Court, siteLinks } from '../lib/data';
 import { render, readMinutes, linkTerms } from '../lib/md';
 import { breadcrumbs, itemList, faqPage, guide, collection } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
@@ -35,10 +35,10 @@ const vid = (await videosForArea(aslug))[0]; // 16.12.2026: "סרטון בנוש
 const c = cslug ? cityBySlug(cslug)! : null;
 const all = await firms();
 const inArea = all.filter((f) => f.areas.includes(a.slug));
-const list = c ? inArea.filter((f) => f.city === c.slug) : inArea;
+const list = firmsAt(all, a.slug, c?.slug); // with the paid places bought for this page by firms from other cities
 const { featured, rest } = rankFor(list, a.slug, c?.slug);
 const reviews = list.reduce((s, f) => s + scoreOf(f).count, 0);
-const cityCounts = cities().map((x) => ({ c: x, n: inArea.filter((f) => f.city === x.slug).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+const cityCounts = cities().map((x) => ({ c: x, n: firmsAt(all, a.slug, x.slug).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
 const g0 = !c && a.guide ? render(a.guide.body) : null;
 const g = g0 ? { ...g0, html: linkTerms(g0.html, await siteLinks(), 10, u(P.area(a.he))) } : null;
 const faq = !c && a.guide ? a.guide.faq : [];

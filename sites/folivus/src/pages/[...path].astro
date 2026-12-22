@@ -1,7 +1,7 @@
 ---
 // Router: every page except home, 404 and feeds. Paths come from src/config/routes.ts, so sections can be renamed there.
 import { SEG, P } from '../config/routes';
-import { areas, cities, firms, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll, glossary, LANG_FOREIGN, REGIONS } from '../lib/data';
+import { areas, cities, firms, firmsAt, articles, authors, tools, courts, courtsAll, layer3, sponsoredAll, glossary, LANG_FOREIGN, REGIONS } from '../lib/data';
 import AreasIndex from '../views/AreasIndex.astro';
 import CitiesIndex from '../views/CitiesIndex.astro';
 import AreaPage from '../views/AreaPage.astro';
@@ -73,7 +73,7 @@ export async function getStaticPaths() {
   for (const a of areas()) {
     add(P.area(a.he), 'area', { area: a.slug });
     for (const c of cities()) {
-      if (fs.some((f) => f.city === c.slug && f.areas.includes(a.slug))) add(P.areaCity(a.he, c.he), 'area', { area: a.slug, city: c.slug });
+      if (firmsAt(fs, a.slug, c.slug).length) add(P.areaCity(a.he, c.he), 'area', { area: a.slug, city: c.slug });
     }
   }
   for (const c of cities()) add(P.city(c.he), 'city', { city: c.slug });
