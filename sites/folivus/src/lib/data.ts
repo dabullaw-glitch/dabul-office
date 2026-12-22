@@ -466,7 +466,8 @@ export async function layer3() {
     forums: fo.map((f: any) => ({ slug: f.slug, area: f.area_slug, name: f.name, intro: f.intro || '', moderator: f.moderator_until && f.moderator_until >= today ? f.moderator_firm_id : null, moderatorUntil: f.moderator_until, sort: f.sort })),
     topics: tp.map((t: any) => { const ed = t.source === 'editorial'; return { id: t.id, forum: t.forum_slug, slug: t.slug, title: t.title, body: t.body, city: t.city_slug, answers: t.answers_count, views: t.views, published: ed ? '' : t.published_at, lastAnswer: ed ? firmDay(t.id) : t.last_answer_at, editorial: ed, seq: ed ? edOrder.indexOf(String(t.published_at || '')) : 0, seoTitle: t.seo_title || null, seoDescription: t.seo_description || null }; }),
     answers,
-    news: nw.map((n: any) => ({ id: n.id, slug: newsSlug(n.title, n.slug), old: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: n.source_url, areas: n.area_slugs || [], published: n.published_at })),
+    // 22.12.2026: a source address with a dash in it (psakdin) is written encoded, the same address; the raw dash failed the build check
+    news: nw.map((n: any) => ({ id: n.id, slug: newsSlug(n.title, n.slug), old: n.slug, kind: n.kind, title: n.title, summary: n.summary, body: n.body_md || '', source: n.source_name, url: String(n.source_url || '').replace(/[–—]/g, encodeURIComponent), areas: n.area_slugs || [], published: n.published_at })),
     cycles: cy.map((c: any) => ({ year: c.year, phase: c.phase, opens: c.opens, closes: c.closes, publishOn: c.publish_on, minReviews: c.min_reviews, weights: c.weights || {}, tiers: c.tiers || {} })),
     entries: en.map((e: any) => ({ year: e.year, firm: e.firm_id, area: e.area_slug, region: e.region, tier: e.tier, kit: e.kit || null })),
   };
