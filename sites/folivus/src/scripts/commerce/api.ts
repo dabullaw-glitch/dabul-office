@@ -45,7 +45,7 @@ export async function apiOffice(action: string, body: Record<string, unknown> = 
     return { ...j, status: r.status };
   } catch { return { status: 0, error: 'network' }; }
 }
-// fol-billing (22.12.2026): monthly subscriptions and article packs. Used only when the build switch __MONTHLY__ is on
+// fol-billing (22.12.2026): monthly subscriptions and article packs (only when the build switch __MONTHLY__ is on), and the enquiry form of the firm area
 export async function apiBilling(action: string, body: Record<string, unknown> = {}): Promise<any> {
   const s = await fresh(); const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
   if (s) h.authorization = 'Bearer ' + s.access_token;
@@ -100,6 +100,7 @@ export const ERR: Record<string, string> = {
   invite: 'קישור ההזמנה לא בתוקף.', words: 'הטקסט כולל ביטויים שהאתר לא מפרסם, כמו לשון הפלגה. נסחו מחדש בבקשה.', login: 'הכניסה לא הצליחה. בקשו קישור חדש.',
   not_enabled: 'פרופיל מורחב זמין למשרדים שאישרו בעלות או קנו חבילה.', too_big: 'הקובץ גדול מדי.', type: 'אפשר להעלות רק תמונה (PNG, JPG או WEBP).', rules: 'הטקסט לא עומד בכללי הפרסום.',
   not_admin: 'אין הרשאה.', link: 'הקישור לא בתוקף.', status: 'הפעולה כבר בוצעה.',
+  msg_topic: 'נא לבחור נושא.', msg_text: 'נא לכתוב את הפנייה.', msg_rate: 'שלחתם היום 5 פניות. אפשר לשלוח שוב מחר, או לכתוב לנו במייל.',
 };
 export const errText = (j: any) => ERR[j?.error] || 'משהו השתבש. נסו שוב.';
 

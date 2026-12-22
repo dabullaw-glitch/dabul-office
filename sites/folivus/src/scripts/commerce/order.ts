@@ -66,7 +66,7 @@ function requote() {
   qt = window.setTimeout(async () => {
     if (!plan || renew) return;
     const k = kindOf(plan); if (k !== 'card' && k !== 'article' && step2()) { quote = null; summary(null); return; }
-    const q = __MONTHLY__ && viaBilling() ? await apiBilling('quote', body()) : await api('quote', body(), true);
+    const q = __MONTHLY__ && viaBilling() ? await apiBilling('quote', { ...body(), price_only: true }) : await api('quote', { ...body(), price_only: true }, true); // the details are not filled in yet
     quote = q.status === 200 ? q : null; summary(quote);
   }, 250);
 }

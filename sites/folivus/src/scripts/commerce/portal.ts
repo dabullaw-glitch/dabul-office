@@ -2,6 +2,7 @@
 import { api, rpc, session, setSession, esc, ils, heDate, $, $$, say, errText, mdLite, LANGS, DAYS } from './api';
 import { autoLink } from './api';
 import { billingPane } from './billing-ui';
+import { contactPane } from './area-contact';
 declare const __MONTHLY__: boolean; // build switch: src/data/plans.json monthly.enabled
 
 const root = $('#portal');
@@ -66,16 +67,18 @@ async function start() {
 
 function firmPanel(x: any): HTMLElement {
   const f = x.firm; const el = document.createElement('section'); el.className = 'cm-panel';
-  const tabs: [string, string][] = [['over', 'סקירה'], ['profile', 'פרופיל'], ['lawyers', 'עורכי הדין במשרד'], ['places', 'מיקומים וחידושים'], ['reviews', 'חוות דעת'], ['seal', 'חותם לאתר'], ['more', 'הזמנות ותוכן ממומן']];
+  const tabs: [string, string][] = [['over', 'סקירה'], ['profile', 'פרופיל'], ['lawyers', 'עורכי הדין במשרד'], ['places', 'מיקומים וחידושים'], ['reviews', 'חוות דעת'], ['seal', 'חותם לאתר'], ['more', 'הזמנות ותוכן ממומן'], ['contact', 'פנייה אלינו']];
   if (__MONTHLY__) { tabs.splice(4, 0, ['billing', 'תשלום חודשי ומאמרים']); el.dataset.firm = f.id; }
   el.innerHTML = `<h2>${esc(f.name)}</h2><div class="cm-tabs" role="tablist">${tabs.map(([k, t], i) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${i === 0}">${t}</button>`).join('')}</div>${tabs.map(([k], i) => `<div data-pane="${k}" class="${i ? 'cm-hidden' : ''}"></div>`).join('')}<div class="msg" data-fmsg role="status"></div>`;
   $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { $$('[data-tab]', el).forEach((t) => t.setAttribute('aria-selected', String(t === b))); $$('[data-pane]', el).forEach((p) => p.classList.toggle('cm-hidden', p.dataset.pane !== b.dataset.tab)); }));
   const msg = $('[data-fmsg]', el);
   const firmUrl = root.dataset.firmBase!.replace('__slug__', encodeURIComponent(f.slug));
-  // overview
-  $('[data-pane="over"]', el).innerHTML = `<div class="cm-kv"><div>חבילה<b>${f.plan === 'free' ? 'ללא עלות' : esc(f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div><div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div><div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
+  // overview. data-bill: the monthly payment and its cancel button, first thing in the area (22.12.2026, owner)
+  $('[data-pane="over"]', el).innerHTML = `${__MONTHLY__ ? '<div data-bill></div>' : ''}<div class="cm-kv"><div>חבילה<b>${esc(({ free: 'ללא עלות', local: 'מקומית', regional: 'אזורית', national: 'ארצית' } as Record<string, string>)[f.plan] || f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div><div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div><div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
     <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}. <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. הנתונים נספרים בלי לשמור פרטים על המבקרים.</p>
-    <a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a>`;
+    <div class="flex mt1" style="flex-wrap:wrap"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a><button type="button" class="btn btn-line btn-sm" data-to-contact>יש בעיה? פנייה אלינו</button></div>`;
+  $('[data-to-contact]', el).addEventListener('click', () => { $('[data-tab="contact"]', el).click(); $('[data-m="topic"]', el).focus(); });
+  contactPane($('[data-pane="contact"]', el), f, root.dataset.mail!);
   // "נבחרי השנה": where the firm stands (10.12.2026). Every firm is scanned without registering; this shows the
   // public counts the yearly scan uses (fol_rank_status), so the firm sees what is missing.
   const rk = document.createElement('div'); rk.className = 'mt2'; $('[data-pane="over"]', el).appendChild(rk);
