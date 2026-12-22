@@ -11,7 +11,7 @@ let TG: any = { areas: [], cities: [] };
 const tgReady = fetch(root.dataset.targets!).then((r) => r.json()).then((j) => { TG = j; }).catch(() => {});
 let ROLES: string[] = [];
 const top = $('[data-top]', root);
-const KIND: Record<string, string> = { listing: 'מיקום בראש רשימה', court: 'עמוד בית משפט', tool: 'חסות על כלי', article: 'מאמר ממומן', provider: 'מודעת נותן שירות' };
+const KIND: Record<string, string> = { listing: 'מיקום בראש רשימה', court: 'עמוד בית משפט', tool: 'חסות על כלי', article: 'מאמר ממומן', provider: 'מודעת נותן שירות', forum: 'ניהול פורום', rank: 'ערכת נבחרי השנה' };
 const STATUS: Record<string, string> = { active: 'פעיל', expired: 'הסתיים', cancelled: 'בוטל', paid: 'שולם', pending: 'ממתין לתשלום', review: 'בבדיקה', failed: 'נכשל', published: 'פורסם', held: 'ממתין לבדיקה', brief: 'בכתיבה', awaiting_firm: 'מחכה לאישור שלכם', changes: 'בתיקון', approved: 'אושר' };
 
 async function approveFlow(raw: string) {
@@ -35,7 +35,7 @@ function showLogin() {
 }
 $('[data-send]', root).addEventListener('click', async () => {
   const r = await api('login', { email: ($('#l-mail') as HTMLInputElement).value });
-  say($('[data-lmsg]', root), r.status === 200 ? 'אם המייל רשום אצלנו, נשלח אליו קישור כניסה וקוד. כדאי לבדוק גם בתיקיית הספאם.' : errText(r), r.status === 200 ? 'ok' : 'bad');
+  say($('[data-lmsg]', root), r.status === 200 ? 'אם המייל רשום אצלנו, נשלח אליו קישור כניסה וקוד. כדאי לבדוק גם בתיקיית הספאם. ביקשתם לנהל כרטיס והבקשה עוד בבדיקה? נשלח מייל שמסביר את זה.' : errText(r), r.status === 200 ? 'ok' : 'bad');
 });
 $('[data-code]', root).addEventListener('click', async () => {
   const r = await api('login_verify', { email: ($('#l-mail') as HTMLInputElement).value, code: ($('#l-code') as HTMLInputElement).value });

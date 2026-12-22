@@ -271,11 +271,17 @@ function body(): any {
   if (__MONTHLY__ && viaBilling()) return bodyM(b);
   return b;
 }
+// the office is already on the site (same phone or website): said before the payment, with the way to go on
+function listed(m: HTMLElement, slug: string) {
+  m.className = 'msg show bad'; const to = root.dataset.claim! + '?firm=' + encodeURIComponent(slug);
+  m.innerHTML = `המשרד הזה כבר מופיע באתר, לפי הטלפון או כתובת האתר. קודם מאשרים שהכרטיס שלכם, בלי תשלום: <a class="lnk" href="${esc(to)}">לאישור הבעלות</a>. אחרי האישור נכנסים לאזור המשרדים ומזמינים משם. כבר אישרתם? <a class="lnk" href="${esc(root.dataset.portal!)}">לאזור המשרדים</a>.`;
+}
 async function toSummary() {
   const m = $('[data-msg3]', root);
   say(m, 'בודקים מחיר וזמינות...', 'info');
   const q = __MONTHLY__ && viaBilling() ? await apiBilling('quote', body()) : await api('quote', body(), true);
-  if (q.status !== 200) return say(m, errText(q), 'bad');
+  if (q.status !== 200) return q.slug ? listed(m, q.slug) : say(m, errText(q), 'bad');
+  if (q.exists) return listed(m, q.exists);
   quote = q; m.className = 'msg';
   const k = kindOf(plan!), c = COPY[plan!.id] || { title: plan!.name };
   summary(q);
@@ -312,21 +318,29 @@ async function pay() {
     btn.disabled = true; say(m, 'פותחים דף תשלום...', 'info');
     const x = await apiBilling('checkout', body()); btn.disabled = false;
     if (x.error === 'consent_changed') { await toSummary(); return say(m, errText(x), 'bad'); }
-    if (x.status !== 200 || !x.url) return say(m, errText(x), 'bad');
+    if (x.status !== 200 || !x.url) return x.slug ? listed(m, x.slug) : say(m, errText(x), 'bad');
     location.href = x.url; return;
   }
   btn.disabled = true; say(m, test ? 'מבצעים רכישת בדיקה...' : 'פותחים דף תשלום...', 'info');
   const r = await api(test ? 'checkout_test' : 'checkout', body(), true);
   btn.disabled = false;
-  if (r.status !== 200) return say(m, errText(r), 'bad');
+  if (r.status !== 200) return r.slug ? listed(m, r.slug) : say(m, errText(r), 'bad');
   if (r.url) { location.href = r.url; return; }
   done(r.result?.ends_at, true);
 }
-function done(endsAt: string | null, isTest: boolean) {
+// who can go into the firm area now (the server decides): a buyer who cannot is told why, and gets no button that leads nowhere
+const ACCESS: Record<string, string> = {
+  wait: 'הכרטיס של המשרד כבר היה באתר, ולכן לפני שפותחים לכם את הניהול שלו אנחנו מאשרים ביד שהוא שלכם. מה שקניתם פעיל כבר עכשיו. אחרי האישור יגיע מייל עם כניסה לאזור המשרדים.',
+  other: 'הכרטיס של המשרד כבר מנוהל ממייל אחר, ולכן הניהול באזור המשרדים נעשה משם. מה שקניתם פעיל. אם גם אתם צריכים גישה, כתבו לנו.',
+  none: 'לא הצלחנו לפתוח כניסה לאזור המשרדים עם המייל הזה. מה שקניתם פעיל. שלחנו מייל עם הסבר איך פותחים כניסה.',
+  noarea: 'אין צורך בחשבון באתר. לשינוי, חידוש או שאלה אפשר להשיב למייל שקיבלתם.',
+};
+function done(endsAt: string | null, isTest: boolean, access = '') {
+  const why = ACCESS[access] || 'נכנסים לאזור המשרדים עם המייל שכתבתם בהזמנה. בכל כניסה נשלח אליו קוד.';
   $$('[data-step]', root).forEach((s) => s.classList.add('cm-hidden')); $$('[data-steps] li').forEach((li) => (li.dataset.on = 'true'));
   const sb = $('[data-sbar]'); if (sb) sb.hidden = true;
   const d = $('[data-done]', root); d.classList.remove('cm-hidden');
-  d.innerHTML = `<h2 class="h3" style="font:var(--serif-w) var(--fs-24)/1.3 var(--serif)">ההזמנה הופעלה</h2><p>${isTest ? 'זו הייתה רכישת בדיקה, בלי חיוב. ' : 'התשלום התקבל. '}הכול הופעל אוטומטית${endsAt ? ` עד ${esc(heDate(endsAt))}` : ''}. שלחנו מייל עם הפרטים${isTest ? ' (במצב בדיקה המייל נשמר בתיבת היוצא של מנהל האתר)' : ' והקבלה'}.</p><p><a class="btn btn-p btn-lg" href="${esc(root.dataset.portal!)}">לאזור המשרדים</a></p>`;
+  d.innerHTML = `<h2 class="h3" style="font:var(--serif-w) var(--fs-24)/1.3 var(--serif)">ההזמנה הופעלה</h2><p>${isTest ? 'זו הייתה רכישת בדיקה, בלי חיוב. ' : 'התשלום התקבל. '}הכול הופעל אוטומטית${endsAt ? ` עד ${esc(heDate(endsAt))}` : ''}. שלחנו מייל עם הפרטים${isTest ? ' (במצב בדיקה המייל נשמר בתיבת היוצא של מנהל האתר)' : ' והקבלה'}.</p><p>${why}</p>${ACCESS[access] ? '' : `<p><a class="btn btn-p btn-lg" href="${esc(root.dataset.portal!)}">לאזור המשרדים</a></p>`}`;
 }
 // ---------- the direct link of one month (#pay=..., from the monthly mail, no sign-in): what is paid, for whom, and one button.
 // The key is signed by the server and works for that month only. It is kept for this tab, for "try again" after a refused card.
@@ -350,7 +364,7 @@ async function poll(order: string) {
   const top = $('[data-top]', root); say(top, 'מחכים לאישור התשלום...', 'info');
   for (let i = 0; i < 30; i++) {
     const o = await api('order_status', { order });
-    if (o.status === 200 && o.state === 'paid') { top.className = 'msg'; if (__MONTHLY__ && keep()) { keep(''); return say(top, `התשלום התקבל. המנוי בתוקף עד ${heDate(o.ends_at)}. חשבונית מס קבלה נשלחת במייל.`, 'ok'); } return done(o.ends_at, !!o.test); }
+    if (o.status === 200 && o.state === 'paid') { top.className = 'msg'; if (__MONTHLY__ && keep()) { keep(''); return say(top, `התשלום התקבל. המנוי בתוקף עד ${heDate(o.ends_at)}. חשבונית מס קבלה נשלחת במייל.`, 'ok'); } return done(o.ends_at, !!o.test, o.access || (/^(service-provider|sponsored-article)$/.test(o.plan) ? 'noarea' : '')); }
     if (o.status === 200 && o.state === 'review') return say(top, 'התשלום התקבל ועובר בדיקה קצרה אצלנו. נעדכן אתכם במייל.', 'info');
     await new Promise((res) => setTimeout(res, 3000));
   }

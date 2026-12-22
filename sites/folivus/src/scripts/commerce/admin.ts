@@ -611,7 +611,7 @@ async function fixCard(row: any) {
   say(top, `${r.applied ? 'הכרטיס תוקן.' : 'הפרט הזה כבר היה בכרטיס, ולכן לא היה מה לשנות.'} ${r.mail === 'sent' ? 'נשלח מייל למי שביקש.' : 'המייל למי שביקש לא נשלח.'} ${up && up.status === 200 ? 'השינוי יופיע באתר תוך כ 20 דקות.' : 'השינוי יופיע באתר בעדכון הקרוב, תוך כמה שעות.'}`, r.mail === 'failed' ? 'bad' : 'ok');
 }
 function claimant(_v: any, r: any): string {
-  return `<b>${esc(r.name || '')}</b><div class="xs" dir="ltr" style="text-align:right;word-break:break-all">${esc(r.email || '')}</div>${r.phone ? `<div class="xs" dir="ltr" style="text-align:right">${esc(r.phone)}</div>` : ''}<div class="xs">${r.license_no ? 'מספר רישיון: ' + esc(r.license_no) : 'לא מסר מספר רישיון'}</div>`;
+  return `<b>${esc(r.name || '')}</b>${/^לקוח משלם/.test(r.admin_note || '') ? `<div class="small"><strong>לקוח משלם, מחכה לכניסה</strong></div><div class="xs muted">${esc(r.admin_note)}</div>` : ''}<div class="xs" dir="ltr" style="text-align:right;word-break:break-all">${esc(r.email || '')}</div>${r.phone ? `<div class="xs" dir="ltr" style="text-align:right">${esc(r.phone)}</div>` : ''}<div class="xs">${r.license_no ? 'מספר רישיון: ' + esc(r.license_no) : 'לא מסר מספר רישיון'}</div>`;
 }
 function firmName(slug: string): string { const f = FBS.get(slug); return f ? String(f[2] || slug) : slug; }
 // an ownership given by mistake: remove it, and if the real owner is known, give it to them (fol-api user_add sends them
