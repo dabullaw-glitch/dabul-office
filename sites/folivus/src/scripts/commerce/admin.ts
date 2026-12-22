@@ -55,7 +55,7 @@ function bindPicks(scope: HTMLElement) {
 }
 const optsOf = (map: Record<string, string>, sel = '', empty = '') => (empty ? `<option value="">${esc(empty)}</option>` : '') + Object.entries(map).sort((a, b) => a[1].localeCompare(b[1], 'he')).map(([k, v]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
 
-type Field = { id: string; label: string; type?: 'text' | 'number' | 'date' | 'textarea' | 'firm' | 'select'; value?: string; help?: string; optional?: boolean; opts?: Record<string, string> };
+type Field = { id: string; label: string; type?: 'text' | 'number' | 'date' | 'textarea' | 'firm' | 'select'; value?: string; help?: string; optional?: boolean; opts?: Record<string, string>; more?: boolean };
 const dlg = $('[data-dlg]', root) as HTMLDialogElement;
 function fieldHtml(f: Field) {
   const id = 'dlg-' + f.id; const help = f.help ? `<div class="help">${esc(f.help)}</div>` : '';
@@ -68,7 +68,7 @@ function fieldHtml(f: Field) {
 function ask(o: { title: string; text?: string; fields?: Field[]; ok?: string; danger?: boolean }): Promise<Record<string, string> | null> {
   return new Promise((res) => {
     let settled = false; const done = (v: Record<string, string> | null) => { if (settled) return; settled = true; if (dlg.open) dlg.close(); res(v); };
-    dlg.innerHTML = `<form class="ad-dlg-in" novalidate><h2 id="ad-dlg-t">${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}${(o.fields || []).map(fieldHtml).join('')}
+    dlg.innerHTML = `<form class="ad-dlg-in" novalidate><h2 id="ad-dlg-t">${esc(o.title)}</h2>${o.text ? `<p>${esc(o.text)}</p>` : ''}${(o.fields || []).filter((f) => !f.more).map(fieldHtml).join('')}${(o.fields || []).some((f) => f.more) ? `<details class="mt1"><summary class="small">לתקן גם פרט אחר</summary>${(o.fields || []).filter((f) => f.more).map(fieldHtml).join('')}</details>` : ''}
       <div class="msg" data-dmsg role="status"></div><div class="flex mt2" style="gap:var(--sp-8);flex-wrap:wrap"><button type="submit" class="btn btn-pine btn-sm">${esc(o.ok || 'אישור')}</button><button type="button" class="btn btn-line btn-sm" data-dno>ביטול</button></div></form>`;
     bindPicks(dlg);
     const form = dlg.querySelector('form')!;
@@ -193,7 +193,8 @@ const TABS: Record<string, Tab> = {
   overview: { t: 'מה מחכה לי', fn: () => overview() },
   firms: { t: 'משרדים', fn: () => firmsTab() },
   claims: { t: 'בקשות בעלות', op: 'claims', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['advice', 'המלצה', advice], ['name', 'המבקש', claimant], ['status', 'מצב', st]], acts: [['claim_approve', 'אישור'], ['claim_reject', 'דחייה'], ['owner_fix', 'ביטול בעלות או העברה']] },
-  removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['kind', 'מה מבקשים', (v) => (v === 'remove' ? 'הסרה' : v === 'fix' ? 'תיקון' : esc(v))], ['requester_name', 'מבקש'], ['email', 'מייל'], ['details', 'פרטים'], ['status', 'מצב', remSt], ['owner_verified', 'בעלים מאומת', yes], ['due_at', 'לטפל עד', date]], acts: [['fix_to_inbox', 'הכנת עדכון לכרטיס'], ['removal_remove', 'הסרה מלאה מהאתר'], ['removal_hide', 'הסתרת המשרד'], ['removal_done', 'טופל'], ['removal_reject', 'דחייה']] },
+  // 22.12.2026 owner: two buttons only, "do what they asked" or "reject"
+  removals: { t: 'תיקונים והסרות', op: 'removals', cols: [['created_at', 'תאריך', date], ['firm_slug', 'משרד', firmS], ['details', 'מה ביקשו', remAsk], ['requester_name', 'מי ביקש', remWho], ['status', 'מצב', remSt]], acts: [['fix_to_inbox', 'אישור ותיקון'], ['removal_remove', 'אישור והסרה'], ['removal_reject', 'דחייה']] },
   inbox: { t: 'פניות במייל', fn: () => inboxTab() },
   reviews: { t: 'חוות דעת', op: 'reviews', cols: [['created_at', 'תאריך', date], ['firm_id', 'משרד', firmI], ['rating', 'ציון'], ['title', 'כותרת'], ['body', 'טקסט'], ['author_display', 'כותב'], ['status', 'מצב', st], ['moderation', 'למה נעצרה', (v) => esc((v || []).join(', '))]], acts: [['review_publish', 'פרסום'], ['review_hide', 'הסתרה'], ['review_reject', 'דחייה']] },
   lawyers: { t: 'עורכי דין במשרדים', op: 'lawyers', cols: [['created_at', 'נוסף', date], ['full_name', 'שם'], ['role', 'תפקיד'], ['license_no', 'רישיון'], ['firm_id', 'משרד', firmI], ['status', 'מצב', st], ['hidden_reason', 'סיבה']], acts: [['lawyer_hide', 'הסתרה'], ['lawyer_show', 'הצגה']] },
@@ -232,7 +233,7 @@ const HELP: Record<string, string> = {
   overview: 'כל מה שמחכה לטיפול שלך, במקום אחד. לוחצים על כרטיס כדי להגיע ישר למסך.',
   firms: 'כל המשרדים באתר. מחפשים לפי שם ולוחצים "פתיחה" כדי לראות הכול על המשרד ולפעול עליו.',
   claims: 'משרדים שביקשו לנהל את הכרטיס שלהם. ליד כל בקשה פתוחה יש המלצה: לאשר, או לבדוק עוד, עם הסיבות. בעלות שניתנה בטעות מבטלים או מעבירים בכפתור "ביטול בעלות או העברה". כל בקשה מאושרת רק כאן, ביד. "אישור" מראה קודם אם המייל בדומיין של אתר המשרד ואת המייל שיישלח, ורק אחר כך מאשרים.',
-  removals: 'בקשות לתקן פרטים או להסיר משרד. בקשת הסרה מטפלים בכפתור "הסרה מלאה מהאתר": המשרד יורד מהאתר לגמרי, לא רק מוסתר. בקשה שאומתה במייל אפשר לטפל בה מיד.',
+  removals: 'משרדים שביקשו לתקן פרט בכרטיס או לרדת מהאתר. לכל בקשה יש שני כפתורים: לאשר את מה שביקשו, או לדחות.',
   inbox: 'מיילים שמשרדים שלחו לכתובת האתר. לכל פנייה הוכן שינוי מוצע ותשובה, ושום דבר לא נשלח בלי אישורך.',
   reviews: 'חוות דעת שנעצרו לבדיקה. מפרסמים חוות דעת אמיתית, ודוחים פרסומת, קללות או פרטים אישיים.',
   lawyers: 'עורכי הדין שמשרדים הוסיפו לכרטיס שלהם.',
@@ -472,7 +473,7 @@ async function load(tab: string) {
     rows = r.rows;
     // 20.12.2026: the advice line and the current owners come from fol-office; without them the table still works
     if (tab === 'claims' && rows.length) { const a = await call(apiOffice('claims_advice')); if (a.status === 200 && a.claims) rows.forEach((x: any) => Object.assign(x, a.claims[x.id] || {})); }
-    view.innerHTML = rows.length ? `<div class="cm-table"><table><thead><tr>${T.cols!.map((c) => `<th>${c[1]}</th>`).join('')}${T.acts ? '<th>פעולות</th>' : ''}</tr></thead><tbody>${rows.map((row, i) => `<tr data-i="${i}">${T.cols!.map(([k, , f]) => `<td>${f ? f(row[k], row) : esc(row[k] ?? '')}</td>`).join('')}${T.acts ? `<td><div class="ad-acts">${T.acts.filter(([op]) => fits(op, row)).map(([op, t]) => `<button type="button" class="btn btn-line btn-sm" data-act="${op}">${t}</button>`).join('') || '<span class="xs muted">אין פעולה</span>'}</div></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="ad-empty">אין כאן כלום כרגע.</p>';
+    view.innerHTML = rows.length ? `<div class="cm-table"><table><thead><tr>${T.cols!.map((c) => `<th>${c[1]}</th>`).join('')}${T.acts ? '<th>פעולות</th>' : ''}</tr></thead><tbody>${rows.map((row, i) => `<tr data-i="${i}">${T.cols!.map(([k, , f]) => `<td>${f ? f(row[k], row) : esc(row[k] ?? '')}</td>`).join('')}${T.acts ? `<td><div class="ad-acts">${T.acts.filter(([op]) => fits(op, row)).map(([op, t]) => `<button type="button" class="btn ${MAIN_ACT.includes(op) ? 'btn-pine' : 'btn-line'} btn-sm" data-act="${op}">${t}</button>`).join('') || '<span class="xs muted">אין פעולה</span>'}</div></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="ad-empty">אין כאן כלום כרגע.</p>';
     handler = tableClick;
   } catch (e) { if (!/mfa|login/.test(String(e))) { view.innerHTML = ''; say(top, 'משהו השתבש. נסו שוב.', 'bad'); } }
 }
@@ -481,10 +482,11 @@ async function load(tab: string) {
 const WHEN: Record<string, (r: any) => boolean> = {
   order_mark_paid: (r) => ['pending', 'review'].includes(r.status), order_cancel: (r) => ['pending', 'review', 'paid'].includes(r.status), order_refund: (r) => r.status === 'paid' && Number(r.total_ils) > 0,
   claim_approve: (r) => ['new', 'verified'].includes(r.status), claim_reject: (r) => ['new', 'verified'].includes(r.status), owner_fix: (r) => r.status === 'approved' && !!r.firm_id,
-  removal_done: (r) => !['done', 'rejected'].includes(r.status), removal_reject: (r) => !['done', 'rejected'].includes(r.status), removal_hide: (r) => r.kind !== 'remove' && !['done', 'rejected'].includes(r.status), removal_remove: (r) => r.kind === 'remove' && !['done', 'rejected'].includes(r.status), fix_to_inbox: (r) => r.kind === 'fix' && !['done', 'rejected'].includes(r.status),
+  removal_reject: (r) => !['done', 'rejected'].includes(r.status), removal_remove: (r) => r.kind === 'remove' && !['done', 'rejected'].includes(r.status), fix_to_inbox: (r) => r.kind === 'fix' && !['done', 'rejected'].includes(r.status),
   placement_cancel: (r) => r.status === 'active', review_publish: (r) => r.status !== 'published', review_hide: (r) => r.status === 'published', review_reject: (r) => !['published', 'rejected'].includes(r.status),
   lawyer_hide: (r) => r.status !== 'hidden', lawyer_show: (r) => r.status === 'hidden', sponsored_draft: (r) => ['brief', 'changes'].includes(r.status),
 };
+const MAIN_ACT = ['fix_to_inbox', 'removal_remove']; // the green button of a request row
 const fits = (op: string, r: any) => (WHEN[op] ? WHEN[op](r) : true);
 // every table: on a phone each row becomes a card (the column name next to each value), and a long list gets a search box
 function enhance() {
@@ -539,10 +541,10 @@ async function tableClick(b: HTMLElement) {
     ok(q, `המשרד הוסר מהאתר לגמרי. הוא יירד מהעמודים בעדכון הקרוב של האתר.${q.mail === 'sent' ? ' נשלחה למבקש הודעה.' : ''}`); if (q.status === 200) load(current); return;
   }
   if (op === 'owner_fix') { if (await ownerFix({ id: row.firm_id, slug: row.firm_slug, name: firmName(row.firm_slug) }, (row.owners || []), row.claim_user || '')) load(current); return; }
-  if (op === 'fix_to_inbox') { const q = await call(A(op, { id: row.id })); ok(q, q.again ? 'הבקשה כבר נמצאת בפניות במייל.' : 'הבקשה עברה לפניות במייל. שם בודקים, מתקנים ושולחים.'); if (q.status === 200) load('inbox'); return; }
+  if (op === 'fix_to_inbox') return fixCard(row);
   if (op === 'lawyer_hide') { const v = await ask({ title: `להסתיר את ${row.full_name}?`, ok: 'הסתרה', fields: [{ id: 'r', label: 'סיבה (לא חובה)', optional: true }] }); if (!v) return; extra.reason = v.r; }
-  const SURE: Record<string, string> = { firm_hide: `להסתיר את ${row.name || 'המשרד'} מהאתר?`, removal_reject: 'לדחות את הבקשה? לא ישתנה שום דבר בכרטיס.', claim_reject: `לדחות את בקשת הבעלות של ${row.name || ''}?`, placement_cancel: 'לבטל את המיקום? הוא יורד מהאתר בעדכון הקרוב, ולא מוחזר כסף אוטומטית.',
-    removal_hide: 'להסתיר את המשרד מהאתר לפי הבקשה?', removal_done: 'לסמן שהבקשה טופלה?', review_reject: 'לדחות את חוות הדעת? היא לא תפורסם.', review_hide: 'להסתיר את חוות הדעת מהאתר?', profile_unpublish: 'להוריד את הפרופיל המורחב של המשרד?', news_hide: 'להסתיר את העדכון?', forum_reject: 'לדחות את השאלה?' };
+  const SURE: Record<string, string> = { firm_hide: `להסתיר את ${row.name || 'המשרד'} מהאתר?`, removal_reject: 'לדחות את הבקשה? שום דבר בכרטיס לא ישתנה, ולא יישלח מייל למי שביקש.', claim_reject: `לדחות את בקשת הבעלות של ${row.name || ''}?`, placement_cancel: 'לבטל את המיקום? הוא יורד מהאתר בעדכון הקרוב, ולא מוחזר כסף אוטומטית.',
+    review_reject: 'לדחות את חוות הדעת? היא לא תפורסם.', review_hide: 'להסתיר את חוות הדעת מהאתר?', profile_unpublish: 'להוריד את הפרופיל המורחב של המשרד?', news_hide: 'להסתיר את העדכון?', forum_reject: 'לדחות את השאלה?' };
   if (SURE[op] && !(await askYes(SURE[op]))) return;
   let r = await call(A(op, { id: row.id, ...extra }));
   if (op === 'claim_approve' && r.status === 409 && r.error === 'has_owner' && (await askYes('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?', 'כן, להוסיף'))) r = await call(A(op, { id: row.id, second: true }));
@@ -572,8 +574,41 @@ function advice(v: any, r: any): string {
 }
 // the state of a fix or removal request in words that fit it ("done" of an article is "נכתב")
 function remSt(v: any, r: any): string {
-  const t = v === 'done' ? (r.kind === 'remove' ? 'הוסר מהאתר' : 'טופל') : v === 'hidden' ? 'הוסתר' : v === 'new' ? 'חדש' : v === 'verified' ? 'אומת במייל' : v === 'rejected' ? 'נדחה' : String(v || '');
+  const t = v === 'done' ? (r.kind === 'remove' ? 'הוסר מהאתר' : 'טופל') : v === 'hidden' ? 'הוסתר' : ['new', 'verified'].includes(v) ? 'מחכה לך' : v === 'rejected' ? 'נדחה' : String(v || '');
   return `<span style="white-space:nowrap">${esc(t)}</span>`;
+}
+const remOpen = (r: any) => ['new', 'verified'].includes(r.status);
+const remKnown = (r: any) => !!r.owner_verified && r.status !== 'new'; // the mail was confirmed with a code and belongs to the firm
+function remAsk(v: any, r: any): string { return `<div><b>${r.kind === 'remove' ? 'להסיר את המשרד מהאתר' : 'לתקן את הכרטיס'}</b>${v ? `<div>${esc(v)}</div>` : ''}</div>`; }
+function remWho(v: any, r: any): string {
+  return `<div><b>${esc(v || '')}</b><div class="xs" dir="ltr" style="text-align:right;word-break:break-all">${esc(r.email || '')}</div>${remOpen(r) ? `<div class="xs">${remKnown(r) ? 'המייל אומת ושייך למשרד' : 'לא ידוע אם זה באמת המשרד. כדאי להתקשר למשרד לפני שמאשרים'}</div>` : ''}</div>`;
+}
+// 22.12.2026 owner: one dialog that does it all. What they asked is filled in; one click changes the card, sends the short
+// mail (no offer), closes the request (database trigger fol_fix_sync) and asks the site to update itself.
+async function fixCard(row: any) {
+  const name = firmName(row.firm_slug); const txt = String(row.details || '');
+  const fr = await call(A('firms', { q: name })); const now: any = (fr.rows || []).find((f: any) => f.slug === row.firm_slug) || {};
+  const digits = (p: any) => String(p || '').replace(/\D/g, '').replace(/^972/, '0');
+  const tel = (txt.match(/(?:\+?972[\s-]?|0)[2-9](?:[\s-]?\d){7,8}(?!\d)/g) || []).map((x) => x.trim()).filter((x) => digits(x) !== digits(now.phone)).pop() || '';
+  const web = (txt.match(/(?:https?:\/\/|www\.)[^\s,]+/gi) || []).filter((x) => !/lawmap/i.test(x)).pop() || '';
+  const was = (v: any) => (v ? `היום בכרטיס: ${v}` : '');
+  const all: Field[] = [{ id: 'phone', label: 'טלפון', value: tel, help: was(now.phone) }, { id: 'website', label: 'אתר המשרד', value: web, help: was(now.website) }, { id: 'address', label: 'כתובת' }, { id: 'name', label: 'שם המשרד', help: was(now.name) },
+    { id: 'city_slug', label: 'עיר', type: 'select', opts: { '': 'בלי שינוי', ...NM.cities }, help: was(NM.cities[now.city_slug]) }];
+  const found = all.some((f) => f.value);
+  const fields: Field[] = all.map((f) => ({ ...f, optional: true, more: found && !f.value })); const known = remKnown(row);
+  if (!known) fields.push({ id: 'how', label: 'איך וידאת שהבקשה באמת מהמשרד? (למשל: התקשרתי למשרד)' });
+  const v = await ask({ title: `תיקון הכרטיס: ${name}`, text: `מה ביקשו: "${txt}". ${found ? 'מילאתי לך את הפרט החדש, רק לבדוק שהוא נכון.' : 'כותבים כאן את הפרט החדש. שדה ריק לא משתנה.'} אחרי האישור הכרטיס מתעדכן, ונשלח מייל קצר ל ${row.email} שהפרט תוקן.`, ok: 'אישור ותיקון', fields });
+  if (!v) return;
+  const proposed: any = {}; all.forEach((f) => { if (v[f.id]) proposed[f.id] = v[f.id]; });
+  if (!Object.keys(proposed).length) return say(top, 'לא כתבת מה לתקן, ולכן שום דבר לא השתנה.', 'bad');
+  say(top, 'מתקן את הכרטיס...', 'info');
+  const q = await call(A('fix_to_inbox', { id: row.id })); if (q.status !== 200) return ok(q);
+  const steps: [string, any][] = [['inbox_update', { proposed, reply_text: 'תודה על הפנייה. תיקנו את הכרטיס שלכם לפי הבקשה.' }], ...(known ? [] : [['inbox_verify', { note: v.how }] as [string, any]])];
+  for (const [op, b] of steps) { const r = await call(A(op, { id: q.id, ...b })); if (r.status !== 200) return ok(r); }
+  const r = await call(A('inbox_send', { id: q.id, include_offer: false })); if (r.status !== 200) return ok(r);
+  const up = await E('rebuild').catch(() => null);
+  await load('removals');
+  say(top, `${r.applied ? 'הכרטיס תוקן.' : 'הפרט הזה כבר היה בכרטיס, ולכן לא היה מה לשנות.'} ${r.mail === 'sent' ? 'נשלח מייל למי שביקש.' : 'המייל למי שביקש לא נשלח.'} ${up && up.status === 200 ? 'השינוי יופיע באתר תוך כ 20 דקות.' : 'השינוי יופיע באתר בעדכון הקרוב, תוך כמה שעות.'}`, r.mail === 'failed' ? 'bad' : 'ok');
 }
 function claimant(_v: any, r: any): string {
   return `<b>${esc(r.name || '')}</b><div class="xs" dir="ltr" style="text-align:right;word-break:break-all">${esc(r.email || '')}</div>${r.phone ? `<div class="xs" dir="ltr" style="text-align:right">${esc(r.phone)}</div>` : ''}<div class="xs">${r.license_no ? 'מספר רישיון: ' + esc(r.license_no) : 'לא מסר מספר רישיון'}</div>`;
@@ -634,7 +669,7 @@ let IB: any = null;
 async function inboxTab(state = 'open') {
   const r = await call(A('inbox', { state }));
   if (r.status !== 200) { view.innerHTML = ''; return say(top, errText(r), 'bad'); }
-  IB = r; const list: any[] = r.rows || [];
+  IB = r; const list: any[] = (r.rows || []).filter((x: any) => x.source !== 'fix_request' || !['new', 'error'].includes(x.status)); // an open fix request is handled in "תיקונים והסרות"
   view.innerHTML = `<p class="small muted">מיילים שמשרדים שלחו לכתובת האתר. לכל פנייה הוכנו שינוי מוצע ותשובה. שום דבר לא נשלח ושום פרט לא משתנה עד שלוחצים "אישור ושליחה" אחרי התצוגה המקדימה. שולח שלא אומת מקבל רק בקשה לאשר בטלפון של הכרטיס.</p>
     <div class="flex" style="flex-wrap:wrap;gap:var(--sp-8)">${[['open', 'פתוחות'], ['done', 'שטופלו'], ['all', 'הכול']].map(([k, t]) => btn(`data-state="${k}" aria-pressed="${k === state}"`, t)).join('')}</div>
     ${list.length ? tbl(['התקבל', 'מאת', 'נושא', 'משרד', 'זהות', 'שינוי מוצע', 'מצב', ''], list.map((x, i) => [date(x.received_at), esc(x.from_email), esc(x.subject || ''), esc(x.firm_name || 'לא זוהה') + (x.is_test ? ' <span class="xs muted">(בדיקה)</span>' : ''),
@@ -694,8 +729,8 @@ async function overview() {
   const n = (r: any) => (r && r.status === 200 ? (r.rows || []).length : 0);
   const todo: [string, string, number, string][] = [
     ['claims', 'בקשות בעלות לאישור', Number(b.claims_open) || 0, 'משרד שרוצה לנהל את הכרטיס שלו'],
-    ['removals', 'בקשות תיקון או הסרה', Number(a.removals_open) || 0, 'לטפל תוך 14 יום'],
-    ['inbox', 'פניות במייל ממשרדים', cn('inbox_open', n(ib)), 'תשובה ושינוי מוכנים, מחכים לאישור'],
+    ['removals', 'בקשות תיקון או הסרה', Number(a.removals_open) || 0, 'לאשר או לדחות'],
+    ['inbox', 'פניות במייל ממשרדים', Math.max(0, cn('inbox_open', n(ib)) - (ib.rows || []).filter((x: any) => x.source === 'fix_request' && !x.is_test).length), 'תשובה ושינוי מוכנים, מחכים לאישור'],
     ['reviews', 'חוות דעת לבדיקה', Number(b.reviews_pending) || 0, 'לפרסם או לדחות'],
     ['orders', 'תשלומים שנעצרו', cn('orders_review', Number(a.orders_review) || 0), 'סכום לא תואם או מקום שנתפס'],
     ['sponsored', 'מאמרים ממומנים לכתיבה', Number(a.sponsored_briefs) || 0, 'הכותבים מטפלים, אפשר לעקוב'],
