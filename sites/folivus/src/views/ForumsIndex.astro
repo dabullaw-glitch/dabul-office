@@ -16,7 +16,7 @@ const common = L.topics.filter((t) => t.editorial).length;
 const fname = (f: string) => L.forums.find((x) => x.slug === f)?.name || '';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'שאלו עורך דין', path }];
 const title = 'שאלו עורך דין: פורומים משפטיים לפי תחום';
-const description = 'שאלות ותשובות בשפה פשוטה ב־40 תחומי משפט: נדל"ן, משפחה, עבודה, פלילי, ירושה ועוד. התשובות הן מידע כללי ואינן ייעוץ משפטי.';
+const description = `שאלות ותשובות בשפה פשוטה ב־${areas().length} תחומי משפט: נדל"ן, משפחה, עבודה, פלילי, ירושה ועוד. התשובות הן מידע כללי ואינן ייעוץ משפטי.`;
 ---
 <Base title={title} description={description} path={path} nav="forum" schema={[breadcrumbs(crumbs), collection(title, path, description), itemList('פורומים', L.forums.map((f) => ({ name: f.name, path: P.forum(fh(f.area)) })))]}>
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">

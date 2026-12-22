@@ -10,7 +10,7 @@ Preview (noindex, robots closed): https://dabullaw-glitch.github.io/dabul-office
 ```
 launch.json              domain + live flag for the production build (empty = no production build)
 content/                 build input, filled by scripts/sync-content.mjs from the writers' folder
-  AREAS.json             the 40 practice areas (slug, he_slug, name, group)
+  AREAS.json             the 41 practice areas (slug, he_slug, name, group)
   areas/<slug>.md        area guides (frontmatter: title, description, faq, sources, updated, reviewed_by)
   articles/<slug>.md     articles (he_slug, title, description, area_slugs, author, published, updated, sources, faq)
   courts/<slug>.md       court pages (he_slug, name, type, city, address, phone, hours, lat, lng, sources, updated)
