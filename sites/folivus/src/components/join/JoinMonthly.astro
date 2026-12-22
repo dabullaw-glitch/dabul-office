@@ -4,7 +4,6 @@
 // Works without script: the monthly prices, all tables and all order links are in the page; scripts/join/join.ts adds the choices.
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../Crumbs.astro';
-import { DB } from '../../config/brand';
 import { P, u } from '../../config/routes';
 import { breadcrumbs, faqPage } from '../../lib/schema';
 import { PACKS, WRITE, num, priceMonth, priceYear } from '../../lib/prices';
@@ -17,7 +16,6 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעו�
 
 // ---------- prices ----------
 const VAT = Number(plansRaw.monthly.vat_rate); // the same as fol_settings pay.vat_rate; the order page always uses the server's
-const LAUNCH = plansRaw.monthly.launch as { code: string; percent: number; charges: number; orders?: number };
 const PD = Object.fromEntries([...plans(), ...addons()].map((x: any) => [x.id, x]));
 const IDS = ['card-upgrade', 'local', 'regional', 'national'];
 const PL: JPlan[] = IDS.map((id) => ({ id, n: PD[id].name as string, m: priceMonth(id), y: priceYear(id) }));
@@ -47,7 +45,7 @@ const ST: JState = { plan: 'regional', city: CITIES.find((c) => c.s === 'netanya
 const cur = PL.find((p) => p.id === ST.plan)!;
 const ORDER = u(P.page('order'));
 const order = (id: string) => orderUrl(ORDER, id, { cycle: 'month' });
-const DATA = { order: ORDER, plans: PL, cities: CITIES, code: LAUNCH.code, api: DB.url ? DB.url + '/functions/v1/fol-api' : '', key: DB.key };
+const DATA = { order: ORDER, plans: PL, cities: CITIES };
 
 // ---------- texts ----------
 const SHORT: Record<string, string> = { 'card-upgrade': 'כרטיס עשיר: לוגו, תמונות ווואטסאפ', local: 'תחום אחד, בעיר אחת', regional: `עד ${PD.regional.includes.area_city} צירופים של תחום ועיר`, national: 'כל הארץ בתחום אחד, וגם דף הבית' };
@@ -143,13 +141,12 @@ const oneIdx = IDS.indexOf(ST.plan);
       <div>
         <h1 id="jp-h1">המשרד שלכם, במקום שבו מחפשים עורך דין</h1>
         <p class="jp-sub">בחרו חבילה, כתבו את שם המשרד, ותראו איך תופיעו באתר. משלמים פעם בחודש, ואפשר לבטל בכל חודש.</p>
-        <p class="launch jp-launch" data-jp-launch hidden><b>מחיר השקה:</b> {LAUNCH.percent}% הנחה {LAUNCH.orders ? `ל-${LAUNCH.orders} ההזמנות הראשונות` : 'להזמנות הראשונות'}, ב-{LAUNCH.charges} התשלומים החודשיים הראשונים או בשנה הראשונה. הקוד <b dir="ltr">{LAUNCH.code}</b> נכנס לבד בטופס ההזמנה.</p>
         <div class="jp-ask jp-js"><label for="jp-city">העיר של המשרד <select id="jp-city" autocomplete="off">{CITIES.map((c) => <option value={c.s} selected={c.s === ST.city.s}>{c.n}</option>)}</select></label>
           <div class="jp-cyc" role="group" aria-label="תדירות התשלום"><button type="button" data-cyc="m" aria-pressed="true">חודשי</button><button type="button" data-cyc="y" aria-pressed="false">שנתי{GIFT && <span class="jp-xl">{GIFT}</span>}</button></div></div>
         <div class="jp-pk" role="group" aria-label="בחירת חבילה">
           {PL.map((p) => <button type="button" data-p={p.id} aria-pressed={String(p.id === ST.plan)}><b>{p.n}</b><span class="jp-ds">{SHORT[p.id]}</span><span class="jp-pr" set:html={by(`${nis(p.m)}<small>לחודש</small>`, `${nis(p.y)}<small>לשנה, במקום ${num(p.m * 12)}</small>`)} /></button>)}
         </div>
-        <div class="jp-go"><a class="jp-cta" href={order(ST.plan)} data-o="" data-code><span data-cta>מתחילים עם {cur.n}</span></a><p>המחירים לפני מע״מ. הדירוג לא נקנה, ואין עמלה על פניות.</p></div>
+        <div class="jp-go"><a class="jp-cta" href={order(ST.plan)} data-o=""><span data-cta>מתחילים עם {cur.n}</span></a><p>המחירים לפני מע״מ. הדירוג לא נקנה, ואין עמלה על פניות.</p></div>
         <p class="sr" role="status" data-say></p>
       </div>
       <div class="jp-pv">
@@ -167,7 +164,7 @@ const oneIdx = IDS.indexOf(ST.plan);
         <div class="jp-a"><h3 id={'jp-' + p.id}>{p.n}</h3>
           <p class="jp-pz" set:html={by(`${nis(p.m)} <small>לחודש</small>`, `${nis(p.y)} <small>לשנה</small>`)} />
           <p class="jp-al" set:html={by(`או ${nis(p.y)} לשנה מראש`, `במקום ${nis(p.m * 12)}, או ${nis(p.m)} לחודש`)} />
-          <a class="jp-cta" href={order(p.id)} data-o={p.id} data-code>להזמנת {p.n}</a></div>
+          <a class="jp-cta" href={order(p.id)} data-o={p.id}>להזמנת {p.n}</a></div>
         <div><h4>מה מקבלים</h4><ul>{d.g.map((x) => <li><Fragment set:html={OK('')} /><span>{x}</span></li>)}</ul></div>
         <div><h4>איפה זה מופיע</h4><p>{d.w}</p></div>
         <div><h4>למי זה מתאים</h4><p>{d.f}</p><h4>מה לא כלול</h4><p>{d.x}</p></div>
@@ -216,7 +213,7 @@ const oneIdx = IDS.indexOf(ST.plan);
         <div class="jp-li"><h4>מה מקבלים</h4><ul>{a.g.map((x) => <li>{x}</li>)}</ul></div>
         <div class="jp-buy">{prov ? <><b>{nis(m)} <small>לחודש</small></b><span>אפשר לחודש, 3, 6 או 12 חודשים</span></>
           : <><b set:html={by(`${nis(m)} <small>לחודש</small>`, `${nis(priceYear(a.id))} <small>לשנה</small>`)} /><span set:html={by(`או ${nis(priceYear(a.id))} לשנה מראש`, `או ${nis(m)} לחודש`)} /></>}
-          <a class="jp-cta" href={prov ? orderUrl(ORDER, a.id) : order(a.id)} data-o={a.id} data-code={prov ? undefined : true} data-flat={prov ? true : undefined}>להזמנה<span class="sr">: {a.n}</span></a></div>
+          <a class="jp-cta" href={prov ? orderUrl(ORDER, a.id) : order(a.id)} data-o={a.id} data-flat={prov ? true : undefined}>להזמנה<span class="sr">: {a.n}</span></a></div>
       </article>); })}
   </div></section>
 
@@ -232,7 +229,7 @@ const oneIdx = IDS.indexOf(ST.plan);
     <div id="faq"><h2>שאלות נפוצות</h2><div class="jp-fq">{faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></div>
   </div></section>
 
-  <section class="jp-end"><div class="wrap"><h2><span data-end>{cur.n}</span>: <span data-end-p set:html={by(`${nis(cur.m)} לחודש`, `${nis(cur.y)} לשנה`)} />, לפני מע״מ</h2><a class="jp-cta" href={order(ST.plan)} data-o="" data-code><span data-cta>מתחילים עם {cur.n}</span></a></div></section>
+  <section class="jp-end"><div class="wrap"><h2><span data-end>{cur.n}</span>: <span data-end-p set:html={by(`${nis(cur.m)} לחודש`, `${nis(cur.y)} לשנה`)} />, לפני מע״מ</h2><a class="jp-cta" href={order(ST.plan)} data-o=""><span data-cta>מתחילים עם {cur.n}</span></a></div></section>
   <script type="application/json" id="jp-data" set:html={JSON.stringify(DATA).replace(/</g, '\\u003c')} />
 </div>
 <div class="j-cross" data-add-url={u(P.page('addFirm'))}><div class="wrap">המשרד שלכם עוד לא באתר? <a href={u(P.page('addFirm'))}>הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a></div></div>

@@ -27,7 +27,7 @@
   {"id": "service-provider", "name": "נותני שירות בעמודי בתי משפט", "text": "לשמאים, חוקרים, מתורגמנים ונותני שירות לעורכי דין. עד 4 בעמוד, מסומן מודעה.", "price_note": "350 ₪ לחודש + מע\"מ"}
  ],
  "monthly": {
-  "note": "Monthly prices and article packs, approved by the owner 22.12.2026 (before VAT). enabled is the BUILD switch of the site: false = every page is built exactly as before. The SERVER switch is fol_settings 'monthly'. Turn the server on first, then this file. To look at it without turning it on: MONTHLY=1 npm run build. The checkout always takes the price from the database (fol_plans.price_month). vat_rate and limits repeat fol_settings pay.vat_rate and limits, launch.orders repeats fol_discounts LAUNCH30 max_uses: change both together.",
+  "note": "Monthly prices and article packs, approved by the owner 22.12.2026 (before VAT). enabled is the BUILD switch of the site: false = every page is built exactly as before. The SERVER switch is fol_settings 'monthly'. Turn the server on first, then this file. To look at it without turning it on: MONTHLY=1 npm run build. The checkout always takes the price from the database (fol_plans.price_month). vat_rate and limits repeat fol_settings pay.vat_rate and limits: change both together.",
   "enabled": true,
   "price_month": {"card-upgrade": 79, "local": 99, "regional": 199, "national": 329, "court-page": 190, "forum-moderator": 190, "tool-sponsor": 150, "service-provider": 350},
   "packs": [
@@ -38,7 +38,6 @@
   ],
   "write_price": 150,
   "vat_rate": 0.18,
-  "limits": {"list": 6, "court": 3, "provider": 4, "tool": 1, "home": 6},
-  "launch": {"code": "LAUNCH30", "percent": 30, "charges": 12, "orders": 30}
+  "limits": {"list": 6, "court": 3, "provider": 4, "tool": 1, "home": 6}
  }
 }

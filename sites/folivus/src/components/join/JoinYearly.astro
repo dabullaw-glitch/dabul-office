@@ -71,7 +71,6 @@ const faq = [
         <h1 class="h1" style="max-width:760px">הלקוחות כבר מחפשים. תנו להם למצוא אתכם.</h1>
         <p class="lead" style="max-width:640px">כרטיס משרד מורחב, מקום מקודם בראש דף התחום והעיר שלכם, ופניות ישירות למשרד. {M ? 'תשלום חודשי שאפשר לבטל בכל חודש, או תשלום לשנה במחיר 10 חודשים.' : 'מחיר שנתי קבוע, ואפשר לשלם בתשלומים.'}</p>
         <ul class="facts" style="gap:var(--sp-6) var(--sp-20)"><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />מקום בולט ומודגש בצבע</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />הדירוג לא נקנה</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />בלי עמלה על פניות</li></ul>
-        <p class="launch" data-launch hidden><b>מחיר השקה:</b> {M ? '30% הנחה ל־30 ההזמנות הראשונות: ב־12 החיובים החודשיים הראשונים, או בשנה הראשונה.' : '30% הנחה בשנה הראשונה ל־30 ההזמנות הראשונות.'} הקוד <b dir="ltr">LAUNCH30</b> נכנס לבד בטופס ההזמנה.</p>
         <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-gold btn-lg" href="#plans">לבחירת חבילה</a><a class="btn btn-o btn-lg" href="#preview">איך זה נראה באתר</a></div>
       </div>
       <dl class="j-nums">{NUMS.map(([n, t]) => <div><dd class="num">{n}</dd><dt>{t}</dt></div>)}</dl></div>
@@ -193,17 +192,5 @@ const faq = [
   <script>
     const s = document.getElementById('cmp-p') as HTMLSelectElement | null;
     s?.addEventListener('change', () => document.querySelectorAll<HTMLElement>('[data-cmp-p]').forEach((d) => (d.hidden = d.dataset.cmpP !== s.value)));
-  </script>
-  <script>
-    // launch price (owner 12.12.2026): the banner shows only while the price server still accepts the code (30 uses)
-    import { DB } from '../../config/brand';
-    const el = document.querySelector<HTMLElement>('[data-launch]');
-    if (el && DB.url) fetch(DB.url + '/functions/v1/fol-api', { method: 'POST', headers: { 'content-type': 'application/json', apikey: DB.key }, body: JSON.stringify({ action: 'quote', plan: 'local', slots: [{ area: 'real-estate', city: 'netanya' }], discount: 'LAUNCH30', contact: { name: 'x', email: 'x@x.co', phone: '0500000000' } }) })
-      .then((r) => r.json()).then((q) => {
-        if (!q || !q.discount) return;
-        el.hidden = false;
-        // order links carry the code only while it is valid, so a used-up code never blocks a payment
-        document.querySelectorAll<HTMLAnchorElement>('a[href*="?plan="]').forEach((a) => { if (!/[?&]code=/.test(a.href)) a.href += '&code=LAUNCH30'; });
-      }).catch(() => {});
   </script>
 </Base>

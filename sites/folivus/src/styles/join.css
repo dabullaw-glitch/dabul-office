@@ -19,7 +19,6 @@
 .jp-hg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px 56px;align-items:start;padding-top:10px}
 .jp-hero h1{font:700 clamp(34px,4.7vw,58px)/1.05 var(--sans);margin:0;color:#fff;text-wrap:balance}
 .jp-sub{font-size:18px;color:#D5DDE8;margin:14px 0 22px!important;max-width:54ch}
-.jp-launch{margin:0 0 20px!important}
 .jp-ask{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .jp-ask label{display:flex;align-items:center;gap:10px;font-weight:600}
 .jp-hero select{min-height:44px;border-radius:10px;border:1px solid #6F88AA;background:var(--n2);color:#fff;padding:6px 12px;font-weight:600;font-size:16px;max-width:100%}

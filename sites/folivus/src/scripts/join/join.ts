@@ -3,10 +3,10 @@
 import { preview, previewLabel, placesHtml, orderUrl, firmName, nis, type JCity, type JPlan } from './view';
 
 const root = document.getElementById('jp')!;
-const D = JSON.parse(document.getElementById('jp-data')!.textContent || '{}') as { order: string; plans: JPlan[]; cities: JCity[]; code: string; api: string; key: string };
+const D = JSON.parse(document.getElementById('jp-data')!.textContent || '{}') as { order: string; plans: JPlan[]; cities: JCity[] };
 const all = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
 const citySel = document.getElementById('jp-city') as HTMLSelectElement, firmIn = document.getElementById('jp-firm') as HTMLInputElement;
-const S = { plan: 'regional', cyc: 'm' as 'm' | 'y', write: false, code: '' };
+const S = { plan: 'regional', cyc: 'm' as 'm' | 'y', write: false };
 const cityNow = () => D.cities.find((c) => c.s === citySel.value) || D.cities[0];
 const planNow = () => D.plans.find((p) => p.id === S.plan)!;
 const press = (sel: string, on: (b: HTMLElement) => boolean) => all(sel).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));
@@ -15,7 +15,7 @@ function links() {
   const firm = firmIn.value.trim();
   all<HTMLAnchorElement>('a[data-o]').forEach((a) => {
     const id = a.dataset.o || S.plan, flat = 'flat' in a.dataset;
-    a.href = orderUrl(D.order, id, { cycle: flat ? '' : S.cyc === 'y' ? 'year' : 'month', city: id === 'local' || id === 'regional' ? cityNow().s : '', firm: flat ? '' : firm, code: 'code' in a.dataset ? S.code : '' });
+    a.href = orderUrl(D.order, id, { cycle: flat ? '' : S.cyc === 'y' ? 'year' : 'month', city: id === 'local' || id === 'regional' ? cityNow().s : '', firm: flat ? '' : firm });
   });
   all<HTMLAnchorElement>('a[data-a]').forEach((a) => { a.href = orderUrl(D.order, a.dataset.a!, { write: S.write, firm }); });
 }
@@ -52,9 +52,3 @@ draw();
 // the free add form has its own page since 14.12.2026; old links to #add go there
 const add = document.querySelector<HTMLElement>('[data-add-url]')?.dataset.addUrl;
 if (location.hash === '#add' && add) location.replace(add);
-
-// launch price (owner 12.12.2026): the banner shows only while the price server still accepts the code, and only then do the
-// order links carry it. Links to products the code does not cover (articles, service providers) never carry it: a code
-// that is refused blocks the payment on the order page until it is deleted.
-if (D.api && D.code) fetch(D.api, { method: 'POST', headers: { 'content-type': 'application/json', apikey: D.key }, body: JSON.stringify({ action: 'quote', plan: 'local', slots: [{ area: 'real-estate', city: 'netanya' }], discount: D.code, contact: { name: 'x', email: 'x@x.co', phone: '0500000000' } }) })
-  .then((r) => r.json()).then((q) => { if (!q || !q.discount) return; S.code = D.code; links(); root.querySelector<HTMLElement>('[data-jp-launch]')!.hidden = false; }).catch(() => {});
