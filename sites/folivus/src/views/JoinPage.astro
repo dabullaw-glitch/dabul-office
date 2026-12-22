@@ -8,6 +8,7 @@ import Faq from '../components/Faq.astro';
 import LawyerCard from '../components/LawyerCard.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs, faqPage } from '../lib/schema';
+import { MONTHLY as M, PACKS as ART, WRITE, num, priceMonth, priceYear } from '../lib/prices';
 import { plans, addons, firms, cities, areas, type Firm } from '../lib/data';
 const { path } = Astro.props as any;
 const FS = await firms();
@@ -16,16 +17,15 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעו�
 const order = (id: string) => u(P.page('order')) + '?plan=' + id;
 // prices and what each package includes come from src/data/plans.json (the static mirror of fol_plans)
 const PD = Object.fromEntries([...plans(), ...addons()].map((x: any) => [x.id, x]));
-const ils = (n: number | null | undefined) => (n ? n.toLocaleString('en-US') : '');
 const PLANS = [
-  { id: 'card-upgrade', n: 'שדרוג כרטיס', d: 'כרטיס משרד מורחב, בלי מקום מקודם בתוצאות.', p: ils(PD['card-upgrade']?.price_year), cta: 'שדרוג הכרטיס', f: ['פרופיל מורחב: לוגו, תמונות ותיאור', 'קישור לאתר, טלפון ווואטסאפ', 'בלי הבלוק ״משרדים נוספים״ בכרטיס שלכם', 'פניות ישירות למשרד, בלי עמלה'] },
-  { id: 'local', n: 'מקומית', d: 'תחום אחד בעיר אחת. מתאים למשרד שעובד בעיר שלו.', p: ils(PD.local?.price_year), cta: 'בחירה במקומית', f: ['פרופיל מורחב', 'מקום מקודם בראש דף התחום בעיר שבחרתם', 'צירוף אחד: תחום אחד בעיר אחת', 'תווית ״משרד מקודם״'] },
-  { id: 'regional', n: 'אזורית', d: 'עד 3 צירופים של תחום ועיר, למשל מקרקעין בנתניה ובהרצליה.', p: ils(PD.regional?.price_year), cta: 'בחירה באזורית', f: ['פרופיל מורחב', 'עד 3 צירופים של תחום ועיר', 'מקום מקודם בראש כל דף שבחרתם', 'תווית ״משרד מקודם״'] },
-  { id: 'national', n: 'ארצית', d: 'תחום אחד בדף התחום הארצי, ומקום בדף הבית.', p: ils(PD.national?.price_year), cta: 'בחירה בארצית', top: true, f: ['פרופיל מורחב', 'מקום מקודם בדף התחום הארצי, בתחום אחד', 'מקום ב״משרדים מקודמים״ בדף הבית', 'תווית ״משרד מקודם״'] },
+  { id: 'card-upgrade', n: 'שדרוג כרטיס', d: 'כרטיס משרד מורחב, בלי מקום מקודם בתוצאות.', p: num(M ? priceMonth('card-upgrade') : priceYear('card-upgrade')), y: num(priceYear('card-upgrade')), cta: 'שדרוג הכרטיס', f: ['פרופיל מורחב: לוגו, תמונות ותיאור', 'קישור לאתר, טלפון ווואטסאפ', 'בלי הבלוק ״משרדים נוספים״ בכרטיס שלכם', 'פניות ישירות למשרד, בלי עמלה'] },
+  { id: 'local', n: 'מקומית', d: 'תחום אחד בעיר אחת. מתאים למשרד שעובד בעיר שלו.', p: num(M ? priceMonth('local') : priceYear('local')), y: num(priceYear('local')), cta: 'בחירה במקומית', f: ['פרופיל מורחב', 'מקום מקודם בראש דף התחום בעיר שבחרתם', 'צירוף אחד: תחום אחד בעיר אחת', 'תווית ״משרד מקודם״'] },
+  { id: 'regional', n: 'אזורית', d: 'עד 3 צירופים של תחום ועיר, למשל מקרקעין בנתניה ובהרצליה.', p: num(M ? priceMonth('regional') : priceYear('regional')), y: num(priceYear('regional')), cta: 'בחירה באזורית', f: ['פרופיל מורחב', 'עד 3 צירופים של תחום ועיר', 'מקום מקודם בראש כל דף שבחרתם', 'תווית ״משרד מקודם״'] },
+  { id: 'national', n: 'ארצית', d: 'תחום אחד בדף התחום הארצי, ומקום בדף הבית.', p: num(M ? priceMonth('national') : priceYear('national')), y: num(priceYear('national')), cta: 'בחירה בארצית', top: true, f: ['פרופיל מורחב', 'מקום מקודם בדף התחום הארצי, בתחום אחד', 'מקום ב״משרדים מקודמים״ בדף הבית', 'תווית ״משרד מקודם״'] },
 ];
 // comparison table: one column per package (the free profile first), rows built from each package's "includes"
 const COLS = ['free', 'card-upgrade', 'local', 'regional', 'national'].map((id) => PD[id]).filter((x) => x && x.includes)
-  .map((x: any) => ({ id: x.id as string, n: x.id === 'free' ? 'פרופיל בסיסי' : x.name as string, price: x.price_year ? ils(x.price_year) + ' ₪' : 'ללא עלות', inc: x.includes as { extended: boolean; area_city: number; national_area: number; home: boolean }, top: x.id === 'national' }));
+  .map((x: any) => ({ id: x.id as string, n: x.id === 'free' ? 'פרופיל בסיסי' : x.name as string, price: x.price_year ? num(M ? priceMonth(x.id) : x.price_year) + ' ₪' : 'ללא עלות', yearly: M && x.price_year ? num(x.price_year) + ' ₪' : '', inc: x.includes as { extended: boolean; area_city: number; national_area: number; home: boolean }, top: x.id === 'national' }));
 type Inc = (typeof COLS)[number]['inc'];
 const yn = (b: boolean) => (b ? 'y' : 'n');
 const ROWS: [string, (i: Inc) => string][] = [
@@ -44,32 +44,33 @@ const SAMPLE: Firm = { id: 'join-sample', slug: 'join-sample', name: 'המשרד
   hours: null, plan: 'local', claimed: true, isSample: true, source: 'sample', sourceUrl: '', collectedAt: '', featuredAreas: [], featuredCities: [], extended: {},
   google: { rating: null, count: null, placeId: '', checkedAt: '' }, reviews: [] };
 const ADDONS = [
-  { id: 'court-page', t: 'מקום בולט', n: 'דף בית משפט', d: '3 מקומות למשרדים בכל דף בית משפט, ליד המידע שאנשים מחפשים לפני דיון.', p: '1,900', unit: 'לשנה, לכל דף, לפני מע״מ' },
-  { id: 'tool-sponsor', t: 'בחסות', n: 'חסות על כלי', d: 'נותן חסות אחד לכל כלי, כמו מחשבון מס רכישה. החישוב לא משתנה.', p: '1,500', unit: 'לשנה, לכל כלי, לפני מע״מ' },
-  { id: 'forum-moderator', t: 'מנהל פורום', n: 'ניהול פורום', d: 'המשרד מוצג כמנהל של פורום אחד: בראש הפורום, ליד כל תשובה שלו, ובמייל על כל שאלה חדשה. משרד אחד בכל פורום.', p: '1,900', unit: 'לשנה, לפני מע״מ' },
-  { id: 'sponsored-article', t: 'תוכן ממומן', n: 'כתבה ממומנת', d: 'כתבה מקצועית בשם המשרד או העסק, גם לנותני שירות שאינם עורכי דין. אתם מאשרים את הטיוטה, והיא מסומנת ״תוכן ממומן״.', p: '1,500', unit: 'לכתבה, תשלום אחד, לפני מע״מ' },
-  { id: 'service-provider', t: 'לעסקים', n: 'נותני שירות', d: 'לשמאים, מגשרים, מתורגמנים וחוקרים: 4 מקומות בכל דף בית משפט.', p: '350', unit: 'לחודש, לפני מע״מ' },
+  { id: 'court-page', t: 'מקום בולט', n: 'דף בית משפט', d: '3 מקומות למשרדים בכל דף בית משפט, ליד המידע שאנשים מחפשים לפני דיון.', p: num(M ? priceMonth('court-page') : priceYear('court-page')), unit: M ? `לחודש, או ${num(priceYear('court-page'))} ₪ לשנה. לכל דף, לפני מע״מ` : 'לשנה, לכל דף, לפני מע״מ' },
+  { id: 'tool-sponsor', t: 'בחסות', n: 'חסות על כלי', d: 'נותן חסות אחד לכל כלי, כמו מחשבון מס רכישה. החישוב לא משתנה.', p: num(M ? priceMonth('tool-sponsor') : priceYear('tool-sponsor')), unit: M ? `לחודש, או ${num(priceYear('tool-sponsor'))} ₪ לשנה. לכל כלי, לפני מע״מ` : 'לשנה, לכל כלי, לפני מע״מ' },
+  { id: 'forum-moderator', t: 'מנהל פורום', n: 'ניהול פורום', d: 'המשרד מוצג כמנהל של פורום אחד: בראש הפורום, ליד כל תשובה שלו, ובמייל על כל שאלה חדשה. משרד אחד בכל פורום.', p: num(M ? priceMonth('forum-moderator') : priceYear('forum-moderator')), unit: M ? `לחודש, או ${num(priceYear('forum-moderator'))} ₪ לשנה. לפני מע״מ` : 'לשנה, לפני מע״מ' },
+  ...(M ? [{ id: 'articles-1', t: 'תוכן ממומן', n: 'מאמרים ממומנים', d: `שולחים טקסט מוכן, או שצוות האתר כותב בתוספת ${num(WRITE)} ₪ למאמר. חבילות: ${ART.slice(1).map((k) => `${k.count} ב־${num(k.price)} ₪`).join(', ')}. מממשים בקצב שנוח לכם, וכל מאמר מסומן ״תוכן ממומן״.`, p: num(ART[0].price), unit: 'למאמר, תשלום אחד, לפני מע״מ' }] : [{ id: 'sponsored-article', t: 'תוכן ממומן', n: 'כתבה ממומנת', d: 'כתבה מקצועית בשם המשרד או העסק, גם לנותני שירות שאינם עורכי דין. אתם מאשרים את הטיוטה, והיא מסומנת ״תוכן ממומן״.', p: num(priceYear('sponsored-article')), unit: 'לכתבה, תשלום אחד, לפני מע״מ' }]),
+  { id: 'service-provider', t: 'לעסקים', n: 'נותני שירות', d: 'לשמאים, מגשרים, מתורגמנים וחוקרים: 4 מקומות בכל דף בית משפט.', p: num(priceMonth('service-provider')), unit: 'לחודש, לפני מע״מ' },
 ];
 const faq = [
   { q: 'איך נראה קידום, והאם הוא משפיע על הדירוג?', a: 'מקום בתשלום מוצג בראש הרשימה ומודגש בצבע. הקידום לא משנה את הציון ואת הסדר בדירוג, שנקבעים לפי ביקורות מאומתות, התאמה לתחום ולעיר, ותק וזמינות.' },
   { q: 'אם לא אקנה חבילה, הכרטיס שלי יישאר באתר?', a: 'כן. הכרטיס הבסיסי נשאר באתר ללא עלות. אפשר לאשר בעלות עליו, לעדכן פרטים ולקבל ביקורות מאומתות בלי תשלום.' },
-  { q: 'לכמה זמן החבילה?', a: '12 חודשים מיום התשלום. לפני סוף התקופה נשלח אליכם קישור לחידוש. חידוש אוטומטי קיים רק בתוספות, ורק אם סימנתם אותו במפורש; אפשר לבטל אותו בכל רגע באזור המשרדים.' },
-  { q: 'אפשר לשלם בתשלומים?', a: 'כן, עד 12 תשלומים בכרטיס אשראי. את מספר התשלומים בוחרים בדף התשלום.' },
+  { q: 'לכמה זמן החבילה?', a: M ? 'בתשלום חודשי: חודש מיום התשלום, שמתחדש עד שמבטלים. בתשלום לשנה: 12 חודשים, ולפני הסוף נשלח אליכם קישור לחידוש.' : '12 חודשים מיום התשלום. לפני סוף התקופה נשלח אליכם קישור לחידוש. חידוש אוטומטי קיים רק בתוספות, ורק אם סימנתם אותו במפורש; אפשר לבטל אותו בכל רגע באזור המשרדים.' },
+  ...(M ? [{ q: 'איך מבטלים מנוי חודשי?', a: 'באזור המשרדים, בלחיצה אחת, בכל חודש ובלי דמי ביטול. המקום נשאר עד סוף החודש ששולם, ואין עוד חיובים.' }] : []),
+  { q: 'אפשר לשלם בתשלומים?', a: M ? 'בתשלום לשנה כן, עד 12 תשלומים בכרטיס אשראי. חודש של מנוי משלמים בתשלום אחד.' : 'כן, עד 12 תשלומים בכרטיס אשראי. את מספר התשלומים בוחרים בדף התשלום.' },
   { q: 'אפשר לקדם את המשרד בכמה ערים או תחומים?', a: 'כן. החבילה האזורית כוללת עד 3 צירופים של תחום ועיר, למשל מקרקעין בנתניה ובהרצליה. החבילה הארצית מקדמת תחום אחד בדף התחום הארצי ובדף הבית.' },
   { q: 'מה ההבדל בין שדרוג כרטיס לחבילת קידום?', a: 'שדרוג כרטיס משפר את הכרטיס של המשרד ומוריד ממנו את הבלוק ״משרדים נוספים״, בלי מקום מקודם. חבילת קידום מוסיפה מקום מקודם בראש הדפים שבחבילה.' },
   { q: 'האם האתר מעביר אליי פניות או גובה עמלה על לקוח?', a: 'לא. האתר הוא אינדקס. לקוחות פונים אליכם ישירות בטלפון, באתר או בוואטסאפ שלכם, ואין עמלה על פנייה או על תיק.' },
 ];
 ---
-<Base title="פרסום לעורכי דין: פרופיל, חבילות קידום ותוספות" description="פרופיל ללא עלות לכל משרד, וחבילות קידום שמסומנות בבירור. בלי עמלה על פניות, והדירוג לא ניתן לרכישה. מחירים לשנה, לפני מע״מ." path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+<Base title="פרסום לעורכי דין: פרופיל, חבילות קידום ותוספות" description={`פרופיל ללא עלות לכל משרד, וחבילות קידום שמסומנות בבירור. בלי עמלה על פניות, והדירוג לא ניתן לרכישה. ${M ? 'תשלום חודשי או לשנה' : 'מחירים לשנה'}, לפני מע״מ.`} path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
   <section class="phead j-hero">
     <div class="wrap">
       <Crumbs items={crumbs} />
       <div class="j-hero-in"><div class="phead-in">
         <p class="eyebrow">פרסום לעורכי דין</p>
         <h1 class="h1" style="max-width:760px">הלקוחות כבר מחפשים. תנו להם למצוא אתכם.</h1>
-        <p class="lead" style="max-width:640px">כרטיס משרד מורחב, מקום מקודם בראש דף התחום והעיר שלכם, ופניות ישירות למשרד. מחיר שנתי קבוע, ואפשר לשלם בתשלומים.</p>
+        <p class="lead" style="max-width:640px">כרטיס משרד מורחב, מקום מקודם בראש דף התחום והעיר שלכם, ופניות ישירות למשרד. {M ? 'תשלום חודשי שאפשר לבטל בכל חודש, או תשלום לשנה במחיר 10 חודשים.' : 'מחיר שנתי קבוע, ואפשר לשלם בתשלומים.'}</p>
         <ul class="facts" style="gap:var(--sp-6) var(--sp-20)"><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />מקום בולט ומודגש בצבע</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />הדירוג לא נקנה</li><li style="display:inline-flex;gap:var(--sp-6);align-items:center"><Icon name="check" size={16} />בלי עמלה על פניות</li></ul>
-        <p class="launch" data-launch hidden><b>מחיר השקה:</b> 30% הנחה בשנה הראשונה ל־30 ההזמנות הראשונות. הקוד <b dir="ltr">LAUNCH30</b> נכנס לבד בטופס ההזמנה.</p>
+        <p class="launch" data-launch hidden><b>מחיר השקה:</b> {M ? '30% הנחה ל־30 ההזמנות הראשונות: ב־12 החיובים החודשיים הראשונים, או בשנה הראשונה.' : '30% הנחה בשנה הראשונה ל־30 ההזמנות הראשונות.'} הקוד <b dir="ltr">LAUNCH30</b> נכנס לבד בטופס ההזמנה.</p>
         <div class="flex" style="margin-top:var(--sp-4)"><a class="btn btn-gold btn-lg" href="#plans">לבחירת חבילה</a><a class="btn btn-o btn-lg" href="#preview">איך זה נראה באתר</a></div>
       </div>
       <dl class="j-nums">{NUMS.map(([n, t]) => <div><dd class="num">{n}</dd><dt>{t}</dt></div>)}</dl></div>
@@ -100,13 +101,13 @@ const faq = [
 
   <section class="sec j-rv" id="plans" aria-labelledby="pl-h">
     <div class="wrap">
-      <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">4 דרכים להופיע</p><h2 class="h2" id="pl-h">בחרו כמה רחוק תגיעו</h2><p class="small muted">המחירים לשנה, לפני מע״מ. התשלום בכרטיס אשראי, בתשלום אחד או בתשלומים. חידוש אוטומטי רק בהסכמה מפורשת.</p></div></div>
+      <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">4 דרכים להופיע</p><h2 class="h2" id="pl-h">בחרו כמה רחוק תגיעו</h2><p class="small muted">{M ? 'המחירים לפני מע״מ. מנוי חודשי מבטלים בכל חודש, בלי דמי ביטול. בתשלום לשנה משלמים מחיר של 10 חודשים.' : 'המחירים לשנה, לפני מע״מ. התשלום בכרטיס אשראי, בתשלום אחד או בתשלומים. חידוש אוטומטי רק בהסכמה מפורשת.'}</p></div></div>
       <div class="plans" style="padding-top:var(--sp-12)">
         {PLANS.map((p) => (
           <article class={'plan' + (p.top ? ' plan-top' : '')} aria-labelledby={'pl-' + p.id}>
             {p.top && <span class="plan-flag">כולל מקום בדף הבית</span>}
             <div class="stack gp4"><h3 class="plan-n" id={'pl-' + p.id}>{p.n}</h3><p class="small muted">{p.d}</p></div>
-            <div class="stack gp4"><p class="plan-p"><b>{p.p} ₪</b><span class="cap">לשנה, לפני מע״מ</span></p></div>
+            <div class="stack gp4"><p class="plan-p"><b>{p.p} ₪</b><span class="cap">{M ? `לחודש, או ${p.y} ₪ לשנה` : 'לשנה, לפני מע״מ'}</span></p></div>
             <a class={'btn btn-lg btn-block ' + (p.top ? 'btn-p' : 'btn-s')} href={order(p.id)}>{p.cta}</a>
             <ul>{p.f.map((x) => <li><Icon name="check" size={16} /><span>{x}</span></li>)}</ul>
           </article>
@@ -124,7 +125,8 @@ const faq = [
           <thead><tr><th scope="col" style="text-align:right">מה מקבלים</th>{COLS.map((p, i) => <th scope="col" class={i === topIdx ? 'hl' : undefined}>{p.n}</th>)}</tr></thead>
           <tbody>
             {ROWS.map(([label, get]) => <tr><th scope="row">{label}</th>{COLS.map((p, i) => { const v = get(p.inc); return <td class={i === topIdx ? 'hl' : undefined}>{v === 'y' ? <><span style="color:var(--ok);display:inline-flex"><Icon name="check" size={18} /></span><span class="sr">כלול</span></> : v === 'n' ? <><span aria-hidden="true" style="color:var(--muted)">·</span><span class="sr">לא כלול</span></> : <span class="small" style="font-weight:600">{v}</span>}</td>; })}</tr>)}
-            <tr><th scope="row" style="font-weight:600">מחיר לשנה, לפני מע״מ</th>{COLS.map((p, i) => <td class={i === topIdx ? 'hl' : undefined}><b class="num" style="font:var(--serif-w) var(--fs-18)/1 var(--serif);white-space:nowrap">{p.price}</b></td>)}</tr>
+            {M && <tr><th scope="row" style="font-weight:600">מחיר לשנה, לפני מע״מ</th>{COLS.map((p, i) => <td class={i === topIdx ? 'hl' : undefined}>{p.yearly || p.price}</td>)}</tr>}
+            <tr><th scope="row" style="font-weight:600">{M ? 'מחיר לחודש, לפני מע״מ' : 'מחיר לשנה, לפני מע״מ'}</th>{COLS.map((p, i) => <td class={i === topIdx ? 'hl' : undefined}><b class="num" style="font:var(--serif-w) var(--fs-18)/1 var(--serif);white-space:nowrap">{p.price}</b></td>)}</tr>
             <tr><th scope="row"><span class="sr">הזמנה</span></th>{COLS.map((p, i) => <td class={i === topIdx ? 'hl' : undefined}>{p.id === 'free' ? <a class="lnk small" href={u(P.page('claim'))}>לאישור בעלות</a> : <a class="lnk small" href={order(p.id)}>להזמנה</a>}</td>)}</tr>
           </tbody>
         </table>
@@ -134,7 +136,7 @@ const faq = [
         {COLS.map((p, i) => (
           <div data-cmp-p={String(i)} hidden={i !== topIdx}>
             {ROWS.map(([label, get]) => { const v = get(p.inc); return <div style="display:flex;justify-content:space-between;gap:var(--sp-16);padding:var(--sp-12) 0;border-top:1px solid var(--line);font-size:var(--fs-14)"><span>{label}</span><b style={'white-space:nowrap;color:' + (v === 'n' ? 'var(--muted)' : v === 'y' ? 'var(--ok)' : 'var(--text)')}>{v === 'y' ? 'כלול' : v === 'n' ? 'לא כלול' : v}</b></div>; })}
-            <div style="display:flex;justify-content:space-between;gap:var(--sp-16);padding:var(--sp-12) 0;border-top:1px solid var(--text);font-size:var(--fs-15)"><span>מחיר לשנה, לפני מע״מ</span><b class="num">{p.price}</b></div>
+            <div style="display:flex;justify-content:space-between;gap:var(--sp-16);padding:var(--sp-12) 0;border-top:1px solid var(--text);font-size:var(--fs-15)"><span>{M ? 'מחיר לחודש, לפני מע״מ' : 'מחיר לשנה, לפני מע״מ'}</span><b class="num">{p.price}</b></div>
             {p.id === 'free' ? <a class="btn btn-lg btn-block btn-s" href={u(P.page('claim'))}>לאישור בעלות</a> : <a class={'btn btn-lg btn-block ' + (p.top ? 'btn-p' : 'btn-s')} href={order(p.id)}>{PLANS.find((x) => x.id === p.id)?.cta || 'להזמנה'}</a>}
           </div>
         ))}
@@ -161,10 +163,10 @@ const faq = [
     <div class="wrap">
       <div class="sec-head"><div class="sec-head-t"><p class="eyebrow">איך זה עובד</p><h2 class="h2" id="st-h">4 שלבים, ואתם באוויר</h2></div><a class="more show-md" href={u(P.page('order'))}><span>להתחלה</span><Icon name="arrow" size={18} /></a></div>
       <ol class="howsteps">
-        <li><b class="num">1</b><p class="h4">מזמינים ומשלמים</p><p class="small muted">בוחרים חבילה, תחום ועיר, וממלאים את פרטי המשרד. תשלום מאובטח בכרטיס אשראי, אפשר בתשלומים.</p></li>
+        <li><b class="num">1</b><p class="h4">מזמינים ומשלמים</p><p class="small muted">בוחרים חבילה, תחום ועיר, וממלאים את פרטי המשרד. {M ? 'תשלום מאובטח בכרטיס אשראי, חודשי או לשנה.' : 'תשלום מאובטח בכרטיס אשראי, אפשר בתשלומים.'}</p></li>
         <li><b class="num">2</b><p class="h4">חשבונית במייל</p><p class="small muted">מיד אחרי התשלום נשלחת אליכם חשבונית לכתובת המייל שמסרתם.</p></li>
         <li><b class="num">3</b><p class="h4">הכרטיס עולה לאוויר</p><p class="small muted">אחרי התשלום הכרטיס המורחב והמקומות שבחרתם מופעלים אוטומטית, עם התווית שלהם.</p></li>
-        <li><b class="num">4</b><p class="h4">תזכורת לפני החידוש</p><p class="small muted">החבילה ל־12 חודשים מיום התשלום. לפני סוף השנה נשלח אליכם קישור לחידוש.</p></li>
+        <li><b class="num">4</b><p class="h4">{M ? 'ממשיכים או מבטלים' : 'תזכורת לפני החידוש'}</p><p class="small muted">{M ? 'מנוי חודשי מתחדש עד שמבטלים באזור המשרדים. בתשלום לשנה נשלח אליכם קישור לחידוש לפני הסוף.' : 'החבילה ל־12 חודשים מיום התשלום. לפני סוף השנה נשלח אליכם קישור לחידוש.'}</p></li>
       </ol>
       <a class="btn btn-s btn-lg btn-block hide-md" href={u(P.page('order'))} style="margin-top:var(--sp-16)"><span>להתחלה</span><Icon name="arrow" size={18} /></a>
     </div>

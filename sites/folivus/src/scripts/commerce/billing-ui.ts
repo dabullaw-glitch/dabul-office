@@ -63,7 +63,7 @@ function credit(c: any, TG: any): string {
   return `<div class="cm-slot" data-credit="${esc(c.id)}">${head}<details class="mt1"><summary>שליחת מאמר</summary><div class="stack gp12 mt1">
     <div class="field"><label>${c.write ? 'נושא המאמר' : 'כותרת המאמר'}</label><input data-c="title" maxlength="140" /></div>
     <div class="field"><label>תחום</label><select data-c="area"><option value="">בחרו תחום</option>${TG.areas.map((a: any) => `<option value="${esc(a.slug)}">${esc(a.name)}</option>`).join('')}</select></div>
-    ${c.write ? '<div class="field"><label>נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea data-c="points" maxlength="1500" rows="4"></textarea></div>' : '<div class="field"><label>הטקסט (לפחות 200 תווים, שורה ריקה בין פסקאות)</label><textarea data-c="body" maxlength="30000" rows="12"></textarea></div>'}
+    ${c.write ? '<div class="field"><label>נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea data-c="points" maxlength="1500" rows="4"></textarea></div>' : '<div class="field"><label>הטקסט (לפחות 300 תווים, שורה ריקה בין פסקאות)</label><textarea data-c="body" maxlength="30000" rows="12"></textarea></div>'}
     <p class="xs muted">המאמר עובר בדיקה לפני הפרסום ומסומן "תוכן ממומן". בלי לשון הפלגה ובלי הבטחת תוצאות.</p><p>${b('data-act="redeem"', 'שליחה', true)}</p></div></details></div>`;
 }
 

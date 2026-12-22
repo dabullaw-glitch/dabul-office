@@ -20,16 +20,16 @@
  ],
  "addons": [
   {"id": "card-upgrade", "name": "שדרוג כרטיס", "price_year": 790, "includes": {"extended": true, "area_city": 0, "national_area": 0, "home": false}, "text": "פרופיל מורחב בלי מיקום בראש הרשימה. בעמוד המשרד לא מוצגים משרדים אחרים.", "price_note": "790 ₪ לשנה + מע\"מ"},
-  {"id": "court-page", "name": "חסות על עמוד בית משפט", "text": "הצגת המשרד בעמוד של בית משפט אחד, עד 3 משרדים בעמוד, מסומנת מודעה.", "price_note": "1,900 ₪ לשנה + מע\"מ"},
-  {"id": "tool-sponsor", "name": "חסות על כלי", "text": "משרד אחד לכל מחשבון או מחולל מסמכים, מסומן מודעה.", "price_note": "1,500 ₪ לשנה + מע\"מ"},
-  {"id": "sponsored-article", "name": "מאמר ממומן", "text": "מאמר מקצועי בשם המשרד, עובר עריכה ואישור שלכם, מסומן תוכן ממומן.", "price_note": "1,500 ₪ למאמר + מע\"מ"},
+  {"id": "court-page", "name": "חסות על עמוד בית משפט", "price_year": 1900, "text": "הצגת המשרד בעמוד של בית משפט אחד, עד 3 משרדים בעמוד, מסומנת מודעה.", "price_note": "1,900 ₪ לשנה + מע\"מ"},
+  {"id": "tool-sponsor", "name": "חסות על כלי", "price_year": 1500, "text": "משרד אחד לכל מחשבון או מחולל מסמכים, מסומן מודעה.", "price_note": "1,500 ₪ לשנה + מע\"מ"},
+  {"id": "sponsored-article", "name": "מאמר ממומן", "price_year": 1500, "text": "מאמר מקצועי בשם המשרד, עובר עריכה ואישור שלכם, מסומן תוכן ממומן.", "price_note": "1,500 ₪ למאמר + מע\"מ"},
+  {"id": "forum-moderator", "name": "ניהול פורום", "price_year": 1900, "text": "המשרד מוצג כמנהל של פורום אחד. משרד אחד בכל פורום.", "price_note": "1,900 ₪ לשנה + מע\"מ"},
   {"id": "service-provider", "name": "נותני שירות בעמודי בתי משפט", "text": "לשמאים, חוקרים, מתורגמנים ונותני שירות לעורכי דין. עד 4 בעמוד, מסומן מודעה.", "price_note": "350 ₪ לחודש + מע\"מ"}
  ],
  "monthly": {
   "note": "Monthly prices and article packs, approved by the owner 22.12.2026 (before VAT). enabled is the BUILD switch of the site: false = every page is built exactly as before. The SERVER switch is fol_settings 'monthly'. Turn the server on first, then this file. To look at it without turning it on: MONTHLY=1 npm run build. The checkout always takes the price from the database (fol_plans.price_month).",
   "enabled": false,
   "price_month": {"card-upgrade": 79, "local": 99, "regional": 199, "national": 329, "court-page": 190, "forum-moderator": 190, "tool-sponsor": 150, "service-provider": 350},
-  "price_year": {"card-upgrade": 790, "local": 990, "regional": 1990, "national": 3290, "court-page": 1900, "forum-moderator": 1900, "tool-sponsor": 1500},
   "packs": [
    {"id": "articles-1", "name": "מאמר אחד", "count": 1, "price": 190},
    {"id": "articles-3", "name": "3 מאמרים", "count": 3, "price": 490},

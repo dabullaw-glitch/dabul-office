@@ -13,6 +13,7 @@ import Faq from '../components/Faq.astro';
 import Toc from '../components/Toc.astro';
 import Sources from '../components/Sources.astro';
 import JoinBand from '../components/JoinBand.astro';
+import { MONTHLY, per } from '../lib/prices';
 import { P, u } from '../config/routes';
 import { termLinks, siteLinks, areaBySlug, areas, cities, cityBySlug, cityKm, firms, rankFor, articles, tools, courts, fmtDate, layer3, noYear, type Court, siteLinks } from '../lib/data';
 import { render, readMinutes, linkTerms } from '../lib/md';
@@ -217,7 +218,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
       {c && <div class="aside-box"><h3>{a.title} בכל הארץ</h3><a class="more" href={u(P.area(a.he))}><span>לכל משרדי {a.name}</span><Icon name="arrow" size={18} /></a></div>}
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)">
         <h3>המשרד שלכם {c ? `ב${c.name}` : `בתחום ${a.name}`}?</h3>
-        <p class="small" style="color:var(--on-ink-muted)">{c ? 'מקום מקודם בראש הדף הזה: חבילה מקומית, תחום אחד בעיר אחת. 990 ₪ לשנה, לפני מע״מ.' : 'מקום מקודם בראש דף התחום הארצי ובדף הבית: חבילה ארצית. 3,290 ₪ לשנה, לפני מע״מ.'}</p>
+        <p class="small" style="color:var(--on-ink-muted)">{c ? `מקום מקודם בראש הדף הזה: חבילה מקומית, תחום אחד בעיר אחת. ${per('local')}, לפני מע״מ.` : `מקום מקודם בראש דף התחום הארצי ובדף הבית: חבילה ארצית. ${per('national')}, לפני מע״מ.`}{MONTHLY && ' אפשר לבטל בכל חודש.'}</p>
         <a class="btn btn-w" href={u(P.page('join'))}>פרסום לעורכי דין</a>
       </div>
     </aside>

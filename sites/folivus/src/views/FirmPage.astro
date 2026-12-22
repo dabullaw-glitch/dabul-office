@@ -11,6 +11,7 @@ import FirmTile from '../components/FirmTile.astro';
 import FirmRow from '../components/FirmRow.astro';
 import Rating from '../components/Rating.astro';
 import FirmTrack from '../components/FirmTrack.astro';
+import { MONTHLY, num, priceMonth, priceYear } from '../lib/prices';
 import { P, u } from '../config/routes';
 import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms, firmLawyers, sealYearNow, articles, layer3 } from '../lib/data';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
@@ -259,7 +260,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
             <p class="eyebrow">לבעלי המשרד</p>
             <h3 style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">זה המשרד שלכם?</h3>
             <p class="small" style="color:var(--on-ink-muted)">אפשר לעדכן את הפרטים ללא תשלום. בשדרוג כרטיס מוסיפים לוגו, תמונות, תיאור וקישורים, והבלוק ״משרדים נוספים״ יורד מהכרטיס שלכם.</p>
-            <p style="display:flex;align-items:baseline;gap:var(--sp-8)"><b class="num" style="font:var(--serif-w) var(--fs-30)/1 var(--serif)">790 ₪</b><span class="cap">לשנה, לפני מע״מ</span></p>
+            <p style="display:flex;align-items:baseline;gap:var(--sp-8)"><b class="num" style="font:var(--serif-w) var(--fs-30)/1 var(--serif)">{num(MONTHLY ? priceMonth('card-upgrade') : priceYear('card-upgrade'))} ₪</b><span class="cap">{MONTHLY ? `לחודש, או ${num(priceYear('card-upgrade'))} ₪ לשנה. לפני מע״מ` : 'לשנה, לפני מע״מ'}</span></p>
             <a class="btn btn-w btn-lg" href={u(P.page('order')) + '?plan=card-upgrade'}>שדרוג הכרטיס</a>
             <a class="btn btn-o" href={u(P.page('claim')) + '?firm=' + f.slug}>עדכון פרטים ללא עלות</a>
           </div>

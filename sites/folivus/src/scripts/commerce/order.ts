@@ -95,7 +95,7 @@ async function load() {
   if (h.get('offer')) return startOffer(h.get('offer')!);
   // launch price (12.12.2026): ?code=LAUNCH30 from the join page fills the discount field; the server still checks it
   { const cd = (q.get('code') || '').toUpperCase(); const inp = document.getElementById('o-disc') as HTMLInputElement | null; if (inp && /^[A-Z0-9-]{2,32}$/.test(cd)) inp.value = cd; }
-  if (__MONTHLY__) { if (q.get('cycle') === 'year') setCycle('year'); if (q.get('plan') === 'sponsored-article' && q.get('who') !== 'business') { const a1 = plans.find((x) => x.id === 'articles-1'); if (a1) return void pick(a1); } }
+  if (__MONTHLY__) { if (q.get('cycle') === 'year') setCycle('year'); if (q.get('plan') === 'sponsored-article') { const a1 = plans.find((x) => x.id === 'articles-1'); if (a1) return void pick(a1); } }
   if (q.get('plan')) { const pp = plans.find((x) => x.id === q.get('plan')); if (pp) pick(pp, q.get('target') || ''); }
 }
 
@@ -106,7 +106,8 @@ function setupMonthly() {
     plans.push({ id: k.id, name: k.name, kind: 'article', unit: 'item', unit_price: k.price, limits: { credits: k.count, write: D.write_price }, period_months: 12, sort: 61 + i } as Plan);
     COPY[k.id] = { title: k.name, text: `${k.count === 1 ? 'מאמר אחד' : k.count + ' מאמרים'} בשם המשרד, בתשלום חד פעמי. מממשים באזור המשרדים בקצב שנוח לכם. כל מאמר עובר בדיקה ומסומן "תוכן ממומן".` };
   });
-  COPY['sponsored-article'] = { title: 'כתבה ממומנת לעסק', text: 'לעסק או לנותן שירות שאינו משרד עורכי דין. הצוות כותב, אתם מאשרים את הטיוטה לפני הפרסום, והכתבה מסומנת "תוכן ממומן".' };
+  COPY['articles-1'].text += ' פתוח גם לעסק שאינו משרד עורכי דין.';
+  plans = plans.filter((p) => p.id !== 'sponsored-article'); // the old single article is replaced by the packs
   COPY['forum-moderator'].text = COPY['forum-moderator'].text.replace('של פורום אחד לשנה', 'של פורום אחד');
   plans.sort((a, b) => a.sort - b.sort);
   $$('[data-cycle]', root).forEach((b) => b.addEventListener('click', () => setCycle(b.dataset.cycle === 'year' ? 'year' : 'month')));
@@ -118,7 +119,17 @@ function setCycle(c: 'month' | 'year') {
 }
 function packStep() {
   const w = Number(plan!.limits?.write) || 0, n = Number(plan!.limits?.credits) || 1;
-  return `<p class="small muted">התשלום פותח ${n === 1 ? 'מאמר אחד' : n + ' מאמרים'} באזור המשרדים. בוחרים נושא ושולחים כל מאמר מתי שנוח.</p><fieldset class="stack gp8" style="border:0;padding:0"><legend class="lbl">מי כותב</legend><label class="chk"><input type="radio" name="o-write" value="0" checked /><span>המשרד שולח טקסט מוכן</span></label><label class="chk"><input type="radio" name="o-write" value="1" /><span>צוות האתר כותב, בתוספת ${ils(w)} למאמר לפני מע״מ. מקבלים טיוטה לאישור.</span></label></fieldset>`;
+  const who = n > 1 ? '' : `<div class="field"><label for="o-who">מי מפרסם</label><select id="o-who" data-who><option value="firm">משרד עורכי דין</option><option value="business" ${new URLSearchParams(location.search).get('who') === 'business' ? 'selected' : ''}>עסק או נותן שירות שאינו משרד עורכי דין</option></select></div>`;
+  return `${who}<fieldset class="stack gp8" style="border:0;padding:0"><legend class="lbl">מי כותב</legend><label class="chk"><input type="radio" name="o-write" value="0" checked /><span>שולחים טקסט מוכן</span></label><label class="chk"><input type="radio" name="o-write" value="1" /><span>צוות האתר כותב, בתוספת ${ils(w)} למאמר לפני מע״מ. מקבלים טיוטה לאישור.</span></label></fieldset>
+    <p class="small muted" data-pk-firm>התשלום פותח ${n === 1 ? 'מאמר אחד' : n + ' מאמרים'} באזור המשרדים. בוחרים נושא ושולחים כל מאמר מתי שנוח.</p>
+    <div data-pk-biz class="stack gp12 cm-hidden"><div class="field"><label for="o-topic">כותרת או נושא המאמר</label><input id="o-topic" data-topic maxlength="120" /></div><div class="field"><label for="o-barea">תחום</label><select id="o-barea" data-barea>${opt(T.areas, 'בחרו תחום')}</select></div>
+      <div class="field" data-pk-own><label for="o-body">הטקסט (לפחות 300 תווים)</label><textarea id="o-body" data-body maxlength="30000" rows="10"></textarea></div><div class="field cm-hidden" data-pk-pts><label for="o-points">נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea id="o-points" data-points maxlength="1500"></textarea></div></div>`;
+}
+const isBiz = () => plan?.id === 'articles-1' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
+const byTeam = () => !!root.querySelector('input[name="o-write"][value="1"]:checked');
+function packShow() {
+  const biz = isBiz(); $('[data-pk-biz]', root)?.classList.toggle('cm-hidden', !biz); $('[data-pk-firm]', root)?.classList.toggle('cm-hidden', biz);
+  $('[data-pk-own]', root)?.classList.toggle('cm-hidden', byTeam()); $('[data-pk-pts]', root)?.classList.toggle('cm-hidden', !byTeam());
 }
 function priceText(p: Plan) {
   if (__MONTHLY__ && perMonth(p)) return `${ils((p as any).price_month)} לחודש + מע"מ`;
@@ -175,10 +186,9 @@ async function select(p: Plan, target = '') {
     const y = Number(target) || new Date().getFullYear();
     slots.innerHTML = `<input type="hidden" data-target value="${esc(String(y))}" /><p>הערכה היא למשרד שנבחר לרשימת נבחרי השנה ${esc(String(y))}. הקנייה נעשית מאזור המשרדים, בחשבון של בעלי הפרופיל. התשלום לא משפיע על הבחירה ועל המיקום.</p>`;
   } else if (__MONTHLY__ && isPack(p)) {
-    $('[data-step2-title]', root).textContent = 'מי כותב את המאמרים'; slots.innerHTML = packStep();
+    $('[data-step2-title]', root).textContent = 'מי כותב את המאמרים'; slots.innerHTML = packStep(); packShow(); slots.querySelectorAll('select,input').forEach((el) => el.addEventListener('change', packShow));
   } else if (k === 'article') {
     slots.innerHTML = `<div class="field"><label for="o-topic">נושא הכתבה</label><input id="o-topic" data-topic maxlength="120" /></div><div class="field"><label for="o-barea">תחום</label><select id="o-barea" data-barea>${opt(T.areas, 'בחרו תחום')}</select></div><div class="field"><label for="o-points">נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea id="o-points" data-points maxlength="1500"></textarea></div><div class="field"><label for="o-aud">למי המאמר מיועד (לא חובה)</label><input id="o-aud" data-aud maxlength="200" /></div><div class="field"><label for="o-who">מי מפרסם</label><select id="o-who" data-who><option value="firm">משרד עורכי דין</option><option value="business">עסק או נותן שירות שאינו משרד עורכי דין</option></select></div><p class="small muted">צוות התוכן כותב טיוטה, אתם מקבלים קישור לאישור, ורק אחרי האישור הכתבה עולה עם התווית "תוכן ממומן".</p>`;
-    if (__MONTHLY__) ($('[data-who]', slots) as HTMLSelectElement).innerHTML = '<option value="business">עסק או נותן שירות שאינו משרד עורכי דין</option>';
     if (new URLSearchParams(location.search).get('who') === 'business') (slots.querySelector('[data-who]') as HTMLSelectElement).value = 'business';
   } else {
     slots.innerHTML = `<p>השדרוג פותח את הפרופיל המורחב של המשרד לשנה. אחרי התשלום נכנסים לאזור המשרדים ומעדכנים תיאור, לוגו, תמונות וסרטון. בכרטיס המורחב לא מוצגים משרדים אחרים. הפרופיל עובר בדיקה אוטומטית לפני הפרסום.</p>`;
@@ -189,7 +199,11 @@ async function select(p: Plan, target = '') {
 }
 
 function step2(): string {
-  if (__MONTHLY__ && isPack(plan)) return '';
+  if (__MONTHLY__ && isPack(plan)) {
+    if (!isBiz()) return '';
+    if (($('[data-topic]', root) as HTMLInputElement).value.trim().length < 5) return 'נא לכתוב את נושא המאמר.'; if (!($('[data-barea]', root) as HTMLSelectElement).value) return 'נא לבחור תחום.';
+    return !byTeam() && ($('[data-body]', root) as HTMLTextAreaElement).value.trim().length < 300 ? 'הטקסט קצר מדי (לפחות 300 תווים).' : '';
+  }
   const k = kindOf(plan!);
   if (k === 'listing') {
     const rows = $$('.cm-row', root).map((r) => ({ area: (r.querySelector('[data-area]') as HTMLSelectElement).value, city: (r.querySelector('[data-city]') as HTMLSelectElement | null)?.value || null }));
@@ -222,7 +236,9 @@ function monthlyFields() {
   const m = viaBilling(); $('[data-inst-wrap]', root).classList.toggle('cm-hidden', m); $('[data-rec]', root).classList.toggle('cm-hidden', !(m && !isPack(plan)));
 }
 function bodyM(b: any) {
-  if (isPack(plan)) { b.write = !!root.querySelector('input[name="o-write"][value="1"]:checked'); delete b.brief; } else b.cycle = 'month';
+  if (isPack(plan)) {
+    b.write = byTeam(); if (isBiz()) { b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value }; b.body_md = ($('[data-body]', root) as HTMLTextAreaElement).value; }
+  } else b.cycle = 'month';
   if (quote?.consent_text) { b.recurring_consent = ($('#o-rec') as HTMLInputElement).checked; b.consent_text = quote.consent_text; }
   return b;
 }
@@ -262,8 +278,8 @@ async function toSummary() {
   go(4);
 }
 function summaryStepM(q: any, title: string) {
-  const m = !isPack(plan), chosen = root.querySelector('input[name="o-write"][value="1"]:checked');
-  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(title)}</td></tr><tr><td>${m ? 'תקופה' : 'כתיבה'}</td><td>${m ? 'חודש, מתחדש בכל חודש עד שמבטלים' : chosen ? 'צוות האתר כותב' : 'המשרד שולח טקסט'}</td></tr>${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>${m ? 'סך הכול היום' : 'סך הכול'}</td><td>${ils(q.total)}</td></tr>${q.later ? `<tr><td>${q.discount?.charges > 1 ? `אחרי ${q.discount.charges} חיובים` : 'מהחיוב השני'}</td><td>${ils(q.later.total)} בחודש</td></tr>` : ''}</table>`;
+  const m = !isPack(plan), chosen = byTeam();
+  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(title)}</td></tr><tr><td>${m ? 'תקופה' : 'כתיבה'}</td><td>${m ? 'חודש, מתחדש בכל חודש עד שמבטלים' : chosen ? 'צוות האתר כותב' : 'שולחים טקסט מוכן'}</td></tr>${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>${m ? 'סך הכול היום' : 'סך הכול'}</td><td>${ils(q.total)}</td></tr>${q.later ? `<tr><td>${q.discount?.charges > 1 ? `אחרי ${q.discount.charges} חיובים` : 'מהחיוב השני'}</td><td>${ils(q.later.total)} בחודש</td></tr>` : ''}</table>`;
   discMsg(q); $('[data-auto]', root).classList.add('cm-hidden'); monthlyFields();
   if (m) { $('[data-rec-text]', root).textContent = q.consent_text; ($('#o-rec') as HTMLInputElement).checked = false; }
   ($('[data-pay]', root) as HTMLButtonElement).textContent = 'למעבר לתשלום מאובטח';

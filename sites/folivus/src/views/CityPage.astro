@@ -8,6 +8,7 @@ import ResultsMap from '../components/ResultsMap.astro';
 import HowOrdered from '../components/HowOrdered.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import NearOffices from '../components/NearOffices.astro';
+import { MONTHLY, per } from '../lib/prices';
 import { P, u } from '../config/routes';
 import { areas, cities, cityBySlug, firms, rankFor } from '../lib/data';
 import { breadcrumbs, itemList, collection } from '../lib/schema';
@@ -67,7 +68,7 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
     </div>
     <aside class="stack gp16" aria-label={`עוד ב${c.name}`}>
       <div class="aside-box"><h3>ערים נוספות באזור {c.region}</h3><div class="linkgrid one">{near.map((x) => <a href={u(P.city(x.c.he))}><span>עורכי דין ב{x.c.name}</span><span class="c">{x.n}</span></a>)}</div></div>
-      <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>המשרד שלכם ב{c.name}?</h3><p class="small" style="color:var(--on-ink-muted)">מקום מקודם בראש דף של תחום ועיר: חבילה מקומית, 990 ₪ לשנה, לפני מע״מ.</p><a class="btn btn-w" href={u(P.page('join'))}>פרסום לעורכי דין</a></div>
+      <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>המשרד שלכם ב{c.name}?</h3><p class="small" style="color:var(--on-ink-muted)">מקום מקודם בראש דף של תחום ועיר: חבילה מקומית, {per('local')}, לפני מע״מ.{MONTHLY && ' אפשר לבטל בכל חודש.'}</p><a class="btn btn-w" href={u(P.page('join'))}>פרסום לעורכי דין</a></div>
     </aside>
   </div>
   <script>

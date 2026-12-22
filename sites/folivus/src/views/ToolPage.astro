@@ -9,6 +9,7 @@ import PaidSlots from '../components/PaidSlots.astro';
 import Faq from '../components/Faq.astro';
 import AdSlot from '../components/AdSlot.astro';
 import Sources from '../components/Sources.astro';
+import { per } from '../lib/prices';
 import { P, u } from '../config/routes';
 import { tools, areaBySlug, fmtDate } from '../lib/data';
 import { breadcrumbs, howTo, webApp, faqPage } from '../lib/schema';
@@ -105,7 +106,7 @@ const dv = (i: any) => (i.default !== undefined && i.default !== null && typeof 
           {others.map((x, i) => <a class="titem" style={'padding:var(--sp-8) 0;' + (i === 0 ? 'border-top:0' : '')} href={u(P.tool(x.he))}><span class="ac-ic"><Icon name={x.type === 'generator' ? 'doc' : 'calc'} size={18} /></span><span class="tn">{x.name}</span></a>)}
         </div></div>
       )}
-      <div class="aside-box"><span><span class="tag">בחסות</span></span><h3>חסות על הכלי</h3><p class="small muted">משרד אחד בלבד לכל כלי, מסומן ״בחסות״. החסות לא משנה את החישוב. 1,500 ₪ לשנה, לפני מע״מ.</p><a class="more" href={u(P.page('order')) + '?plan=tool-sponsor&target=' + encodeURIComponent(t.slug)}><span>להזמנת החסות</span><Icon name="arrow" size={18} /></a></div>
+      <div class="aside-box"><span><span class="tag">בחסות</span></span><h3>חסות על הכלי</h3><p class="small muted">משרד אחד בלבד לכל כלי, מסומן ״בחסות״. החסות לא משנה את החישוב. {per('tool-sponsor')}, לפני מע״מ.</p><a class="more" href={u(P.page('order')) + '?plan=tool-sponsor&target=' + encodeURIComponent(t.slug)}><span>להזמנת החסות</span><Icon name="arrow" size={18} /></a></div>
     </aside>
   </div>
   <script>import '../scripts/tool-runner';</script>

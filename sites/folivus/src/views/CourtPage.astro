@@ -11,6 +11,7 @@ import Disclaimer from '../components/Disclaimer.astro';
 import PaidSlots from '../components/PaidSlots.astro';
 import FirmTile from '../components/FirmTile.astro';
 import PointsMap from '../components/PointsMap.astro';
+import { num, per, priceMonth } from '../lib/prices';
 import { P, u } from '../config/routes';
 import { courts, courtsAll, courtType, cities, firms, fmtDate, areaBySlug, rankFor, areas } from '../lib/data';
 import { areaCityIndexable } from '../lib/urls';
@@ -125,7 +126,7 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
       )}
       {related.length > 0 && <div class="aside-box"><h3>בתי משפט קשורים</h3><div class="linkgrid one">{related.map((x) => <a href={u(P.court(x.he))}><span>{x.name}</span><Icon name="chev" size={16} /></a>)}</div></div>}
       <div class="sticky-aside show-lg"><Toc items={toc} /></div>
-      <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>מופיעים מול בית המשפט הזה?</h3><p class="small" style="color:var(--on-ink-muted)">דף בית משפט: 1,900 ₪ לשנה, עד 3 משרדים. נותני שירות: 350 ₪ לחודש, עד 4. לפני מע״מ.</p>
+      <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>מופיעים מול בית המשפט הזה?</h3><p class="small" style="color:var(--on-ink-muted)">דף בית משפט: {per('court-page')}, עד 3 משרדים. נותני שירות: {num(priceMonth('service-provider'))} ₪ לחודש, עד 4. לפני מע״מ.</p>
         <a class="btn btn-w" href={u(P.page('order')) + '?plan=court-page&target=' + encodeURIComponent(c.slug)}>משרד: להזמנת מקום</a>
         <a class="btn btn-o" href={u(P.page('order')) + '?plan=service-provider&target=' + encodeURIComponent(c.slug)}>נותן שירות: להזמנת מקום</a><a class="cap lnk" href={u(P.page('providers'))}>מה מקבלים נותני שירות</a>
       </div>
