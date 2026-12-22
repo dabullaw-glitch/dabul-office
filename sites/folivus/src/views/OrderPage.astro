@@ -86,7 +86,7 @@ const sum = `<div class="sum" data-sum><div><span class="cap">בחרו מוצר 
         </div>
         {__MONTHLY__ && <div data-rec class="cm-hidden"><label class="chk"><input type="checkbox" id="o-rec" /><span data-rec-text></span></label></div>}
         <label class="chk"><input type="checkbox" id="o-terms" /><span>קראתי את <a class="lnk" data-terms-link target="_blank">תנאי השימוש</a>. ידוע לי שמיקום בתשלום מוצג במקום בולט ומודגש בצבע, שכתבה בחסות מסומנת ״תוכן ממומן״, ושהתשלום לא משפיע על הדירוג.</span></label>
-        <p class="note"><Icon name="lock" size={18} /><span>{__MONTHLY__ ? 'בתשלום חודשי הכרטיס מחויב בכל חודש עד שמבטלים, ורק אם סימנתם את האישור. בתשלום לשנה שולחים אליכם קישור לחידוש לפני הסוף.' : 'חידוש אוטומטי קיים רק בתוספות, ורק אם סימנתם אותו. בלי הסימון שולחים אליכם קישור לחידוש לפני סוף התקופה.'}</span></p>
+        <p class="note"><Icon name="lock" size={18} /><span>{__MONTHLY__ ? 'תשלום חודשי הוא תשלום קבוע עד שמבטלים, ורק אם סימנתם את האישור. אם חברת הסליקה שומרת את הכרטיס הוא מחויב אוטומטית, ואם לא, נשלח לכם בכל חודש קישור לתשלום במייל. בתשלום לשנה שולחים אליכם קישור לחידוש לפני הסוף.' : 'חידוש אוטומטי קיים רק בתוספות, ורק אם סימנתם אותו. בלי הסימון שולחים אליכם קישור לחידוש לפני סוף התקופה.'}</span></p>
         <div class="co-nav"><button type="button" class="btn btn-s btn-lg" data-back>חזרה</button><button type="button" class="btn btn-p btn-lg show-lg" data-pay>למעבר לתשלום</button></div>
         <div class="msg" data-msg4 role="status"></div>
       </section>
@@ -97,7 +97,7 @@ const sum = `<div class="sum" data-sum><div><span class="cap">בחרו מוצר 
     </div>
     <aside class="show-lg"><div class="sticky-aside stack gp16">
       <div class="panel pad stack gp12"><h2 class="h4">סיכום ההזמנה</h2><Fragment set:html={sum} /><p class="cap" data-scope></p></div>
-      <div class="aside-box"><h3>חשוב לדעת</h3><p class="small muted">{__MONTHLY__ ? 'כל מיקום בתשלום מסומן ולא משנה את הדירוג. מנוי חודשי מבטלים באזור המשרדים בכל חודש, בלי דמי ביטול.' : 'כל מיקום בתשלום מסומן ולא משנה את הדירוג. חידוש אוטומטי רק אם סימנתם זאת במפורש.'}</p></div>
+      <div class="aside-box"><h3>חשוב לדעת</h3><p class="small muted">{__MONTHLY__ ? 'מיקום בתשלום לא משנה את הדירוג. מנוי חודשי מבטלים באזור המשרדים בכל חודש, בלחיצה אחת ובלי דמי ביטול.' : 'מיקום בתשלום לא משנה את הדירוג. חידוש אוטומטי רק אם סימנתם זאת במפורש.'}</p></div>
     </div></aside>
   </div>
   <div class="sbar" role="region" aria-label="המשך ההזמנה" data-sbar>

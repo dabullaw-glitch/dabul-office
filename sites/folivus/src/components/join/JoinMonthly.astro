@@ -16,7 +16,7 @@ const { path } = Astro.props as any;
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעורכי דין', path }];
 
 // ---------- prices ----------
-const VAT = Number((plansRaw.monthly as any).vat_rate ?? 0.18); // plans.json has no VAT rate yet; the order page always uses the server's
+const VAT = Number(plansRaw.monthly.vat_rate); // the same as fol_settings pay.vat_rate; the order page always uses the server's
 const LAUNCH = plansRaw.monthly.launch as { code: string; percent: number; charges: number; orders?: number };
 const PD = Object.fromEntries([...plans(), ...addons()].map((x: any) => [x.id, x]));
 const IDS = ['card-upgrade', 'local', 'regional', 'national'];
@@ -33,7 +33,7 @@ const by = (m: string, y: string) => `<span class="jp-m">${m}</span><span class=
 const each = (total: number, n: number) => (Number.isInteger(total / n) ? '' : 'כ-') + nis(Math.round(total / n)) + ' למאמר';
 
 // ---------- places on the site (the limits are the ones the server enforces: fol_settings "limits") ----------
-const LIMIT = { list: 6, court: 3, provider: 4 };
+const LIMIT = plansRaw.monthly.limits;
 
 // ---------- cities: the firm counts are counted now, from the directory itself ----------
 const FS = (await firms()).filter((f) => !f.isSample);
@@ -104,22 +104,23 @@ const NAME: Record<string, string> = Object.fromEntries(EXTRA.map((x) => [x.id, 
 const VROWS: [string, number, number][] = [...PL.map((p) => [p.n, p.m, p.y] as [string, number, number]), ...EXTRA_IDS.map((id) => [NAME[id], priceMonth(id), priceYear(id)] as [string, number, number]), [NAME['service-provider'], priceMonth('service-provider'), 0]];
 const YEAR_TXT = TEN ? `תשלום מראש על 12 חודשים, במחיר של ${TEN}.` : 'תשלום מראש על 12 חודשים.';
 const BILL = [
-  ['תשלום חודשי', 'הכרטיס מחויב ביום ההזמנה, ומאז פעם בחודש, ביום שבו נגמר החודש ששולם. ביטול עוצר את החיוב הבא.'],
+  ['תשלום חודשי', 'תשלום קבוע: משלמים ביום ההזמנה, ומאז פעם בחודש, ביום שבו נגמר החודש ששולם, עד שמבטלים. אם חברת הסליקה שומרת את הכרטיס, החיוב אוטומטי. אם לא, נשלח לכם בכל חודש קישור לתשלום במייל.'],
   ['תשלום שנתי', `${YEAR_TXT} אפשר לחלק לתשלומים בכרטיס האשראי.`],
   ['תשלום חד פעמי', 'מאמרים: משלמים פעם אחת, ואין חידוש. נותני שירות משלמים מראש על מספר החודשים שבחרו: 1, 3, 6 או 12.'],
-  ['חשבונית', 'נשלחת למייל אחרי כל חיוב.'],
+  ['חשבונית', 'נשלחת למייל אחרי כל תשלום.'],
   ['שינוי מחיר', 'אם המחיר של מנוי חודשי ישתנה, תקבלו מייל לפחות 30 יום מראש ותוכלו לבטל לפני כן.'],
 ];
 const LINE = [
   ['ביום ההזמנה', 'בוחרים חבילה ומשלמים את החודש הראשון בכרטיס אשראי. חשבונית מגיעה למייל.'],
   ['אחרי התשלום', 'מייל מאשר את ההזמנה, והמקום שלכם עולה בעדכון הקרוב של האתר, בדרך כלל בתוך כמה שעות.'],
-  ['פעם בחודש', 'חיוב אוטומטי בסכום שאישרתם, וחשבונית במייל.'],
-  ['רוצים להפסיק?', 'לוחצים ״ביטול המנוי״ באזור המשרדים. המקום נשאר עד סוף החודש ששילמתם עליו, בלי דמי ביטול.'],
+  ['פעם בחודש', 'משלמים את הסכום שאישרתם: בחיוב אוטומטי אם הכרטיס נשמר אצל חברת הסליקה, ואם לא, בקישור שנשלח לכם במייל. חשבונית מגיעה למייל.'],
+  ['רוצים להפסיק?', 'לוחצים ״ביטול החיוב החודשי״ באזור המשרדים. המקום נשאר עד סוף החודש ששילמתם עליו, בלי דמי ביטול.'],
 ];
 const faq = [
   { q: 'יש התחייבות?', a: `לא. בתשלום חודשי אפשר לבטל בכל חודש. בתשלום שנתי משלמים מראש על שנה${TEN ? `, במחיר של ${TEN} חודשים` : ''}.` },
   { q: 'החבילה משנה את הדירוג שלי?', a: 'לא. מקום בתשלום מופיע מעל הרשימה ומודגש בצבע. הציון והסדר בדירוג לא משתנים.' },
-  { q: 'מה קורה אם החיוב לא עבר?', a: 'נשלח לכם מייל, וננסה שוב. אם התשלום לא הוסדר בתוך 7 ימים הקידום נעצר, והכרטיס הבסיסי נשאר באתר.' },
+  { q: 'איך משלמים כל חודש?', a: 'אם חברת הסליקה שומרת את הכרטיס, הוא מחויב אוטומטית פעם בחודש. אם הכרטיס לא נשמר, ביום התשלום נשלח לכם מייל עם קישור אישי לתשלום מאובטח, בלי להיכנס לחשבון.' },
+  { q: 'מה קורה אם התשלום לא עבר?', a: 'נשלח לכם מייל עם קישור לתשלום. אם יש כרטיס שמור, ננסה גם לחייב אותו שוב. אם התשלום לא הוסדר בתוך 7 ימים הקידום נעצר, והכרטיס הבסיסי נשאר באתר.' },
   { q: 'אפשר לעבור בין חבילות?', a: 'כן. מבטלים את החבילה הנוכחית, שנשארת עד סוף החודש ששולם, ומזמינים את החדשה. ממנוי חודשי לתשלום שנתי עוברים בלחיצה באזור המשרדים.' },
   { q: 'לקוחות פונים אליי דרך האתר?', a: 'הם פונים אליכם ישירות, בטלפון, בוואטסאפ או באתר שלכם. אין עמלה על פנייה או על תיק.' },
 ];
@@ -132,7 +133,7 @@ const pile = (n: number) => Array.from({ length: n }, (_, k) => n - 1 - k).map((
 const packName = (k: { name: string; count: number }) => (k.count === 1 ? 'מאמר אחד' : `${k.count} מאמרים`);
 const oneIdx = IDS.indexOf(ST.plan);
 ---
-<Base title="פרסום לעורכי דין: פרופיל, חבילות קידום ותוספות" description="פרופיל ללא עלות לכל משרד, וחבילות קידום שמסומנות בבירור. בלי עמלה על פניות, והדירוג לא ניתן לרכישה. תשלום חודשי או לשנה, לפני מע״מ." path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+<Base title="פרסום לעורכי דין: פרופיל, חבילות קידום ותוספות" description="פרופיל ללא עלות לכל משרד, וחבילות קידום במקום בולט. בלי עמלה על פניות, והדירוג לא ניתן לרכישה. תשלום חודשי או לשנה, לפני מע״מ." path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
 <link rel="stylesheet" href={css} />
 <noscript><style>.jp .jp-js{display:none!important}.jp .jp-op[hidden]{display:block!important}.jp .jp-oh{display:block!important}</style></noscript>
 <div class="jp" id="jp" data-cyc="m" data-wr="0">
@@ -142,7 +143,7 @@ const oneIdx = IDS.indexOf(ST.plan);
       <div>
         <h1 id="jp-h1">המשרד שלכם, במקום שבו מחפשים עורך דין</h1>
         <p class="jp-sub">בחרו חבילה, כתבו את שם המשרד, ותראו איך תופיעו באתר. משלמים פעם בחודש, ואפשר לבטל בכל חודש.</p>
-        <p class="launch jp-launch" data-jp-launch hidden><b>מחיר השקה:</b> {LAUNCH.percent}% הנחה {LAUNCH.orders ? `ל-${LAUNCH.orders} ההזמנות הראשונות` : 'להזמנות הראשונות'}, ב-{LAUNCH.charges} החיובים החודשיים הראשונים או בשנה הראשונה. הקוד <b dir="ltr">{LAUNCH.code}</b> נכנס לבד בטופס ההזמנה.</p>
+        <p class="launch jp-launch" data-jp-launch hidden><b>מחיר השקה:</b> {LAUNCH.percent}% הנחה {LAUNCH.orders ? `ל-${LAUNCH.orders} ההזמנות הראשונות` : 'להזמנות הראשונות'}, ב-{LAUNCH.charges} התשלומים החודשיים הראשונים או בשנה הראשונה. הקוד <b dir="ltr">{LAUNCH.code}</b> נכנס לבד בטופס ההזמנה.</p>
         <div class="jp-ask jp-js"><label for="jp-city">העיר של המשרד <select id="jp-city" autocomplete="off">{CITIES.map((c) => <option value={c.s} selected={c.s === ST.city.s}>{c.n}</option>)}</select></label>
           <div class="jp-cyc" role="group" aria-label="תדירות התשלום"><button type="button" data-cyc="m" aria-pressed="true">חודשי</button><button type="button" data-cyc="y" aria-pressed="false">שנתי{GIFT && <span class="jp-xl">{GIFT}</span>}</button></div></div>
         <div class="jp-pk" role="group" aria-label="בחירת חבילה">

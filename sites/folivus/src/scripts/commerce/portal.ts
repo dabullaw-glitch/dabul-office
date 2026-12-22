@@ -125,7 +125,7 @@ function firmPanel(x: any): HTMLElement {
       <fieldset class="field cm-fs"><legend>שעות פעילות</legend><div class="cm-hours">${DAYS.map(([k, n]) => { const [o, c] = String((d.hours || {})[k] || '').split('-'); const open = !!(o && c); return `<div class="cm-hrow" data-hrow="${k}"><span class="cm-hday">${n}</span><label class="check"><input type="checkbox" data-hopen ${open ? 'checked' : ''} /><span>פתוח</span></label><span class="cm-htimes" ${open ? '' : 'hidden'}><input type="time" step="900" data-hfrom value="${esc(open ? o : '09:00')}" aria-label="${n}: משעה" /><span aria-hidden="true">עד</span><input type="time" step="900" data-hto value="${esc(open ? c : '18:00')}" aria-label="${n}: עד שעה" /></span><span class="cm-hclosed xs muted" ${open ? 'hidden' : ''}>סגור</span></div>`; }).join('')}</div><button type="button" class="btn btn-line btn-sm mt1" data-hcopy>העתקת השעות של יום ראשון לימים שני עד חמישי</button></fieldset>
       <div class="flex mt2"><button type="button" class="btn btn-line btn-sm" data-save>שמירת טיוטה</button><button type="button" class="btn btn-line btn-sm" data-prev>תצוגה מקדימה</button><button type="button" class="btn btn-pine btn-sm" data-submit>בדיקה ופרסום</button></div>
       <div class="cm-preview mt2 cm-hidden" data-preview></div>
-      <p class="xs muted mt1">לפני פרסום יש בדיקה אוטומטית: בלי לשון הפלגה, בלי הבטחת תוצאות ובלי קישורים בתוך התיאור. משרד בחבילה בתשלום מסומן "משרד מקודם".</p>`;
+      <p class="xs muted mt1">לפני פרסום יש בדיקה אוטומטית: בלי לשון הפלגה, בלי הבטחת תוצאות ובלי קישורים בתוך התיאור.</p>`;
     let photos: string[] = [...(d.photos || [])];
     const bv = (k: string) => ($(`[data-b="${k}"]`, pane) as HTMLInputElement).value.trim();
     const collect = () => ({
@@ -171,7 +171,7 @@ function firmPanel(x: any): HTMLElement {
     }));
     $('[data-prev]', pane).addEventListener('click', () => {
       const p = collect(); const box = $('[data-preview]', pane); box.classList.remove('cm-hidden');
-      box.innerHTML = `${f.plan !== 'free' ? '<span class="plbl">משרד מקודם</span>' : ''}${p.logo ? `<img class="logo" src="${esc(p.logo)}" alt="" />` : ''}<h3>${esc(f.name)}</h3>${p.tagline ? `<p><strong>${esc(p.tagline)}</strong></p>` : ''}<p>${esc(p.description).replace(/\n/g, '<br>')}</p>${p.languages.length ? `<p class="small">שפות: ${p.languages.map(esc).join(', ')}</p>` : ''}<div class="cm-photos">${p.photos.map((x) => `<img src="${esc(x)}" alt="" />`).join('')}</div>`;
+      box.innerHTML = `${p.logo ? `<img class="logo" src="${esc(p.logo)}" alt="" />` : ''}<h3>${esc(f.name)}</h3>${p.tagline ? `<p><strong>${esc(p.tagline)}</strong></p>` : ''}<p>${esc(p.description).replace(/\n/g, '<br>')}</p>${p.languages.length ? `<p class="small">שפות: ${p.languages.map(esc).join(', ')}</p>` : ''}<div class="cm-photos">${p.photos.map((x) => `<img src="${esc(x)}" alt="" />`).join('')}</div>`;
     });
     $('[data-save]', pane).addEventListener('click', async () => {
       const r = await api('profile_save', { firm: f.id, data: collect() }, true);

@@ -10,7 +10,7 @@ const isPack = (p: any) => /^articles-/.test(p?.id || '');
 const perMonth = (p: any) => cycle === 'month' && Number(p?.price_month) > 0 && !renew;
 const viaBilling = () => !renew && !!plan && (isPack(plan) || perMonth(plan));
 const COPY: Record<string, { title: string; text: string }> = {
-  local: { title: 'חבילה מקומית', text: 'משרד מקודם בראש עמוד של תחום אחד בעיר אחת. כולל פרופיל מורחב ונתונים חודשיים.' },
+  local: { title: 'חבילה מקומית', text: 'מקום מודגש בראש עמוד של תחום אחד בעיר אחת. כולל פרופיל מורחב ונתונים חודשיים.' },
   regional: { title: 'חבילה אזורית', text: 'עד 3 צירופים של תחום ועיר, בראש כל עמוד. כולל פרופיל מורחב ונתונים חודשיים.' },
   national: { title: 'חבילה ארצית', text: 'תחום אחד בעמוד הארצי של התחום ובבלוק המשרדים בעמוד הבית. כולל פרופיל מורחב.' },
   'card-upgrade': { title: 'שדרוג כרטיס', text: 'פרופיל מורחב: תיאור, לוגו, תמונות, סרטון ווואטסאפ, בלי מיקום בראש הרשימה. בעמוד המשרד לא מוצגים משרדים אחרים.' },
@@ -55,7 +55,7 @@ function summary(q: any) {
 function summaryM(q: any) {
   const m = !isPack(plan), t = COPY[plan!.id]?.title || plan!.name;
   const html = !q ? `<div><span class="stack"><span style="font-weight:600">${esc(t)}</span><span class="cap">${esc(priceText(plan!))}</span></span></div><div><span class="cap">הסכום הסופי יחושב אחרי בחירת המקומות.</span></div>`
-    : `<div><span class="stack"><span style="font-weight:600">${esc(t)}</span><span class="cap">${m ? 'חודש, מתחדש עד שמבטלים' : 'תשלום אחד'}</span></span><b>${ils(q.net)}</b></div>${q.discount ? `<div><span>הנחה (קוד ${esc(q.discount.code)})</span><b>${ils(-q.discount.off)}</b></div>` : ''}<div><span>סכום לפני מע״מ</span><b>${ils(q.net)}</b></div><div><span>מע״מ</span><b>${ils(q.vat)}</b></div><div class="tot"><span>${m ? 'סך הכול היום' : 'סך הכול'}</span><b data-qtotal>${ils(q.total)}</b></div>${m ? `<div style="border-top:0;padding-top:0"><span class="cap">${q.later ? `${q.discount.charges > 1 ? `כך ב־${q.discount.charges} החיובים הראשונים. ` : ''}אחר כך ${ils(q.later.total)} בחודש. ` : ''}מבטלים בכל חודש, בלי דמי ביטול.</span></div>` : ''}`;
+    : `<div><span class="stack"><span style="font-weight:600">${esc(t)}</span><span class="cap">${m ? 'חודש, מתחדש עד שמבטלים' : 'תשלום אחד'}</span></span><b>${ils(q.net)}</b></div>${q.discount ? `<div><span>הנחה (קוד ${esc(q.discount.code)})</span><b>${ils(-q.discount.off)}</b></div>` : ''}<div><span>סכום לפני מע״מ</span><b>${ils(q.net)}</b></div><div><span>מע״מ</span><b>${ils(q.vat)}</b></div><div class="tot"><span>${m ? 'סך הכול היום' : 'סך הכול'}</span><b data-qtotal>${ils(q.total)}</b></div>${m ? `<div style="border-top:0;padding-top:0"><span class="cap">${q.later ? `${q.discount.charges > 1 ? `כך ב־${q.discount.charges} התשלומים הראשונים. ` : ''}אחר כך ${ils(q.later.total)} בחודש. ` : ''}מבטלים בכל חודש, בלי דמי ביטול.</span></div>` : ''}`;
   $$('[data-sum]').forEach((el) => (el.innerHTML = html));
   $$('[data-total]').forEach((el) => (el.textContent = q ? ils(q.total) : 'לפי הבחירה'));
   const sc = $('[data-scope]'); if (sc) sc.textContent = COPY[plan!.id]?.text || '';
@@ -90,6 +90,7 @@ async function load() {
   renderProducts();
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
   if (q.get('paid')) return poll(q.get('paid')!);
+  if (__MONTHLY__) { const k = h.get('pay') || (q.get('failed') ? keep() : ''); if (k) return startPay(k, !!q.get('failed')); }
   if (q.get('failed')) say($('[data-top]', root), 'התשלום לא הושלם. אפשר לנסות שוב.', 'bad');
   if (h.get('renew')) return startRenew(h.get('renew')!);
   if (h.get('offer')) return startOffer(h.get('offer')!);
@@ -290,7 +291,7 @@ async function toSummary() {
 }
 function summaryStepM(q: any, title: string) {
   const m = !isPack(plan), chosen = byTeam();
-  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(title)}</td></tr><tr><td>${m ? 'תקופה' : 'כתיבה'}</td><td>${m ? 'חודש, מתחדש בכל חודש עד שמבטלים' : chosen ? 'צוות האתר כותב' : 'שולחים טקסט מוכן'}</td></tr>${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>${m ? 'סך הכול היום' : 'סך הכול'}</td><td>${ils(q.total)}</td></tr>${q.later ? `<tr><td>${q.discount?.charges > 1 ? `אחרי ${q.discount.charges} חיובים` : 'מהחיוב השני'}</td><td>${ils(q.later.total)} בחודש</td></tr>` : ''}</table>`;
+  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(title)}</td></tr><tr><td>${m ? 'תקופה' : 'כתיבה'}</td><td>${m ? 'חודש, מתחדש בכל חודש עד שמבטלים' : chosen ? 'צוות האתר כותב' : 'שולחים טקסט מוכן'}</td></tr>${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>${m ? 'סך הכול היום' : 'סך הכול'}</td><td>${ils(q.total)}</td></tr>${q.later ? `<tr><td>${q.discount?.charges > 1 ? `אחרי ${q.discount.charges} תשלומים` : 'מהתשלום השני'}</td><td>${ils(q.later.total)} בחודש</td></tr>` : ''}</table>`;
   discMsg(q); $('[data-auto]', root).classList.add('cm-hidden'); monthlyFields();
   if (m) { $('[data-rec-text]', root).textContent = q.consent_text; ($('#o-rec') as HTMLInputElement).checked = false; }
   ($('[data-pay]', root) as HTMLButtonElement).textContent = 'למעבר לתשלום מאובטח';
@@ -329,12 +330,29 @@ function done(endsAt: string | null, isTest: boolean) {
   const d = $('[data-done]', root); d.classList.remove('cm-hidden');
   d.innerHTML = `<h2 class="h3" style="font:var(--serif-w) var(--fs-24)/1.3 var(--serif)">ההזמנה הופעלה</h2><p>${isTest ? 'זו הייתה רכישת בדיקה, בלי חיוב. ' : 'התשלום התקבל. '}הכול הופעל אוטומטית${endsAt ? ` עד ${esc(heDate(endsAt))}` : ''}. שלחנו מייל עם הפרטים${isTest ? ' (במצב בדיקה המייל נשמר בתיבת היוצא של מנהל האתר)' : ' והקבלה'}.</p><p><a class="btn btn-p btn-lg" href="${esc(root.dataset.portal!)}">לאזור המשרדים</a></p>`;
 }
+// ---------- the direct link of one month (#pay=..., from the monthly mail, no sign-in): what is paid, for whom, and one button.
+// The key is signed by the server and works for that month only. It is kept for this tab, for "try again" after a refused card.
+const keep = (k?: string) => { try { if (k === undefined) return sessionStorage.getItem('lm-pay') || ''; if (k) sessionStorage.setItem('lm-pay', k); else sessionStorage.removeItem('lm-pay'); } catch { /* no storage: the mail link still works */ } return ''; };
+async function startPay(key: string, failed = false) {
+  history.replaceState(null, '', location.pathname); // the link stays out of the address bar and history
+  $$('[data-step]', root).forEach((s) => s.classList.add('cm-hidden')); document.querySelectorAll<HTMLElement>('[data-steps],[data-step-label],[data-sumd],[data-sbar],[data-wa],aside.show-lg').forEach((e) => e.classList.add('cm-hidden'));
+  const top = $('[data-top]', root), d = $('[data-done]', root); say(top, 'טוענים את פרטי התשלום...', 'info');
+  const r = await apiBilling('pay_link', { key }); if (r.status !== 200) { keep(''); return say(top, errText(r), r.error === 'pay_done' ? 'ok' : 'bad'); }
+  keep(key); if (failed) say(top, 'התשלום לא הושלם. אפשר לנסות שוב.', 'bad'); else top.className = 'msg';
+  d.classList.remove('cm-hidden');
+  d.innerHTML = `<h2 class="h3" style="font:var(--serif-w) var(--fs-24)/1.3 var(--serif)">${r.cycle === 'year' ? 'תשלום לשנה' : 'תשלום חודשי'}</h2><table class="cm-sum"><caption class="sr">פרטי התשלום</caption><tr><td>משרד</td><td>${esc(r.firm)}</td></tr><tr><td>מוצר</td><td>${esc(r.product)}</td></tr>${r.items.map((x: string) => `<tr><td>מיקום</td><td>${esc(x)}</td></tr>`).join('')}<tr><td>${r.cycle === 'year' ? 'שנה מ' : 'חודש מ'}</td><td>${esc(heDate(r.from))}</td></tr><tr><td>לפני מע״מ</td><td>${ils(r.net)}</td></tr><tr><td>מע״מ</td><td>${ils(r.vat)}</td></tr><tr class="total"><td>סך הכול</td><td>${ils(r.total)}</td></tr></table>
+    <p><button type="button" class="btn btn-p btn-lg" data-paynow>למעבר לתשלום מאובטח</button></p><div class="msg" data-pmsg role="status"></div><p class="cap">הקישור מתאים לתשלום הזה בלבד. חשבונית מס קבלה נשלחת במייל. את המנוי מבטלים <a class="lnk" href="${esc(root.dataset.portal!)}">באזור המשרדים</a>, בלחיצה אחת ובלי דמי ביטול.</p>`;
+  $('[data-paynow]', d).addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement, m = $('[data-pmsg]', d); b.disabled = true; say(m, 'פותחים דף תשלום...', 'info');
+    const x = await apiBilling('pay_link', { key, open: true }); b.disabled = false; if (x.status !== 200 || !x.url) return say(m, errText(x), 'bad'); location.href = x.url;
+  });
+}
 async function poll(order: string) {
   $$('[data-step]', root).forEach((s) => s.classList.add('cm-hidden'));
   const top = $('[data-top]', root); say(top, 'מחכים לאישור התשלום...', 'info');
   for (let i = 0; i < 30; i++) {
     const o = await api('order_status', { order });
-    if (o.status === 200 && o.state === 'paid') { top.className = 'msg'; return done(o.ends_at, !!o.test); }
+    if (o.status === 200 && o.state === 'paid') { top.className = 'msg'; if (__MONTHLY__ && keep()) { keep(''); return say(top, `התשלום התקבל. המנוי בתוקף עד ${heDate(o.ends_at)}. חשבונית מס קבלה נשלחת במייל.`, 'ok'); } return done(o.ends_at, !!o.test); }
     if (o.status === 200 && o.state === 'review') return say(top, 'התשלום התקבל ועובר בדיקה קצרה אצלנו. נעדכן אתכם במייל.', 'info');
     await new Promise((res) => setTimeout(res, 3000));
   }

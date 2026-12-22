@@ -21,6 +21,6 @@ document.querySelectorAll<HTMLFormElement>('form[data-cm-form]').forEach((form) 
     if (r.status !== 200) return say(m, errText(r), 'bad');
     if (kind === 'claim' && r.approved && r.session) { setSession(r.session); say(m, 'הבעלות אושרה. מעבירים אתכם לאזור המשרדים...', 'ok'); setTimeout(() => { location.href = form.dataset.portal || '../' + encodeURI('אזור-משרדים') + '/'; }, 1200); return; }
     if (kind === 'claim') return say(m, 'המייל אומת. הבקשה עוברת לבדיקה ידנית שלנו, ונעדכן אתכם במייל אחרי האישור.', 'ok');
-    say(m, r.hidden ? 'האימות הצליח והפרופיל הוסתר מהאתר.' : 'האימות הצליח. הבקשה בטיפול, תוך 48 שעות לכל היותר.', 'ok');
+    say(m, 'האימות הצליח. אנחנו בודקים את הבקשה ומטפלים בה תוך 48 שעות.', 'ok');
   });
 });

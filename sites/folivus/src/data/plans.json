@@ -8,7 +8,7 @@
   {"id": "local", "name": "מקומית", "tier": 1, "price_year": 990, "price_note": "לשנה, לפני מע\"מ", "is_final": true,
    "includes": {"extended": true, "area_city": 1, "national_area": 0, "home": false},
    "pitch": "למשרד שרוצה להיראות בעיר שלו.",
-   "features": ["כל מה שבפרופיל הבסיסי", "הצגה בראש עמוד של תחום אחד בעיר אחת, עם תווית משרד מקודם", "פרופיל מורחב: לוגו, תיאור, תמונות, סרטון ווואטסאפ", "נתונים חודשיים: צפיות ולחיצות"]},
+   "features": ["כל מה שבפרופיל הבסיסי", "הצגה בראש עמוד של תחום אחד בעיר אחת, במקום שמודגש בצבע", "פרופיל מורחב: לוגו, תיאור, תמונות, סרטון ווואטסאפ", "נתונים חודשיים: צפיות ולחיצות"]},
   {"id": "regional", "name": "אזורית", "tier": 2, "price_year": 1990, "price_note": "לשנה, לפני מע\"מ", "is_final": true, "highlight": true,
    "includes": {"extended": true, "area_city": 3, "national_area": 0, "home": false},
    "pitch": "למשרד שפועל בכמה ערים או תחומים.",
@@ -27,7 +27,7 @@
   {"id": "service-provider", "name": "נותני שירות בעמודי בתי משפט", "text": "לשמאים, חוקרים, מתורגמנים ונותני שירות לעורכי דין. עד 4 בעמוד, מסומן מודעה.", "price_note": "350 ₪ לחודש + מע\"מ"}
  ],
  "monthly": {
-  "note": "Monthly prices and article packs, approved by the owner 22.12.2026 (before VAT). enabled is the BUILD switch of the site: false = every page is built exactly as before. The SERVER switch is fol_settings 'monthly'. Turn the server on first, then this file. To look at it without turning it on: MONTHLY=1 npm run build. The checkout always takes the price from the database (fol_plans.price_month).",
+  "note": "Monthly prices and article packs, approved by the owner 22.12.2026 (before VAT). enabled is the BUILD switch of the site: false = every page is built exactly as before. The SERVER switch is fol_settings 'monthly'. Turn the server on first, then this file. To look at it without turning it on: MONTHLY=1 npm run build. The checkout always takes the price from the database (fol_plans.price_month). vat_rate and limits repeat fol_settings pay.vat_rate and limits, launch.orders repeats fol_discounts LAUNCH30 max_uses: change both together.",
   "enabled": false,
   "price_month": {"card-upgrade": 79, "local": 99, "regional": 199, "national": 329, "court-page": 190, "forum-moderator": 190, "tool-sponsor": 150, "service-provider": 350},
   "packs": [
@@ -37,6 +37,8 @@
    {"id": "articles-10", "name": "10 מאמרים", "count": 10, "price": 1190}
   ],
   "write_price": 150,
-  "launch": {"code": "LAUNCH30", "percent": 30, "charges": 12}
+  "vat_rate": 0.18,
+  "limits": {"list": 6, "court": 3, "provider": 4, "tool": 1, "home": 6},
+  "launch": {"code": "LAUNCH30", "percent": 30, "charges": 12, "orders": 30}
  }
 }
