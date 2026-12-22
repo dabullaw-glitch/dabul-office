@@ -1,0 +1,239 @@
+---
+// The pricing page with monthly payment first (design approved by the owner 22.12.2026). Built only while monthly.enabled
+// in src/data/plans.json is on (views/JoinPage.astro). Every price, pack and the writing price come from that file.
+// Works without script: the monthly prices, all tables and all order links are in the page; scripts/join/join.ts adds the choices.
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../Crumbs.astro';
+import { DB } from '../../config/brand';
+import { P, u } from '../../config/routes';
+import { breadcrumbs, faqPage } from '../../lib/schema';
+import { PACKS, WRITE, num, priceMonth, priceYear } from '../../lib/prices';
+import { firms, cities, cityKm, plans, addons } from '../../lib/data';
+import plansRaw from '../../data/plans.json';
+import { preview, previewLabel, placesHtml, orderUrl, nis, type JCity, type JPlan, type JState } from '../../scripts/join/view';
+import css from '../../styles/join.css?url'; // its own file: loaded on this page only, the other pages do not carry it
+const { path } = Astro.props as any;
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'פרסום לעורכי דין', path }];
+
+// ---------- prices ----------
+const VAT = Number((plansRaw.monthly as any).vat_rate ?? 0.18); // plans.json has no VAT rate yet; the order page always uses the server's
+const LAUNCH = plansRaw.monthly.launch as { code: string; percent: number; charges: number; orders?: number };
+const PD = Object.fromEntries([...plans(), ...addons()].map((x: any) => [x.id, x]));
+const IDS = ['card-upgrade', 'local', 'regional', 'national'];
+const PL: JPlan[] = IDS.map((id) => ({ id, n: PD[id].name as string, m: priceMonth(id), y: priceYear(id) }));
+const EXTRA_IDS = ['court-page', 'forum-moderator', 'tool-sponsor'];
+// "the price of 10 months" is printed only while it is true for every product
+const ratios = new Set([...IDS, ...EXTRA_IDS].map((id) => priceYear(id) / priceMonth(id)));
+const TEN = ratios.size === 1 && Number.isInteger([...ratios][0]) && [...ratios][0] < 12 ? [...ratios][0] : 0;
+const GIFT = TEN === 10 ? ', חודשיים מתנה' : '';
+const n2 = (x: number) => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const withVat = (x: number) => n2(Math.round(x * (100 + VAT * 100)) / 100) + ' ₪';
+/** two versions of a text, by the monthly or yearly choice (numbers and fixed words only, so it is safe as HTML) */
+const by = (m: string, y: string) => `<span class="jp-m">${m}</span><span class="jp-y">${y}</span>`;
+const each = (total: number, n: number) => (Number.isInteger(total / n) ? '' : 'כ-') + nis(Math.round(total / n)) + ' למאמר';
+
+// ---------- places on the site (the limits are the ones the server enforces: fol_settings "limits") ----------
+const LIMIT = { list: 6, court: 3, provider: 4 };
+
+// ---------- cities: the firm counts are counted now, from the directory itself ----------
+const FS = (await firms()).filter((f) => !f.isSample);
+const count = new Map<string, number>();
+for (const f of FS) count.set(f.city, (count.get(f.city) || 0) + 1);
+const all = cities();
+const CITIES: JCity[] = all.map((c) => ({ s: c.slug, n: c.name, c: count.get(c.slug) || 0,
+  near: all.filter((x) => x.slug !== c.slug && (count.get(x.slug) || 0) >= 50).map((x) => ({ n: x.name, km: cityKm(c, x) ?? 999 })).filter((x) => x.km <= 40).sort((a, b) => a.km - b.km).slice(0, 2).map((x) => x.n),
+})).sort((a, b) => a.n.localeCompare(b.n, 'he'));
+const ST: JState = { plan: 'regional', city: CITIES.find((c) => c.s === 'netanya') || CITIES[0], firm: '' };
+const cur = PL.find((p) => p.id === ST.plan)!;
+const ORDER = u(P.page('order'));
+const order = (id: string) => orderUrl(ORDER, id, { cycle: 'month' });
+const DATA = { order: ORDER, plans: PL, cities: CITIES, code: LAUNCH.code, api: DB.url ? DB.url + '/functions/v1/fol-api' : '', key: DB.key };
+
+// ---------- texts ----------
+const SHORT: Record<string, string> = { 'card-upgrade': 'כרטיס עשיר: לוגו, תמונות ווואטסאפ', local: 'תחום אחד, בעיר אחת', regional: `עד ${PD.regional.includes.area_city} צירופים של תחום ועיר`, national: 'כל הארץ בתחום אחד, וגם דף הבית' };
+const MARK = 'צבע מודגש, מעל רשימת הדירוג';
+const DET: Record<string, { g: string[]; w: string; f: string; x: string }> = {
+  'card-upgrade': { g: ['כרטיס מלא: לוגו, תמונות, תיאור וסרטון', 'כפתור וואטסאפ, ליד הטלפון ואתר המשרד', 'בכרטיס שלכם לא מופיעים משרדים אחרים', 'נתוני צפיות ולחיצות באזור המשרדים'], w: 'בכרטיס המשרד שלכם. מגיעים אליו מהחיפוש באתר, מרשימות התחום והעיר ומגוגל.', f: 'משרד שרוצה כרטיס מלא ומסודר, ולא צריך כרגע מקום מקודם.', x: 'מקום בראש רשימה.' },
+  local: { g: ['מקום מודגש בראש הדף של תחום אחד בעיר אחת', 'כל מה שכלול בשדרוג הכרטיס', MARK], w: `למשל בראש הדף ״עורך דין מקרקעין בנתניה״, מעל הרשימה הרגילה. בכל דף יש מקום לעד ${LIMIT.list} משרדים מקודמים, והסדר ביניהם מתחלף כל יום.`, f: 'משרד שעובד בעיר אחת ובתחום אחד.', x: 'ערים נוספות, הדף הארצי ודף הבית.' },
+  regional: { g: [`עד ${PD.regional.includes.area_city} מקומות מודגשים, בכל צירוף של תחום ועיר`, 'כל מה שכלול בשדרוג הכרטיס', MARK], w: 'למשל מקרקעין בנתניה, מקרקעין בחדרה וירושה בנתניה. בוחרים כל צירוף בנפרד.', f: 'משרד שעובד בכמה ערים קרובות, או בכמה תחומים באותה עיר.', x: 'הדף הארצי ודף הבית.' },
+  national: { g: ['מקום מודגש בראש הדף הארצי של תחום אחד', 'מקום בדף הבית, באזור המשרדים', 'כל מה שכלול בשדרוג הכרטיס', MARK], w: 'למשל בראש הדף ״עורך דין מקרקעין״, שמרכז משרדים מכל הארץ, וגם בדף הבית.', f: 'משרד שמקבל לקוחות מכל הארץ.', x: 'מקום בדפים של עיר מסוימת.' },
+};
+type Inc = { extended: boolean; area_city: number; national_area: number; home: boolean };
+const inc = (id: string) => PD[id].includes as Inc;
+const ROWS: [string, (i: Inc) => boolean | string][] = [
+  ['לוגו, תמונות, תיאור ווואטסאפ', (i) => i.extended], ['בלי משרדים אחרים בכרטיס שלכם', (i) => i.extended],
+  ['מקום מודגש בראש הדף של תחום ועיר', (i) => (i.area_city === 1 ? 'עיר אחת' : i.area_city > 1 ? `עד ${i.area_city}` : false)],
+  ['מקום מודגש בדף התחום הארצי', (i) => (i.national_area === 1 ? 'תחום אחד' : i.national_area > 1 ? `${i.national_area} תחומים` : false)], ['מקום בדף הבית', (i) => i.home],
+];
+const CH = ['מפת הדין', 'מודעות בגוגל', 'רק אתר המשרד'];
+const CMP = [
+  ['איך משלמים', `סכום קבוע, החל מ-${nis(Math.min(...PL.map((p) => p.m)))} בחודש`, 'על כל לחיצה על המודעה. הסכום משתנה', 'אין תשלום על פרסום, אבל צריך להשקיע בתוכן ובקידום'],
+  ['מי רואה אתכם', 'מי שפתח את הדף של התחום והעיר שלכם', 'מי שחיפש בגוגל את המילים שקניתם', 'מי שמחפש אתכם בשם, או מוצא את האתר בגוגל'],
+  ['מתי מתחילים להופיע', 'אחרי התשלום, בדרך כלל בתוך כמה שעות', 'אחרי שגוגל מאשרת את המודעה', 'בדרך כלל אחרי חודשים של עבודה'],
+  ['מה נשאר כשמפסיקים לשלם', 'הכרטיס הבסיסי והביקורות נשארים באתר', 'המודעה יורדת', 'האתר נשאר'],
+  ['ביקורות של לקוחות', 'ביקורות מאומתות בכרטיס שלכם', 'לא חלק מהמודעה', 'רק מה שאתם מעלים'],
+  ['עבודה שוטפת', 'אין. מעדכנים פרטים כשצריך', 'בחירת מילים, מעקב ושינוי תקציב', 'כתיבה, עדכון ותחזוקה'],
+  ['עמלה על לקוח', 'אין. הלקוח פונה אליכם ישירות', 'אין, אבל משלמים גם על לחיצה שלא הפכה לפנייה', 'אין'],
+  ['התחייבות', 'אין. בתשלום חודשי מבטלים בכל חודש', 'אין. עוצרים מתי שרוצים', 'תלוי בחוזה עם מי שמנהל את האתר'],
+];
+const pages = (id: string) => { const i = inc(id), n = 1 + i.area_city + i.national_area + (i.home ? 1 : 0); return i.area_city > 1 ? `עד ${n}` : String(n); };
+const GH = ['דפים', 'מה זה נותן', 'מתאים אם'];
+const GIVES = [
+  [PD['card-upgrade'].name, pages('card-upgrade'), 'רושם ראשון טוב ודרכים לפנות אליכם מיד', 'כבר מגיעים לכרטיס שלכם, ורוצים שיפנו'],
+  [PD.local.name, pages('local'), 'נראות מול מי שמחפש עורך דין בעיר ובתחום שלכם', 'רוצים לקוחות מעיר אחת'],
+  [PD.regional.name, pages('regional'), `אותה נראות, בעד ${inc('regional').area_city} ערים או תחומים`, 'עובדים בכמה ערים או תחומים'],
+  [PD.national.name, pages('national'), 'נראות בדף התחום הארצי ובדף הבית', 'מקבלים לקוחות מכל הארץ'],
+  ['מאמר', '1 לכל מאמר', 'מראה ידע בנושא, ודף נוסף שאפשר למצוא בגוגל', 'יש נושא שלקוחות שואלים עליו הרבה'],
+  ['דף בית משפט', '1', 'נראות מול מי שמתכונן לדיון', 'מופיעים הרבה באותו בית משפט'],
+  ['ניהול פורום', '1, וכל תשובה', 'מראה ידע דרך תשובות, עם שם המשרד ליד כל תשובה', 'יש לכם זמן לענות'],
+  ['חסות על מחשבון', '1', 'נראות מול מי שבודק מס, אגרה או פיצוי', 'המחשבון קשור ישירות לתחום שלכם'],
+];
+const G = 'fill="none" stroke="#E3C98F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+const EXTRA = [
+  { id: 'court-page', n: 'דף בית משפט', d: 'המשרד שלכם בדף של בית משפט אחד, ליד הכתובת, השעות והטלפונים.', g: [`אחד מ-${LIMIT.court} משרדים בלבד בכל דף`, 'שם, טלפון וקישור לכרטיס שלכם', 'באזור נפרד, שכתוב בו שהמקומות בתשלום'],
+    i: `<path d="M60 58L120 26l60 32z" fill="#C6A059"/><path ${G} d="M52 122h136M60 112h120M72 112V68M96 112V68M120 112V68M144 112V68M168 112V68M60 64h120"/>` },
+  { id: 'forum-moderator', n: 'ניהול פורום', d: 'המשרד מנהל פורום אחד, עונה על שאלות ומציג ידע.', g: ['משרד אחד בלבד בכל פורום', 'שם המשרד וקישור לכרטיס בדף הפורום', '״מנהל הפורום״ ליד כל תשובה שלכם', 'מייל על כל שאלה חדשה'],
+    i: `<path d="M62 32h84a10 10 0 0110 10v32a10 10 0 01-10 10H96l-18 18V84H62a10 10 0 01-10-10V42a10 10 0 0110-10z" fill="#1F3554" stroke="#E3C98F" stroke-width="2.4"/><path d="M118 62h64a10 10 0 0110 10v28a10 10 0 01-10 10h-4v16l-16-16h-44a10 10 0 01-10-10V72a10 10 0 0110-10z" fill="#C6A059"/><path d="M124 80h52M124 93h34" stroke="#142338" stroke-width="4" stroke-linecap="round"/><path d="M66 50h62M66 64h30" stroke="#E3C98F" stroke-width="4" stroke-linecap="round"/>` },
+  { id: 'tool-sponsor', n: 'חסות על מחשבון', d: 'השם שלכם על מחשבון אחד באתר, למשל מחשבון מס רכישה. אפשר גם על מחולל מסמכים.', g: ['נותן חסות אחד בלבד לכל מחשבון', 'שם המשרד בראש הדף, עם קישור לכרטיס שלכם', 'החישוב עצמו לא משתנה, וזה כתוב ליד השם'],
+    i: `<rect x="78" y="16" width="84" height="116" rx="12" fill="#1F3554" stroke="#E3C98F" stroke-width="2.4"/><rect x="90" y="29" width="60" height="24" rx="5" fill="#C6A059"/>${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<rect x="${90 + c * 22}" y="${64 + r * 20}" width="16" height="13" rx="3" fill="${r === 2 && c === 0 ? '#C6A059' : '#48648A'}"/>`).join('')).join('')}` },
+  { id: 'service-provider', n: 'נותני שירות', d: 'לשמאים, מגשרים, מתורגמנים, חוקרים ורואי חשבון. בדף של בית משפט אחד.', g: [`אחד מ-${LIMIT.provider} נותני שירות בכל דף`, 'שם, תחום, טלפון וקישור', 'לא צריך להיות משרד עורכי דין'],
+    i: `<circle cx="88" cy="58" r="19" fill="#C6A059"/><path d="M54 124c0-22 14-36 34-36s34 14 34 36z" fill="#C6A059"/><circle cx="150" cy="50" r="19" fill="#1F3554" stroke="#E3C98F" stroke-width="2.4"/><path d="M116 124c0-26 14-44 34-44s36 18 36 44z" fill="#1F3554" stroke="#E3C98F" stroke-width="2.4"/>` },
+];
+const NAME: Record<string, string> = Object.fromEntries(EXTRA.map((x) => [x.id, x.n]));
+// VAT table rows: name, monthly price, yearly price (0 = sold by the month only)
+const VROWS: [string, number, number][] = [...PL.map((p) => [p.n, p.m, p.y] as [string, number, number]), ...EXTRA_IDS.map((id) => [NAME[id], priceMonth(id), priceYear(id)] as [string, number, number]), [NAME['service-provider'], priceMonth('service-provider'), 0]];
+const YEAR_TXT = TEN ? `תשלום מראש על 12 חודשים, במחיר של ${TEN}.` : 'תשלום מראש על 12 חודשים.';
+const BILL = [
+  ['תשלום חודשי', 'הכרטיס מחויב ביום ההזמנה, ומאז פעם בחודש, ביום שבו נגמר החודש ששולם. ביטול עוצר את החיוב הבא.'],
+  ['תשלום שנתי', `${YEAR_TXT} אפשר לחלק לתשלומים בכרטיס האשראי.`],
+  ['תשלום חד פעמי', 'מאמרים: משלמים פעם אחת, ואין חידוש. נותני שירות משלמים מראש על מספר החודשים שבחרו: 1, 3, 6 או 12.'],
+  ['חשבונית', 'נשלחת למייל אחרי כל חיוב.'],
+  ['שינוי מחיר', 'אם המחיר של מנוי חודשי ישתנה, תקבלו מייל לפחות 30 יום מראש ותוכלו לבטל לפני כן.'],
+];
+const LINE = [
+  ['ביום ההזמנה', 'בוחרים חבילה ומשלמים את החודש הראשון בכרטיס אשראי. חשבונית מגיעה למייל.'],
+  ['אחרי התשלום', 'מייל מאשר את ההזמנה, והמקום שלכם עולה בעדכון הקרוב של האתר, בדרך כלל בתוך כמה שעות.'],
+  ['פעם בחודש', 'חיוב אוטומטי בסכום שאישרתם, וחשבונית במייל.'],
+  ['רוצים להפסיק?', 'לוחצים ״ביטול המנוי״ באזור המשרדים. המקום נשאר עד סוף החודש ששילמתם עליו, בלי דמי ביטול.'],
+];
+const faq = [
+  { q: 'יש התחייבות?', a: `לא. בתשלום חודשי אפשר לבטל בכל חודש. בתשלום שנתי משלמים מראש על שנה${TEN ? `, במחיר של ${TEN} חודשים` : ''}.` },
+  { q: 'החבילה משנה את הדירוג שלי?', a: 'לא. מקום בתשלום מופיע מעל הרשימה ומודגש בצבע. הציון והסדר בדירוג לא משתנים.' },
+  { q: 'מה קורה אם החיוב לא עבר?', a: 'נשלח לכם מייל, וננסה שוב. אם התשלום לא הוסדר בתוך 7 ימים הקידום נעצר, והכרטיס הבסיסי נשאר באתר.' },
+  { q: 'אפשר לעבור בין חבילות?', a: 'כן. מבטלים את החבילה הנוכחית, שנשארת עד סוף החודש ששולם, ומזמינים את החדשה. ממנוי חודשי לתשלום שנתי עוברים בלחיצה באזור המשרדים.' },
+  { q: 'לקוחות פונים אליי דרך האתר?', a: 'הם פונים אליכם ישירות, בטלפון, בוואטסאפ או באתר שלכם. אין עמלה על פנייה או על תיק.' },
+];
+
+// ---------- drawings ----------
+const OK = (label: string) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F7A4D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const cell = (v: boolean | string) => (v === true ? OK('כלול') : v === false ? '<span class="jp-nn"><span aria-hidden="true">-</span><span class="sr">לא כלול</span></span>' : `<b>${v}</b>`);
+const sheet = (x: number, y: number, r: number, top: boolean) => `<g transform="translate(${x} ${y}) rotate(${r} 50 66)"><rect width="100" height="132" rx="5" fill="#fff" stroke="#8A6A2F" stroke-opacity=".45"/>${top ? `<rect x="12" y="14" width="76" height="34" rx="3" fill="#142338"/><path d="M64 40l12-14 12 14z" fill="#C6A059" transform="translate(-10 4)"/><circle cx="28" cy="27" r="5" fill="#E3C98F"/><rect x="26" y="57" width="62" height="7" rx="2" fill="#142338"/>${[72, 82, 92, 102, 112].map((q, i) => `<rect x="${i === 4 ? 46 : 12}" y="${q}" width="${i === 4 ? 42 : 76}" height="4" rx="2" fill="#C3CBD6"/>`).join('')}` : ''}</g>`;
+const pile = (n: number) => Array.from({ length: n }, (_, k) => n - 1 - k).map((i) => sheet(50 + (i % 2 ? 1 : -1) * Math.min(i, 6) * 2.4, 60 - i * 5.2, (i % 2 ? 1 : -1) * Math.min(i, 5) * 1.7, i === 0)).join('');
+const packName = (k: { name: string; count: number }) => (k.count === 1 ? 'מאמר אחד' : `${k.count} מאמרים`);
+const oneIdx = IDS.indexOf(ST.plan);
+---
+<Base title="פרסום לעורכי דין: פרופיל, חבילות קידום ותוספות" description="פרופיל ללא עלות לכל משרד, וחבילות קידום שמסומנות בבירור. בלי עמלה על פניות, והדירוג לא ניתן לרכישה. תשלום חודשי או לשנה, לפני מע״מ." path={path} nav="join" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+<link rel="stylesheet" href={css} />
+<noscript><style>.jp .jp-js{display:none!important}.jp .jp-op[hidden]{display:block!important}.jp .jp-oh{display:block!important}</style></noscript>
+<div class="jp" id="jp" data-cyc="m" data-wr="0">
+  <section class="jp-hero on-dark" id="preview" aria-labelledby="jp-h1"><div class="wrap">
+    <Crumbs items={crumbs} />
+    <div class="jp-hg">
+      <div>
+        <h1 id="jp-h1">המשרד שלכם, במקום שבו מחפשים עורך דין</h1>
+        <p class="jp-sub">בחרו חבילה, כתבו את שם המשרד, ותראו איך תופיעו באתר. משלמים פעם בחודש, ואפשר לבטל בכל חודש.</p>
+        <p class="launch jp-launch" data-jp-launch hidden><b>מחיר השקה:</b> {LAUNCH.percent}% הנחה {LAUNCH.orders ? `ל-${LAUNCH.orders} ההזמנות הראשונות` : 'להזמנות הראשונות'}, ב-{LAUNCH.charges} החיובים החודשיים הראשונים או בשנה הראשונה. הקוד <b dir="ltr">{LAUNCH.code}</b> נכנס לבד בטופס ההזמנה.</p>
+        <div class="jp-ask jp-js"><label for="jp-city">העיר של המשרד <select id="jp-city" autocomplete="off">{CITIES.map((c) => <option value={c.s} selected={c.s === ST.city.s}>{c.n}</option>)}</select></label>
+          <div class="jp-cyc" role="group" aria-label="תדירות התשלום"><button type="button" data-cyc="m" aria-pressed="true">חודשי</button><button type="button" data-cyc="y" aria-pressed="false">שנתי{GIFT && <span class="jp-xl">{GIFT}</span>}</button></div></div>
+        <div class="jp-pk" role="group" aria-label="בחירת חבילה">
+          {PL.map((p) => <button type="button" data-p={p.id} aria-pressed={String(p.id === ST.plan)}><b>{p.n}</b><span class="jp-ds">{SHORT[p.id]}</span><span class="jp-pr" set:html={by(`${nis(p.m)}<small>לחודש</small>`, `${nis(p.y)}<small>לשנה, במקום ${num(p.m * 12)}</small>`)} /></button>)}
+        </div>
+        <div class="jp-go"><a class="jp-cta" href={order(ST.plan)} data-o="" data-code><span data-cta>מתחילים עם {cur.n}</span></a><p>המחירים לפני מע״מ. הדירוג לא נקנה, ואין עמלה על פניות.</p></div>
+        <p class="sr" role="status" data-say></p>
+      </div>
+      <div class="jp-pv">
+        <label class="jp-nm jp-js" for="jp-firm">שם המשרד<input id="jp-firm" maxlength="42" placeholder="למשל: כהן לוי, משרד עורכי דין" autocomplete="off" /></label>
+        <div class="jp-scr" data-scr role="img" aria-label={previewLabel(ST)} set:html={preview(ST)} />
+        <ul class="jp-where" data-where set:html={placesHtml(ST)} />
+      </div>
+    </div>
+  </div></section>
+
+  <section class="jp-svc" id="plans" aria-labelledby="jp-svc-h"><div class="wrap">
+    <div class="jp-hd"><h2 id="jp-svc-h">מה כל חבילה נותנת</h2><p>כל המחירים לפני מע״מ. את התחום ואת העיר בוחרים בזמן ההזמנה.</p></div>
+    {PL.map((p) => { const d = DET[p.id]; return (
+      <article class="jp-pl" aria-labelledby={'jp-' + p.id}>
+        <div class="jp-a"><h3 id={'jp-' + p.id}>{p.n}</h3>
+          <p class="jp-pz" set:html={by(`${nis(p.m)} <small>לחודש</small>`, `${nis(p.y)} <small>לשנה</small>`)} />
+          <p class="jp-al" set:html={by(`או ${nis(p.y)} לשנה מראש`, `במקום ${nis(p.m * 12)}, או ${nis(p.m)} לחודש`)} />
+          <a class="jp-cta" href={order(p.id)} data-o={p.id} data-code>להזמנת {p.n}</a></div>
+        <div><h4>מה מקבלים</h4><ul>{d.g.map((x) => <li><Fragment set:html={OK('')} /><span>{x}</span></li>)}</ul></div>
+        <div><h4>איפה זה מופיע</h4><p>{d.w}</p></div>
+        <div><h4>למי זה מתאים</h4><p>{d.f}</p><h4>מה לא כלול</h4><p>{d.x}</p></div>
+      </article>); })}
+  </div></section>
+
+  <section class="jp-inc" id="compare" aria-labelledby="jp-inc-h"><div class="wrap"><h2 id="jp-inc-h">מה מקבלים בכל חבילה</h2>
+    <table class="jp-tbl"><caption class="sr">מה כלול בכל חבילה. המחירים לפני מע״מ. לחיצה על שם חבילה מסמנת את העמודה שלה.</caption>
+      <thead><tr><th scope="col">מה כלול</th>{PL.map((p) => <th scope="col" data-col={p.id} class={p.id === ST.plan ? 'jp-on' : undefined}><button type="button" data-p={p.id} aria-pressed={String(p.id === ST.plan)}>{p.n}<small set:html={by(nis(p.m), nis(p.y))} /></button></th>)}</tr></thead>
+      <tbody>{ROWS.map(([t, get]) => <tr><th scope="row">{t}</th>{PL.map((p) => <td data-col={p.id} class={p.id === ST.plan ? 'jp-on' : undefined} set:html={cell(get(inc(p.id)))} />)}</tr>)}</tbody></table>
+    <div class="jp-one"><div class="jp-tabs jp-js" role="group" aria-label="הצגת חבילה">{PL.map((p) => <button type="button" data-p={p.id} aria-pressed={String(p.id === ST.plan)}>{p.n}</button>)}</div>
+      {PL.map((p, i) => <div class="jp-op" data-op={p.id} hidden={i !== oneIdx}><h3 class="jp-oh">{p.n}</h3><ul>{ROWS.map(([t, get]) => <li><span>{t}</span><Fragment set:html={cell(get(inc(p.id)))} /></li>)}</ul></div>)}</div>
+    <p class="jp-free">הכרטיס הבסיסי באתר נשאר ללא עלות, גם בלי חבילה. <a href={u(P.page('claim'))}>לאישור בעלות על הכרטיס</a></p>
+  </div></section>
+
+  <section class="jp-why" aria-labelledby="jp-why-h"><div class="wrap"><h2 id="jp-why-h">למה לפרסם דווקא במפת הדין</h2><p class="jp-in1">השוואה בין שלוש דרכים להביא לקוחות. הן לא באות אחת במקום השנייה, ואפשר לשלב ביניהן.</p>
+    <table role="table"><caption class="sr">השוואה: מפת הדין, מודעות בגוגל ואתר המשרד</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">מה משווים</th>{CH.map((c, i) => <th scope="col" role="columnheader" class={i ? undefined : 'jp-us'}>{c}</th>)}</tr></thead>
+      <tbody role="rowgroup">{CMP.map((r) => <tr role="row"><th scope="row" role="rowheader">{r[0]}</th>{r.slice(1).map((v, i) => <td role="cell" class={i ? undefined : 'jp-us'} data-l={CH[i]}>{v}</td>)}</tr>)}</tbody></table>
+  </div></section>
+
+  <section class="jp-pro" aria-labelledby="jp-pro-h"><div class="wrap"><h2 id="jp-pro-h">מה כל שירות נותן לקידום המשרד</h2><p class="jp-in1">״דפים״ הוא מספר הדפים באתר שבהם המשרד מופיע במקום בולט.</p>
+    <table role="table"><caption class="sr">מה כל שירות נותן</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">השירות</th>{GH.map((x) => <th scope="col" role="columnheader">{x}</th>)}</tr></thead>
+      <tbody role="rowgroup">{GIVES.map((r) => <tr role="row"><th scope="row" role="rowheader">{r[0]}</th>{r.slice(1).map((v, i) => <td role="cell" class={i ? undefined : 'jp-dp'} data-l={GH[i]}>{v}</td>)}</tr>)}</tbody></table>
+    <p class="jp-fair">חשוב לדעת: אנחנו לא מתחייבים למספר פניות או למקום בגוגל. באזור המשרדים רואים כמה גולשים צפו בכרטיס ב-30 הימים האחרונים וכמה לחצו על הטלפון, על הוואטסאפ ועל האתר, וככה אפשר להחליט אם להמשיך.</p>
+  </div></section>
+
+  <section class="jp-art" id="articles" aria-labelledby="jp-art-h"><div class="wrap">
+    <div class="jp-hd"><div><h2 id="jp-art-h">מאמר בשם המשרד</h2><p>תשלום אחד, בלי מנוי. קונים כמה מאמרים ומשתמשים בהם מתי שנוח.</p></div>
+      <div class="jp-wr jp-js" role="group" aria-label="מי כותב"><button type="button" data-wr="0" aria-pressed="true">אתם כותבים</button><button type="button" data-wr="1" aria-pressed="false">אנחנו כותבים</button></div></div>
+    <ul class="jp-st">{PACKS.map((k) => { const w = k.price + k.count * WRITE; return (
+      <li><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" set:html={pile(k.count)} />
+        <h3>{packName(k)}</h3><strong><span class="jp-w0">{nis(k.price)}</span><span class="jp-w1">{nis(w)}</span></strong>
+        <small><span class="jp-w0">{k.count === 1 ? '' : each(k.price, k.count)}</span><span class="jp-w1">{k.count === 1 ? '' : each(w, k.count)}</span></small>
+        <a href={orderUrl(ORDER, k.id)} data-a={k.id}>להזמנה<span class="sr">: {packName(k)}</span></a></li>); })}</ul>
+    <div class="jp-exp"><div><h3>מה מקבלים בכל מאמר</h3><ul><li>דף משלו באתר, עם שם המשרד בראש המאמר</li><li>תמונה ראשית מעוצבת</li><li>גוגל יכול למצוא ולהציג את הדף כמו כל דף באתר</li><li>המאמר מוצג באתר עד 12 חודשים מיום ששלחתם אותו</li></ul></div>
+      <div><h3>״אתם כותבים״</h3><p>שולחים טקסט מוכן. אנחנו בודקים אותו, מסדרים את העיצוב ומעלים.</p></div>
+      <div><h3>״אנחנו כותבים״</h3><p>שולחים נושא, אנחנו כותבים ואתם מאשרים. המאמר עולה רק אחרי האישור. תוספת של {nis(WRITE)} למאמר.</p></div>
+      <div><h3>החיוב</h3><p>תשלום אחד לכל החבילה, בלי חידוש. לא חייבים לפרסם הכול בבת אחת.</p></div></div>
+    <p class="jp-ft">המחירים לפני מע״מ. <span class="jp-w0">כולל מע״מ: {PACKS.map((k) => `${packName(k)} ${withVat(k.price)}`).join(', ')}.</span><span class="jp-w1">כולל מע״מ: {PACKS.map((k) => `${packName(k)} ${withVat(k.price + k.count * WRITE)}`).join(', ')}.</span> כל מאמר מסומן באתר ״תוכן ממומן״.</p>
+  </div></section>
+
+  <section class="jp-add on-dark" id="addons" aria-labelledby="jp-add-h"><div class="wrap"><h2 id="jp-add-h">עוד מקומות להופיע בהם</h2><p class="jp-in1">כל שירות כאן נקנה בנפרד, גם בלי חבילה.</p>
+    {EXTRA.map((a) => { const m = priceMonth(a.id), prov = a.id === 'service-provider'; return (
+      <article class="jp-ex" aria-labelledby={'jp-' + a.id}><svg class="jp-ic" viewBox="40 10 160 126" aria-hidden="true" focusable="false" set:html={a.i} />
+        <div><h3 id={'jp-' + a.id}>{a.n}</h3><p>{a.d}</p></div>
+        <div class="jp-li"><h4>מה מקבלים</h4><ul>{a.g.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="jp-buy">{prov ? <><b>{nis(m)} <small>לחודש</small></b><span>אפשר לחודש, 3, 6 או 12 חודשים</span></>
+          : <><b set:html={by(`${nis(m)} <small>לחודש</small>`, `${nis(priceYear(a.id))} <small>לשנה</small>`)} /><span set:html={by(`או ${nis(priceYear(a.id))} לשנה מראש`, `או ${nis(m)} לחודש`)} /></>}
+          <a class="jp-cta" href={prov ? orderUrl(ORDER, a.id) : order(a.id)} data-o={a.id} data-code={prov ? undefined : true} data-flat={prov ? true : undefined}>להזמנה<span class="sr">: {a.n}</span></a></div>
+      </article>); })}
+  </div></section>
+
+  <section class="jp-bil" aria-labelledby="jp-bil-h"><div class="wrap"><h2 id="jp-bil-h">כל חיוב, בלי הפתעות</h2><p class="jp-in1">מה משלמים, מתי, ומה קורה כשמפסיקים.</p>
+    <div class="jp-g"><div><table><caption class="sr">המחירים לפני מע״מ ואחרי מע״מ</caption><thead><tr><th scope="col">השירות</th><th scope="col"><Fragment set:html={by('לחודש', 'לשנה')} />, לפני מע״מ</th><th scope="col">כולל מע״מ</th></tr></thead>
+        <tbody>{VROWS.map(([n, m, y]) => <tr class={y ? undefined : 'jp-monly'}><th scope="row">{n}</th><td set:html={by(nis(m), y ? nis(y) : '')} /><td set:html={by(withVat(m), y ? withVat(y) : '')} /></tr>)}</tbody></table>
+        <p class="jp-n">המע״מ מחושב לפי {Math.round(VAT * 100)}%. הסכום הסופי מופיע גם בדף ההזמנה, לפני התשלום.</p></div>
+      <dl>{BILL.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>
+  </div></section>
+
+  <section class="jp-mon"><div class="wrap jp-mg">
+    <div id="steps"><h2>איך עובד התשלום החודשי</h2><ol class="jp-line">{LINE.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}</ol></div>
+    <div id="faq"><h2>שאלות נפוצות</h2><div class="jp-fq">{faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></div>
+  </div></section>
+
+  <section class="jp-end"><div class="wrap"><h2><span data-end>{cur.n}</span>: <span data-end-p set:html={by(`${nis(cur.m)} לחודש`, `${nis(cur.y)} לשנה`)} />, לפני מע״מ</h2><a class="jp-cta" href={order(ST.plan)} data-o="" data-code><span data-cta>מתחילים עם {cur.n}</span></a></div></section>
+  <script type="application/json" id="jp-data" set:html={JSON.stringify(DATA).replace(/</g, '\\u003c')} />
+</div>
+<div class="j-cross" data-add-url={u(P.page('addFirm'))}><div class="wrap">המשרד שלכם עוד לא באתר? <a href={u(P.page('addFirm'))}>הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a></div></div>
+<script>import '../../scripts/join/join';</script>
+</Base>
