@@ -19,7 +19,11 @@
 
 /* header: white bar, then a navy menu band with a gold line under the current item */
 .top{background:var(--card);border-bottom:0}
-.top .logo-w{color:var(--navy)}
+/* the LawMap logo (22.12.2026, lib/logo.ts) */
+.logo-b{display:block;height:40px;width:auto}
+.logo-f{display:block;height:78px;width:auto;max-width:100%}
+@media (max-width:345px){.logo-b{height:30px}}
+@media (min-width:1024px){.logo-b{height:50px}.logo-f{height:auto;width:100%;max-width:290px}}
 .top .btn-o{background:var(--gold);border-color:var(--gold);color:var(--navy-2)}
 .top .btn-o:hover{background:#B8924C;border-color:#B8924C}
 .subnav{background:var(--navy);border-top:0}
@@ -89,7 +93,6 @@
 
 /* footer: navy night */
 .foot{--ink-line:rgba(255,255,255,.12);--on-ink-muted:#B9C2D0}
-.foot .logo{--logo-fg:#FFFFFF;--logo-ac:var(--gold);--logo-bg:var(--foot-bg)}
 .foot-seal,.foot .foot-bot{border-top-color:rgba(255,255,255,.12)}
 
 /* links in text: blue */

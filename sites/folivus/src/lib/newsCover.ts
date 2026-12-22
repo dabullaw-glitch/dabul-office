@@ -3,7 +3,7 @@
 // court or body it comes from (the part of the headline before the colon, when there is one) and the date, with the
 // brand at the bottom. Text is drawn as vector paths (svgtext) so the SVG and the PNG look the same everywhere.
 import { line, wrap } from './svgtext';
-import { SEAL } from './mark';
+import { barAt, LOGO_ON_DARK } from './logo';
 import { BRAND } from '../config/brand';
 import { artBg, NEWS_ILL, newsIll } from './homeArt';
 import { areas, NEWS_KIND, type News } from './data';
@@ -27,7 +27,6 @@ export function newsCoverSvg(n: News) {
   const label = kind + (area ? ' · ' + area.name : '');
   const ill = NEWS_ILL[newsIll(n.areas)] || NEWS_ILL.gov;
   const seed = [...String(n.id)].reduce((s, c) => s + c.charCodeAt(0), 0) % 7;
-  const markS = 1.6, mx = R - 32 * markS, my = 524;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${big.replace(/[&<>"]/g, '')}">`
     + artBg('c', W, H, 600, seed)
     + `<g transform="translate(12 52) scale(1.75)">${ill}</g>`
@@ -37,8 +36,7 @@ export function newsCoverSvg(n: News) {
     + lines.map((l, i) => line(l, { x: R, y: y0 + i * lh + size * 0.35, size, w: 700, fill: C.white, anchor: 'right' })).join('')
     + line(dmy(n.published), { x: R, y: y0 + (lines.length - 1) * lh + size * 0.35 + 62, size: 28, w: 500, fill: C.mute, anchor: 'right' })
     + `<path d="M640 504.5H${R}" stroke="${C.gold}" stroke-opacity=".3"/>`
-    + `<g transform="translate(${mx} ${my}) scale(${markS / 7.5})">${SEAL(C.gold, C.gold, C.bg)}</g>`
-    + line('חדשות ' + BRAND.name, { x: mx - 14, y: 562, size: 30, w: 700, fill: C.white, anchor: 'right' })
+    + barAt(R, 521, 60, ...LOGO_ON_DARK)
     + line(BRAND.domainLabel, { x: 640, y: 560, size: 21, w: 500, fill: C.mute, anchor: 'left' })
     + `</svg>`;
 }

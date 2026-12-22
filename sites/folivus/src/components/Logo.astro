@@ -1,9 +1,11 @@
 ---
-// Logo "החותם": the outline seal (rings, globe and the scales of justice) and the name as live text in the heading font.
-// The name comes from src/config/brand.ts only. Colors: --logo-fg, --logo-ac, --logo-bg (styles/layer4.css).
+// The LawMap logo (lib/logo.ts). Header: symbol and name, with the Hebrew line as live text beside it. Footer (full): white and gold,
+// with the Hebrew line inside. Sizes: styles/layer6.css (.logo-b, .logo-f).
 import { BRAND } from '../config/brand';
 import { u } from '../config/routes';
-import { SEAL } from '../lib/mark';
-const { tagline = false } = Astro.props as { tagline?: boolean };
+import { bar, full as fullLogo, BAR_W, FULL_W, LOGO_ON_LIGHT, LOGO_ON_DARK } from '../lib/logo';
+const { tagline = false, full = false } = Astro.props as { tagline?: boolean; full?: boolean };
 ---
-<a class="logo" href={u('')}><svg class="logo-m" width="40" height="40" viewBox="0 0 240 240" aria-hidden="true" focusable="false" set:html={SEAL('var(--logo-fg)', 'var(--logo-ac)', 'var(--logo-bg)')}></svg><span class="logo-w">{BRAND.name}</span><span class="sr">, לדף הבית</span>{tagline && <span class="logo-d show-lg">עורכי דין, מדריכים וכלים</span>}</a>
+<a class="logo" href={u('')} aria-label={`${BRAND.name} (${BRAND.nameLatin}), לדף הבית`}>{full
+  ? <svg class="logo-f" viewBox={`10 5 ${FULL_W} 975`} width="291" height="92" aria-hidden="true" focusable="false" set:html={fullLogo(...LOGO_ON_DARK)}></svg>
+  : <svg class="logo-b" viewBox={`18 10 ${BAR_W} 965`} width="210" height="50" aria-hidden="true" focusable="false" set:html={bar(...LOGO_ON_LIGHT)}></svg>}{tagline && <span class="logo-d show-lg">המדריך לעורכי דין בישראל</span>}</a>

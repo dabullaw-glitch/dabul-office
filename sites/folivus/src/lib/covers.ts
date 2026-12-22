@@ -4,7 +4,7 @@
 // line drawing (a building elevation for real estate, a family chart for family law, and so on) over faint map
 // contour lines, the brand's "map". No gradients, no photos, no icons in circles.
 import { line, wrap, measure } from './svgtext';
-import { SEAL } from './mark';
+import { barAt, LOGO_ON_DARK } from './logo';
 import { BRAND } from '../config/brand';
 
 export const C = { bg: '#142338', bg2: '#0E1A2B', gold: '#E3C98F', goldD: '#8C5A16', ink: '#16202A', white: '#F3F4F1', mute: '#B9C2D0', soft: '#2C4262' };
@@ -133,8 +133,6 @@ export function coverSvg(o: { title: string; label: string; group: string; area?
   const top = 236, block = lines.length * lh;
   const y0 = Math.min(top, 470 - block + size * 0.2);
   const label = o.label.length > 46 ? o.label.slice(0, 44) + '...' : o.label;
-  const markS = 1.6, mx = R - 32 * markS, my = 524;
-  const name = line(BRAND.name, { x: mx - 14, y: 562, size: 30, w: 700, fill: C.white, anchor: 'right' });
   const foot = o.foot || BRAND.domainLabel;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.title.replace(/[&<>"]/g, '')}">`
     + `<rect width="${W}" height="${H}" fill="${C.bg}"/>`
@@ -146,7 +144,7 @@ export function coverSvg(o: { title: string; label: string; group: string; area?
     + `<rect x="${R - 64}" y="158" width="64" height="3" fill="${C.gold}"/>`
     + lines.map((l, i) => line(l, { x: R, y: y0 + i * lh + size * 0.9, size, w: 700, fill: C.white, anchor: 'right' })).join('')
     + `<path d="M620 504.5H${R}" stroke="${C.gold}" stroke-opacity=".3"/>`
-    + `<g transform="translate(${mx} ${my}) scale(${markS / 7.5})">${SEAL(C.gold, C.gold, C.bg)}</g>` + name
+    + barAt(R, 521, 60, ...LOGO_ON_DARK)
     + line(foot, { x: 620, y: 560, size: 21, w: 500, fill: C.mute, anchor: 'left' })
     + `</svg>`;
 }
