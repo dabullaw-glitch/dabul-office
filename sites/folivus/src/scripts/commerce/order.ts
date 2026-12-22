@@ -95,8 +95,19 @@ async function load() {
   if (h.get('offer')) return startOffer(h.get('offer')!);
   // launch price (12.12.2026): ?code=LAUNCH30 from the join page fills the discount field; the server still checks it
   { const cd = (q.get('code') || '').toUpperCase(); const inp = document.getElementById('o-disc') as HTMLInputElement | null; if (inp && /^[A-Z0-9-]{2,32}$/.test(cd)) inp.value = cd; }
-  if (__MONTHLY__) { if (q.get('cycle') === 'year') setCycle('year'); if (q.get('plan') === 'sponsored-article') { const a1 = plans.find((x) => x.id === 'articles-1'); if (a1) return void pick(a1); } }
-  if (q.get('plan')) { const pp = plans.find((x) => x.id === q.get('plan')); if (pp) pick(pp, q.get('target') || ''); }
+  if (__MONTHLY__) { if (q.get('cycle') === 'year') setCycle('year'); if (q.get('plan') === 'sponsored-article') { const a1 = plans.find((x) => x.id === 'articles-1'); if (a1) { await pick(a1); prefill(q); return; } } }
+  if (q.get('plan')) { const pp = plans.find((x) => x.id === q.get('plan')); if (pp) { await pick(pp, q.get('target') || ''); prefill(q); } }
+}
+// what the visitor already chose on the pricing page (22.12.2026): city, who writes the article, firm name. Only fills the
+// fields: values are taken from the page's own lists or as plain text, the visitor can change them and the server checks all.
+function prefill(q: URLSearchParams) {
+  const city = q.get('city') || '', name = (q.get('firm_name') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120);
+  if (T.cities.some((c: any) => c.slug === city)) {
+    ($('#f-city') as HTMLSelectElement).value = city;
+    const c = root.querySelector<HTMLSelectElement>('[data-city]'); if (c) { c.value = city; c.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+  if (q.get('write') === '1') { const w = root.querySelector<HTMLInputElement>('input[name="o-write"][value="1"]'); if (w) { w.checked = true; w.dispatchEvent(new Event('change', { bubbles: true })); } }
+  if (name) ($('#f-name') as HTMLInputElement).value = name;
 }
 
 // packs come from the build data (their rows in the database are hidden from the public list); the server decides the price
