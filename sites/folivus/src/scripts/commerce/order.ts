@@ -1,8 +1,14 @@
 // Checkout page logic. The server (fol-api) recomputes prices, limits and availability; this page only collects choices.
-import { api, rest, rpc, testMode, salesWhatsapp, session, esc, ils, heDate, $, $$, say, errText } from './api';
+import { api, apiBilling, rest, rpc, testMode, salesWhatsapp, session, esc, ils, heDate, $, $$, say, errText } from './api';
 
 type Plan = { id: string; name: string; kind: string; unit: string; unit_price: number | null; limits: any; period_months: number; sort: number };
 const root = $('#order');
+// ---- monthly payment and article packs: only when the build switch is on (src/data/plans.json monthly.enabled) ----
+declare const __MONTHLY__: boolean;
+let cycle: 'month' | 'year' = 'month';
+const isPack = (p: any) => /^articles-/.test(p?.id || '');
+const perMonth = (p: any) => cycle === 'month' && Number(p?.price_month) > 0 && !renew;
+const viaBilling = () => !renew && !!plan && (isPack(plan) || perMonth(plan));
 const COPY: Record<string, { title: string; text: string }> = {
   local: { title: 'חבילה מקומית', text: 'משרד מקודם בראש עמוד של תחום אחד בעיר אחת. כולל פרופיל מורחב ונתונים חודשיים.' },
   regional: { title: 'חבילה אזורית', text: 'עד 3 צירופים של תחום ועיר, בראש כל עמוד. כולל פרופיל מורחב ונתונים חודשיים.' },
@@ -36,6 +42,7 @@ function go(n: number) {
 }
 // live summary (aside on desktop, folded box and bottom bar on phones). Numbers only from the server quote.
 function summary(q: any) {
+  if (__MONTHLY__ && plan && viaBilling()) return summaryM(q);
   const c = plan ? (COPY[plan.id] || { title: plan.name }) : null;
   const html = !plan ? '<div><span class="cap">בחרו מוצר כדי לראות מחיר.</span></div>'
     : !q ? `<div><span class="stack"><span style="font-weight:600">${esc(c!.title)}</span><span class="cap">${esc(priceText(plan))}</span></span></div><div><span class="cap">הסכום הסופי יחושב אחרי בחירת המקומות.</span></div>`
@@ -44,23 +51,33 @@ function summary(q: any) {
   $$('[data-total]').forEach((el) => (el.textContent = q ? ils(q.total) : plan ? 'לפי הבחירה' : 'אין עדיין'));
   const sc = $('[data-scope]'); if (sc) sc.textContent = plan ? (COPY[plan.id]?.text || '') : '';
 }
+// the same live summary for a monthly plan or a pack
+function summaryM(q: any) {
+  const m = !isPack(plan), t = COPY[plan!.id]?.title || plan!.name;
+  const html = !q ? `<div><span class="stack"><span style="font-weight:600">${esc(t)}</span><span class="cap">${esc(priceText(plan!))}</span></span></div><div><span class="cap">הסכום הסופי יחושב אחרי בחירת המקומות.</span></div>`
+    : `<div><span class="stack"><span style="font-weight:600">${esc(t)}</span><span class="cap">${m ? 'חודש, מתחדש עד שמבטלים' : 'תשלום אחד'}</span></span><b>${ils(q.net)}</b></div>${q.discount ? `<div><span>הנחה (קוד ${esc(q.discount.code)})</span><b>${ils(-q.discount.off)}</b></div>` : ''}<div><span>סכום לפני מע״מ</span><b>${ils(q.net)}</b></div><div><span>מע״מ</span><b>${ils(q.vat)}</b></div><div class="tot"><span>${m ? 'סך הכול היום' : 'סך הכול'}</span><b data-qtotal>${ils(q.total)}</b></div>${m ? `<div style="border-top:0;padding-top:0"><span class="cap">${q.later ? `${q.discount.charges > 1 ? `כך ב־${q.discount.charges} החיובים הראשונים. ` : ''}אחר כך ${ils(q.later.total)} בחודש. ` : ''}מבטלים בכל חודש, בלי דמי ביטול.</span></div>` : ''}`;
+  $$('[data-sum]').forEach((el) => (el.innerHTML = html));
+  $$('[data-total]').forEach((el) => (el.textContent = q ? ils(q.total) : 'לפי הבחירה'));
+  const sc = $('[data-scope]'); if (sc) sc.textContent = COPY[plan!.id]?.text || '';
+}
 let qt: number | undefined;
 function requote() {
   clearTimeout(qt);
   qt = window.setTimeout(async () => {
     if (!plan || renew) return;
     const k = kindOf(plan); if (k !== 'card' && k !== 'article' && step2()) { quote = null; summary(null); return; }
-    const q = await api('quote', body(), true);
+    const q = __MONTHLY__ && viaBilling() ? await apiBilling('quote', body()) : await api('quote', body(), true);
     quote = q.status === 200 ? q : null; summary(quote);
   }, 250);
 }
 
 async function load() {
   const [p, t, tm, wa] = await Promise.all([
-    rest('fol_plans?select=id,name,kind,unit,unit_price,limits,period_months,sort&active=eq.true&order=sort'),
+    rest(__MONTHLY__ ? 'fol_plans?select=id,name,kind,unit,unit_price,price_month,limits,period_months,sort&active=eq.true&order=sort' : 'fol_plans?select=id,name,kind,unit,unit_price,limits,period_months,sort&active=eq.true&order=sort'),
     fetch(root.dataset.targets!).then((r) => r.json()).catch(() => null), testMode(), salesWhatsapp(),
   ]);
   plans = (p || []).filter((x: Plan) => x.kind !== 'free'); if (t) T = t; test = tm;
+  if (__MONTHLY__) setupMonthly();
   $('[data-test]', root).classList.toggle('cm-hidden', !test);
   ($('[data-terms-link]', root) as HTMLAnchorElement).href = root.dataset.terms!;
   ($('[data-method-link]', root) as HTMLAnchorElement).href = root.dataset.method!;
@@ -78,10 +95,34 @@ async function load() {
   if (h.get('offer')) return startOffer(h.get('offer')!);
   // launch price (12.12.2026): ?code=LAUNCH30 from the join page fills the discount field; the server still checks it
   { const cd = (q.get('code') || '').toUpperCase(); const inp = document.getElementById('o-disc') as HTMLInputElement | null; if (inp && /^[A-Z0-9-]{2,32}$/.test(cd)) inp.value = cd; }
+  if (__MONTHLY__) { if (q.get('cycle') === 'year') setCycle('year'); if (q.get('plan') === 'sponsored-article' && q.get('who') !== 'business') { const a1 = plans.find((x) => x.id === 'articles-1'); if (a1) return void pick(a1); } }
   if (q.get('plan')) { const pp = plans.find((x) => x.id === q.get('plan')); if (pp) pick(pp, q.get('target') || ''); }
 }
 
+// packs come from the build data (their rows in the database are hidden from the public list); the server decides the price
+function setupMonthly() {
+  const D = JSON.parse(root.dataset.monthly || '{}');
+  (D.packs || []).forEach((k: any, i: number) => {
+    plans.push({ id: k.id, name: k.name, kind: 'article', unit: 'item', unit_price: k.price, limits: { credits: k.count, write: D.write_price }, period_months: 12, sort: 61 + i } as Plan);
+    COPY[k.id] = { title: k.name, text: `${k.count === 1 ? 'מאמר אחד' : k.count + ' מאמרים'} בשם המשרד, בתשלום חד פעמי. מממשים באזור המשרדים בקצב שנוח לכם. כל מאמר עובר בדיקה ומסומן "תוכן ממומן".` };
+  });
+  COPY['sponsored-article'] = { title: 'כתבה ממומנת לעסק', text: 'לעסק או לנותן שירות שאינו משרד עורכי דין. הצוות כותב, אתם מאשרים את הטיוטה לפני הפרסום, והכתבה מסומנת "תוכן ממומן".' };
+  COPY['forum-moderator'].text = COPY['forum-moderator'].text.replace('של פורום אחד לשנה', 'של פורום אחד');
+  plans.sort((a, b) => a.sort - b.sort);
+  $$('[data-cycle]', root).forEach((b) => b.addEventListener('click', () => setCycle(b.dataset.cycle === 'year' ? 'year' : 'month')));
+}
+function setCycle(c: 'month' | 'year') {
+  cycle = c; quote = null; $$('[data-cycle]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cycle === c)));
+  renderProducts(); if (plan) $$('[data-plan]', root).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.plan === plan!.id)));
+  summary(null); if (plan) requote();
+}
+function packStep() {
+  const w = Number(plan!.limits?.write) || 0, n = Number(plan!.limits?.credits) || 1;
+  return `<p class="small muted">התשלום פותח ${n === 1 ? 'מאמר אחד' : n + ' מאמרים'} באזור המשרדים. בוחרים נושא ושולחים כל מאמר מתי שנוח.</p><fieldset class="stack gp8" style="border:0;padding:0"><legend class="lbl">מי כותב</legend><label class="chk"><input type="radio" name="o-write" value="0" checked /><span>המשרד שולח טקסט מוכן</span></label><label class="chk"><input type="radio" name="o-write" value="1" /><span>צוות האתר כותב, בתוספת ${ils(w)} למאמר לפני מע״מ. מקבלים טיוטה לאישור.</span></label></fieldset>`;
+}
 function priceText(p: Plan) {
+  if (__MONTHLY__ && perMonth(p)) return `${ils((p as any).price_month)} לחודש + מע"מ`;
+  if (__MONTHLY__ && isPack(p)) return `${ils(p.unit_price)} + מע"מ`;
   if (!(Number(p.unit_price) > 0)) return 'המחיר ייקבע בקרוב';
   return `${ils(p.unit_price)} ${p.unit === 'month' ? 'לחודש' : p.unit === 'item' ? 'למאמר' : 'לשנה'} + מע"מ`;
 }
@@ -91,6 +132,7 @@ function renderProducts() {
     const c = COPY[p.id] || { title: p.name, text: '' };
     const off = !(Number(p.unit_price) > 0);
     const unit = p.unit === 'month' ? 'לחודש' : p.unit === 'item' ? 'למאמר' : 'לשנה';
+    if (__MONTHLY__ && (perMonth(p) || isPack(p))) return `<button type="button" class="cm-product" role="radio" aria-checked="false" data-plan="${esc(p.id)}"><span class="rdot" aria-hidden="true"></span><strong>${esc(c.title)}</strong><span class="cm-d">${esc(c.text)}</span><span class="cm-price"><span>${esc(ils(isPack(p) ? p.unit_price : (p as any).price_month))}</span><small>${isPack(p) ? 'חד פעמי' : 'לחודש'}, לפני מע״מ</small></span></button>`;
     return `<button type="button" class="cm-product" role="radio" aria-checked="false" data-plan="${esc(p.id)}" ${off ? 'disabled' : ''}><span class="rdot" aria-hidden="true"></span><strong>${esc(c.title)}</strong><span class="cm-d">${esc(c.text)}</span><span class="cm-price">${off ? '<small>המחיר ייקבע בקרוב</small>' : `<span>${esc(ils(p.unit_price))}</span><small>${unit}, לפני מע״מ</small>`}</span></button>`;
   };
   const pk = plans.filter((p) => p.kind === 'listing' || kindOf(p) === 'card'), ad = plans.filter((p) => !pk.includes(p));
@@ -132,17 +174,22 @@ async function select(p: Plan, target = '') {
   } else if (k === 'rank') {
     const y = Number(target) || new Date().getFullYear();
     slots.innerHTML = `<input type="hidden" data-target value="${esc(String(y))}" /><p>הערכה היא למשרד שנבחר לרשימת נבחרי השנה ${esc(String(y))}. הקנייה נעשית מאזור המשרדים, בחשבון של בעלי הפרופיל. התשלום לא משפיע על הבחירה ועל המיקום.</p>`;
+  } else if (__MONTHLY__ && isPack(p)) {
+    $('[data-step2-title]', root).textContent = 'מי כותב את המאמרים'; slots.innerHTML = packStep();
   } else if (k === 'article') {
     slots.innerHTML = `<div class="field"><label for="o-topic">נושא הכתבה</label><input id="o-topic" data-topic maxlength="120" /></div><div class="field"><label for="o-barea">תחום</label><select id="o-barea" data-barea>${opt(T.areas, 'בחרו תחום')}</select></div><div class="field"><label for="o-points">נקודות שחשוב לכם שיופיעו (לא חובה)</label><textarea id="o-points" data-points maxlength="1500"></textarea></div><div class="field"><label for="o-aud">למי המאמר מיועד (לא חובה)</label><input id="o-aud" data-aud maxlength="200" /></div><div class="field"><label for="o-who">מי מפרסם</label><select id="o-who" data-who><option value="firm">משרד עורכי דין</option><option value="business">עסק או נותן שירות שאינו משרד עורכי דין</option></select></div><p class="small muted">צוות התוכן כותב טיוטה, אתם מקבלים קישור לאישור, ורק אחרי האישור הכתבה עולה עם התווית "תוכן ממומן".</p>`;
+    if (__MONTHLY__) ($('[data-who]', slots) as HTMLSelectElement).innerHTML = '<option value="business">עסק או נותן שירות שאינו משרד עורכי דין</option>';
     if (new URLSearchParams(location.search).get('who') === 'business') (slots.querySelector('[data-who]') as HTMLSelectElement).value = 'business';
   } else {
     slots.innerHTML = `<p>השדרוג פותח את הפרופיל המורחב של המשרד לשנה. אחרי התשלום נכנסים לאזור המשרדים ומעדכנים תיאור, לוגו, תמונות וסרטון. בכרטיס המורחב לא מוצגים משרדים אחרים. הפרופיל עובר בדיקה אוטומטית לפני הפרסום.</p>`;
   }
+  if (__MONTHLY__ && k === 'card') slots.innerHTML = slots.innerHTML.replace('המורחב של המשרד לשנה', 'המורחב של המשרד');
   slots.querySelectorAll('select,input,textarea').forEach((el) => el.addEventListener('change', requote));
   requote();
 }
 
 function step2(): string {
+  if (__MONTHLY__ && isPack(plan)) return '';
   const k = kindOf(plan!);
   if (k === 'listing') {
     const rows = $$('.cm-row', root).map((r) => ({ area: (r.querySelector('[data-area]') as HTMLSelectElement).value, city: (r.querySelector('[data-city]') as HTMLSelectElement | null)?.value || null }));
@@ -155,6 +202,7 @@ function prepareStep3() {
   const k = kindOf(plan!);
   const choice = $('[data-firm-choice]', root), fresh = $('[data-firm-new]', root);
   const adv = k === 'article' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
+  if (__MONTHLY__) monthlyFields();
   $('[data-ad]', root).classList.toggle('cm-hidden', !(k === 'provider' || adv));
   if (k === 'provider' || adv) { choice.innerHTML = ''; fresh.classList.add('cm-hidden'); return; }
   if (offer) { choice.innerHTML = `<p>ההזמנה היא עבור <strong>${esc(offerFirm)}</strong>, לפי הקישור האישי מהמייל. פרטי הכרטיס לא משתנים בהזמנה.</p>`; fresh.classList.add('cm-hidden'); return; }
@@ -169,6 +217,15 @@ function prepareStep3() {
     if (k === 'card') choice.innerHTML = `<p>שדרוג כרטיס הוא למשרד שכבר מופיע באתר. <a href="${esc(root.dataset.portal!)}">היכנסו לאזור המשרדים</a> או <a href="${esc(root.dataset.claim!)}">אשרו בעלות על הפרופיל</a>, וחזרו לכאן.</p>`;
   }
 }
+// what the last step shows for a monthly plan: the consent box instead of the installments and the yearly renewal
+function monthlyFields() {
+  const m = viaBilling(); $('[data-inst-wrap]', root).classList.toggle('cm-hidden', m); $('[data-rec]', root).classList.toggle('cm-hidden', !(m && !isPack(plan)));
+}
+function bodyM(b: any) {
+  if (isPack(plan)) { b.write = !!root.querySelector('input[name="o-write"][value="1"]:checked'); delete b.brief; } else b.cycle = 'month';
+  if (quote?.consent_text) { b.recurring_consent = ($('#o-rec') as HTMLInputElement).checked; b.consent_text = quote.consent_text; }
+  return b;
+}
 const val = (id: string) => (($('#' + id) as HTMLInputElement | null)?.value || '').trim();
 function body(): any {
   const k = kindOf(plan!); const b: any = { plan: plan!.id, contact: { name: val('c-name'), email: val('c-mail'), phone: val('c-phone') } };
@@ -179,27 +236,37 @@ function body(): any {
   const adv = k === 'article' && ($('[data-who]', root) as HTMLSelectElement | null)?.value === 'business';
   if (adv) b.advertiser = { name: val('a-name'), category: val('a-cat'), phone: val('a-phone'), website: val('a-web'), text: val('a-text') };
   if (k === 'provider') { b.months = Number(($('[data-months]', root) as HTMLSelectElement).value); b.advertiser = { name: val('a-name'), category: val('a-cat'), phone: val('a-phone'), website: val('a-web'), text: val('a-text') }; }
-  if (k === 'article') b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value, audience: ($('[data-aud]', root) as HTMLInputElement).value };
+  if (__MONTHLY__ ? k === 'article' && !isPack(plan) : k === 'article') b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value, audience: ($('[data-aud]', root) as HTMLInputElement).value };
   const mine = ($('#f-mine') as HTMLSelectElement | null)?.value;
   if (offer && k !== 'provider' && !adv) b.offer = offer;
   else if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
   b.installments = Number(val('o-inst')) || 1; b.discount = discount;
   b.auto_renew = ($('#o-auto') as HTMLInputElement).checked; b.auto_renew_consent = ($('#o-auto-ok') as HTMLInputElement).checked;
+  if (__MONTHLY__ && viaBilling()) return bodyM(b);
   return b;
 }
 async function toSummary() {
   const m = $('[data-msg3]', root);
   say(m, 'בודקים מחיר וזמינות...', 'info');
-  const q = await api('quote', body(), true);
+  const q = __MONTHLY__ && viaBilling() ? await apiBilling('quote', body()) : await api('quote', body(), true);
   if (q.status !== 200) return say(m, errText(q), 'bad');
   quote = q; m.className = 'msg';
   const k = kindOf(plan!), c = COPY[plan!.id] || { title: plan!.name };
   summary(q);
+  if (__MONTHLY__ && viaBilling()) return summaryStepM(q, c.title);
   $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(c.title)}</td></tr>${q.months ? `<tr><td>תקופה</td><td>${q.months} חודשים</td></tr>` : `<tr><td>תקופה</td><td>שנה מיום התשלום</td></tr>`}${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>סך הכול</td><td>${ils(q.total)}</td></tr></table>`;
   discMsg(q);
   const inst = $('#o-inst') as HTMLSelectElement; const max = Math.max(1, Number(q.max_installments) || 1);
   inst.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">${i === 0 ? 'תשלום אחד' : `${i + 1} תשלומים (${ils(q.total / (i + 1))} לחודש)`}</option>`).join('');
   $('[data-auto]', root).classList.toggle('cm-hidden', !['court', 'tool', 'provider', 'card', 'forum'].includes(k));
+  go(4);
+}
+function summaryStepM(q: any, title: string) {
+  const m = !isPack(plan), chosen = root.querySelector('input[name="o-write"][value="1"]:checked');
+  $('[data-summary]', root).innerHTML = `<table class="cm-sum"><caption class="sr">סיכום ההזמנה</caption><tr><td>מוצר</td><td>${esc(title)}</td></tr><tr><td>${m ? 'תקופה' : 'כתיבה'}</td><td>${m ? 'חודש, מתחדש בכל חודש עד שמבטלים' : chosen ? 'צוות האתר כותב' : 'המשרד שולח טקסט'}</td></tr>${discRows(q)}<tr><td>לפני מע״מ</td><td>${ils(q.net)}</td></tr><tr><td>מע״מ</td><td>${ils(q.vat)}</td></tr><tr class="total"><td>${m ? 'סך הכול היום' : 'סך הכול'}</td><td>${ils(q.total)}</td></tr>${q.later ? `<tr><td>${q.discount?.charges > 1 ? `אחרי ${q.discount.charges} חיובים` : 'מהחיוב השני'}</td><td>${ils(q.later.total)} בחודש</td></tr>` : ''}</table>`;
+  discMsg(q); $('[data-auto]', root).classList.add('cm-hidden'); monthlyFields();
+  if (m) { $('[data-rec-text]', root).textContent = q.consent_text; ($('#o-rec') as HTMLInputElement).checked = false; }
+  ($('[data-pay]', root) as HTMLButtonElement).textContent = 'למעבר לתשלום מאובטח';
   go(4);
 }
 // discount code: the server checks it and computes the price; the page only shows the result before paying
@@ -214,6 +281,14 @@ async function pay() {
   if (!($('#o-terms') as HTMLInputElement).checked) return say(m, 'צריך לאשר את תנאי השימוש.', 'bad');
   if (($('#o-auto') as HTMLInputElement).checked && !($('#o-auto-ok') as HTMLInputElement).checked) return say(m, 'לחידוש אוטומטי צריך לסמן גם את תיבת האישור. אפשר גם להוריד את הסימון ולחדש בקישור.', 'bad');
   if (val('o-disc') && quote && quote.discount_error) return say(m, 'קוד ההנחה לא תקף. מוחקים אותו או מתקנים, ולוחצים "החלת הקוד".', 'bad');
+  if (__MONTHLY__ && viaBilling()) {
+    if (quote?.consent_text && !($('#o-rec') as HTMLInputElement).checked) return say(m, errText({ error: 'consent' }), 'bad');
+    btn.disabled = true; say(m, 'פותחים דף תשלום...', 'info');
+    const x = await apiBilling('checkout', body()); btn.disabled = false;
+    if (x.error === 'consent_changed') { await toSummary(); return say(m, errText(x), 'bad'); }
+    if (x.status !== 200 || !x.url) return say(m, errText(x), 'bad');
+    location.href = x.url; return;
+  }
   btn.disabled = true; say(m, test ? 'מבצעים רכישת בדיקה...' : 'פותחים דף תשלום...', 'info');
   const r = await api(test ? 'checkout_test' : 'checkout', body(), true);
   btn.disabled = false;

@@ -461,7 +461,9 @@ select.inp{appearance:none;-webkit-appearance:none;padding-inline-start:var(--sp
 .ctable th,.ctable td{padding:var(--sp-14) var(--sp-16);border-top:1px solid var(--line);text-align:center}
 .ctable thead th{border-top:0;font-weight:600;vertical-align:bottom}
 .ctable th[scope="row"]{text-align:right;font-weight:500}
-.ctable .hl{background:var(--hl-bg)}
+/* 22.12.2026: .hl is also the header link (further down); without these the highlighted column left the table grid */
+.ctable .hl{background:var(--hl-bg);display:table-cell;min-height:0;font-size:inherit}
+.ctable td.hl{font-weight:400}
 .stepper{display:flex;gap:0;list-style:none}
 .stepper li{flex:1 1 0;display:flex;flex-direction:column;gap:var(--sp-6);font-size:var(--fs-13);color:var(--muted)}
 .stepper .sb{height:4px;border-radius:var(--r-xs);background:var(--line);margin-inline-end:var(--sp-4)}

@@ -45,6 +45,16 @@ export async function apiOffice(action: string, body: Record<string, unknown> = 
     return { ...j, status: r.status };
   } catch { return { status: 0, error: 'network' }; }
 }
+// fol-billing (22.12.2026): monthly subscriptions and article packs. Used only when the build switch __MONTHLY__ is on
+export async function apiBilling(action: string, body: Record<string, unknown> = {}): Promise<any> {
+  const s = await fresh(); const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
+  if (s) h.authorization = 'Bearer ' + s.access_token;
+  try {
+    const r = await fetch(DB.url + '/functions/v1/fol-billing', { method: 'POST', headers: h, body: JSON.stringify({ action, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    return { ...j, status: r.status };
+  } catch { return { status: 0, error: 'network' }; }
+}
 export async function rpc(fn: string, args: Record<string, unknown>): Promise<any> {
   const r = await fetch(`${DB.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: DB.key, 'content-type': 'application/json' }, body: JSON.stringify(args) }).catch(() => null);
   return r && r.ok ? r.json() : null;
@@ -148,4 +158,10 @@ Object.assign(ERR, {
   discount: 'קוד ההנחה לא נמצא או לא פעיל.', discount_expired: 'תוקף קוד ההנחה הסתיים.', discount_not_started: 'קוד ההנחה עוד לא בתוקף.', discount_plan: 'קוד ההנחה לא חל על המוצר הזה.',
   discount_used_up: 'קוד ההנחה כבר נוצל עד הסוף.', discount_too_big: 'אי אפשר להשתמש בקוד ההנחה הזה במוצר הזה.', too_many: 'אפשר עד 50 עורכי דין במשרד.', license: 'מספר רישיון: ספרות בלבד.',
   mfa_required: 'צריך להזין את הקוד מאפליקציית האימות.',
+});
+declare const __MONTHLY__: boolean;
+if (__MONTHLY__) Object.assign(ERR, {
+  monthly_off: 'אי אפשר להזמין כרגע בתשלום חודשי. נסו שוב מאוחר יותר.', no_monthly: 'המוצר הזה לא נמכר בתשלום חודשי.', already_active: 'המקום הזה כבר פעיל אצלכם. אפשר לנהל אותו באזור המשרדים.',
+  consent: 'צריך לסמן את האישור לחיוב החודשי.', consent_changed: 'המחיר התעדכן. קראו שוב את האישור וסמנו אותו.', order: 'ההזמנה לא נפתחה. אם המקום הזה כבר בתשלום חודשי, עוברים לשנתי באזור המשרדים.',
+  sub_status: 'הפעולה לא אפשרית במצב הנוכחי של המנוי.', sub_busy: 'יש חיוב בטיפול כרגע. נסו שוב בעוד כמה דקות.', no_credit: 'כל המאמרים בחבילה כבר נוצלו.', credit: 'החבילה לא נמצאה.', id: 'הפריט לא נמצא.',
 });

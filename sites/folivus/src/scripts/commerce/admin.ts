@@ -4,6 +4,7 @@
 import { api, api3, apiEdit, apiOffice, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
 import { DB } from '../../config/brand';
 import { firmPick } from '../firm-pick';
+import { billingAdmin } from './billing-ui';
 
 const root = $('#admin'); const top = $('[data-top]', root); const view = $('[data-view]', root);
 const MFA_HOURS = 12;
@@ -451,6 +452,13 @@ function nav(tab: string) {
   tabs.hidden = g[2].length < 2;
   $$('[data-tabs] button', root).forEach((b) => b.addEventListener('click', () => load(b.dataset.t!)));
   $('[data-help]', root).textContent = HELP[tab] || '';
+}
+// monthly subscriptions (build switch: src/data/plans.json monthly.enabled)
+declare const __MONTHLY__: boolean;
+if (__MONTHLY__) {
+  TABS.monthly = { t: 'מנויים חודשיים', fn: () => billingAdmin(view, top, call, { ask: askYes, text: askText }, (h) => { handler = h; }) };
+  GROUPS[2][2].splice(3, 0, 'monthly'); HELP.monthly = 'מנויים שמשלמים בכל חודש, החיובים שלהם וחבילות המאמרים. חיוב "לבדיקה" הוא חיוב בלי תשובה ברורה: בודקים במורנינג ומסמנים כאן אם הכסף נכנס.';
+  Object.assign(PLAN, { 'articles-1': 'מאמר אחד', 'articles-3': '3 מאמרים', 'articles-5': '5 מאמרים', 'articles-10': '10 מאמרים' });
 }
 async function load(tab: string) {
   if (!TABS[tab]) tab = 'overview';

@@ -1,6 +1,8 @@
 // Firm area logic. Every change goes through fol-api with the signed-in session; the server checks ownership and rules.
 import { api, rpc, session, setSession, esc, ils, heDate, $, $$, say, errText, mdLite, LANGS, DAYS } from './api';
 import { autoLink } from './api';
+import { billingPane } from './billing-ui';
+declare const __MONTHLY__: boolean; // build switch: src/data/plans.json monthly.enabled
 
 const root = $('#portal');
 // areas and cities that exist on the site (for the firm's basic details and its lawyers)
@@ -59,11 +61,13 @@ async function start() {
   const box = $('[data-firms]', root);
   if (!me.firms.length) { box.innerHTML = `<div class="cm-panel"><p>עוד אין משרד שמקושר למייל הזה. <a href="${esc(root.dataset.claim!)}">לאישור בעלות על פרופיל</a> או <a href="${esc(root.dataset.order!)}">להצטרפות</a>.</p></div>`; return; }
   box.innerHTML = ''; me.firms.forEach((x: any) => box.appendChild(firmPanel(x)));
+  if (__MONTHLY__) billingPane(box, me.firms, TG);
 }
 
 function firmPanel(x: any): HTMLElement {
   const f = x.firm; const el = document.createElement('section'); el.className = 'cm-panel';
   const tabs: [string, string][] = [['over', 'סקירה'], ['profile', 'פרופיל'], ['lawyers', 'עורכי הדין במשרד'], ['places', 'מיקומים וחידושים'], ['reviews', 'חוות דעת'], ['seal', 'חותם לאתר'], ['more', 'הזמנות ותוכן ממומן']];
+  if (__MONTHLY__) { tabs.splice(4, 0, ['billing', 'תשלום חודשי ומאמרים']); el.dataset.firm = f.id; }
   el.innerHTML = `<h2>${esc(f.name)}</h2><div class="cm-tabs" role="tablist">${tabs.map(([k, t], i) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${i === 0}">${t}</button>`).join('')}</div>${tabs.map(([k], i) => `<div data-pane="${k}" class="${i ? 'cm-hidden' : ''}"></div>`).join('')}<div class="msg" data-fmsg role="status"></div>`;
   $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { $$('[data-tab]', el).forEach((t) => t.setAttribute('aria-selected', String(t === b))); $$('[data-pane]', el).forEach((p) => p.classList.toggle('cm-hidden', p.dataset.pane !== b.dataset.tab)); }));
   const msg = $('[data-fmsg]', el);
