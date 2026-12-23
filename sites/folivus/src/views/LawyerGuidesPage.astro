@@ -1,19 +1,29 @@
 ---
-// Guides for lawyers: the list (23.12.2026)
+// Workshops for lawyers: the program (23.12.2026)
+import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
-import GuideCards from '../components/GuideCards.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs, itemList } from '../lib/schema';
-import { LGUIDES } from '../data/lawyer-guides';
+import { SHOPS, READY, COUNT, CASE } from '../data/law-school';
 import '../styles/home27.css';
 import '../styles/lawguides.css';
 const { path } = Astro.props as any;
-const title = 'מדריכים לעורכי דין';
+const title = 'סדנאות לעורכי דין';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: title, path }];
+const art = (n: string) => 'data:image/svg+xml;base64,' + fs.readFileSync(`src/assets-guides/${n}.svg`).toString('base64');
+const min = (m: number) => (m >= 60 ? (m === 60 ? 'שעה' : m === 75 ? 'שעה ורבע' : m + ' דקות') : m + ' דקות');
 ---
-<Base title={`${title}: בינה מלאכותית, סרטונים ופרסום`} description="מדריכים קצרים לעבודת המשרד: בינה מלאכותית בלי לסכן חיסיון, בדיקת הפניות לפסיקה, סיכום פגישה, קריאת חוזה, סרטון ראשון ופרסום לפי הכללים." path={path} nav="join" schema={[breadcrumbs(crumbs), itemList(title, LGUIDES.map((g) => ({ name: g.t, path: P.lawGuide(g.slug) })))]}>
-  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><p class="eyebrow">לעורכי דין</p><h1 class="h1">{title}</h1>
-    <p class="lead" style="max-width:640px">בינה מלאכותית, סרטונים ופרסום. בכל מדריך: צעדים, נוסח להעתקה ורשימת בדיקה.</p></div></div></section>
-  <section class="wrap" style="padding-block:var(--sp-32) var(--sp-56)"><h2 class="h2" style="margin-bottom:20px">{LGUIDES.length} מדריכים</h2><GuideCards list={LGUIDES} /></section>
+<Base title={`${title}: בינה מלאכותית, סרטונים וקידום המשרד`} description={`${COUNT} שיעורים מעשיים לעורכי דין: עבודה על תיק עם בינה מלאכותית, עוזרים קבועים למשרד, סרטונים ולקוחות מגוגל. עם תיק תרגול, בקשות להעתקה ודוגמאות מלאות.`} path={path} nav="join" schema={[breadcrumbs(crumbs), itemList(title, READY.map((g) => ({ name: g.t, path: P.lawGuide(g.slug!) })))]}>
+  <section class="phead ls-hero"><div class="wrap"><Crumbs items={crumbs} /><div class="ls-hg"><div>
+    <p class="eyebrow">לעורכי דין</p><h1 class="h1">עובדים על תיק, לא רק קוראים עליו</h1>
+    <p class="lead">6 סדנאות ו-{COUNT} שיעורים. בכל שיעור יש חומר לתרגול, בקשות להעתקה, התוצאה המלאה, והטעויות שצריך לתפוס בה.</p>
+    <p class="ls-cta"><a class="btn btn-gold btn-lg" href={u(P.lawGuide(READY[0].slug!))}>לשיעור הראשון</a><a class="btn btn-o btn-lg" href="#program">לתוכנית המלאה</a></p></div>
+    <div class="ls-peek" aria-hidden="true"><div class="ls-pk1"><b>תיק התרגול</b>{CASE.slice(1, 6).map((d) => <span>{d.t}</span>)}</div><div class="ls-pk2"><b>מה יוצא ממנו</b><span>ציר זמן, 8 שורות</span><span>5 סתירות</span><span>7 בקשות מהלקוחה</span><span>מכתב התראה</span></div></div>
+  </div></div></section>
+  <section class="wrap ls-ready" aria-labelledby="r-h"><h2 class="h2" id="r-h">שיעורים מלאים לקריאה</h2>
+    <div class="ls-cards">{READY.map((g) => <a class="ls-card" href={u(P.lawGuide(g.slug!))}><span class="lp-art"><img src={art(g.art!)} alt="" width="640" height="360" /><span class="hx-atext" aria-hidden="true"><span class="k">סדנה {g.shop.n}</span><span class="t">{g.short}</span></span></span><span class="ls-cb"><h3>{g.t}</h3><span class="ls-l">מה יוצאים איתו:</span><ul>{g.out!.map((x) => <li>{x}</li>)}</ul><span class="ls-m">{min(g.min)}</span></span></a>)}</div></section>
+  <section class="ls-prog" id="program" aria-labelledby="p-h"><div class="wrap"><h2 class="h2" id="p-h">התוכנית המלאה</h2>
+    {SHOPS.map((s) => <article class="ls-shop"><div class="ls-sh"><span class="ls-n">{s.n}</span><h3>{s.t}</h3><p>{s.d}</p></div><ol>{s.lessons.map((l) => <li class={l.slug ? 'on' : ''}>{l.slug ? <a href={u(P.lawGuide(l.slug))}>{l.t}</a> : <b>{l.t}</b>}<p>{l.d}</p><span>{min(l.min)}{l.slug ? ' · מוכן' : ''}</span></li>)}</ol></article>)}
+  </div></section>
 </Base>

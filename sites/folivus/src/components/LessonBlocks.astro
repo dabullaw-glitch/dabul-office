@@ -1,0 +1,22 @@
+---
+// renders the blocks of one lesson (src/data/law-school.ts)
+import { CASE, type Block } from '../data/law-school';
+const { blocks } = Astro.props as { blocks: Block[] };
+let hn = 0; const id = () => 's' + (++hn);
+---
+{blocks.map((b, bi) => b.k === 'h' ? <h2 id={id()}>{b.t}</h2> : b.k === 'h3' ? <h3>{b.t}</h3> : b.k === 'p' ? <p>{b.t}</p>
+  : b.k === 'ul' ? <ul>{b.i.map((x) => <li>{x}</li>)}</ul> : b.k === 'ol' ? <ol>{b.i.map((x) => <li>{x}</li>)}</ol>
+  : b.k === 'table' ? <div class="ls-tw"><table class="ls-t"><thead><tr>{b.head.map((x) => <th scope="col">{x}</th>)}</tr></thead><tbody>{b.rows.map((r) => <tr>{r.map((x, i) => <td data-h={b.head[i]}>{x}</td>)}</tr>)}</tbody></table></div>
+  : b.k === 'docs' ? <div class="ls-docs" data-docs><div class="ls-docs-h"><b>תיק ברק נגד רום שיפוצים</b><span>כל השמות והפרטים מומצאים</span></div>
+      <div class="ls-tabs" role="tablist" aria-label="מסמכי התיק">{CASE.map((d, i) => <button type="button" role="tab" aria-selected={String(i === 0)} data-doc={i}>{d.id}</button>)}</div>
+      {CASE.map((d, i) => <div class="ls-doc" data-docp={i} hidden={i > 0}><h4>{d.t}</h4><p>{d.b}</p></div>)}
+      <div class="ls-docs-f"><button type="button" class="btn btn-s" data-copyall>העתקת כל התיק</button><span>מדביקים בכלי, ומתחתיו את הבקשה</span></div><textarea hidden data-all readonly>{CASE.map((d) => `=== ${d.id}: ${d.t} ===\n${d.b}`).join('\n\n')}</textarea></div>
+  : b.k === 'copy' ? <figure class:list={['ls-copy', b.mono && 'ls-long']}><figcaption><span>{b.label}</span><button type="button" data-copy>העתקה</button></figcaption><div data-copy-t>{b.t}</div></figure>
+  : b.k === 'out' ? <figure class="ls-out"><figcaption>{b.label}</figcaption>{b.t ? <div class="ls-paper">{b.t}</div> : <div class="ls-tw"><table class="ls-t"><thead><tr>{b.head!.map((x) => <th scope="col">{x}</th>)}</tr></thead><tbody>{b.rows!.map((r) => <tr>{r.map((x, i) => <td data-h={b.head![i]}>{x}</td>)}</tr>)}</tbody></table></div>}</figure>
+  : b.k === 'fix' ? <div class="ls-fix"><h3>{b.label}</h3>{b.i.map((x) => <div class="ls-fx"><p class="w"><b>טעות נפוצה</b>{x.wrong}</p><p class="r"><b>צריך להיות</b>{x.right}</p><p class="y">{x.why}</p></div>)}</div>
+  : b.k === 'warn' ? <aside class="ls-warn"><b>לפני שמדביקים תיק אמיתי</b><p>{b.t}</p></aside>
+  : b.k === 'two' ? <div class="ls-two">{[b.a, b.b].map(([h, t]) => <div><h3>{h}</h3><p>{t}</p></div>)}</div>
+  : b.k === 'quiz' ? <section class="ls-quiz"><h2 id={id()}>בדיקה עצמית</h2>{b.i.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+  : b.k === 'task' ? <section class="ls-task"><h2 id={id()}>{b.t}</h2><ol>{b.i.map((x) => <li>{x}</li>)}</ol></section>
+  : b.k === 'check' ? <section class="ls-check"><h3>רשימת בדיקה</h3><ul>{b.i.map((x) => <li><label><input type="checkbox" /><span>{x}</span></label></li>)}</ul></section>
+  : b.k === 'src' ? <section class="ls-src"><h3>מקורות</h3><ul>{b.i.map(([n, h]) => <li>{h ? <a class="lnk" href={h} target="_blank" rel="noopener">{n}</a> : n}</li>)}</ul></section> : null)}
