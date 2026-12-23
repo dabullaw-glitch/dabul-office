@@ -27,7 +27,7 @@ const sampleMode = featuredAll.length > 0 && featuredAll.every((f) => f.isSample
 const cards = (sampleMode ? featuredAll.map((f) => ({ f, ad: true })) : await homeCards(6)).slice(0, 6);
 const count = (s: string) => fs.filter((f) => f.areas.includes(s)).length;
 const answered = L.topics.filter((t) => t.answers > 0);
-const NUMS: [number, string][] = [[fs.length, 'משרדי עורכי דין במפה'], [areas().length, 'תחומי משפט'], [new Set(fs.map((f) => f.city)).size, 'ערים בכל הארץ'], [answered.length, 'שאלות שעורכי דין ענו עליהן']];
+const NUMS: [number, string][] = [[fs.length, 'משרדי עורכי דין באינדקס'], [areas().length, 'תחומי משפט'], [new Set(fs.map((f) => f.city)).size, 'ערים בכל הארץ'], [answered.length, 'שאלות שעורכי דין ענו עליהן']];
 // the ten areas with the most firms, each with its icon (the group icon for an area without its own)
 const TOP = areas().map((a) => ({ a, n: count(a.slug) })).sort((x, y) => y.n - x.n).slice(0, 10);
 const TOPCITIES = cities().map((c) => ({ c, n: fs.filter((f) => f.city === c.slug).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 12);
@@ -83,7 +83,7 @@ const FEAT6: [string, string, string, string][] = [
   ['labor-law', 'כמה עולה עורך דין', 'טווחי שכר טרחה מקובלים לפי סוג השירות.', P.page('costs')],
 ];
 const CHIPS: [string, string, string][] = [['מקרקעין בתל אביב', 'real-estate', 'tel-aviv'], ['גירושין בחיפה', 'divorce', 'haifa'], ['ירושה בירושלים', 'inheritance-wills', 'jerusalem'], ['דיני עבודה בנתניה', 'labor-law', 'netanya']];
-const title = `${BRAND.name}: עורכי דין לפי תחום ועיר, שאלות ותשובות ומידע משפטי`;
+const title = `${BRAND.name}: אינדקס עורכי דין לפי תחום ועיר, ומידע משפטי`;
 const description = BRAND.description;
 ---
 <Base title={title} fullTitle description={description} path="" schema={[itemList('תחומי משפט', TOP.map((x) => ({ name: x.a.title, path: P.area(x.a.he) })))]}>
@@ -93,7 +93,7 @@ const description = BRAND.description;
       <svg class="hx-rings" viewBox="0 0 1300 1300" focusable="false">{[180, 260, 345, 435, 530, 630].map((r, i) => <circle cx="650" cy="650" r={r} style={`animation-delay:${i * 0.6}s`} />)}</svg></div>
     <div class="wrap hx-hin">
       {!sampleMode && <span class="hx-pill"><i></i>{NUMS[0][0].toLocaleString('he-IL')} משרדים · {NUMS[1][0]} תחומים · {NUMS[2][0]} ערים</span>}
-      <h1>עורכי דין בכל הארץ,<br /><span class="hx-shine">על מפה אחת.</span></h1>
+      <h1>עורכי דין בכל הארץ,<br /><span class="hx-shine">באינדקס אחד.</span></h1>
       <p class="hx-sub">מחפשים לפי תחום ועיר, קוראים חוות דעת מאומתות ופונים ישירות למשרד.<br><span class="hx-nw">בלי תיווך, ובלי עמלה.</span></p>
       <div class="hx-search">
         <div class="h-sw hx-swr"><form class="hx-frow" action={u(P.page('search'))} method="get" role="search" aria-label="חיפוש עורך דין">
@@ -166,8 +166,8 @@ const description = BRAND.description;
   </div></section>}
 
   <section class="hx-sec hx-pt0" id="cities"><div class="wrap"><div class="hx-igrid">
-    <div class="hx-ibox hx-rv"><span class="hx-k">בנתונים</span><h3>עורכי דין לפי עיר</h3><p>מספר המשרדים במפה בכל עיר. לחיצה פותחת את הרשימה.</p>{TOPCITIES.map((x) => <a href={u(P.city(x.c.he))} class="hx-crow"><span class="cn">{x.c.name}</span><span class="cb"><span class="hx-grow" style={`--w:${Math.round((x.n / cMax) * 100)}%`}></span></span><span class="cv num">{x.n}</span></a>)}<a href={u(P.page('cities'))} class="hx-more">לכל הערים ←</a></div>
-    <div class="hx-ibox hx-rv"><span class="hx-k">בנתונים</span><h3>מספר המשרדים לפי תחום</h3><p>התחומים עם מספר המשרדים הגדול במפה.</p>{TOP.slice(0, 8).map((x) => <a href={u(P.area(x.a.he))} class="hx-crow"><span class="cn">{x.a.name}</span><span class="cb"><span class="hx-grow" style={`--w:${Math.round((x.n / aMax) * 100)}%`}></span></span><span class="cv num">{x.n}</span></a>)}<a href={u(P.page('areas'))} class="hx-more">לכל {areas().length} התחומים ←</a></div>
+    <div class="hx-ibox hx-rv"><span class="hx-k">בנתונים</span><h3>עורכי דין לפי עיר</h3><p>מספר המשרדים באינדקס בכל עיר. לחיצה פותחת את הרשימה.</p>{TOPCITIES.map((x) => <a href={u(P.city(x.c.he))} class="hx-crow"><span class="cn">{x.c.name}</span><span class="cb"><span class="hx-grow" style={`--w:${Math.round((x.n / cMax) * 100)}%`}></span></span><span class="cv num">{x.n}</span></a>)}<a href={u(P.page('cities'))} class="hx-more">לכל הערים ←</a></div>
+    <div class="hx-ibox hx-rv"><span class="hx-k">בנתונים</span><h3>מספר המשרדים לפי תחום</h3><p>התחומים עם מספר המשרדים הגדול באינדקס.</p>{TOP.slice(0, 8).map((x) => <a href={u(P.area(x.a.he))} class="hx-crow"><span class="cn">{x.a.name}</span><span class="cb"><span class="hx-grow" style={`--w:${Math.round((x.n / aMax) * 100)}%`}></span></span><span class="cv num">{x.n}</span></a>)}<a href={u(P.page('areas'))} class="hx-more">לכל {areas().length} התחומים ←</a></div>
   </div></div></section>
 
   <section class="hx-sec hx-pt0"><div class="wrap"><div class="hx-how hx-rv"><h2>איך זה עובד? שלושה צעדים, בלי תיווך</h2>
@@ -216,10 +216,10 @@ const description = BRAND.description;
   <section class="hx-sec hx-pt0" id="about"><div class="wrap"><div class="hx-about">
     <div class="hx-rv">
       <span class="hx-k">על {BRAND.name}</span>
-      <h2>מדריך עורכי דין ומידע משפטי, במקום אחד</h2>
-      <p class="hx-lead">{BRAND.name} מרכזת שני דברים: מדריך של משרדי עורכי דין בישראל לפי תחום ועיר, ומידע משפטי כללי בשפה פשוטה. כך אפשר להבין את הנושא ולמצוא משרד שעוסק בו, עוד לפני הפגישה הראשונה.</p>
+      <h2>אינדקס עורכי דין ומידע משפטי, במקום אחד</h2>
+      <p class="hx-lead">{BRAND.name} מרכזת שני דברים: אינדקס של משרדי עורכי דין בישראל לפי תחום ועיר, ומידע משפטי כללי בשפה פשוטה. כך אפשר להבין את הנושא ולמצוא משרד שעוסק בו, עוד לפני הפגישה הראשונה.</p>
       <div class="hx-princ">
-        <div><b set:html={si('check', 15)} /><span><strong>מדריך, לא מתווך.</strong> פונים ישירות למשרד. אנחנו לא גובים עמלה על פנייה או על תיק.</span></div>
+        <div><b set:html={si('check', 15)} /><span><strong>אינדקס, לא מתווך.</strong> פונים ישירות למשרד. אנחנו לא גובים עמלה על פנייה או על תיק.</span></div>
         <div><b set:html={si('check', 15)} /><span><strong>חוות דעת מאומתות.</strong> כל חוות דעת עוברת אימות, ומוצגות גם חוות דעת שליליות.</span></div>
         <div><b set:html={si('check', 15)} /><span><strong>סדר גלוי.</strong> הסדר ברשימות נקבע לפי שיטה גלויה, ותשלום לא משנה אותו.</span></div>
       </div>

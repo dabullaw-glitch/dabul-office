@@ -11,7 +11,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" v
   + `<rect x="30" y="30" width="${W - 60}" height="${H - 60}" fill="none" stroke="${GOLD}" stroke-opacity=".45" stroke-width="1.5"/>`
   + barAt(R, 118, 190, ...LOGO_ON_DARK)
   + `<rect x="${R - 90}" y="352" width="90" height="3" fill="${GOLD}"/>`
-  + line('המדריך לעורכי דין בישראל', { x: R, y: 432, size: 50, w: 700, fill: PAPER })
+  + line('אינדקס עורכי דין בישראל', { x: R, y: 432, size: 50, w: 700, fill: PAPER })
   + line('עורכי דין לפי תחום ועיר, מדריכים בשפה פשוטה, מחשבונים ומחוללי מסמכים', { x: R, y: 494, size: 29, w: 400, fill: SOFT })
   + `</svg>`;
 await sharp(Buffer.from(og)).png({ compressionLevel: 9 }).toFile('public/og/default.png');

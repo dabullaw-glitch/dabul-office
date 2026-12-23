@@ -22,7 +22,7 @@ import SEO_OV from '../data/seo-overrides.json';
 const HAS_VIDEOS = (await videos()).length > 0; // 16.12.2026 (owner): the videos page is linked from the footer, under מידע, not from the top menu
 
 type Props = { title: string; description: string; path: string; schema?: any[]; noindex?: boolean; nav?: string; ogType?: string; bodyClass?: string; fullTitle?: boolean; ogImage?: string; lang?: string };
-const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png?v=2', lang = 'he' } = Astro.props as Props;
+const { title, description, path, schema = [], noindex = false, nav = '', ogType = 'website', bodyClass, fullTitle = false, ogImage = 'og/default.png?v=3', lang = 'he' } = Astro.props as Props;
 // the brand goes after the title unless that makes it longer than about 60 characters (search results cut it off)
 // 14.12.2026 (SEO check): the <title> stays within 60 characters so search results show it whole. A longer title
 // drops its "| ..." ending, then keeps the part before a colon when that part says enough, then is cut at a word.
@@ -118,7 +118,7 @@ const year = new Date().getFullYear();
   <header class="top">
   {/* 14.12.2026 (owner): the bar also holds the office sign-in and the contact page, on the left, on desktop */}
   <div class="topbar"><div class="wrap topbar-in">
-    {!['join', 'addFirm', 'portal', 'admin'].some((k) => path === P.page(k as any)) && <a class="lawbar" href={u(P.page('addFirm'))}>המשרד שלכם עוד לא במפה? הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a>}
+    {!['join', 'addFirm', 'portal', 'admin'].some((k) => path === P.page(k as any)) && <a class="lawbar" href={u(P.page('addFirm'))}>המשרד שלכם עוד לא באינדקס? הוסיפו אותו ללא עלות <span aria-hidden="true">←</span></a>}
     <nav class="toputil show-lg" aria-label="קישורים מהירים"><a href={u(P.page('portal'))}>כניסה למשרדים</a><a href={u(P.page('contact'))}>צור קשר</a></nav>
   </div></div>
     <div class="wrap top-in">

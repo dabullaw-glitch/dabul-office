@@ -4,10 +4,10 @@ export const BRAND = {
   name: 'מפת הדין',           // shown in the logo, titles, footer, schema
   nameLatin: 'LawMap',        // latin name for schema alternateName and llms.txt
   domainLabel: 'lawmap.co.il', // printed on seals and covers
-  tagline: 'מדריך עורכי הדין והמידע המשפטי בישראל',
-  short: 'מדריך עורכי דין לפי תחום ועיר, מדריכים משפטיים בשפה פשוטה, מחשבונים ומחוללי מסמכים.',
+  tagline: 'אינדקס עורכי דין בישראל',
+  short: 'אינדקס עורכי דין לפי תחום ועיר, מדריכים משפטיים בשפה פשוטה, מחשבונים ומחוללי מסמכים.',
   description:
-    'מאגר משרדי עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים לשימוש הציבור.',
+    'אינדקס עורכי דין לפי תחום ועיר, חוות דעת מאומתות של לקוחות, מדריכים משפטיים עם מקורות ותאריך עדכון, מחשבונים ומחוללי מסמכים לשימוש הציבור.',
   // public contact address on legal pages, the contact page and the schema (owner decision 7.12.2026)
   email: 'info@lawmap.co.il',
   // public phone of the operator (the law office), used on legal pages and the contact page

@@ -8,4 +8,4 @@ const { tagline = false, full = false } = Astro.props as { tagline?: boolean; fu
 ---
 <a class="logo" href={u('')} aria-label={`${BRAND.name} (${BRAND.nameLatin}), לדף הבית`}>{full
   ? <svg class="logo-f" viewBox={`10 5 ${FULL_W} 975`} width="291" height="92" aria-hidden="true" focusable="false" set:html={fullLogo(...LOGO_ON_DARK)}></svg>
-  : <svg class="logo-b" viewBox={`18 10 ${BAR_W} 965`} width="210" height="50" aria-hidden="true" focusable="false" set:html={bar(...LOGO_ON_LIGHT)}></svg>}{tagline && <span class="logo-d show-lg">המדריך לעורכי דין בישראל</span>}</a>
+  : <svg class="logo-b" viewBox={`18 10 ${BAR_W} 965`} width="210" height="50" aria-hidden="true" focusable="false" set:html={bar(...LOGO_ON_LIGHT)}></svg>}{tagline && <span class="logo-d show-lg">אינדקס עורכי דין בישראל</span>}</a>
