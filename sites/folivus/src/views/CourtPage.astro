@@ -22,7 +22,9 @@ const { path, court } = Astro.props as any;
 const c = courtsAll().find((x) => x.slug === court)!;
 const related = c.related.map((s) => courts().find((x) => x.slug === s)).filter(Boolean) as ReturnType<typeof courts>;
 const city = cities().find((x) => x.name === c.city || x.slug === c.city || (c.city && c.city.includes(x.name)));
-const { html, toc } = render(c.body);
+// the questions show once, in the Faq block below; the copy inside the text is dropped (23.12.2026)
+const body = c.faq?.length ? c.body.replace(/\n## שאלות נפוצות\n[\s\S]*?(?=\n## |\n\*מידע|$)/, '\n') : c.body;
+const { html, toc } = render(body);
 const map = c.lat && c.lng ? `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}` : c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name + ' ' + c.address)}` : '';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'בתי משפט', path: P.page('courts') }, { name: c.name, path }];
 const updated = fmtDate(c.updated);
