@@ -1,35 +1,25 @@
 ---
-// One guide for lawyers (23.12.2026): short answer, steps, a text to copy, a check list, sources
+// One lesson for lawyers (23.12.2026)
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
-import GuideCards from '../components/GuideCards.astro';
+import LessonBlocks from '../components/LessonBlocks.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs, infoArticle } from '../lib/schema';
-import { LGUIDES } from '../data/lawyer-guides';
+import { READY } from '../data/law-school';
 import '../styles/home27.css';
 import '../styles/lawguides.css';
 const { path, guide } = Astro.props as any;
-const g = LGUIDES.find((x) => x.slug === guide)!; const others = LGUIDES.filter((x) => x !== g).sort((a, b) => Number(b.topic === g.topic) - Number(a.topic === g.topic)).slice(0, 3);
-const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'מדריכים לעורכי דין', path: P.page('lawGuides') }, { name: g.short, path }];
+const i = READY.findIndex((x) => x.slug === guide), g = READY[i], next = READY[(i + 1) % READY.length];
+let n = 0; const toc = g.blocks!.flatMap((b) => (b.k === 'h' || b.k === 'task' ? [{ id: 's' + ++n, t: b.t }] : b.k === 'quiz' ? [{ id: 's' + ++n, t: 'בדיקה עצמית' }] : []));
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'סדנאות לעורכי דין', path: P.page('lawGuides') }, { name: g.short!, path }];
 ---
 <Base title={g.t} description={g.d} path={path} nav="join" schema={[breadcrumbs(crumbs), infoArticle({ title: g.t, description: g.d, path, published: '2026-12-23', modified: '2026-12-23' })]}>
-  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><p class="eyebrow">{g.topic} · קריאה של {g.min} דקות</p><h1 class="h1" style="max-width:900px">{g.t}</h1>
-    <div class="short"><strong>בקצרה</strong><p>{g.brief}</p></div></div></div></section>
-  <div class="wrap lg-body">
-    <section aria-labelledby="lg-s"><h2 class="h2" id="lg-s">{g.stepsH}</h2><ol class="lg-steps">{g.steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
-    <div class="lg-more">{g.more.map((m) => <section><h2 class="h3">{m.h}</h2>{m.p?.map((x) => <p>{x}</p>)}{m.ul && <ul>{m.ul.map((x) => <li>{x}</li>)}</ul>}</section>)}</div>
-    {g.prompt && <section class="lg-prompt" aria-labelledby="lg-p"><h2 class="h3" id="lg-p">{g.promptH}</h2><blockquote data-copy-t>{g.prompt}</blockquote><div class="lg-row"><button type="button" class="btn btn-gold btn-lg" data-copy>העתקת הנוסח</button><p>{g.promptNote}</p></div></section>}
-    <section class="lg-check" aria-labelledby="lg-c"><h2 class="h3" id="lg-c">רשימת בדיקה</h2><ul>{g.check.map((x) => <li><label><input type="checkbox" /><span>{x}</span></label></li>)}</ul></section>
-    <section class="lg-src" aria-labelledby="lg-r"><h2 class="h3" id="lg-r">מקורות</h2><ul>{g.src.map(([n, h]) => <li>{h ? <a class="lnk" href={h} target="_blank" rel="noopener">{n}</a> : n}</li>)}</ul>
-      <p class="small muted">עודכן ב־23.12.2026. המדריך הוא מידע כללי לעבודת המשרד. לפני שפועלים בודקים את הנוסח המעודכן של הכללים.</p></section>
-    <section aria-labelledby="lg-o"><h2 class="h2" id="lg-o" style="margin-bottom:20px">עוד מדריכים</h2><GuideCards list={others} /><p style="margin-top:20px"><a class="btn btn-s" href={u(P.page('lawGuides'))}>לכל המדריכים</a></p></section>
-  </div>
+  <section class="phead ls-hero"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><p class="eyebrow">סדנה {g.shop.n}: {g.shop.t}</p><h1 class="h1" style="max-width:920px">{g.t}</h1><p class="lead" style="max-width:720px">{g.d}</p></div>
+    <div class="ls-facts"><div><b>מה יוצאים איתו</b><ul>{g.out!.map((x) => <li>{x}</li>)}</ul></div><div><b>כמה זמן</b><p>{g.min} דקות, כולל תרגול</p><b>מה צריך</b><p>{g.need}</p></div></div></div></section>
+  <div class="wrap ls-lay"><nav class="ls-toc" aria-label="תוכן השיעור"><b>בשיעור הזה</b><ol>{toc.map((x) => <li><a href={'#' + x.id}>{x.t}</a></li>)}</ol></nav>
+    <article class="ls-body"><LessonBlocks blocks={g.blocks!} /><p class="small muted">עודכן ב-23.12.2026. השיעור הוא מידע כללי לעבודת המשרד. לפני שפועלים בודקים את הנוסח המעודכן של החוק ושל כללי הלשכה.</p>
+      <a class="ls-next" href={u(P.lawGuide(next.slug!))}><span>השיעור הבא</span><b>{next.t}</b></a></article></div>
   <script>
-    document.addEventListener('click', async (e) => {
-      const b = (e.target as HTMLElement).closest('[data-copy]') as HTMLButtonElement | null; if (!b) return;
-      const q = b.closest('section')!.querySelector('[data-copy-t]')!; const t0 = 'העתקת הנוסח';
-      try { await navigator.clipboard.writeText(q.textContent!.trim()); b.textContent = 'הועתק'; } catch { const r = document.createRange(); r.selectNodeContents(q); const s = getSelection()!; s.removeAllRanges(); s.addRange(r); b.textContent = 'הנוסח מסומן, אפשר להעתיק'; }
-      setTimeout(() => (b.textContent = t0), 2500);
-    });
+    import { lessonInit } from '../scripts/lesson'; lessonInit();
   </script>
 </Base>

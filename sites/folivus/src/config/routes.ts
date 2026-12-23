@@ -39,7 +39,7 @@ export const SEG = {
   glossary: 'מילון-משפטי',        // short definitions of legal terms
   costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
   videos: 'סרטונים',               // /סרטונים/ all videos, /סרטונים/<situation>/ one video (16.12.2026)
-  lawGuides: 'מדריכים-לעורכי-דין', // guides for lawyers (23.12.2026)
+  lawGuides: 'סדנאות-לעורכי-דין', // guides for lawyers (23.12.2026)
   life: 'מה-קורה-אצלכם',          // guides by life event; /<situation>/ a hub page per situation (13.12.2026)
   legalAid: 'לשכות-הסיוע-המשפטי',
   region: 'עורכי-דין-באזור',      // /עורכי-דין-באזור/<region>/ all firms of one region (13.12.2026)

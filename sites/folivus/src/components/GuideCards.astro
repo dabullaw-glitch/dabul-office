@@ -1,7 +1,0 @@
----
-import fs from 'node:fs';
-import { P, u } from '../config/routes';
-const { list, h = 'h3' } = Astro.props as any; const H = h;
-const art = (n: string) => 'data:image/svg+xml;base64,' + fs.readFileSync(`src/assets-guides/${n}.svg`).toString('base64');
----
-<div class="lp-grid">{list.map((g: any) => <a class="lp-g" href={u(P.lawGuide(g.slug))}><span class="lp-art"><img src={art(g.art)} alt="" width="640" height="360" /><span class="hx-atext" aria-hidden="true"><span class="k">{g.topic}</span><span class="t">{g.short}</span></span></span><span class="lp-gb"><span class="lp-gk">{g.topic}</span><H>{g.t}</H><p>{g.d}</p><span class="lp-gm">קריאה של {g.min} דקות</span></span></a>)}</div>

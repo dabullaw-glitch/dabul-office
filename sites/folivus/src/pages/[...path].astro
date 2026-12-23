@@ -62,7 +62,7 @@ import DbHubPage from '../views/DbHubPage.astro';
 import DbShellPage from '../views/DbShellPage.astro';
 import LawyerGuidesPage from '../views/LawyerGuidesPage.astro';
 import LawyerGuidePage from '../views/LawyerGuidePage.astro';
-import { LGUIDES } from '../data/lawyer-guides';
+import { READY as LGUIDES } from '../data/law-school';
 import AddFirmPage from '../views/AddFirmPage.astro';
 import ArticlesAll from '../views/ArticlesAll.astro';
 import { artTopics, artAreas, ART_PER_PAGE, allArticlesPath } from '../lib/artTopics';
@@ -122,7 +122,7 @@ export async function getStaticPaths() {
   for (const r of REGIONS) add(P.region(r), 'region', { region: r });
   add(P.page('sitemapPage'), 'sitemapPage');
   add(P.page('addFirm'), 'addFirm');
-  if (process.env.FOL_GUIDES === '1') { add(P.page('lawGuides'), 'lawGuides'); for (const g of LGUIDES) add(P.lawGuide(g.slug), 'lawGuide', { guide: g.slug }); } // waits for the owner's approval
+  if (process.env.FOL_GUIDES === '1') { add(P.page('lawGuides'), 'lawGuides'); for (const g of LGUIDES) add(P.lawGuide(g.slug!), 'lawGuide', { guide: g.slug }); } // waits for the owner's approval
   return out;
 }
 const props = Astro.props as any;
