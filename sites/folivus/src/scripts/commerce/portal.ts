@@ -3,6 +3,7 @@ import { api, rpc, session, setSession, esc, ils, heDate, $, $$, say, errText, m
 import { autoLink } from './api';
 import { billingPane } from './billing-ui';
 import { contactPane } from './area-contact';
+import { homeView, plansView, head, band, lockedBand, PRESETS, presetOf, hoursOf, type Ui } from './area-ui';
 declare const __MONTHLY__: boolean; // build switch: src/data/plans.json monthly.enabled
 
 const root = $('#portal');
@@ -29,13 +30,18 @@ async function approveFlow(raw: string) {
   }));
 }
 
+// inside the area the page goes edge to edge, and the general page title gives its place to the name of the firm
+function inArea(on: boolean) { root.classList.toggle('fa-on', on); document.querySelector('.phead')?.classList.toggle('cm-hidden', on); }
+const codeBox = () => { $('[data-codebox]', root).classList.remove('cm-hidden'); $('[data-havecode]', root).classList.add('cm-hidden'); };
+$('[data-havecode]', root).addEventListener('click', () => { codeBox(); $('#l-code').focus(); });
 function showLogin() {
-  $('[data-login]', root).classList.remove('cm-hidden'); $('[data-app]', root).classList.add('cm-hidden');
+  $('[data-login]', root).classList.remove('cm-hidden'); $('[data-app]', root).classList.add('cm-hidden'); inArea(false);
   ($('[data-claim-link]', root) as HTMLAnchorElement).href = root.dataset.claim!; ($('[data-order-link]', root) as HTMLAnchorElement).href = root.dataset.order!;
 }
 $('[data-send]', root).addEventListener('click', async () => {
   const r = await api('login', { email: ($('#l-mail') as HTMLInputElement).value });
   say($('[data-lmsg]', root), r.status === 200 ? 'אם המייל רשום אצלנו, נשלח אליו קישור כניסה וקוד. כדאי לבדוק גם בתיקיית הספאם. ביקשתם לנהל כרטיס והבקשה עוד בבדיקה? נשלח מייל שמסביר את זה.' : errText(r), r.status === 200 ? 'ok' : 'bad');
+  if (r.status === 200) { codeBox(); $('#l-code').focus(); }
 });
 $('[data-code]', root).addEventListener('click', async () => {
   const r = await api('login_verify', { email: ($('#l-mail') as HTMLInputElement).value, code: ($('#l-code') as HTMLInputElement).value });
@@ -55,42 +61,53 @@ async function start() {
   if (!session()) return showLogin();
   const me = await api('me', {}, true);
   if (me.status !== 200) { setSession(null); return showLogin(); }
-  $('[data-login]', root).classList.add('cm-hidden'); $('[data-app]', root).classList.remove('cm-hidden');
-  $('[data-who]', root).textContent = `מחובר/ת בתור ${me.email}${me.test_mode ? ' (מצב בדיקה)' : ''}`;
+  $('[data-login]', root).classList.add('cm-hidden'); $('[data-app]', root).classList.remove('cm-hidden'); inArea(true);
+  $('[data-who]', root).textContent = `${me.email}${me.test_mode ? ' (מצב בדיקה)' : ''}`;
   if (me.admin) { const a = $('[data-admin-link]', root) as HTMLAnchorElement; a.href = root.dataset.admin!; a.classList.remove('cm-hidden'); }
   ROLES = me.lawyer_roles || []; await tgReady;
   const box = $('[data-firms]', root);
-  if (!me.firms.length) { box.innerHTML = `<div class="cm-panel"><p>עוד אין משרד שמקושר למייל הזה. <a href="${esc(root.dataset.claim!)}">לאישור בעלות על פרופיל</a> או <a href="${esc(root.dataset.order!)}">להצטרפות</a>.</p></div>`; return; }
+  if (!me.firms.length) { box.innerHTML = `<div class="cm-panel fa-none"><p>עוד אין משרד שמקושר למייל הזה. <a href="${esc(root.dataset.claim!)}">לאישור בעלות על פרופיל</a> או <a href="${esc(root.dataset.order!)}">להצטרפות</a>.</p></div>`; return; }
   box.innerHTML = ''; me.firms.forEach((x: any) => box.appendChild(firmPanel(x)));
+  // more than one card (an office and its branches): one is shown, a list above chooses
+  const pick = $('[data-pickfirm]', root); const all = [...box.children] as HTMLElement[];
+  pick.innerHTML = me.firms.length > 1 ? `<label for="fa-firm">הכרטיס</label><select id="fa-firm">${me.firms.map((x: any, i: number) => `<option value="${i}">${esc(x.firm.name)}${TG.cities.find((c: any) => c.slug === x.firm.city_slug) ? ', ' + esc(TG.cities.find((c: any) => c.slug === x.firm.city_slug).name) : ''}</option>`).join('')}</select>` : '';
+  const only = (i: number) => all.forEach((e, k) => (e.hidden = k !== i)); only(0);
+  pick.querySelector('select')?.addEventListener('change', (e) => only(Number((e.target as HTMLSelectElement).value)));
   if (__MONTHLY__) billingPane(box, me.firms, TG);
 }
 
 function firmPanel(x: any): HTMLElement {
-  const f = x.firm; const el = document.createElement('section'); el.className = 'cm-panel';
-  const tabs: [string, string][] = [['over', 'סקירה'], ['profile', 'פרופיל'], ['lawyers', 'עורכי הדין במשרד'], ['places', 'מיקומים וחידושים'], ['reviews', 'חוות דעת'], ['seal', 'חותם לאתר'], ['more', 'הזמנות ותוכן ממומן'], ['contact', 'פנייה אלינו']];
-  if (__MONTHLY__) { tabs.splice(4, 0, ['billing', 'תשלום חודשי ומאמרים']); el.dataset.firm = f.id; }
-  el.innerHTML = `<h2>${esc(f.name)}</h2><div class="cm-tabs" role="tablist">${tabs.map(([k, t], i) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${i === 0}">${t}</button>`).join('')}</div>${tabs.map(([k], i) => `<div data-pane="${k}" class="${i ? 'cm-hidden' : ''}"></div>`).join('')}<div class="msg" data-fmsg role="status"></div>`;
-  $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { $$('[data-tab]', el).forEach((t) => t.setAttribute('aria-selected', String(t === b))); $$('[data-pane]', el).forEach((p) => p.classList.toggle('cm-hidden', p.dataset.pane !== b.dataset.tab)); }));
+  const f = x.firm; const el = document.createElement('section'); el.className = 'fa'; el.dataset.firm = f.id;
+  const tabs: [string, string][] = [['over', 'ראשי'], ['profile', 'הכרטיס שלי'], ['reviews', 'חוות דעת'], ['plans', 'חבילות'], ['contact', 'עזרה']];
+  el.innerHTML = `<div class="fa-nav" role="tablist" aria-label="חלקי האזור">${tabs.map(([k, t], i) => `<button type="button" role="tab" id="fa-t-${k}-${esc(f.id)}" aria-controls="fa-p-${k}-${esc(f.id)}" data-tab="${k}" aria-selected="${i === 0}">${t}</button>`).join('')}</div><div class="fa-msg"><div class="msg" data-fmsg role="status"></div></div>${tabs.map(([k], i) => `<div role="tabpanel" id="fa-p-${k}-${esc(f.id)}" aria-labelledby="fa-t-${k}-${esc(f.id)}" data-view data-pane="${k}" class="${i ? 'cm-hidden' : ''}"></div>`).join('')}`;
   const msg = $('[data-fmsg]', el);
   const firmUrl = root.dataset.firmBase!.replace('__slug__', encodeURIComponent(f.slug));
-  // overview. data-bill: the monthly payment and its cancel button, first thing in the area (22.12.2026, owner)
-  $('[data-pane="over"]', el).innerHTML = `${__MONTHLY__ ? '<div data-bill></div>' : ''}<div class="cm-kv"><div>חבילה<b>${esc(({ free: 'ללא עלות', local: 'מקומית', regional: 'אזורית', national: 'ארצית' } as Record<string, string>)[f.plan] || f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div>${x.stats30 ? `<div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div>` : `<div>צפיות ולחיצות<b>בכרטיס משודרג</b><a href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></div>`}<div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
-    <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}.${f.branch_of ? ' זה כרטיס של סניף, והוא מוצג כל עוד יש בו שדרוג או חבילה פעילים.' : ''} <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. ${x.stats30 ? 'הנתונים נספרים בלי לשמור פרטים על המבקרים.' : ''}</p>
-    <div class="flex mt1" style="flex-wrap:wrap"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a><button type="button" class="btn btn-line btn-sm" data-to-contact>יש בעיה? פנייה אלינו</button></div>`;
-  $('[data-to-contact]', el).addEventListener('click', () => { $('[data-tab="contact"]', el).click(); $('[data-m="topic"]', el).focus(); });
-  contactPane($('[data-pane="contact"]', el), f, root.dataset.mail!);
+  let openPlans: (p?: string) => void = () => {};
+  // go to a screen, to a part of the card screen, or to a package
+  const go = (tab: string, sec = '') => {
+    $$('[data-tab]', el).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab))); $$('[data-view]', el).forEach((p) => p.classList.toggle('cm-hidden', p.dataset.pane !== tab)); msg.className = 'msg';
+    if (tab === 'plans') openPlans(sec.startsWith('plan:') ? sec.slice(5) : '');
+    const to = sec && !sec.startsWith('plan:') ? el.querySelector<HTMLElement>(`[data-part="${sec}"]`) : null;
+    (to || root).scrollIntoView({ block: 'start' });
+  };
+  const ui: Ui = { order: root.dataset.order!, review: root.dataset.review || '/', firmUrl, go, TG, article: Number(root.dataset.article) || 0 };
+  $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => go(b.dataset.tab!)));
+  const home = () => { const keep = $('[data-bill]', el); homeView($('[data-pane="over"]', el), x, ui); if (keep) $('[data-bill]', el)?.replaceWith(keep); };
+  home();
+  $('[data-pane="contact"]', el).innerHTML = head('עזרה', 'שאלה, תקלה או בקשה. עונים למייל שאיתו נכנסתם.') + band('sky', '<div data-cbox></div>');
+    contactPane($('[data-cbox]', el), f, root.dataset.mail!);
   // "נבחרי השנה": where the firm stands (10.12.2026). Every firm is scanned without registering; this shows the
   // public counts the yearly scan uses (fol_rank_status), so the firm sees what is missing.
-  const rk = document.createElement('div'); rk.className = 'mt2'; $('[data-pane="over"]', el).appendChild(rk);
+  const rk = document.createElement('div');
   rpc('fol_rank_status', { p_firm: f.id }).then((s: any) => {
     if (!s || !s.year) return;
     const an = (a: string) => TG.areas.find((t: any) => t.slug === a)?.name || a;
     const P: [string, string][] = [['claimed', 'אישור בעלות על הפרופיל'], ['site', 'אתר שעונה'], ['address', 'כתובת'], ['hours', 'שעות פעילות'], ['phone', 'טלפון']];
     const miss = P.filter(([k]) => s.profile?.[k] === false).map(([, t]) => t); // null = not checked yet, not missing
-    rk.innerHTML = `<h3>נבחרי השנה ${esc(s.year)}: איפה אתם עומדים</h3>
+    rk.innerHTML = `<div class="fa-in"><h2>נבחרי השנה ${esc(s.year)}: איפה אתם עומדים</h2>
       <p class="small">כל משרד במאגר נבדק, בלי צורך להירשם. התנאי היחיד הוא ${esc(s.minReviews)} חוות דעת מאומתות בתחום. תיק מועמדות הוא רשות, ואפשר לצרף אותו מ־${esc(heDate(s.opens))} עד ${esc(heDate(s.closes))}. הרשימות יתפרסמו ב־${esc(heDate(s.publishOn))}.</p>
       <div class="cm-table"><table><thead><tr><th>תחום</th><th>חוות דעת מאומתות</th><th>תשובות בפורום (שנה)</th><th>מאמרים (שנה)</th></tr></thead><tbody>${(s.areas || []).map((a: any) => `<tr><td>${esc(an(a.area))}</td><td>${esc(a.reviews)} מתוך ${esc(s.minReviews)}${a.reviews >= s.minReviews ? ' (עומד בתנאי)' : ''}</td><td>${esc(a.answers)}</td><td>${esc(a.articles)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="small mt2">${miss.length ? `חסר בפרופיל: ${esc(miss.join(', '))}.` : 'הפרופיל מלא.'} חוות דעת מאומתות אפשר לבקש מלקוחות בלשונית "חוות דעת".</p>`;
+      <p class="small mt2">${miss.length ? `חסר בפרופיל: ${esc(miss.join(', '))}.` : 'הפרופיל מלא.'} חוות דעת מאומתות אפשר לבקש מלקוחות כאן למעלה.</p></div>`;
   }).catch(() => {});
   // profile
   const d = (x.draft && x.draft.data) || f.extended || {};
@@ -101,19 +118,25 @@ function firmPanel(x: any): HTMLElement {
   // drops them too). What was filled in while the card was open is kept, and is back in the form after the upgrade.
   const open = !!f.extended_enabled;
   {
-    pane.innerHTML = `${x.draft && x.draft.status === 'rejected' ? `<div class="cm-test">הגרסה האחרונה לא פורסמה: ${(x.draft.issues || []).map(esc).join(' ')}</div>` : ''}
-      <fieldset class="cm-slot" style="margin:0"><legend class="h4">פרטי המשרד</legend><p class="xs muted">שם המשרד ומספר הרישיון משתנים רק דרך מנהל האתר (עמוד צור קשר).</p>
-        <div class="row2"><div class="field"><label>כתובת המשרד</label><input data-b="address" maxlength="160" value="${esc(B.address || '')}" /></div>
-        <div class="field"><label>עיר</label><select data-b="city_slug"><option value="">בחרו עיר</option>${TG.cities.map((c: any) => `<option value="${esc(c.slug)}" ${c.slug === B.city_slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+    const H0 = d.hours && Object.keys(d.hours).length ? d.hours : null, P0 = presetOf(H0), full = !!(B.phone && B.address && B.city_slug);
+    const tagOf = (ok: boolean) => `<span class="fa-tag ${ok ? '' : 'miss'}">${ok ? 'מלא' : 'חסר'}</span>`;
+    const areaNames = (l: string[]) => l.map((a) => TG.areas.find((t: any) => t.slug === a)?.name || a).join(', ');
+    pane.innerHTML = `${head('הכרטיס שלי', 'כל שינוי כאן ללא עלות. בסוף לוחצים על שמירה ופרסום.')}<div data-form>${x.draft && x.draft.status === 'rejected' ? `<div class="fa-band white"><div class="fa-in"><div class="msg show bad">הגרסה האחרונה לא פורסמה: ${(x.draft.issues || []).map(esc).join(' ')}</div></div></div>` : ''}
+      <section class="fa-band amber" data-part="hours"><div class="fa-in"><div class="fa-h"><h2>שעות פעילות</h2><span data-htag>${tagOf(!!H0)}</span></div>
+        <div class="fa-radios" role="group" aria-label="בחירת שעות">${[...PRESETS, ['c', 'שעות אחרות', '', '']].map(([k, t, a, b]) => `<button type="button" data-hp="${k}" data-a="${a}" data-z="${b}" aria-pressed="${P0 === k}"><i aria-hidden="true"></i>${t}</button>`).join('')}</div>
+        <div data-hours class="fa-white" ${P0 === 'c' ? '' : 'hidden'}><div class="cm-hours">${DAYS.map(([k, n]) => { const [o, c] = String((d.hours || {})[k] || '').split('-'); const open = !!(o && c); return `<div class="cm-hrow" data-hrow="${k}"><span class="cm-hday">${n}</span><label class="check"><input type="checkbox" data-hopen ${open ? 'checked' : ''} /><span>פתוח</span></label><span class="cm-htimes" ${open ? '' : 'hidden'}><input type="time" step="900" data-hfrom value="${esc(open ? o : '09:00')}" aria-label="${n}: משעה" /><span aria-hidden="true">עד</span><input type="time" step="900" data-hto value="${esc(open ? c : '18:00')}" aria-label="${n}: עד שעה" /></span><span class="cm-hclosed xs muted" ${open ? 'hidden' : ''}>סגור</span></div>`; }).join('')}</div><button type="button" class="btn btn-line btn-sm mt1" data-hcopy>העתקת השעות של יום ראשון לימים שני עד חמישי</button></div></div></section>
+      <section class="fa-band white" data-part="contactd"><div class="fa-in"><div class="fa-h"><h2>פרטים ליצירת קשר</h2>${tagOf(full)}</div>
         <div class="row2"><div class="field"><label>טלפון המשרד</label><input data-b="phone" dir="ltr" inputmode="tel" value="${esc(B.phone || '')}" /></div>
         <div class="field"><label>אתר המשרד (מתחיל ב https://)</label><input data-b="website" dir="ltr" value="${esc(B.website || '')}" /></div></div>
-        <fieldset class="field cm-fs"><legend>כתובות נוספות, עד 2 (לא חובה, ללא עלות)</legend>
+        <div class="row2"><div class="field"><label>כתובת המשרד</label><input data-b="address" maxlength="160" value="${esc(B.address || '')}" /></div>
+        <div class="field"><label>עיר</label><select data-b="city_slug"><option value="">בחרו עיר</option>${TG.cities.map((c: any) => `<option value="${esc(c.slug)}" ${c.slug === B.city_slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div><p class="fa-xs">שם המשרד ומספר הרישיון משתנים רק דרכנו, במסך העזרה.</p></div></section>
+      <section class="fa-band sky" data-part="about"><div class="fa-in"><h2>על המשרד</h2>
+        <details class="fa-fold"><summary><span><strong>תחומי עיסוק</strong> <small data-areas-n></small><em data-areas-t>${esc(areaNames(B.areas || []) || 'עוד לא נבחרו')}</em></span><b>שינוי</b></summary><div class="cm-checks">${TG.areas.map((a: any) => `<label class="check"><input type="checkbox" data-area value="${esc(a.slug)}" ${(B.areas || []).includes(a.slug) ? 'checked' : ''} /><span>${esc(a.name)}</span></label>`).join('')}</div></details>
+        <details class="fa-fold"><summary><span><strong>עורכי הדין במשרד</strong><em>${(x.lawyers || []).length ? (x.lawyers || []).map((l: any) => esc(l.full_name)).join(', ') : 'שם, תפקיד ותחומים'}</em></span><b>${(x.lawyers || []).length ? 'שינוי' : 'הוספה'}</b></summary><div data-pane="lawyers"></div></details>
+        <details class="fa-fold"><summary><span><strong>כתובות נוספות</strong><em>${(B.branches || []).length ? (B.branches || []).map((b: any) => esc(b.address)).join(' · ') : 'עד 2, ללא עלות'}</em></span><b>${(B.branches || []).length ? 'שינוי' : 'הוספה'}</b></summary><div class="fa-br">
           ${[0, 1].map((i) => { const b = (B.branches || f.branches || [])[i] || {}; return `<div class="row2" data-br><div class="field"><label>כתובת נוספת ${i + 1}</label><input data-br-a maxlength="160" value="${esc(b.address || '')}" /></div><div class="field"><label>עיר</label><select data-br-c><option value="">בחרו עיר</option>${TG.cities.map((c: any) => `<option value="${esc(c.slug)}" ${c.slug === b.city_slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>`; }).join('')}
-          <p class="xs muted">הכתובות מוצגות בכרטיס. המשרד מופיע ברשימות של העיר הראשית. ${f.branch_of ? '' : `כדי להופיע גם ברשימות של עיר אחרת, <a href="${esc(root.dataset.order!)}?plan=card-upgrade&branch=1">פותחים כרטיס נוסף לסניף</a>, בתשלום.`}</p></fieldset>
-        <fieldset class="field cm-fs"><legend>תחומי עיסוק (עד 10) <span class="xs muted" data-areas-n></span></legend><div class="cm-checks">${TG.areas.map((a: any) => `<label class="check"><input type="checkbox" data-area value="${esc(a.slug)}" ${(B.areas || []).includes(a.slug) ? 'checked' : ''} /><span>${esc(a.name)}</span></label>`).join('')}</div></fieldset>
-      </fieldset>
-      ${open ? '' : `<div class="cm-slot" data-locked><strong>בכרטיס המשודרג</strong><p class="small">לוגו, תמונות, תיאור, סרטון, וואטסאפ, שפות, שנת הקמה ונתוני צפיות ולחיצות נפתחים בשדרוג כרטיס או בחבילה.${d.description || d.logo ? ' מה שמילאתם בעבר נשמר אצלנו, ויחזור לכרטיס אחרי השדרוג.' : ''}</p><p class="mb0"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></p></div>`}<div${open ? '' : ' hidden'}>
-      <div class="field"><label>שורה קצרה על המשרד (עד 90 תווים)</label><input data-p="tagline" maxlength="90" value="${esc(d.tagline || '')}" /></div>
+          <p class="xs muted">הכתובות מוצגות בכרטיס. המשרד מופיע ברשימות של העיר הראשית. ${f.branch_of ? '' : `כדי להופיע גם ברשימות של עיר אחרת, <a href="${esc(root.dataset.order!)}?plan=card-upgrade&branch=1">פותחים כרטיס נוסף לסניף</a>, בתשלום.`}</p></div></details></div></section>
+      <section class="fa-band cream" data-part="paid" ${open ? '' : 'hidden'}><div class="fa-in"><h2>לוגו, תמונות ותיאור</h2><div class="fa-white"><div class="field"><label>שורה קצרה על המשרד (עד 90 תווים)</label><input data-p="tagline" maxlength="90" value="${esc(d.tagline || '')}" /></div>
       <div class="field"><label>תיאור המשרד (40 עד 1500 תווים, בלי קישורים)</label><textarea data-p="description" maxlength="1500" rows="6">${esc(d.description || '')}</textarea></div>
       <fieldset class="field cm-fs"><legend>לוגו ותמונות</legend>
         <div class="cm-logo"><span class="cm-logo-pv" data-logo-pv>${d.logo ? `<img src="${esc(d.logo)}" alt="הלוגו של המשרד" />` : '<span class="xs muted">אין לוגו</span>'}</span>
@@ -127,12 +150,17 @@ function firmPanel(x: any): HTMLElement {
       <div class="row2"><div class="field"><label>קישור לסרטון (יוטיוב או וימאו)</label><input data-p="video" dir="ltr" value="${esc(d.video || '')}" /></div>
       <div class="field"><label>וואטסאפ (מספר נייד)</label><input data-p="whatsapp" dir="ltr" value="${esc(d.whatsapp || '')}" /></div></div>
       <div class="field"><label>שנת הקמה</label><input data-p="founded" inputmode="numeric" maxlength="4" value="${esc(d.founded || '')}" /></div>
-      <fieldset class="field" style="border:0;padding:0"><legend>שפות שירות</legend><div class="flex" style="flex-wrap:wrap">${LANGS.map((l) => `<label class="check"><input type="checkbox" data-lang value="${l}" ${(d.languages || []).includes(l) ? 'checked' : ''} /><span>${l}</span></label>`).join('')}</div></fieldset>
-      </div>
-      <fieldset class="field cm-fs"><legend>שעות פעילות</legend><div class="cm-hours">${DAYS.map(([k, n]) => { const [o, c] = String((d.hours || {})[k] || '').split('-'); const open = !!(o && c); return `<div class="cm-hrow" data-hrow="${k}"><span class="cm-hday">${n}</span><label class="check"><input type="checkbox" data-hopen ${open ? 'checked' : ''} /><span>פתוח</span></label><span class="cm-htimes" ${open ? '' : 'hidden'}><input type="time" step="900" data-hfrom value="${esc(open ? o : '09:00')}" aria-label="${n}: משעה" /><span aria-hidden="true">עד</span><input type="time" step="900" data-hto value="${esc(open ? c : '18:00')}" aria-label="${n}: עד שעה" /></span><span class="cm-hclosed xs muted" ${open ? 'hidden' : ''}>סגור</span></div>`; }).join('')}</div><button type="button" class="btn btn-line btn-sm mt1" data-hcopy>העתקת השעות של יום ראשון לימים שני עד חמישי</button></fieldset>
-      <div class="flex mt2"><button type="button" class="btn btn-line btn-sm" data-save>שמירת טיוטה</button><button type="button" class="btn btn-line btn-sm" data-prev ${open ? '' : 'hidden'}>תצוגה מקדימה</button><button type="button" class="btn btn-pine btn-sm" data-submit>בדיקה ופרסום</button></div>
-      <div class="cm-preview mt2 cm-hidden" data-preview></div>
-      ${open ? '<p class="xs muted mt1">לפני פרסום יש בדיקה אוטומטית: בלי לשון הפלגה, בלי הבטחת תוצאות ובלי קישורים בתוך התיאור.</p>' : ''}`;
+      <fieldset class="field" style="border:0;padding:0"><legend>שפות שירות</legend><div class="flex" style="flex-wrap:wrap">${LANGS.map((l) => `<label class="check"><input type="checkbox" data-lang value="${l}" ${(d.languages || []).includes(l) ? 'checked' : ''} /><span>${l}</span></label>`).join('')}</div></fieldset></div></div></section>
+      <div class="cm-preview cm-hidden" data-preview></div>
+      <div class="fa-save"><div class="fa-in"><p data-dirty>עוד לא שיניתם כלום</p><div><button type="button" class="fa-btn light" data-save>שמירת טיוטה</button><button type="button" class="fa-btn light" data-prev ${open ? '' : 'hidden'}>תצוגה מקדימה</button><button type="button" class="fa-btn" data-submit>שמירה ופרסום</button></div></div></div></div>
+      ${open ? '' : lockedBand(!!(d.description || d.logo))}`;
+    const dirty = (t = 'יש שינויים שעוד לא פורסמו') => { $('[data-dirty]', pane).textContent = t; };
+    $('[data-form]', pane).addEventListener('input', (e) => { if (!(e.target as HTMLElement).closest('[data-pane="lawyers"]')) dirty(); });
+    $('[data-locked] [data-to]', pane)?.addEventListener('click', () => go('plans', 'plan:card-upgrade'));
+    $$('[data-hp]', pane).forEach((b) => b.addEventListener('click', () => {
+      $$('[data-hp]', pane).forEach((y) => y.setAttribute('aria-pressed', String(y === b))); const own = b.dataset.hp === 'c'; $('[data-hours]', pane).hidden = !own; dirty(); if (own) return;
+      $$('[data-hrow]', pane).forEach((r) => { const on = !['fri', 'sat'].includes(r.dataset.hrow!); ($('[data-hopen]', r) as HTMLInputElement).checked = on; if (on) { ($('[data-hfrom]', r) as HTMLInputElement).value = b.dataset.a!; ($('[data-hto]', r) as HTMLInputElement).value = b.dataset.z!; } hrow(r); });
+    }));
     let photos: string[] = [...(d.photos || [])];
     const bv = (k: string) => ($(`[data-b="${k}"]`, pane) as HTMLInputElement).value.trim();
     const hours = () => Object.fromEntries($$('[data-hrow]', pane).filter((r) => ($('[data-hopen]', r) as HTMLInputElement).checked).map((r) => [r.dataset.hrow, `${($('[data-hfrom]', r) as HTMLInputElement).value}-${($('[data-hto]', r) as HTMLInputElement).value}`]).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(String(v))));
@@ -146,7 +174,7 @@ function firmPanel(x: any): HTMLElement {
     });
     const collect = () => { const p: any = all(); return open ? p : { base: p.base, hours: p.hours }; };
     // 14.12.2026: areas as checkboxes (up to 10) and hours as open/closed rows with from and to
-    const areasN = () => { const n = $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).length; $('[data-areas-n]', pane).textContent = `(נבחרו ${n})`; return n; };
+    const areasN = () => { const n = $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).length; $('[data-areas-n]', pane).textContent = `(${n} מתוך 10)`; $('[data-areas-t]', pane).textContent = areaNames($$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value)) || 'עוד לא נבחרו'; return n; };
     areasN();
     $$('[data-area]', pane).forEach((c) => c.addEventListener('change', () => { if (areasN() > 10) { (c as HTMLInputElement).checked = false; areasN(); say(msg, 'אפשר לבחור עד 10 תחומים.', 'bad'); } }));
     const hrow = (r: HTMLElement) => { const on = ($('[data-hopen]', r) as HTMLInputElement).checked; ($('.cm-htimes', r) as HTMLElement).hidden = !on; ($('.cm-hclosed', r) as HTMLElement).hidden = on; };
@@ -185,15 +213,23 @@ function firmPanel(x: any): HTMLElement {
     $('[data-save]', pane).addEventListener('click', async () => {
       const r = await api('profile_save', { firm: f.id, data: collect() }, true);
       if (r.status !== 200) return say(msg, errText(r), 'bad');
-      say(msg, r.issues.length ? 'הטיוטה נשמרה. לפני פרסום צריך לתקן: ' + r.issues.join(' ') : 'הטיוטה נשמרה ועוברת את הבדיקות.', r.issues.length ? 'bad' : 'ok');
+      say(msg, r.issues.length ? 'הטיוטה נשמרה. לפני פרסום צריך לתקן: ' + r.issues.join(' ') : 'הטיוטה נשמרה ועוברת את הבדיקות.', r.issues.length ? 'bad' : 'ok'); dirty('הטיוטה נשמרה, ועוד לא פורסמה');
     });
     $('[data-submit]', pane).addEventListener('click', async () => {
       const r = await api('profile_submit', { firm: f.id, data: collect() }, true);
       if (r.status !== 200) return say(msg, errText(r), 'bad');
       say(msg, r.published ? 'הפרופיל עבר את הבדיקות ופורסם. הוא יופיע באתר בעדכון הקרוב.' : 'הפרופיל לא פורסם: ' + r.issues.join(' '), r.published ? 'ok' : 'bad');
+      if (!r.published) return;
+      // what was published is what the home screen counts now
+      const c: any = collect(); Object.assign(f, { phone: c.base.phone, address: c.base.address, city_slug: c.base.city_slug, website: c.base.website, areas: c.base.areas, branches: c.base.branches });
+      if (open) f.extended = { ...(f.extended || {}), logo: c.logo, whatsapp: c.whatsapp }; x.draft = { data: c, status: 'published', issues: [] };
+      $('[data-htag]', pane).innerHTML = tagOf(!!hoursOf(x)); dirty('הכול נשמר ופורסם'); home(); openPlans = plansView($('[data-pickbox]', el), x, ui);
     });
   }
   lawyersPane($('[data-pane="lawyers"]', el), x, f, msg);
+  const fold = (k: string, t: string, on = false) => `<details class="fa-fold line" ${on ? 'open' : ''}><summary><span><strong>${t}</strong></span><b>פתיחה</b></summary><div data-pane="${k}"></div></details>`;
+  $('[data-pane="plans"]', el).innerHTML = '<div data-pickbox></div>' + band('white', `<h2>החשבון שלי</h2>${__MONTHLY__ ? fold('billing', 'תשלום חודשי ומאמרים') : ''}${fold('places', 'מיקומים וחידושים')}${fold('seal', 'חותם לאתר שלכם')}${fold('more', 'הזמנות ותוכן ממומן')}`);
+  openPlans = plansView($('[data-pickbox]', el), x, ui);
   // placements
   $('[data-pane="places"]', el).innerHTML = x.placements.length ? `<div class="cm-table"><table><thead><tr><th>מה</th><th>איפה</th><th>עד</th><th>מצב</th><th>חידוש</th></tr></thead><tbody>${x.placements.map((p: any) => `<tr><td>${esc(KIND[p.kind] || p.kind)}</td><td>${esc(p.item)}</td><td>${esc(heDate(p.ends_at))}</td><td>${esc(STATUS[p.status] || p.status)}</td><td>${p.renew && p.kind !== 'article' ? `<a href="${esc(p.renew)}">לחידוש</a>` : ''}${p.auto_renew ? ` <button type="button" class="btn btn-line btn-sm" data-noauto="${esc(p.id)}">ביטול חידוש אוטומטי</button>` : ''}</td></tr>`).join('')}</tbody></table></div><p class="xs muted mt1">${__MONTHLY__ ? 'חבילות בתשלום לשנה' : 'חבילות'} מתחדשות בקישור שנשלח במייל 30, 7 ויום אחד לפני הסוף. החידוש ממשיך מתאריך הסיום, כך שלא מפסידים ימים.</p>` : `<p>אין עדיין מיקומים בתשלום. <a href="${esc(root.dataset.order!)}">לבחירת חבילה</a></p>`;
   $$('[data-noauto]', el).forEach((b) => b.addEventListener('click', async () => {
@@ -201,7 +237,8 @@ function firmPanel(x: any): HTMLElement {
     if (r.status === 200) { b.remove(); say(msg, 'החידוש האוטומטי בוטל.', 'ok'); } else say(msg, errText(r), 'bad');
   }));
   // reviews
-  const rv = $('[data-pane="reviews"]', el);
+  $('[data-pane="reviews"]', el).innerHTML = head('חוות דעת', 'לקוח מאמת את עצמו בקוד, ואחרי בדיקה חוות הדעת עולה לכרטיס.') + band('sky', '<div data-rv></div>') + '<div data-rk></div>';
+  const rv = $('[data-rv]', el); $('[data-rk]', el).replaceWith(rk); rk.className = 'fa-band cream';
   const pubN = x.reviews.filter((r: any) => r.status === 'published').length;
   rv.innerHTML = `<p class="small"><strong>${pubN >= 5 ? 'יש למשרד 5 חוות דעת מאומתות ומעלה: המשרד עומד בתנאי הסף של נבחרי השנה.' : `${pubN} מתוך 5 חוות דעת מאומתות שנדרשות לבדיקה בנבחרי השנה.`}</strong></p><p><button type="button" class="btn btn-line btn-sm" data-invite>יצירת קישור הזמנה לחוות דעת</button></p><p class="small muted">שולחים את הקישור ללקוח. הוא מאמת את עצמו בקוד במייל, וחוות הדעת מסומנת "הוזמן על ידי המשרד".</p><div data-invite-out></div>
     ${x.reviews.map((r: any) => `<div class="cm-slot"><strong>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ${esc(r.title || '')}</strong><p class="small">${esc(r.body)}</p><p class="xs muted">${esc(r.author_display)} · ${esc(STATUS[r.status] || r.status)}</p>${r.status === 'published' ? (r.firm_reply ? `<p class="small"><strong>תגובת המשרד:</strong> ${esc(r.firm_reply)}</p>` : `<div class="field"><textarea data-reply-text="${esc(r.id)}" maxlength="1000" placeholder="תגובה עניינית בלי פרטים מזהים"></textarea></div><button type="button" class="btn btn-line btn-sm" data-reply="${esc(r.id)}">פרסום תגובה</button>`) : ''}</div>`).join('') || '<p>אין עדיין חוות דעת.</p>'}`;
@@ -304,7 +341,7 @@ function sealPane(pane: HTMLElement, x: any, f: any) {
     <div class="flex" style="flex-wrap:wrap;gap:var(--sp-12)">${SEAL.v.map((v: any, i: number) => `<label class="check" style="flex-direction:column;align-items:center;gap:var(--sp-6)"><img src="${esc(v.src)}" width="${Math.round(v.w * 0.6)}" height="${Math.round(v.h * 0.6)}" alt="${esc(v.name)}"${v.id.endsWith('light') ? ' style="background:var(--ink);padding:4px;border-radius:6px"' : ''} /><span><input type="radio" name="seal-${esc(f.id)}" value="${i}" ${i ? '' : 'checked'} /> ${esc(v.name)}</span></label>`).join('')}</div>
     <div class="field mt2"><label for="seal-code-${esc(f.id)}">קוד ההטמעה שלכם</label><textarea id="seal-code-${esc(f.id)}" readonly dir="ltr" rows="6" data-seal-code></textarea></div>
     <button type="button" class="btn btn-pine btn-sm" data-seal-copy>העתקת הקוד</button>
-    <p class="xs muted mt1">אם החבילה מסתיימת, הסימון יורד מהפרופיל, ומי שלוחץ על החותם יראה שהוא אינו בתוקף. אפשר לחדש בלשונית "מיקומים וחידושים".</p>`;
+    <p class="xs muted mt1">אם החבילה מסתיימת, הסימון יורד מהפרופיל, ומי שלוחץ על החותם יראה שהוא אינו בתוקף. אפשר לחדש במסך החבילות, תחת "מיקומים וחידושים".</p>`;
   const ta = $('[data-seal-code]', pane) as HTMLTextAreaElement;
   const draw = () => { const r = pane.querySelector<HTMLInputElement>('input[type="radio"]:checked'); ta.value = code(SEAL.v[Number(r?.value || 0)]); };
   $$('input[type="radio"]', pane).forEach((r) => r.addEventListener('change', draw)); draw();

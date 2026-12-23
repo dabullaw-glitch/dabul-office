@@ -107,6 +107,12 @@ function prefill(q: URLSearchParams) {
   }
   if (q.get('write') === '1') { const w = root.querySelector<HTMLInputElement>('input[name="o-write"][value="1"]'); if (w) { w.checked = true; w.dispatchEvent(new Event('change', { bubbles: true })); } }
   if (name) ($('#f-name') as HTMLInputElement).value = name;
+  // from the firm area (23.12.2026): the card, and places as area:city. Only values of the page's own lists are used; when
+  // everything is chosen the visitor goes straight to the details, and can go back and change it.
+  const mine = myFirms.find((f) => f.slug === q.get('firm')); if (!mine || !plan) return;
+  const L = (q.get('slots') || '').split(',').map((x) => x.split(':')).filter(([a]) => T.areas.some((t: any) => t.slug === a)).slice(0, Number(plan.limits?.slots) || 1), k = kindOf(plan);
+  if (k === 'listing') L.forEach(([a, c], i) => { if (i) $('[data-add]', root)?.click(); const w = $$('.cm-row', root)[i]; if (!w) return; (w.querySelector('[data-area]') as HTMLSelectElement).value = a; const cs = w.querySelector<HTMLSelectElement>('[data-city]'); if (cs && T.cities.some((t: any) => t.slug === c)) cs.value = c; });
+  if ((k === 'listing' && L.length) || k === 'card') { requote(); if (!step2()) { prepareStep3(); const s = $('#f-mine') as HTMLSelectElement | null; if (s) { s.value = mine.slug; s.dispatchEvent(new Event('change')); } go(3); } }
 }
 
 // packs come from the build data (their rows in the database are hidden from the public list); the server decides the price
