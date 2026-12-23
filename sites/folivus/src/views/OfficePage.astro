@@ -48,7 +48,7 @@ const faq = deep ? deep.faq : ex ? [
 ];
 const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים בלשכה, מה אפשר לעשות באינטרנט בלי להגיע, מוקד טלפוני ועורכי דין ב${o.city}.`.slice(0, 158);
 ---
-<Base title={`${o.name}: כתובת ומידע`} description={desc} path={path} nav="courts" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
+<Base title={ex ? `הוצאה לפועל ${o.city}: כתובת הלשכה וטלפון` : `טאבו ${o.city}: ${o.branch ? 'שלוחת' : 'לשכת'} רישום מקרקעין, כתובת וטלפון`} description={desc} path={path} nav="courts" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -66,7 +66,7 @@ const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים ב�
   <div class="wrap cols" style="padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
       <section aria-labelledby="oi-h" class="panel pad">
-        <h2 id="oi-h" class="h4" style="margin-bottom:var(--sp-8)">פרטי הלשכה</h2>
+        <h2 id="oi-h" class="h4" style="margin-bottom:var(--sp-8)">{ex ? `הוצאה לפועל ${o.city}` : `טאבו ${o.city}`}: כתובת, טלפון{officeFax(o) ? ', פקס' : ''} וקבלת קהל</h2>
         <dl class="dl">
           <div><dt>כתובת</dt><dd>{o.address || <span>הכתובת המעודכנת מופיעה <a class="lnk" href={src.list} target="_blank" rel="noopener">ברשימה הרשמית באתר הממשלה</a></span>}</dd></div>
           <div><dt>מוקד טלפוני</dt><dd class="num"><a class="lnk" dir="ltr" href={'tel:' + src.phone}>{src.phone}</a><span class="cap" style="display:block;font-weight:400">{ex ? 'המוקד הארצי של רשות האכיפה והגבייה' : 'המוקד הארצי של רשות המקרקעין לרישום'}</span></dd></div>
@@ -75,6 +75,14 @@ const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים ב�
           {o.branch && <div><dt>סוג</dt><dd>שלוחה של לשכת רישום, עם מגוון שירותים מצומצם יותר. כדאי לבדוק מראש שהשירות שאתם צריכים ניתן בה.</dd></div>}
         </dl>
       </section>
+
+      {lawyerLinks.length > 0 && (
+        <section aria-labelledby="ol-h" class="stack gp12">
+          <h2 class="h3" id="ol-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">צריכים עורך דין?</h2>
+          <p class="small" style="color:var(--muted)">בחרו תחום ותראו משרדים עם פרטים ליצירת קשר.</p>
+          <div class="linkgrid">{lawyerLinks.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div>
+        </section>
+      )}
 
       <section aria-labelledby="ow-h" class="stack gp12">
         <h2 id="ow-h" class="h3">{ex ? 'מה עושים בהוצאה לפועל' : 'מה עושים בלשכת רישום המקרקעין'}</h2>
@@ -115,12 +123,6 @@ const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים ב�
         </section>
       )}
 
-      {lawyerLinks.length > 0 && (
-        <section aria-labelledby="ol-h" class="stack gp12">
-          <h2 class="h3" id="ol-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עורכי דין בתחומים של {o.name}</h2>
-          <div class="linkgrid">{lawyerLinks.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div>
-        </section>
-      )}
       <Faq items={faq} />
 
       <section class="small muted">

@@ -22,6 +22,8 @@ document.querySelectorAll<HTMLElement>('[data-slots-kind]').forEach(async (el) =
   }
   const plan = PLAN[kind];
   const join = d.cta && plan ? `<a class="more" href="${esc(d.order!)}?plan=${plan}${d.target ? '&target=' + encodeURIComponent(d.target) : ''}"><span>${items ? 'להופיע כאן' : 'המקום פנוי: להופיע כאן'}</span></a>` : '';
+  // 23.12.2026: a section marked data-slots-wrap shows only when somebody is in it (no empty ad titles for visitors)
+  if (items) el.closest<HTMLElement>('[data-slots-wrap]')?.removeAttribute('hidden');
   if (!items && !join) return;
   el.innerHTML = `${d.title && items && kind !== 'tool' ? `<h3 class="h4">${esc(d.title)}</h3>` : ''}${items}${join}`;
   el.classList.add('stack', 'gp8');

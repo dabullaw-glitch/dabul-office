@@ -18,6 +18,8 @@ import { areaCityIndexable } from '../lib/urls';
 import { render } from '../lib/md';
 import { breadcrumbs, courthouse, faqPage, infoArticle } from '../lib/schema';
 import { scoreOf } from '../lib/ui';
+import { courtSearchName } from '../lib/courtName';
+import { OFFICES, officeSlug } from '../data/offices';
 const { path, court } = Astro.props as any;
 const c = courtsAll().find((x) => x.slug === court)!;
 const related = c.related.map((s) => courts().find((x) => x.slug === s)).filter(Boolean) as ReturnType<typeof courts>;
@@ -30,9 +32,9 @@ const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'בתי משפט', 
 const updated = fmtDate(c.updated);
 // a page without a published address: what its title, description and lead can promise, by type
 const tribunal = c.type === 'traffic-tribunal';
-const noAddr = tribunal ? { t: 'איך מגישים ערר על קנס', d: 'על אילו קנסות מגישים ערר, מה המועדים, איך מגישים, טלפון ורשימת השלוחות.', l: 'ערר על קנס תעבורה: מועדים, דרך ההגשה ושלוחות.' }
-  : c.type === 'traffic' ? { t: 'טלפון ואזור שיפוט', d: 'אילו יישובים שייכים אליו, טלפון, איך מגישים בקשה בתיק תעבורה ומה להביא לדיון.', l: 'טלפון, אזור שיפוט ומה להביא לדיון.' }
-  : { t: 'טלפון ואזור שיפוט', d: 'מי שייך לבית הדין, טלפון, איך מגישים תביעה או בקשה ומה להביא לדיון.', l: 'טלפון, אזור שיפוט ומה להביא לדיון.' };
+const noAddr = tribunal ? { t: 'איך מגישים ערר על קנס', d: 'על אילו קנסות מגישים ערר, מה המועדים, איך מגישים, טלפון ורשימת השלוחות.', l: 'ערר על קנס תעבורה: מועדים, דרך ההגשה ושלוחות,' }
+  : c.type === 'traffic' ? { t: 'טלפון ואזור שיפוט', d: 'אילו יישובים שייכים אליו, טלפון, איך מגישים בקשה בתיק תעבורה ומה להביא לדיון.', l: 'טלפון, אזור שיפוט ומה להביא לדיון,' }
+  : { t: 'טלפון ואזור שיפוט', d: 'מי שייך לבית הדין, טלפון, איך מגישים תביעה או בקשה ומה להביא לדיון.', l: 'טלפון, אזור שיפוט ומה להביא לדיון,' };
 
 const all = await firms();
 const local = city ? all.filter((f) => f.city === city.slug) : [];
@@ -50,13 +52,23 @@ const TYPE_AREAS: Record<string, string[]> = {
   supreme: ['criminal', 'administrative', 'civil-litigation'], youth: ['criminal', 'family-law'],
   'local-affairs': ['planning-building', 'condominium', 'traffic'], traffic: ['traffic'], 'traffic-tribunal': ['traffic'],
 };
+// 23.12.2026 (owner approved): the words people type ("בית משפט השלום אשדוד", "בית הדין הרבני אשקלון") in the title and the
+// details heading, the lawyers right after the details, and the other courts and offices of the same city.
+const short = courtSearchName(c.name);
+const has = [c.address && 'כתובת', c.phone && 'טלפון', c.fax && 'פקס', c.hours && 'שעות'].filter(Boolean) as string[];
+const hasText = has.length > 1 ? has.slice(0, -1).join(', ') + ' ו' + has[has.length - 1] : has[0] || '';
+const seoTitle = c.address ? [`${short}: כתובת, טלפון ושעות קבלת קהל`, `${short}: כתובת, טלפון ושעות`, `${short}: כתובת ושעות`].find((x) => x.length <= 60) || short : `${short}: ${noAddr.t}`;
+const sameCity = city ? [
+  ...courts().filter((x) => x.slug !== c.slug && !c.related.includes(x.slug) && (x.city === city.name || x.city === city.slug)).map((x) => ({ href: u(P.court(x.he)), label: x.name })),
+  ...OFFICES.filter((o) => o.city === city.name || city.name.startsWith(o.city)).map((o) => ({ href: u(P.office(officeSlug(o))), label: o.name })),
+].slice(0, 10) : [];
 const typeKey = c.type === 'magistrates' ? 'magistrate' : c.type;
 const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a.slug === s)).filter(Boolean).map((a) => {
   const local = city && areaCityIndexable(a!.slug, city.slug, all);
   return { href: local ? u(P.areaCity(a!.he, city!.he)) : u(P.area(a!.he)), label: local ? `${a!.title} ב${city!.name}` : a!.title };
 });
 ---
-<Base title={`${c.name}: ${c.address ? 'כתובת ושעות' : noAddr.t}`} description={(c.address ? `${c.name}, ${c.address}. שעות קבלת קהל, דרכי הגעה, טלפון ומה כדאי לדעת לפני דיון.` : `${c.name}: ${noAddr.d}`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), infoArticle({ title: c.name, description: c.address ? `${c.name}, ${c.address}: שעות קבלת קהל, דרכי הגעה ומה כדאי לדעת לפני דיון.` : c.name, path, modified: c.updated }), faqPage(c.faq)]}>
+<Base title={seoTitle} description={(c.address ? `${c.name}, ${c.address}. ${hasText.includes('פקס') ? 'שעות קבלת קהל, טלפון ופקס' : 'שעות קבלת קהל וטלפון'}, דרכי הגעה, מה מביאים לדיון ועורכי דין בתחום.` : `${c.name}: ${noAddr.d}`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), infoArticle({ title: c.name, description: c.address ? `${c.name}, ${c.address}: שעות קבלת קהל, דרכי הגעה ומה כדאי לדעת לפני דיון.` : c.name, path, modified: c.updated }), faqPage(c.faq)]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -64,10 +76,11 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
         <p class="eyebrow">{courtType(c.type)?.[2] || 'בית משפט'}{c.district ? ' · מחוז ' + c.district.replace(/^מחוז\s*/, '') : ''} {c.draft && <span class="draft-b">טיוטה</span>}</p>
         <h1 class="h1">{c.name}</h1>
         {c.hold && <p class="note warn"><Icon name="info" size={18} /><span>עמוד בבדיקה: הפרטים עוד לא אושרו מול הרשימה הרשמית. הוא מוצג רק בגרסת התצוגה ולא מופיע ברשימות, במפה או במפת האתר.</span></p>}
-        <p class="lead" style="max-width:620px">{c.address ? 'כתובת, שעות ומה להביא לדיון.' : noAddr.l} ומשרדים ונותני שירות שעובדים מול בית המשפט.</p>
+        <p class="lead" style="max-width:620px">{c.address ? 'כתובת, שעות, טלפון ומה להביא לדיון,' : noAddr.l} ועורכי דין לפי תחום התיק.</p>
         <div class="flex">
           {map && <a class="btn btn-w btn-lg" href={map} target="_blank" rel="noopener"><Icon name="pin" size={18} /><span>ניווט לבית המשפט</span></a>}
           {c.officialPage && <a class="btn btn-o btn-lg" href={c.officialPage} target="_blank" rel="noopener"><Icon name="link" size={18} /><span>לעמוד הרשמי</span></a>}
+          {lawyerLinks.length > 0 && <a class="btn btn-o btn-lg" href="#cl-h"><Icon name="arrow" size={18} /><span>עורכי דין לפי תחום</span></a>}
         </div>
       </div>
     </div>
@@ -75,7 +88,7 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
   <div class="wrap cols" style="padding-top:var(--sp-32);padding-bottom:var(--sp-56)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
       <section aria-labelledby="ci-h" class="panel pad">
-        <h2 id="ci-h" class="h4" style="margin-bottom:var(--sp-8)">פרטי בית המשפט</h2>
+        <h2 id="ci-h" class="h4" style="margin-bottom:var(--sp-8)">{short}: {hasText}</h2>
         <dl class="dl">
           {c.address && <div><dt>כתובת</dt><dd>{c.address}</dd></div>}
           {c.hours && <div><dt>שעות</dt><dd>{c.hours}</dd></div>}
@@ -90,13 +103,16 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
         {c.lat != null && c.lng != null && <div style="margin-top:var(--sp-12)"><PointsMap local points={[{ lat: c.lat, lng: c.lng, href: '', type: c.type, name: c.name }]} caption="מיקום לפי הדף הרשמי של הרשות השופטת." /></div>}
         <p class="cap" style="margin-top:var(--sp-8)">לפני הגעה כדאי לבדוק באתר הרשמי של הרשות השופטת שאין שינוי בשעות.</p>
       </section>
-      <section aria-labelledby="ca-h" class="stack gp12">
+      {lawyerLinks.length > 0 && (
+        <section aria-labelledby="cl-h" class="stack gp12">
+          <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cl-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">צריכים עורך דין לפני הדיון?</h2></div></div>
+          <p class="small" style="color:var(--muted)">בחרו את התחום של התיק ותראו משרדים עם פרטים ליצירת קשר.</p>
+          <div class="linkgrid">{city && local.length > 2 && <a href={u(P.city(city.he))}><span>כל עורכי הדין ב{city.name}</span><Icon name="chev" size={16} /></a>}{lawyerLinks.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div>
+        </section>
+      )}
+      <section aria-labelledby="ca-h" class="stack gp12" data-slots-wrap hidden>
         <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="ca-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">משרדים שעובדים מול בית המשפט</h2><p class="small muted">עד 3 משרדים בתשלום. הם לא חלק מהדירוג.</p></div></div>
         <PaidSlots kind="court" target={c.slug} />
-      </section>
-      <section aria-labelledby="cp-h" class="stack gp12">
-        <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cp-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">נותני שירות ליד בית המשפט</h2><p class="small muted">שמאים, מגשרים, מתורגמנים וחוקרים. עד 4 מקומות בתשלום.</p></div></div>
-        <PaidSlots kind="provider" target={c.slug} />
       </section>
       <section aria-labelledby="cg-h" class="stack gp16">
         <p class="eyebrow">לפני הדיון</p>
@@ -105,13 +121,10 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
         <div class="prose" set:html={html} />
         <Disclaimer kind="info" />
       </section>
-      {lawyerLinks.length > 0 && (
-        <section aria-labelledby="cl-h" class="stack gp12">
-          <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cl-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">עורכי דין בתחומים של {c.name}</h2></div></div>
-          <p class="small" style="color:var(--muted)">משרדים בתחומים שנדונים בבית המשפט הזה{city ? ` ב${city.name} ובסביבה` : ''}, לפי תחום.</p>
-          <div class="linkgrid">{lawyerLinks.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div>
-        </section>
-      )}
+      <section aria-labelledby="cp-h" class="stack gp12" data-slots-wrap hidden>
+        <div class="sec-head" style="margin:0"><div class="sec-head-t"><h2 class="h3" id="cp-h" style="font:var(--serif-w) var(--fs-22)/1.3 var(--serif)">נותני שירות ליד בית המשפט</h2><p class="small muted">שמאים, מגשרים, מתורגמנים וחוקרים. עד 4 מקומות בתשלום.</p></div></div>
+        <PaidSlots kind="provider" target={c.slug} />
+      </section>
       <Faq items={c.faq} />
       <Sources items={c.sources} updated={updated} />
     </div>
@@ -127,6 +140,7 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
         </div>
       )}
       {related.length > 0 && <div class="aside-box"><h3>בתי משפט קשורים</h3><div class="linkgrid one">{related.map((x) => <a href={u(P.court(x.he))}><span>{x.name}</span><Icon name="chev" size={16} /></a>)}</div></div>}
+      {sameCity.length > 0 && <div class="aside-box"><h3>עוד בתי משפט ולשכות ב{city!.name}</h3><div class="linkgrid one">{sameCity.map((x) => <a href={x.href}><span>{x.label}</span><Icon name="chev" size={16} /></a>)}</div></div>}
       <div class="sticky-aside show-lg"><Toc items={toc} /></div>
       <div class="aside-box on-dark" style="background:var(--ink);color:var(--on-ink);border-color:var(--ink)"><h3>מופיעים מול בית המשפט הזה?</h3><p class="small" style="color:var(--on-ink-muted)">דף בית משפט: {per('court-page')}, עד 3 משרדים. נותני שירות: {num(priceMonth('service-provider'))} ₪ לחודש, עד 4. לפני מע״מ.</p>
         <a class="btn btn-w" href={u(P.page('order')) + '?plan=court-page&target=' + encodeURIComponent(c.slug)}>משרד: להזמנת מקום</a>
