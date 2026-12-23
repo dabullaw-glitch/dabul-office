@@ -1,0 +1,19 @@
+---
+// Guides for lawyers: the list (23.12.2026)
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import GuideCards from '../components/GuideCards.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs, itemList } from '../lib/schema';
+import { LGUIDES } from '../data/lawyer-guides';
+import '../styles/home27.css';
+import '../styles/lawguides.css';
+const { path } = Astro.props as any;
+const title = 'מדריכים לעורכי דין';
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: title, path }];
+---
+<Base title={`${title}: בינה מלאכותית, סרטונים ופרסום`} description="מדריכים קצרים לעבודת המשרד: בינה מלאכותית בלי לסכן חיסיון, בדיקת הפניות לפסיקה, סיכום פגישה, קריאת חוזה, סרטון ראשון ופרסום לפי הכללים." path={path} nav="join" schema={[breadcrumbs(crumbs), itemList(title, LGUIDES.map((g) => ({ name: g.t, path: P.lawGuide(g.slug) })))]}>
+  <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><p class="eyebrow">לעורכי דין</p><h1 class="h1">{title}</h1>
+    <p class="lead" style="max-width:640px">בינה מלאכותית, סרטונים ופרסום. בכל מדריך: צעדים, נוסח להעתקה ורשימת בדיקה.</p></div></div></section>
+  <section class="wrap" style="padding-block:var(--sp-32) var(--sp-56)"><h2 class="h2" style="margin-bottom:20px">{LGUIDES.length} מדריכים</h2><GuideCards list={LGUIDES} /></section>
+</Base>
