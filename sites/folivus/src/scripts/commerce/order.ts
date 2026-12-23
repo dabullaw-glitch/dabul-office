@@ -1,5 +1,5 @@
 // Checkout page logic. The server (fol-api) recomputes prices, limits and availability; this page only collects choices.
-import { api, apiBilling, rest, rpc, testMode, salesWhatsapp, session, esc, ils, heDate, $, $$, say, errText } from './api';
+import { api, apiBilling, rest, rpc, testMode, salesWhatsapp, session, esc, ils, heDate, noEnd, $, $$, say, errText } from './api';
 
 type Plan = { id: string; name: string; kind: string; unit: string; unit_price: number | null; limits: any; period_months: number; sort: number };
 const root = $('#order');
@@ -351,7 +351,7 @@ function done(endsAt: string | null, isTest: boolean, access = '') {
   $$('[data-step]', root).forEach((s) => s.classList.add('cm-hidden')); $$('[data-steps] li').forEach((li) => (li.dataset.on = 'true'));
   const sb = $('[data-sbar]'); if (sb) sb.hidden = true;
   const d = $('[data-done]', root); d.classList.remove('cm-hidden');
-  d.innerHTML = `<h2 class="h3" style="font:var(--serif-w) var(--fs-24)/1.3 var(--serif)">ההזמנה הופעלה</h2><p>${isTest ? 'זו הייתה רכישת בדיקה, בלי חיוב. ' : 'התשלום התקבל. '}הכול הופעל אוטומטית${endsAt ? ` עד ${esc(heDate(endsAt))}` : ''}. שלחנו מייל עם הפרטים${isTest ? ' (במצב בדיקה המייל נשמר בתיבת היוצא של מנהל האתר)' : ' והקבלה'}.</p><p>${why}</p>${ACCESS[access] ? '' : `<p><a class="btn btn-p btn-lg" href="${esc(root.dataset.portal!)}">לאזור המשרדים</a></p>`}`;
+  d.innerHTML = `<h2 class="h3" style="font:var(--serif-w) var(--fs-24)/1.3 var(--serif)">ההזמנה הופעלה</h2><p>${isTest ? 'זו הייתה רכישת בדיקה, בלי חיוב. ' : 'התשלום התקבל. '}הכול הופעל אוטומטית${endsAt && !noEnd(endsAt) ? ` עד ${esc(heDate(endsAt))}` : ''}. שלחנו מייל עם הפרטים${isTest ? ' (במצב בדיקה המייל נשמר בתיבת היוצא של מנהל האתר)' : ' והקבלה'}.</p><p>${why}</p>${ACCESS[access] ? '' : `<p><a class="btn btn-p btn-lg" href="${esc(root.dataset.portal!)}">לאזור המשרדים</a></p>`}`;
 }
 // ---------- the direct link of one month (#pay=..., from the monthly mail, no sign-in): what is paid, for whom, and one button.
 // The key is signed by the server and works for that month only. It is kept for this tab, for "try again" after a refused card.

@@ -31,7 +31,7 @@
   "enabled": true,
   "price_month": {"card-upgrade": 79, "local": 99, "regional": 199, "national": 329, "court-page": 190, "forum-moderator": 190, "tool-sponsor": 150, "service-provider": 350},
   "packs": [
-   {"id": "articles-1", "name": "מאמר אחד", "count": 1, "price": 190},
+   {"id": "articles-1", "name": "מאמר אחד", "count": 1, "price": 200},
    {"id": "articles-3", "name": "3 מאמרים", "count": 3, "price": 490},
    {"id": "articles-5", "name": "5 מאמרים", "count": 5, "price": 690},
    {"id": "articles-10", "name": "10 מאמרים", "count": 10, "price": 1190}

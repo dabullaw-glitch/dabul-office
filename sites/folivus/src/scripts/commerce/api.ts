@@ -75,7 +75,9 @@ export async function salesWhatsapp(): Promise<string> {
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const ils = (n: unknown) => (Number(n) || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + ' ₪';
-export const heDate = (d: unknown) => (d ? new Date(String(d)).toLocaleDateString('he-IL') : '');
+// a paid article has no end (the server keeps 2099 for it, 23.12.2026)
+export const noEnd = (d: unknown) => !!d && new Date(String(d)).getFullYear() >= 2099;
+export const heDate = (d: unknown) => (noEnd(d) ? 'בלי מועד סיום' : d ? new Date(String(d)).toLocaleDateString('he-IL') : '');
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 export const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll(sel)] as T[];
 export function say(el: HTMLElement | null, text: string, kind: 'ok' | 'bad' | 'info' = 'info') { if (!el) return; el.className = 'msg show ' + kind; el.textContent = text; }
