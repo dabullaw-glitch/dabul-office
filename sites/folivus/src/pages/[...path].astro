@@ -123,7 +123,7 @@ export async function getStaticPaths() {
   for (const r of REGIONS) add(P.region(r), 'region', { region: r });
   add(P.page('sitemapPage'), 'sitemapPage');
   add(P.page('addFirm'), 'addFirm');
-  if (process.env.FOL_GUIDES === '1') { add(P.page('lawGuides'), 'lawGuides'); add(P.page('lawPrompts'), 'lawPrompts'); for (const g of LGUIDES) add(P.lawGuide(g.slug!), 'lawGuide', { guide: g.slug }); } // waits for the owner's approval
+  { add(P.page('lawGuides'), 'lawGuides'); add(P.page('lawPrompts'), 'lawPrompts'); for (const g of LGUIDES) add(P.lawGuide(g.slug!), 'lawGuide', { guide: g.slug }); } // workshops for lawyers, approved by the owner 23.12.2026
   return out;
 }
 const props = Astro.props as any;
