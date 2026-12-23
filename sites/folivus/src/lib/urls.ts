@@ -1,5 +1,6 @@
 // Indexable URLs per type, for the sitemaps and llms.txt. Pages that carry noindex are left out, so the rules here
 // must match the noindex rules in the views (scripts/check.mjs fails a live build when they drift apart).
+import { READY as LGUIDES } from '../data/law-school';
 import { P } from '../config/routes';
 import { artTopics, artAreas, ART_AREA_INDEXED, allArticlesPath } from './artTopics';
 import { areas, cities, firms, articles, authors, tools, courts, isoDate, layer3, sponsoredAll, LANG_PAGES, LANG_FOREIGN, speaks, glossary, REGIONS, type Firm } from './data';
@@ -80,6 +81,7 @@ export async function sitemapGroups(): Promise<Record<string, Entry[]>> {
       { path: '', lastmod: now, title: 'דף הבית' },
       ...(['areas', 'cities', 'tools', 'articles', 'courts', 'join', 'addFirm', 'sitemapPage', 'claim', 'removal', 'contact', 'about', 'editorial', 'method', 'terms', 'privacy', 'a11y', 'cookies', 'forum', 'news', 'ranking', 'glossary', 'costs', 'life', 'legalAid', 'feeTariff', 'numbers', 'firmsAz', 'dbHub', 'report2026'] as const)
         .map((k) => ({ path: P.page(k), ...(k === 'news' && newsDay ? { lastmod: newsDay } : {}) })),
+      ...['lawGuides', 'lawPrompts'].map((k) => ({ path: P.page(k as any) })), ...LGUIDES.map((g) => ({ path: P.lawGuide(g.slug!) })), // workshops for lawyers
       // situation hubs (13.12.2026)
       ...EVENTS.map((e) => ({ path: P.life(e.slug), title: e.t })),
       // region pages (13.12.2026)
