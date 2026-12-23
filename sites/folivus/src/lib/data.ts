@@ -108,6 +108,7 @@ export const addons = () => plansRaw.addons as { id: string; name: string; text:
 // ---------- firms ----------
 export type Firm = {
   id: string; slug: string; name: string; city: string; address: string; phone: string; website: string; areas: string[];
+  branches?: { address: string; city: string }[]; // up to two more addresses on the same card (23.12.2026); the firm is listed only in its main city
   hours: Record<string, string> | null; plan: string; claimed: boolean; isSample: boolean; source: string; sourceUrl: string;
   collectedAt: string; featuredAreas: string[]; featuredCities: string[]; extended: any;
   // from the commerce layer (fol_firms): exact paid slots, card upgrade, verified-review score (never affected by payment)
@@ -176,13 +177,14 @@ export async function firms(): Promise<Firm[]> {
   if (_firms) return _firms;
   if (process.env.FOL_DB === '1') {
     try {
-      const cols = 'id,slug,name,city_slug,address,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
+      const cols = 'id,slug,name,city_slug,address,branches,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
       const fx = process.env.FOL_L3_FIXTURE ? JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')).fol_firms : null; // local check only
       const r = fx ? { ok: true, status: 200, rows: fx as any[] } : await restAll(DB.url, DB.key, `fol_firms?select=${cols}&order=name`); // all pages (15.12.2026)
       if (r.ok) {
         const rows: any[] = r.rows;
         _firms = rows.map((f) => ({
           id: f.id, slug: f.slug, name: cleanName(f.name), city: f.city_slug, address: noDash(f.address), phone: f.phone || '', website: f.website || '',
+          branches: (Array.isArray(f.branches) ? f.branches : []).slice(0, 2).map((b: any) => ({ address: noDash(b?.address), city: String(b?.city_slug || '') })).filter((b: any) => b.address),
           areas: f.areas || [], hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: f.is_sample, source: f.source,
           sourceUrl: f.source_url || '', collectedAt: f.collected_at || '', featuredAreas: f.featured_areas || [],
           featuredCities: f.featured_cities || [], extended: cardOf(!!f.extended_enabled, f.extended), featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,

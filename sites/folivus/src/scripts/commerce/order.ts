@@ -231,6 +231,16 @@ function prepareStep3() {
   if (k === 'provider' || adv) { choice.innerHTML = ''; fresh.classList.add('cm-hidden'); return; }
   if (offer) { choice.innerHTML = `<p>ההזמנה היא עבור <strong>${esc(offerFirm)}</strong>, לפי הקישור האישי מהמייל. פרטי הכרטיס לא משתנים בהזמנה.</p>`; fresh.classList.add('cm-hidden'); return; }
   if (k === 'rank' && !myFirms.length) { choice.innerHTML = `<p>הערכה נקנית בחשבון של בעלי הפרופיל. <a href="${esc(root.dataset.portal!)}">היכנסו לאזור המשרדים</a> או <a href="${esc(root.dataset.claim!)}">אשרו בעלות על הפרופיל</a>, וחזרו לכאן.</p>`; fresh.classList.add('cm-hidden'); return; }
+  // a card of its own for a branch in another city (23.12.2026): paid, only from the area of the office that is already listed
+  if (BRANCH()) {
+    const f0 = myFirms.find((f) => !f.branch_of) || myFirms[0];
+    fresh.classList.toggle('cm-hidden', !f0);
+    if (!f0) { choice.innerHTML = `<p>כרטיס נוסף לסניף פותחים מתוך החשבון של המשרד. קודם <a href="${esc(root.dataset.portal!)}">נכנסים לאזור המשרדים</a>, ואז חוזרים לכאן.</p>`; return; }
+    choice.innerHTML = `<p><strong>כרטיס נוסף לסניף של ${esc(f0.name)}</strong></p><p class="small muted">ממלאים את העיר ואת הכתובת של הסניף. הכרטיס יופיע ברשימות של העיר הזאת, כל עוד השדרוג או החבילה פעילים.</p>`;
+    $('label[for="f-addr"]', root).textContent = 'כתובת הסניף'; $('label[for="f-city"]', root).textContent = 'עיר הסניף';
+    if (!val('f-name')) { const set = (id: string, v: string) => { ($('#' + id) as HTMLInputElement).value = v || ''; }; set('f-name', f0.name); set('f-web', f0.website); set('f-phone', f0.phone); [...($('#f-areas') as HTMLSelectElement).options].forEach((o) => { o.selected = (f0.areas || []).includes(o.value); }); }
+    return;
+  }
   if (myFirms.length) {
     choice.innerHTML = `<div class="field"><label for="f-mine">עבור איזה משרד</label><select id="f-mine">${myFirms.map((f) => `<option value="${esc(f.slug)}">${esc(f.name)}</option>`).join('')}<option value="">משרד חדש שעוד לא באתר</option></select></div>`;
     const sync = () => fresh.classList.toggle('cm-hidden', !!($('#f-mine') as HTMLSelectElement).value);
@@ -252,6 +262,7 @@ function bodyM(b: any) {
   if (quote?.consent_text) { b.recurring_consent = ($('#o-rec') as HTMLInputElement).checked; b.consent_text = quote.consent_text; }
   return b;
 }
+const BRANCH = () => new URLSearchParams(location.search).get('branch') === '1' && ['listing', 'card'].includes(kindOf(plan!));
 const val = (id: string) => (($('#' + id) as HTMLInputElement | null)?.value || '').trim();
 function body(): any {
   const k = kindOf(plan!); const b: any = { plan: plan!.id, contact: { name: val('c-name'), email: val('c-mail'), phone: val('c-phone') } };
@@ -265,7 +276,7 @@ function body(): any {
   if (__MONTHLY__ ? k === 'article' && !isPack(plan) : k === 'article') b.brief = { topic: ($('[data-topic]', root) as HTMLInputElement).value, area: ($('[data-barea]', root) as HTMLSelectElement).value, points: ($('[data-points]', root) as HTMLTextAreaElement).value, audience: ($('[data-aud]', root) as HTMLInputElement).value };
   const mine = ($('#f-mine') as HTMLSelectElement | null)?.value;
   if (offer && k !== 'provider' && !adv) b.offer = offer;
-  else if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10) }; }
+  else if (k !== 'provider' && !adv) { if (mine) b.firm_slug = mine; else b.firm = { name: val('f-name'), city: val('f-city'), address: val('f-addr'), website: val('f-web'), phone: val('f-phone') || val('c-phone'), areas: [...($('#f-areas') as HTMLSelectElement).selectedOptions].map((o) => o.value).slice(0, 10), ...(BRANCH() ? { branch: true } : {}) }; }
   b.installments = Number(val('o-inst')) || 1; b.discount = discount;
   b.auto_renew = ($('#o-auto') as HTMLInputElement).checked; b.auto_renew_consent = ($('#o-auto-ok') as HTMLInputElement).checked;
   if (__MONTHLY__ && viaBilling()) return bodyM(b);
@@ -280,7 +291,7 @@ async function toSummary() {
   const m = $('[data-msg3]', root);
   say(m, 'בודקים מחיר וזמינות...', 'info');
   const q = __MONTHLY__ && viaBilling() ? await apiBilling('quote', body()) : await api('quote', body(), true);
-  if (q.status !== 200) return q.slug ? listed(m, q.slug) : say(m, errText(q), 'bad');
+  if (q.status !== 200) return q.slug && !/^branch_/.test(q.error) ? listed(m, q.slug) : say(m, errText(q), 'bad');
   if (q.exists) return listed(m, q.exists);
   quote = q; m.className = 'msg';
   const k = kindOf(plan!), c = COPY[plan!.id] || { title: plan!.name };
@@ -318,13 +329,13 @@ async function pay() {
     btn.disabled = true; say(m, 'פותחים דף תשלום...', 'info');
     const x = await apiBilling('checkout', body()); btn.disabled = false;
     if (x.error === 'consent_changed') { await toSummary(); return say(m, errText(x), 'bad'); }
-    if (x.status !== 200 || !x.url) return x.slug ? listed(m, x.slug) : say(m, errText(x), 'bad');
+    if (x.status !== 200 || !x.url) return x.slug && !/^branch_/.test(x.error) ? listed(m, x.slug) : say(m, errText(x), 'bad');
     location.href = x.url; return;
   }
   btn.disabled = true; say(m, test ? 'מבצעים רכישת בדיקה...' : 'פותחים דף תשלום...', 'info');
   const r = await api(test ? 'checkout_test' : 'checkout', body(), true);
   btn.disabled = false;
-  if (r.status !== 200) return r.slug ? listed(m, r.slug) : say(m, errText(r), 'bad');
+  if (r.status !== 200) return r.slug && !/^branch_/.test(r.error) ? listed(m, r.slug) : say(m, errText(r), 'bad');
   if (r.url) { location.href = r.url; return; }
   done(r.result?.ends_at, true);
 }

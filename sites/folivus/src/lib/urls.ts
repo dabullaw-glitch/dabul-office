@@ -40,9 +40,12 @@ export function areaCityDuplicate(area: string, city: string, fs: Firm[]): boole
   }
   return _dup.get(city)!.has(area);
 }
+/** a firm paid for a place on exactly this page (23.12.2026): the page is then open to search engines also with fewer firms */
+export const areaCityPaid = (area: string, city: string, fs: Firm[]) =>
+  fs.some((f) => !f.isSample && !!f.featuredSlots?.some((s) => s.area === area && s.city === city));
 /** whether an area + city page is indexed (AreaPage's noindex and the sitemap use this one rule) */
-export const areaCityIndexable = (area: string, city: string, fs: Firm[]) =>
-  fs.filter((f) => f.city === city && f.areas.includes(area)).length >= MIN_FIRMS_AREA_CITY && !areaCityDuplicate(area, city, fs);
+export const areaCityIndexable = (area: string, city: string, fs: Firm[]) => areaCityPaid(area, city, fs) ||
+  (fs.filter((f) => f.city === city && f.areas.includes(area)).length >= MIN_FIRMS_AREA_CITY && !areaCityDuplicate(area, city, fs));
 
 /** language pages (12.12.2026): the national page of a language exists from one firm and is indexed from MIN_FIRMS_INDEXED;
  *  a language + city page is built only from MIN_FIRMS_AREA_CITY firms (no thin city pages at all) */

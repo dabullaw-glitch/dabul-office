@@ -58,7 +58,7 @@ const CS = cities().slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
       if (!body.city) return say(msg, 'בחרו עיר.', 'err');
       btn.disabled = true; say(msg, 'שולחים...');
       const r = await api(body); btn.disabled = false;
-      if (r.j && r.j.exists) { const a = document.createElement('a'); a.href = (box.dataset.claim || '') + '?firm=' + encodeURIComponent(r.j.exists.slug); a.textContent = 'לאישור בעלות על הכרטיס'; say(msg, `המשרד ${r.j.exists.name} כבר מופיע באתר. `, 'ok'); msg.append(a); return; }
+      if (r.j && r.j.exists) { const a = document.createElement('a'); a.href = (box.dataset.claim || '') + '?firm=' + encodeURIComponent(r.j.exists.slug); a.textContent = 'לאישור בעלות על הכרטיס'; say(msg, `המשרד ${r.j.exists.name} כבר מופיע באתר. `, 'ok'); msg.append(a); msg.append(' סניף בעיר אחרת? אחרי האישור אפשר להוסיף לכרטיס עד 2 כתובות, ללא עלות.'); return; }
       if (r.s !== 200 || !r.j.ok) return say(msg, ERR[r.j.error] || 'משהו השתבש. נסו שוב בעוד כמה דקות.', 'err');
       id = r.j.id; form.hidden = true; pane.hidden = false; (pane.querySelector('input') as HTMLInputElement).focus();
     });

@@ -75,7 +75,7 @@ function firmPanel(x: any): HTMLElement {
   const firmUrl = root.dataset.firmBase!.replace('__slug__', encodeURIComponent(f.slug));
   // overview. data-bill: the monthly payment and its cancel button, first thing in the area (22.12.2026, owner)
   $('[data-pane="over"]', el).innerHTML = `${__MONTHLY__ ? '<div data-bill></div>' : ''}<div class="cm-kv"><div>חבילה<b>${esc(({ free: 'ללא עלות', local: 'מקומית', regional: 'אזורית', national: 'ארצית' } as Record<string, string>)[f.plan] || f.plan)}</b>${f.plan_until ? `בתוקף עד ${esc(heDate(f.plan_until))}` : ''}</div>${x.stats30 ? `<div>צפיות ב 30 יום<b>${x.stats30.views}</b></div><div>לחיצות על הטלפון<b>${x.stats30.phone}</b></div><div>לחיצות על האתר<b>${x.stats30.website}</b></div><div>לחיצות על וואטסאפ<b>${x.stats30.whatsapp}</b></div>` : `<div>צפיות ולחיצות<b>בכרטיס משודרג</b><a href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></div>`}<div>ציון חוות דעת<b>${f.review_avg ?? 'אין עדיין'}</b>${f.review_count} חוות דעת</div></div>
-    <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}. <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. ${x.stats30 ? 'הנתונים נספרים בלי לשמור פרטים על המבקרים.' : ''}</p>
+    <p class="small mt2">סטטוס בפרופיל: ${f.status === 'published' ? 'מוצג באתר' : 'מוסתר'}.${f.branch_of ? ' זה כרטיס של סניף, והוא מוצג כל עוד יש בו שדרוג או חבילה פעילים.' : ''} <a href="${esc(firmUrl)}" target="_blank">לעמוד המשרד</a>. ${x.stats30 ? 'הנתונים נספרים בלי לשמור פרטים על המבקרים.' : ''}</p>
     <div class="flex mt1" style="flex-wrap:wrap"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}">קנייה של חבילה או תוספת</a><button type="button" class="btn btn-line btn-sm" data-to-contact>יש בעיה? פנייה אלינו</button></div>`;
   $('[data-to-contact]', el).addEventListener('click', () => { $('[data-tab="contact"]', el).click(); $('[data-m="topic"]', el).focus(); });
   contactPane($('[data-pane="contact"]', el), f, root.dataset.mail!);
@@ -95,7 +95,7 @@ function firmPanel(x: any): HTMLElement {
   // profile
   const d = (x.draft && x.draft.data) || f.extended || {};
   // the firm's basic details: the saved draft if there is one, else what the site shows now
-  const B = d.base || { address: f.address, city_slug: f.city_slug, phone: f.phone, website: f.website, areas: f.areas || [] };
+  const B = d.base || { address: f.address, branches: f.branches || [], city_slug: f.city_slug, phone: f.phone, website: f.website, areas: f.areas || [] };
   const pane = $('[data-pane="profile"]', el);
   // a basic card: the office details and the hours are open, the paid fields are closed with one line and a link (the server
   // drops them too). What was filled in while the card was open is kept, and is back in the form after the upgrade.
@@ -107,6 +107,9 @@ function firmPanel(x: any): HTMLElement {
         <div class="field"><label>עיר</label><select data-b="city_slug"><option value="">בחרו עיר</option>${TG.cities.map((c: any) => `<option value="${esc(c.slug)}" ${c.slug === B.city_slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
         <div class="row2"><div class="field"><label>טלפון המשרד</label><input data-b="phone" dir="ltr" inputmode="tel" value="${esc(B.phone || '')}" /></div>
         <div class="field"><label>אתר המשרד (מתחיל ב https://)</label><input data-b="website" dir="ltr" value="${esc(B.website || '')}" /></div></div>
+        <fieldset class="field cm-fs"><legend>כתובות נוספות, עד 2 (לא חובה, ללא עלות)</legend>
+          ${[0, 1].map((i) => { const b = (B.branches || f.branches || [])[i] || {}; return `<div class="row2" data-br><div class="field"><label>כתובת נוספת ${i + 1}</label><input data-br-a maxlength="160" value="${esc(b.address || '')}" /></div><div class="field"><label>עיר</label><select data-br-c><option value="">בחרו עיר</option>${TG.cities.map((c: any) => `<option value="${esc(c.slug)}" ${c.slug === b.city_slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>`; }).join('')}
+          <p class="xs muted">הכתובות מוצגות בכרטיס. המשרד מופיע ברשימות של העיר הראשית. ${f.branch_of ? '' : `כדי להופיע גם ברשימות של עיר אחרת, <a href="${esc(root.dataset.order!)}?plan=card-upgrade&branch=1">פותחים כרטיס נוסף לסניף</a>, בתשלום.`}</p></fieldset>
         <fieldset class="field cm-fs"><legend>תחומי עיסוק (עד 10) <span class="xs muted" data-areas-n></span></legend><div class="cm-checks">${TG.areas.map((a: any) => `<label class="check"><input type="checkbox" data-area value="${esc(a.slug)}" ${(B.areas || []).includes(a.slug) ? 'checked' : ''} /><span>${esc(a.name)}</span></label>`).join('')}</div></fieldset>
       </fieldset>
       ${open ? '' : `<div class="cm-slot" data-locked><strong>בכרטיס המשודרג</strong><p class="small">לוגו, תמונות, תיאור, סרטון, וואטסאפ, שפות, שנת הקמה ונתוני צפיות ולחיצות נפתחים בשדרוג כרטיס או בחבילה.${d.description || d.logo ? ' מה שמילאתם בעבר נשמר אצלנו, ויחזור לכרטיס אחרי השדרוג.' : ''}</p><p class="mb0"><a class="btn btn-brass btn-sm" href="${esc(root.dataset.order!)}?plan=card-upgrade">לשדרוג כרטיס</a></p></div>`}<div${open ? '' : ' hidden'}>
@@ -134,7 +137,7 @@ function firmPanel(x: any): HTMLElement {
     const bv = (k: string) => ($(`[data-b="${k}"]`, pane) as HTMLInputElement).value.trim();
     const hours = () => Object.fromEntries($$('[data-hrow]', pane).filter((r) => ($('[data-hopen]', r) as HTMLInputElement).checked).map((r) => [r.dataset.hrow, `${($('[data-hfrom]', r) as HTMLInputElement).value}-${($('[data-hto]', r) as HTMLInputElement).value}`]).filter(([, v]) => /^\d\d:\d\d-\d\d:\d\d$/.test(String(v))));
     const all = () => ({
-      base: { address: bv('address'), city_slug: bv('city_slug'), phone: bv('phone'), website: bv('website'), areas: $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value) },
+      base: { address: bv('address'), branches: $$('[data-br]', pane).map((r) => ({ address: ($('[data-br-a]', r) as HTMLInputElement).value.trim(), city_slug: ($('[data-br-c]', r) as HTMLSelectElement).value })).filter((x) => x.address || x.city_slug), city_slug: bv('city_slug'), phone: bv('phone'), website: bv('website'), areas: $$('[data-area]', pane).filter((c) => (c as HTMLInputElement).checked).map((c) => (c as HTMLInputElement).value) },
       tagline: ($('[data-p="tagline"]', pane) as HTMLInputElement).value, description: ($('[data-p="description"]', pane) as HTMLTextAreaElement).value,
       logo: ($('[data-p="logo"]', pane) as HTMLInputElement).value, photos, video: ($('[data-p="video"]', pane) as HTMLInputElement).value,
       whatsapp: ($('[data-p="whatsapp"]', pane) as HTMLInputElement).value, founded: ($('[data-p="founded"]', pane) as HTMLInputElement).value,

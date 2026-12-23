@@ -90,6 +90,7 @@ export const firm = (f: Firm, path: string, cityName: string, areaNames: string[
     ...(f.website ? { sameAs: [f.website] } : {}),
     ...(f.phone ? { telephone: f.phone } : {}),
     address: { '@type': 'PostalAddress', ...(f.address ? { streetAddress: f.address } : {}), addressLocality: cityName, addressCountry: 'IL' },
+    ...(f.branches?.length ? { location: f.branches.map((b) => ({ '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: b.address, ...(b.city ? { addressLocality: b.city } : {}), addressCountry: 'IL' } })) } : {}),
     areaServed: { '@type': 'City', name: cityName },
     knowsAbout: areaNames,
     ...(hours.length ? { openingHoursSpecification: hours } : {}),

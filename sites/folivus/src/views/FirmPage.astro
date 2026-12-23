@@ -37,6 +37,9 @@ const gUri = 'https://www.google.com/maps/place/?q=place_id:' + f.google.placeId
 const tel = f.phone.replace(/[^0-9+]/g, '');
 const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '') : '';
 const site = /^https?:\/\/[^\s"<>]+$/i.test(f.website || '') ? f.website : ''; // only a real web address becomes a link (never javascript: or data:)
+// more addresses of the same office (23.12.2026): "address, city" once, also when the address already names the city
+const withCity = (addr: string, name?: string) => (addr && name && !addr.includes(name.split('-')[0]) ? addr + ', ' + name : addr);
+const branches = (f.branches || []).map((b) => ({ city: cityBySlug(b.city)?.name || '', text: withCity(b.address, cityBySlug(b.city)?.name) })).filter((b) => b.text);
 const main = ars[0];
 const crumbs = [{ name: 'דף הבית', path: '' }, ...(main ? [{ name: main.title, path: P.area(main.he) }] : []), ...(main && c && all.some((x) => x.city === c.slug && x.areas.includes(main.slug)) ? [{ name: c.name, path: P.areaCity(main.he, c.he) }] : []), { name: f.name, path }];
 // title: "<name>: עורך דין <main area> ב<city> | טלפון, כתובת ושעות", within about 60 characters (12.12.2026, was 70): the tail goes first,
@@ -47,7 +50,7 @@ const fit70 = (...opts: string[]) => opts.find((x) => x.length <= 60) || cut70(o
 const what = main ? main.title : 'משרד עורכי דין';
 const title = fit70(`${f.name}: ${what}${c ? ' ב' + c.name : ''} | טלפון, כתובת ושעות`, `${f.name}: ${what}${c ? ' ב' + c.name : ''}`, `${f.name}: ${what}`);
 const faq = [
-  ...(c ? [{ q: 'איפה נמצא המשרד?', a: `${f.address || c.name}.` }] : []),
+  ...(c ? [{ q: 'איפה נמצא המשרד?', a: `${f.address || c.name}.${branches.length ? ` כתובות נוספות: ${branches.map((b) => b.text).join('; ')}.` : ''}` }] : []),
   { q: 'באילו תחומים המשרד עוסק?', a: ars.map((a) => a.name).join(', ') + '.' },
   ...(f.phone ? [{ q: 'איך יוצרים קשר עם המשרד?', a: `בטלפון ${f.phone}${f.website ? ' או דרך אתר המשרד' : ''}. האתר לא מעביר פניות; פונים ישירות למשרד.` }] : []),
 ];
@@ -92,7 +95,7 @@ for (const x of descMore) if ((description + ' ' + x).length <= 158) description
 // directions to the office (plain links, no embedded map: the site's CSP blocks frames)
 const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' + c.name : '') : '';
 ---
-<Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd({ ...f, hours }, path, c?.name || '', ars.map((a) => a.name), lawyers.map((l) => ({ name: l.name, role: l.role, areas: l.areas.map(areaName).filter(Boolean) })))]}>
+<Base title={title} description={description} path={path} noindex={f.isSample} schema={[breadcrumbs(crumbs), firmLd({ ...f, hours, branches: (f.branches || []).map((b) => ({ address: b.address, city: cityBySlug(b.city)?.name || '' })) }, path, c?.name || '', ars.map((a) => a.name), lawyers.map((l) => ({ name: l.name, role: l.role, areas: l.areas.map(areaName).filter(Boolean) })))]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -214,6 +217,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
         <dl class="dl">
           <div><dt>כתובת</dt><dd>{f.address || 'אין'}</dd></div>
           {c && <div><dt>עיר</dt><dd>{c.name}</dd></div>}
+          {branches.map((b) => <div><dt>{b.city ? `סניף ${b.city}` : 'כתובת נוספת'}</dt><dd>{b.text} <a class="lnk no-print" href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(b.text)} target="_blank" rel="noopener">ניווט</a></dd></div>)}
         </dl>
         {!hours && f.google.placeId && PLACES_KEY && <div class="g-hours" data-ghours hidden></div>}
         {hours && <table class="hours" style="margin-top:var(--sp-8)"><caption class="sr">שעות פעילות</caption><tbody>{DAYS.map(([k, he]) => <tr><td>יום {he}</td><td>{hours[k] || 'סגור'}</td></tr>)}</tbody></table>}

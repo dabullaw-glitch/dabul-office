@@ -97,6 +97,7 @@ const EXTRA = [
   { id: 'service-provider', n: 'נותני שירות', d: 'לשמאים, מגשרים, מתורגמנים, חוקרים ורואי חשבון. בדף של בית משפט אחד.', g: [`אחד מ-${LIMIT.provider} נותני שירות בכל דף`, 'שם, תחום, טלפון וקישור', 'לא צריך להיות משרד עורכי דין'],
     i: `<circle cx="88" cy="58" r="19" fill="#C6A059"/><path d="M54 124c0-22 14-36 34-36s34 14 34 36z" fill="#C6A059"/><circle cx="150" cy="50" r="19" fill="#1F3554" stroke="#E3C98F" stroke-width="2.4"/><path d="M116 124c0-26 14-44 34-44s36 18 36 44z" fill="#1F3554" stroke="#E3C98F" stroke-width="2.4"/>` },
 ];
+const COURT = EXTRA[0];
 const NAME: Record<string, string> = Object.fromEntries(EXTRA.map((x) => [x.id, x.n]));
 // VAT table rows: name, monthly price, yearly price (0 = sold by the month only)
 const VROWS: [string, number, number][] = [...PL.map((p) => [p.n, p.m, p.y] as [string, number, number]), ...EXTRA_IDS.map((id) => [NAME[id], priceMonth(id), priceYear(id)] as [string, number, number]), [NAME['service-provider'], priceMonth('service-provider'), 0]];
@@ -158,7 +159,17 @@ const oneIdx = IDS.indexOf(ST.plan);
   </div></section>
 
   <section class="jp-svc" id="plans" aria-labelledby="jp-svc-h"><div class="wrap">
-    <div class="jp-hd"><h2 id="jp-svc-h">מה כל חבילה נותנת</h2><p>כל המחירים לפני מע״מ. את התחום ואת העיר בוחרים בזמן ההזמנה.</p></div>
+    <div class="jp-hd"><h2 id="jp-svc-h">מה כל אפשרות נותנת</h2><p>כל המחירים לפני מע״מ. את התחום ואת העיר בוחרים בזמן ההזמנה.</p></div>
+    {/* 23.12.2026 (owner): the court page is offered first */}
+    <article class="jp-pl" aria-labelledby="jp-court-page">
+      <div class="jp-a"><h3 id="jp-court-page">דף בית משפט</h3>
+        <p class="jp-pz" set:html={by(`${nis(priceMonth('court-page'))} <small>לחודש</small>`, `${nis(priceYear('court-page'))} <small>לשנה</small>`)} />
+        <p class="jp-al" set:html={by(`או ${nis(priceYear('court-page'))} לשנה מראש`, `במקום ${nis(priceMonth('court-page') * 12)}, או ${nis(priceMonth('court-page'))} לחודש`)} />
+        <a class="jp-cta" href={order('court-page')} data-o="court-page">לבחירת בית משפט</a></div>
+      <div><h4>מה מקבלים</h4><ul>{COURT.g.map((x) => <li><Fragment set:html={OK('')} /><span>{x}</span></li>)}</ul></div>
+      <div><h4>איפה זה מופיע</h4><p>בדף של בית המשפט, מתחת לכתובת, לשעות ולטלפון.</p></div>
+      <div><h4>למי זה מתאים</h4><p>למשרד שמופיע הרבה בבית משפט אחד, למשל בית המשפט לענייני משפחה בעיר שלו.</p><h4>מה לא כלול</h4><p>מיקום ברשימות לפי תחום ועיר, ולוגו, תמונות ותיאור בכרטיס.</p></div>
+    </article>
     {PL.map((p) => { const d = DET[p.id]; return (
       <article class="jp-pl" aria-labelledby={'jp-' + p.id}>
         <div class="jp-a"><h3 id={'jp-' + p.id}>{p.n}</h3>
@@ -207,7 +218,7 @@ const oneIdx = IDS.indexOf(ST.plan);
   </div></section>
 
   <section class="jp-add on-dark" id="addons" aria-labelledby="jp-add-h"><div class="wrap"><h2 id="jp-add-h">עוד מקומות להופיע בהם</h2><p class="jp-in1">כל שירות כאן נקנה בנפרד, גם בלי חבילה.</p>
-    {EXTRA.map((a) => { const m = priceMonth(a.id), prov = a.id === 'service-provider'; return (
+    {EXTRA.filter((a) => a.id !== 'court-page').map((a) => { const m = priceMonth(a.id), prov = a.id === 'service-provider'; return (
       <article class="jp-ex" aria-labelledby={'jp-' + a.id}><svg class="jp-ic" viewBox="40 10 160 126" aria-hidden="true" focusable="false" set:html={a.i} />
         <div><h3 id={'jp-' + a.id}>{a.n}</h3><p>{a.d}</p></div>
         <div class="jp-li"><h4>מה מקבלים</h4><ul>{a.g.map((x) => <li>{x}</li>)}</ul></div>
