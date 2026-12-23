@@ -5,6 +5,7 @@ description: "חובות מעל 176,923 ₪ או מתחת? הסכום קובע �
 hub: hadlut-piraon
 published: 2026-10-08
 updated: 2026-10-08
+video: saf-hovot
 order: 6
 tool: saf
 summary:
