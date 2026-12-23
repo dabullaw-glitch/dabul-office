@@ -1,7 +1,7 @@
 // Admin dashboard (7.12.2026). Sign-in: the same email code as the firm area, then a second step with an authenticator
 // app (Supabase auth two-step, TOTP): a one-time setup with a QR code, then a 6-digit code at least every 12 hours.
 // The server refuses every admin call without that second step (aal2) and checks the admin role on every call.
-import { api, api3, apiEdit, apiOffice, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
+import { api, api3, apiEdit, apiOffice, apiClaim, session, setSession, esc, ils, heDate, $, $$, say, errText, ERR, autoLink } from './api';
 import { DB } from '../../config/brand';
 import { firmPick } from '../firm-pick';
 import { billingAdmin } from './billing-ui';
@@ -646,19 +646,19 @@ const claimCheck = (c: any) => {
   const line2 = c.verified_at ? '<p class="small">המבקש אימת את המייל בקוד.</p>' : '<p class="note warn"><b>המבקש עוד לא אימת את המייל בקוד.</b></p>';
   return line1 + line2 + `<p class="small">שם: ${esc(c.name || '')}${c.phone ? `, טלפון: <span dir="ltr">${esc(c.phone)}</span>` : ''}${c.license_no ? `, מספר רישיון: ${esc(c.license_no)}` : ''}</p>`;
 };
-async function claimPreview(c: any, withOffer = true) {
-  const q = await call(A('claim_preview', { id: c.id, include_offer: withOffer }));
+// 23.12.2026 owner: the approval mail is short, with the way in and no packages (the claim form promises no marketing mail)
+async function claimPreview(c: any) {
+  const q = await call(apiClaim('claim_preview', { id: c.id }));
   if (q.status !== 200) return ok(q);
   const box = document.createElement('div'); box.className = 'cm-panel mt2'; box.setAttribute('data-preview', '');
-  box.innerHTML = `<h2>אישור בעלות: ${firmS(c.firm_slug)}</h2>${claimCheck(c)}<p class="small">המייל יישלח אל ${esc(q.to)}. נושא: <b>${esc(q.subject)}</b></p><p class="small muted">${esc(q.offer_note)}</p>${offerBox(withOffer)}
+  box.innerHTML = `<h2>אישור בעלות: ${firmS(c.firm_slug)}</h2>${claimCheck(c)}<p class="small">המייל יישלח אל ${esc(q.to)}. נושא: <b>${esc(q.subject)}</b></p>
     ${frame(q.html)}<div class="flex mt2"><button type="button" class="btn btn-pine btn-sm" data-cok>אישור הבעלות ושליחת המייל</button>${btn('data-cno', 'ביטול')}</div>`;
   $$('[data-preview]', view).forEach((x) => x.remove()); view.prepend(box); box.scrollIntoView({ behavior: 'smooth' });
-  $('[data-with-offer]', box).addEventListener('change', (e) => claimPreview(c, (e.target as HTMLInputElement).checked));
   $('[data-cno]', box).addEventListener('click', () => box.remove());
   $('[data-cok]', box).addEventListener('click', async () => {
-    let r = await call(A('claim_approve', { id: c.id, include_offer: withOffer }));
-    if (r.status === 409 && r.error === 'has_owner' && (await askYes('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?', 'כן, להוסיף'))) r = await call(A('claim_approve', { id: c.id, include_offer: withOffer, second: true }));
-    ok(r, `הבעלות אושרה. המייל: ${r.mail === 'sent' ? 'נשלח' : r.mail === 'outbox' ? 'נשמר בתיבת היוצא' : r.mail || ''}. ${r.note || ''}`); if (r.status === 200) load('claims');
+    let r = await call(apiClaim('claim_approve', { id: c.id }));
+    if (r.status === 409 && r.error === 'has_owner' && (await askYes('למשרד הזה כבר יש בעלים מאושרים. להוסיף את המבקש כבעלים נוסף?', 'כן, להוסיף'))) r = await call(apiClaim('claim_approve', { id: c.id, second: true }));
+    ok(r, `הבעלות אושרה. המייל: ${r.mail === 'sent' ? 'נשלח' : r.mail === 'outbox' ? 'נשמר בתיבת היוצא' : r.mail || ''}.`); if (r.status === 200) load('claims');
   });
 }
 

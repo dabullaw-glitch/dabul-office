@@ -45,6 +45,16 @@ export async function apiOffice(action: string, body: Record<string, unknown> = 
     return { ...j, status: r.status };
   } catch { return { status: 0, error: 'network' }; }
 }
+// fol-claim (23.12.2026): approving an ownership claim, with the short approval mail (no packages, no prices)
+export async function apiClaim(action: string, body: Record<string, unknown> = {}): Promise<any> {
+  const s = await fresh(); const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
+  if (s) h.authorization = 'Bearer ' + s.access_token;
+  try {
+    const r = await fetch(DB.url + '/functions/v1/fol-claim', { method: 'POST', headers: h, body: JSON.stringify({ action, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    return { ...j, status: r.status };
+  } catch { return { status: 0, error: 'network' }; }
+}
 // fol-billing (22.12.2026): monthly subscriptions and article packs (only when the build switch __MONTHLY__ is on), and the enquiry form of the firm area
 export async function apiBilling(action: string, body: Record<string, unknown> = {}): Promise<any> {
   const s = await fresh(); const h: Record<string, string> = { 'content-type': 'application/json', apikey: DB.key };
