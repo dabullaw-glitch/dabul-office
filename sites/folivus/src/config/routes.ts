@@ -39,6 +39,7 @@ export const SEG = {
   glossary: 'מילון-משפטי',        // short definitions of legal terms
   costs: 'כמה-עולה-עורך-דין',     // how lawyers' fees are set, by area, with official limits where the law sets them
   videos: 'סרטונים',               // /סרטונים/ all videos, /סרטונים/<situation>/ one video (16.12.2026)
+  lawGuides: 'מדריכים-לעורכי-דין', // guides for lawyers (23.12.2026)
   life: 'מה-קורה-אצלכם',          // guides by life event; /<situation>/ a hub page per situation (13.12.2026)
   legalAid: 'לשכות-הסיוע-המשפטי',
   region: 'עורכי-דין-באזור',      // /עורכי-דין-באזור/<region>/ all firms of one region (13.12.2026)
@@ -71,6 +72,7 @@ export const P = {
   newsItem: (slug: string) => j(SEG.news, slug),
   sponsoredItem: (slug: string) => j(SEG.sponsored, slug),
   term: (slug: string) => j(SEG.glossary, slug),
+  lawGuide: (slug: string) => j(SEG.lawGuides, slug),
   life: (slug: string) => j(SEG.life, slug),
   video: (slug: string) => j(SEG.videos, slug),
   region: (r: string) => j(SEG.region, r),
