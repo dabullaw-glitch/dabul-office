@@ -16,6 +16,7 @@ let hn = 0; const id = () => 's' + (++hn);
   : b.k === 'fix' ? <div class="ls-fix"><h3>{b.label}</h3>{b.i.map((x) => <div class="ls-fx"><p class="w"><b>טעות נפוצה</b>{x.wrong}</p><p class="r"><b>צריך להיות</b>{x.right}</p><p class="y">{x.why}</p></div>)}</div>
   : b.k === 'warn' ? <aside class="ls-warn"><b>לפני שמדביקים תיק אמיתי</b><p>{b.t}</p></aside>
   : b.k === 'two' ? <div class="ls-two">{[b.a, b.b].map(([h, t]) => <div><h3>{h}</h3><p>{t}</p></div>)}</div>
+  : b.k === 'ai' ? <section class="ls-ai"><h2 id={id()}>{b.t || 'איפה בינה מלאכותית נכנסת כאן'}</h2><div class="ls-air" aria-hidden="true"><b>השלב</b><b>מה הכלי עושה</b><b>מה אתם עושים ובודקים</b></div>{b.i.map(([a, t, l]) => <div class="ls-air"><h3>{a}</h3><p data-h="הכלי">{t}</p><p data-h="אתם">{l}</p></div>)}</section>
   : b.k === 'quiz' ? <section class="ls-quiz"><h2 id={id()}>בדיקה עצמית</h2>{b.i.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
   : b.k === 'task' ? <section class="ls-task"><h2 id={id()}>{b.t}</h2><ol>{b.i.map((x) => <li>{x}</li>)}</ol></section>
   : b.k === 'check' ? <section class="ls-check"><h3>רשימת בדיקה</h3><ul>{b.i.map((x) => <li><label><input type="checkbox" /><span>{x}</span></label></li>)}</ul></section>

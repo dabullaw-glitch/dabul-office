@@ -61,6 +61,7 @@ import SiteMapPage from '../views/SiteMapPage.astro';
 import DbHubPage from '../views/DbHubPage.astro';
 import DbShellPage from '../views/DbShellPage.astro';
 import LawyerGuidesPage from '../views/LawyerGuidesPage.astro';
+import LawyerPromptsPage from '../views/LawyerPromptsPage.astro';
 import LawyerGuidePage from '../views/LawyerGuidePage.astro';
 import { READY as LGUIDES } from '../data/law-school';
 import AddFirmPage from '../views/AddFirmPage.astro';
@@ -122,12 +123,12 @@ export async function getStaticPaths() {
   for (const r of REGIONS) add(P.region(r), 'region', { region: r });
   add(P.page('sitemapPage'), 'sitemapPage');
   add(P.page('addFirm'), 'addFirm');
-  if (process.env.FOL_GUIDES === '1') { add(P.page('lawGuides'), 'lawGuides'); for (const g of LGUIDES) add(P.lawGuide(g.slug!), 'lawGuide', { guide: g.slug }); } // waits for the owner's approval
+  if (process.env.FOL_GUIDES === '1') { add(P.page('lawGuides'), 'lawGuides'); add(P.page('lawPrompts'), 'lawPrompts'); for (const g of LGUIDES) add(P.lawGuide(g.slug!), 'lawGuide', { guide: g.slug }); } // waits for the owner's approval
   return out;
 }
 const props = Astro.props as any;
 const V: Record<string, any> = {
-  lawGuides: LawyerGuidesPage, lawGuide: LawyerGuidePage,
+  lawPrompts: LawyerPromptsPage, lawGuides: LawyerGuidesPage, lawGuide: LawyerGuidePage,
   sitemapPage: SiteMapPage, addFirm: AddFirmPage, areas: AreasIndex, cities: CitiesIndex, area: AreaPage, city: CityPage, firm: FirmPage, search: SearchPage,
   articles: ArticlesIndex, articlesAll: ArticlesAll, article: ArticlePage, author: AuthorPage, tools: ToolsIndex, tool: ToolPage,
   courts: CourtsIndex, court: CourtPage, office: OfficePage, offices: OfficesIndex, join: JoinPage, providers: ProvidersPage, claim: ClaimPage, removal: RemovalPage, contact: ContactPage, static: StaticPage,

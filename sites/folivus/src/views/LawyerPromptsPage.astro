@@ -1,0 +1,32 @@
+---
+// All the requests of the workshops in one place (23.12.2026)
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/Crumbs.astro';
+import { P, u } from '../config/routes';
+import { breadcrumbs } from '../lib/schema';
+import { PROMPTS } from '../data/law-school';
+import '../styles/home27.css';
+import '../styles/lawguides.css';
+const { path } = Astro.props as any; const title = 'ספריית הבקשות';
+const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'סדנאות לעורכי דין', path: P.page('lawGuides') }, { name: title, path }];
+const NAMES: Record<string, string> = { 'L2|הבקשה': 'מכתב התראה לפי דף ההוראות', 'L2|בקשת השיפור': 'שיפור דף ההוראות מהתיקונים שלכם', 'L3|בקשה לכלי': 'תשובה משפטית לתסריט של דקה', 'heskemim|הבקשה': 'בדיקת הסכם מול העמדות של המשרד', 'heskemim|הבקשה השנייה': 'דף הערות לצד השני', 'heskemim|בקשת השיפור': 'עדכון דף העמדות', 'bli|הבקשה לכלי': 'שקופיות מתוך תסריט', 'profil|הבקשה שכתבה את הטיוטה': 'תיאור המשרד לפרופיל בגוגל', 'matzav|בקשת המשך': 'מה השתנה מהשבוע שעבר' };
+const name = (x: any) => NAMES[x.lesson.key + '|' + x.label] || x.label.replace(/^בקשה(?: לכלי)?(?: \d+)?: /, '');
+const WORDS: [string, string][] = [
+  ['בקשה', 'מה שכותבים לכלי. בקשה טובה אומרת מה יש, מה רוצים, מה אסור, ואיך התשובה צריכה להיראות.'],
+  ['הקשר', 'כל מה שהכלי רואה באותה שיחה: המסמכים שהדבקתם, ההוראות והתשובות הקודמות. מה שלא שם, הוא לא יודע.'],
+  ['המצאה', 'תשובה שנשמעת נכונה ואינה נכונה, למשל פסק דין שלא קיים. לכן בודקים כל הפניה במקור.'],
+  ['דף הוראות', 'כללים קבועים שהכלי מקבל לפני כל עבודה, כדי שלא תכתבו אותם מחדש.'],
+  ['פרויקט', 'מקום בכלי ששומר יחד הוראות, מסמכים ושיחות של אותו נושא.'],
+  ['אימון על המידע', 'שימוש במה שהקלדתם כדי לשפר את הכלי. בודקים בהגדרות אם הוא כבוי, ומה כתוב בתנאים.'],
+];
+---
+<Base title={`${title} לעורכי דין`} description="בקשות ודפי הוראות לכלי בינה מלאכותית, לפי עבודות של משרד עורכי דין. עם העתקה בלחיצה וקישור לשיעור שמסביר איך בודקים את התוצאה." path={path} nav="join" schema={[breadcrumbs(crumbs)]}>
+  <section class="phead ls-hero"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><h1 class="h1">{title}</h1><p class="lead" style="max-width:720px">בוחרים עבודה, מעתיקים את הבקשה, ומחליפים את הקווים הריקים בפרטים שלכם. בכל בקשה יש קישור לשיעור שמראה מה בודקים בתוצאה.</p></div></div></section>
+  <div class="wrap ls-libw">
+    {PROMPTS.map((s) => <section><h2 class="h2">{s.shop.t}</h2>{s.i.map((x) => <details class="ls-pr"><summary><b>{name(x)}</b><span>{x.lesson.short}</span></summary><figure class="ls-copy"><figcaption><a href={u(P.lawGuide(x.lesson.slug!))}>לשיעור: {x.lesson.short}</a><button type="button" data-copy>העתקה</button></figcaption><div data-copy-t>{x.t}</div></figure></details>)}</section>)}
+    <section><h2 class="h2">שש מילים שכדאי להכיר</h2><dl class="ls-dl">{WORDS.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></section>
+  </div>
+  <script>
+    import { lessonInit } from '../scripts/lesson'; lessonInit();
+  </script>
+</Base>

@@ -5,17 +5,18 @@ import Crumbs from '../components/Crumbs.astro';
 import LessonBlocks from '../components/LessonBlocks.astro';
 import { P, u } from '../config/routes';
 import { breadcrumbs, infoArticle } from '../lib/schema';
-import { READY } from '../data/law-school';
+import { READY, mmss } from '../data/law-school';
 import '../styles/home27.css';
 import '../styles/lawguides.css';
 const { path, guide } = Astro.props as any;
 const i = READY.findIndex((x) => x.slug === guide), g = READY[i], next = READY[(i + 1) % READY.length];
-let n = 0; const toc = g.blocks!.flatMap((b) => (b.k === 'h' || b.k === 'task' ? [{ id: 's' + ++n, t: b.t }] : b.k === 'quiz' ? [{ id: 's' + ++n, t: 'בדיקה עצמית' }] : []));
+let n = 0; const toc = g.blocks!.flatMap((b) => (b.k === 'h' || b.k === 'task' ? [{ id: 's' + ++n, t: b.t }] : b.k === 'ai' ? [{ id: 's' + ++n, t: b.t || 'איפה בינה מלאכותית נכנסת כאן' }] : b.k === 'quiz' ? [{ id: 's' + ++n, t: 'בדיקה עצמית' }] : []));
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'סדנאות לעורכי דין', path: P.page('lawGuides') }, { name: g.short!, path }];
 ---
 <Base title={g.t} description={g.d} path={path} nav="join" schema={[breadcrumbs(crumbs), infoArticle({ title: g.t, description: g.d, path, published: '2026-12-23', modified: '2026-12-23' })]}>
   <section class="phead ls-hero"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in"><p class="eyebrow">סדנה {g.shop.n}: {g.shop.t}</p><h1 class="h1" style="max-width:920px">{g.t}</h1><p class="lead" style="max-width:720px">{g.d}</p></div>
-    <div class="ls-facts"><div><b>מה יוצאים איתו</b><ul>{g.out!.map((x) => <li>{x}</li>)}</ul></div><div><b>כמה זמן</b><p>{g.min} דקות, כולל תרגול</p><b>מה צריך</b><p>{g.need}</p></div></div></div></section>
+    {g.video && <figure class="ls-vid"><video controls preload="none" playsinline poster={`/guides-v/${g.key}.jpg`}><source src={`/guides-v/${g.key}.mp4`} type="video/mp4" /><track kind="captions" srclang="he" label="עברית" src={`/guides-v/${g.key}.vtt`} /></video><figcaption>סרטון השיעור, {mmss(g.video.sec)} דקות. המדריך המלא והחומרים לתרגול נמצאים מתחתיו.</figcaption></figure>}
+    <div class="ls-facts"><div><b>מה יוצאים איתו</b><ul>{g.out!.map((x) => <li>{x}</li>)}</ul></div><div><b>כמה זמן</b><p>כ-{g.min} דקות, כולל תרגול</p><b>מה צריך</b><p>{g.need}</p></div></div></div></section>
   <div class="wrap ls-lay"><nav class="ls-toc" aria-label="תוכן השיעור"><b>בשיעור הזה</b><ol>{toc.map((x) => <li><a href={'#' + x.id}>{x.t}</a></li>)}</ol></nav>
     <article class="ls-body"><LessonBlocks blocks={g.blocks!} /><p class="small muted">עודכן ב-23.12.2026. השיעור הוא מידע כללי לעבודת המשרד. לפני שפועלים בודקים את הנוסח המעודכן של החוק ושל כללי הלשכה.</p>
       <a class="ls-next" href={u(P.lawGuide(next.slug!))}><span>השיעור הבא</span><b>{next.t}</b></a></article></div>
