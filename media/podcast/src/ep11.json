@@ -1,0 +1,51 @@
+{
+ "ep": "ep11",
+ "n": 11,
+ "title": "פרק 11: הערת אזהרה: המגן של הקונה בטאבו",
+ "album": "נדל״ן בגובה העיניים",
+ "artist": "עו״ד יקיר דבול",
+ "gap": 0.7,
+ "voice": "Yakir's own ElevenLabs voice clone via functions/v1/voice, 24.12.2026 (private storage paths; the runner signs them with OIDC)",
+ "parts": [
+  {
+   "h": "פתיח",
+   "path": "podcast/ep11/s01.mp3"
+  },
+  {
+   "h": "הצגת התוכנית",
+   "path": "podcast/ep11/s02.mp3"
+  },
+  {
+   "h": "חלק 1: מה זאת הערת אזהרה",
+   "path": "podcast/ep11/s03.mp3"
+  },
+  {
+   "h": "חלק 2: איך רושמים, ומתי",
+   "path": "podcast/ep11/s04.mp3"
+  },
+  {
+   "h": "חלק 3: דירה אחת, שני קונים",
+   "path": "podcast/ep11/s05.mp3"
+  },
+  {
+   "h": "תזכורת באמצע הפרק",
+   "path": "podcast/ep11/s06.mp3"
+  },
+  {
+   "h": "חלק 4: כשמגיע עיקול",
+   "path": "podcast/ep11/s07.mp3"
+  },
+  {
+   "h": "חלק 5: איך מוחקים הערה",
+   "path": "podcast/ep11/s08.mp3"
+  },
+  {
+   "h": "מה עושים השבוע",
+   "path": "podcast/ep11/s09.mp3"
+  },
+  {
+   "h": "סיום",
+   "path": "podcast/ep11/s10.mp3"
+  }
+ ]
+}
