@@ -8,11 +8,14 @@
 // A register without data files gets no hub and no rules, so its addresses show the normal "not found" page.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { setLoader, REG, hub, render } from '../public/reg/app.js';
 
 const OUT = process.argv[2] || 'dist';
 const SITE = 'https://lawmap.co.il';
-const SCRIPT = '<script type="module" src="/reg/app.js"></script>';
+// ?v= changes with the file, so browsers and search engines never keep running an old copy (24.12.2026)
+const VER = createHash('sha256').update(fs.readFileSync(new URL('../public/reg/app.js', import.meta.url))).digest('hex').slice(0, 10);
+const SCRIPT = `<script type="module" src="/reg/app.js?v=${VER}"></script>`;
 const shellFile = path.join(OUT, 'תבנית-מאגר', 'index.html');
 if (!fs.existsSync(shellFile)) { console.log('reg-hubs: no shell page, nothing done'); process.exit(0); }
 const shell = fs.readFileSync(shellFile, 'utf8');

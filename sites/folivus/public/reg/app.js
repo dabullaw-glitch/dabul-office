@@ -102,9 +102,17 @@ const META = new Map();
 let LOAD = (file) => fetch('/_reg/' + file);
 export function setLoader(fn) { LOAD = fn; }
 async function asset(env, origin, file) {
-  const r = await LOAD(file);
-  if (!r.ok) throw new Error('missing ' + file);
-  return r;
+  // 24.12.2026: a short network failure is tried again (Google drew many pages without their data file and saw "not found")
+  let r = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((ok) => setTimeout(ok, i * 700));
+    try { r = await LOAD(file); } catch { r = null; }
+    if (r && (r.ok || r.status === 404)) break;
+  }
+  if (r && r.ok) return r;
+  const e = new Error('missing ' + file);
+  e.missing = !!r && r.status === 404;   // the file really does not exist, as opposed to "could not be read now"
+  throw e;
 }
 async function meta(env, origin, R) {
   const m = META.get(R.k);
@@ -292,7 +300,7 @@ async function detail(env, origin, R, seg, id) {
   if (!/^\d{1,10}$/.test(id)) return null;
   const M = await meta(env, origin, R);
   let bucket;
-  try { bucket = await gzjson(env, origin, `${R.k}/id/${Math.floor(Number(id) / M.bucket)}.json.gz`); } catch { return null; }
+  try { bucket = await gzjson(env, origin, `${R.k}/id/${Math.floor(Number(id) / M.bucket)}.json.gz`); } catch (e) { if (e && e.missing) return null; throw e; }
   const arr = bucket[id];
   if (!arr) return null;
   const x = {}; M.fields.forEach((f, i) => { x[f] = arr[i]; });
@@ -398,6 +406,12 @@ function notFound(text) {
   const box = document.getElementById('db-main');
   if (box) box.outerHTML = `<section class="phead"><div class="wrap"><div class="phead-in"><h1 class="h1">${esc(text)}</h1><p class="lead"><a href="/מאגרי-מידע/">לכל מאגרי המידע</a></p></div></div></section>`;
 }
+// 24.12.2026: the data could not be read right now. The page exists, so it must never be marked noindex here (that is what
+// kept about 200,000 register pages out of Google); it says what it is and asks to refresh.
+function unavailable(h1) {
+  const box = document.getElementById('db-main');
+  if (box) box.outerHTML = `<section class="phead"><div class="wrap"><div class="phead-in"><h1 class="h1">${esc(h1)}</h1><p class="lead">הנתונים לא נטענו כרגע. רעננו את העמוד, או חזרו ל<a href="/מאגרי-מידע/">כל מאגרי המידע</a>.</p></div></div></section>`;
+}
 async function boot() {
   const url = new URL(location.href);
   let path;
@@ -410,6 +424,17 @@ async function boot() {
   // the hub page arrives ready (built at build time); it only needs this script for a search
   const ready = !document.getElementById('db-main');
   if (ready && parts.length === 1 && !url.searchParams.get('q')) return;
+  // every address gets its own title and canonical before the data arrives, so pages do not look alike to a search engine
+  const sub = parts.length === 2 && /^\d{1,10}$/.test(parts[1]) ? `${R.one} מספר ${parts[1]}` : parts.length === 3 ? `${R.many} ב${parts[2]}` : R.title;
+  if (!ready) {
+    document.title = sub + ' | מפת הדין';
+    if (!document.querySelector('link[rel="canonical"]')) {
+      const link = document.createElement('link'); link.rel = 'canonical';
+      const pg = url.searchParams.get('page');
+      link.href = SITE + encPath(path) + (pg && /^\d+$/.test(pg) && pg !== '1' ? '?page=' + pg : '');
+      document.head.appendChild(link);
+    }
+  }
   let page = null;
   try {
     if (parts.length === 1) page = await hub(null, '', R, seg, url);
@@ -418,7 +443,7 @@ async function boot() {
     else if (parts[1] === (R.gw || 'עיר') && parts.length === 3) page = await cityPage(null, '', R, seg, url, parts[2]);
     else if (parts.length === 2 && R.detail) page = await detail(null, '', R, seg, parts[1]);
   } catch (e) {
-    return notFound('המאגר לא זמין כרגע. נסו שוב בעוד כמה דקות.');
+    return ready ? undefined : unavailable(sub);
   }
   if (page && page.redirect) { location.replace(encPath(page.redirect)); return; }
   if (!page) return notFound('העמוד לא נמצא');
