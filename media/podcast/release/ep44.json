@@ -1,0 +1,23 @@
+{
+ "ep": "ep44",
+ "release": "2027-05-26T19:00:00+03:00",
+ "restoreFrom": "2027-05-25T19:00:00+03:00",
+ "heldAt": "2026-12-25T14:00:02+00:00",
+ "assets": "podcast-batch",
+ "job": "adcdc679af1a3537",
+ "files": [
+  {
+   "path": "media/podcast/ep44.mp3",
+   "asset": "ep44.mp3",
+   "bytes": 9286047,
+   "sha256": "d70231d70d8e58f0009e58096d514a47404ea7db658cc8496e377e0e8b6ccea4"
+  },
+  {
+   "path": "media/podcast/ep44.mp4",
+   "asset": "ep44.mp4",
+   "bytes": 53943742,
+   "sha256": "77de64b8a33c13bc45b5898b077989d6c172ec408179b8896e954887ee9ee655"
+  }
+ ],
+ "note": "bulk batch: files wait in the draft release podcast-batch; restored by .github/workflows/podcast-release.yml"
+}
