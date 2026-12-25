@@ -1,0 +1,32 @@
+name: podcast listening check
+# 25.12.2026: the voices of the bulk batch cannot be made again after the subscription ends, so every finished episode is
+# transcribed on the runner (free, open model) and compared with its approved script: missing, repeated or broken passages
+# are found while they can still be fixed. The scripts and the transcripts are never written to the repo or the log; the
+# transcript is saved encrypted on the branch pod-check, only for the session that asked.
+on:
+  workflow_dispatch:
+    inputs:
+      eps: { description: 'episodes, JSON list', required: true }
+permissions: { contents: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: { ep: "${{ fromJSON(inputs.eps) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { filter: 'blob:none', sparse-checkout: "tools/podcast\nmedia/podcast/release", sparse-checkout-cone-mode: false }
+      - run: |
+          pip install -q faster-whisper
+          gh release download podcast-batch -p "${{ matrix.ep }}.mp3" -D /tmp
+          python3 tools/podcast/asr_check.py "${{ matrix.ep }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            jq -n --arg c "$(base64 -w0 "/tmp/${{ matrix.ep }}.check.json")" '{message:"check ${{ matrix.ep }}",branch:"pod-check",content:$c}' > /tmp/put.json
+            sha=$(gh api "repos/${{ github.repository }}/contents/check/${{ matrix.ep }}.json?ref=pod-check" --jq .sha 2>/dev/null || true)
+            case "$sha" in [0-9a-f]*) jq --arg s "$sha" '.sha=$s' /tmp/put.json > /tmp/p2.json && mv /tmp/p2.json /tmp/put.json;; esac
+            gh api -X PUT "repos/${{ github.repository }}/contents/check/${{ matrix.ep }}.json" --input /tmp/put.json >/dev/null && exit 0; sleep $((RANDOM % 15 + 3))
+          done; exit 1
+        env: { GH_TOKEN: '${{ github.token }}' }
