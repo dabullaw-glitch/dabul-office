@@ -1,0 +1,23 @@
+{
+ "ep": "ep19",
+ "release": "2027-02-08T20:00:00+02:00",
+ "restoreFrom": "2027-02-07T20:00:00+02:00",
+ "heldAt": "2026-12-25T11:56:24+00:00",
+ "assets": "podcast-batch",
+ "job": "f3d51bb4de28c5d6",
+ "files": [
+  {
+   "path": "media/podcast/ep19.mp3",
+   "asset": "ep19.mp3",
+   "bytes": 9360021,
+   "sha256": "f6aafb642f0286a6301abaf9e6d26f7cb72111e72b5a5762377be60287ce4c63"
+  },
+  {
+   "path": "media/podcast/ep19.mp4",
+   "asset": "ep19.mp4",
+   "bytes": 54205950,
+   "sha256": "29c7cf6c31a76615d206443bd7b29e63ddc693654ae1a5c33234678f43aebe37"
+  }
+ ],
+ "note": "bulk batch: files wait in the draft release podcast-batch; restored by .github/workflows/podcast-release.yml"
+}
