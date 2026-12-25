@@ -1,6 +1,6 @@
 # Podcast bulk batch: preparing each pre-recorded episode for its release
 
-Read by the scheduled task "פודקאסט: הכנת הפרק הבא לעלייה" (Thursday and Sunday morning). Built 25.12.2026. Yakir approved that
+How the pre-recorded episodes ep12 to ep53 (13.1.2027 to 28.6.2027) are built and released. Built 25.12.2026. Yakir approved that
 day in the chat, 12:28 "מאשר הכל, תריץ את כל הפרקים עד שיגמרו הקרדיטים לגמרי ואז אני אבטל את המנוי" and 12:36 "תריץ הכל מקצה לקצה
 כולל כתיבה עריכה הקול שלי שמדבר והתזמון קדימה": writing, voice, editing and scheduling of ep12 onward need no further approval.
 His private listening page (podlisten/) lets him approve or ask for a fix; a fix he asked for is always honoured.
@@ -12,34 +12,27 @@ voice function, never write new sentences for an episode. The only possible edit
 Infrastructure: Supabase project mgjmnvpnovkewvqevjmz (execute_sql). Table docs(coll,id,data): only INSERT or
 `select docs_merge(coll,id,patch::jsonb)`. Never UPDATE or DELETE. Never print secrets or signed links.
 
-## Every run
-1. Episodes: docs podcast rows with data->>'batch' set, status 'batch-ready', releaseDate between tomorrow and 6 days from today
-   (Israel time). None: log and stop. Usually one episode a run.
-2. Listening notes: if epNN.listen.status is 'fix', do not release it as it is. If the fix is only "leave out section X", do that in
-   step 4. Otherwise tell Yakir in one Telegram line that this episode waits because of his note, set status 'batch-held', and use
-   the slot for nothing else.
-3. LAW CHECK: read epNN.script and epNN.recheckBeforeRelease. Check every period, sum, majority and rule in the script against the
-   current text of the law and official pages (Wikisource through extensions.http in the database, gov.il and kolzchut through
-   WebSearch and then WebFetch of a result). Also search the news of the last 6 months for a change on this topic.
-   - Nothing changed: go on.
-   - A small detail changed that one section carries and the episode stands without it: leave that section out (step 4) and add to
-     the description one line with the current rule.
-   - The core of the episode is wrong now: set status 'batch-held' {heldWhy}, move nothing else, docs_merge the pub row of that date
-     to status 'cancelled', and send Yakir one simple Telegram line in Hebrew: which episode, what changed, and that it was stopped.
-4. EDIT (free, no voice): exactly as tools/heygen-edit/TASK.md section 6b, status 'voiced': render the covers with
-   tools/podcast/covers.py (cover = epNN.cover) and look at them, write media/podcast/src/epNN.json in the shape of ep11.json from
-   epNN.voice.parts, commit only these files, push fast-forward only. The Action podcast-mix makes mp3, mp4 and json in 3 to 6
-   minutes. Check duration (8 to 12 minutes), loudness about -16 LUFS, no error file. docs_merge epNN {mix:{...}} like ep11.mix.
-5. SCHEDULE: the pub row `pub-<YYYYMMDD>T<1900|2000>-podcast-epNN` already exists (inserted 25.12.2026, status 'planned'). docs_merge
-   its ytDesc: put the chapter times of mix.chapters after the first paragraph, as in pub-20270111T2000-podcast-ep11. Never insert a
-   second row for the episode. docs_merge epNN {status 'final-approved', finalApprovedBy 'chat 25.12.2026', youtubePub}. From here
-   the HeyGen task (TASK.md 6b, 'final-approved') holds the files until the release and adds the episode to the feed.
-6. PREVIOUS EPISODES: check that every batch episode whose release passed is really out: pub row 'published' with a YouTube link, and
-   the episode is in the feed (status 'published'). If the feed item is missing, add it now by TASK.md 6b step b, never twice.
-7. Log: docs_merge('agents','podcast-batch-<YYYY-MM-DD>', {...}). No routine Telegram. Only when something is stuck or held: one
-   simple Hebrew line, no English words, no dashes.
-8. When the last batch episode is out: docs_merge podcast/show.batch.active false and tell Yakir once that the prepared episodes are
-   finished and new ones need a voice subscription.
+## What is already done for every episode (25.12.2026)
+- Text: docs podcast/epNN.script, checked by a second reader against the law.
+- Voice: DB function podvoice_tick (queue table podvoice_queue, cron job podvoice-tick) through the voice function.
+- Edit: media/podcast/batch/epNN.json starts the step "bulk batch" of podcast-mix.yml (tools/podcast/batch.py): covers, music, mp3, mp4.
+  The big files wait in the DRAFT GitHub release "podcast-batch" (private), the manifest is media/podcast/release/epNN.json.
+- Schedule: pub row pub-<date>T<1900|2000>-podcast-epNN (YouTube). podcast-release.yml brings the files to GitHub Pages a day before the
+  release. DB function podvoice_finalize (cron job podvoice-finalize) set status 'final-approved', the chapters and epNN.hold.
+- After the release the HeyGen task adds the episode to the feed (tools/heygen-edit/TASK.md 6b, 'final-approved', step b). Its steps 0 and a
+  have nothing to do here: the manifest and the pub row exist.
+- To change an edit (leave out a section, new cover): change media/podcast/batch/epNN.json (any change starts a new edit) and push it.
+
+## Before each release: law check (3 to 6 days ahead)
+1. Read epNN.script and epNN.recheckBeforeRelease. Check every period, sum, majority and rule against the current law and official pages,
+   and the news of the last 6 months.
+2. Nothing changed: log only. A detail changed in one section and the episode stands without it: leave that section out (see above) and add
+   one line with the current rule to epNN.description and to the pub row's ytDesc.
+3. The core is wrong now: docs_merge the pub row to status 'cancelled' and epNN to status 'batch-held' {heldWhy}, and tell Yakir in one
+   simple Hebrew Telegram line which episode was stopped and why.
+4. epNN.listen.status 'fix' (his note on the private listening page podlisten/) is always honoured before the release.
+5. Check that the previous episodes are really out: pub row 'published' with a YouTube link, and the item is in the feed. Never add twice.
+When the last one is out: docs_merge podcast/show.batch.active false and tell Yakir once that new episodes need a voice subscription.
 
 Rules: Hebrew only, never em dash or en dash, never הכי, ביותר, מומחה, no promises, no prices. No 1-minute clips for this batch
-(epNN.noClip true). Never spend money.
+(epNN.noClip true). Never spend money. Table docs only by INSERT or docs_merge.
