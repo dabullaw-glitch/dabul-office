@@ -1,0 +1,23 @@
+{
+ "ep": "ep52",
+ "release": "2027-06-23T19:00:00+03:00",
+ "restoreFrom": "2027-06-22T19:00:00+03:00",
+ "heldAt": "2026-12-25T14:39:09+00:00",
+ "assets": "podcast-batch",
+ "job": "b1e197a4dfd20f77",
+ "files": [
+  {
+   "path": "media/podcast/ep52.mp3",
+   "asset": "ep52.mp3",
+   "bytes": 9263592,
+   "sha256": "b8e28c38c6b24949098d770ac3eb31db767965bba20efed0d3d88d8687a28c39"
+  },
+  {
+   "path": "media/podcast/ep52.mp4",
+   "asset": "ep52.mp4",
+   "bytes": 54042754,
+   "sha256": "6064703a2a8cb76907ad6e55430135a0c3ffab47532c360c6fc42dbea71a2fca"
+  }
+ ],
+ "note": "bulk batch: files wait in the draft release podcast-batch; restored by .github/workflows/podcast-release.yml"
+}
