@@ -14,6 +14,8 @@ on:
     branches: [main]
     paths: ['media/podcast/release/*.json']
   workflow_dispatch:
+    inputs:
+      verify: { description: 'only check that every waiting file can be fetched and is the approved one', default: '' }
 permissions:
   contents: write
 concurrency: { group: podcast-release, cancel-in-progress: false }
@@ -25,13 +27,18 @@ jobs:
       - uses: actions/checkout@v4
         # blobless: the full commit history without file contents; the held blobs are fetched on demand by their id
         with: { fetch-depth: 0, filter: 'blob:none' }
+      - name: verify the waiting files (writes nothing)
+        if: inputs.verify != ''
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 tools/podcast/release.py verify
       - name: restore due episodes
         id: r
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           out=$(python3 tools/podcast/release.py restore | tail -1)
           echo "restored: $out"
-          echo "eps=$out" >> "$GITHUB_OUTPUT"
+          old=$(python3 tools/podcast/release.py tidy | tail -1); echo "videos taken off the site (kept in the draft release): $old"
+          echo "eps=${out}${old:+ tidy $old}" >> "$GITHUB_OUTPUT"
       - name: commit
         if: steps.r.outputs.eps != ''
         run: |
