@@ -62,6 +62,9 @@ jobs:
           git config user.name "podcast-mix"; git config user.email "podcast-mix@users.noreply.github.com"
           ready=""
           for f in media/podcast/batch/ep*.json; do
+            # always work on the newest main: another run may have finished episodes meanwhile (25.12.2026: a stale checkout made
+            # an episode twice and its commit could not be pushed)
+            git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && git clean -fdq media/podcast
             [ -f "$f" ] || continue
             ep=$(basename "$f" .json); m="media/podcast/release/$ep.json"
             want=$(sha256sum "$f" | cut -c1-16)
