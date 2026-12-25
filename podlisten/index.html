@@ -1,0 +1,20 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>האזנה לפרקים</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#1b1b1b;font:17px/1.6 Heebo,Assistant,Arial,sans-serif}header{background:#141414;color:#fff;padding:26px 16px}header div,main{max-width:680px;margin:auto}h1{color:#e4d19c;font-size:28px;margin:0 0 6px}header p{margin:0}main{padding:8px 16px 60px}article{border-bottom:1px solid #ddd6c6;padding:18px 0}h2{font-size:19px;margin:0 0 2px;line-height:1.35}.m{color:#5d5a52;font-size:15px;margin:0 0 8px}audio{width:100%}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}button{min-height:46px;padding:8px 18px;border:1px solid #141414;border-radius:8px;background:#fff;font:inherit;cursor:pointer}button.y{background:#e4d19c;font-weight:700}textarea{width:100%;min-height:90px;font:inherit;font-size:16px;padding:8px;margin-top:8px;border:1px solid #999;border-radius:8px}select{font:inherit;font-size:16px;min-height:44px;max-width:100%;margin:6px 0}[hidden]{display:none!important}.s{font-weight:700;margin:8px 0 0}</style></head><body>
+<header><div><h1>האזנה לפרקים</h1><p id="top">טוען...</p></div></header><main id="l"></main>
+<script>
+{const F='https://mgjmnvpnovkewvqevjmz.supabase.co/functions/v1/podlisten',T=location.hash.slice(1);
+const E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const api=b=>fetch(F,b?{method:'POST',headers:{'x-listen':T,'content-type':'application/json'},body:JSON.stringify(b)}:{headers:{'x-listen':T}}).then(r=>r.json());
+const top=document.getElementById('top'),L=document.getElementById('l');
+const say=l=>!l?'עוד לא סימנת':l.status==='ok'?'אישרת את הפרק':'ביקשת תיקון: '+l.note;
+api().then(d=>{if(!d.ok){top.textContent='הקישור לא תקף.';return}
+ top.textContent=d.eps.length+' פרקים מוקלטים. בלי המוזיקה, היא מתווספת בעריכה.';
+ for(const e of d.eps){const a=E('article');a.id=e.id;a.append(E('h2','פרק '+e.n+': '+e.topic),E('p','עולה ב-'+e.date.split('-').reverse().map(Number).join('.')+' בשעה '+e.time,'m'));
+  const s=E('select');s.setAttribute('aria-label','קטע בפרק');e.parts.forEach((p,i)=>{const o=E('option',p.h);o.value=i;s.append(o)});
+  const u=E('audio');u.controls=true;u.preload='none';u.src=e.parts[0].url;const go=(i,pl)=>{s.value=i;u.src=e.parts[i].url;if(pl)u.play().catch(()=>{})};
+  s.onchange=()=>go(+s.value,true);u.onended=()=>{const i=+s.value+1;if(i<e.parts.length)go(i,true)};u.onplay=()=>document.querySelectorAll('audio').forEach(x=>x!==u&&x.pause());
+  const st=E('p',say(e.listen),'s'),r=E('div',null,'r'),y=E('button','מאשר','y'),f=E('button','צריך תיקון'),box=E('div');box.hidden=true;const ta=E('textarea');ta.setAttribute('aria-label','מה לתקן');ta.placeholder='מה לתקן? למשל מילה שנשמעת לא נכון, ובאיזה קטע';const snd=E('button','שליחה','y');box.append(ta,snd);
+  const send=async(k,n)=>{st.textContent='שומר...';const x=await api({id:e.id,a:k,note:n}).catch(()=>({}));if(x.ok){e.listen={status:k,note:n};box.hidden=true}st.textContent=x.ok?say(e.listen):'לא נשמר. נסה שוב.'};
+  y.onclick=()=>send('ok','');f.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)ta.focus()};snd.onclick=()=>ta.value.trim()&&send('fix',ta.value.trim());
+  r.append(y,f);a.append(s,u,st,r,box);L.append(a)}}).catch(()=>{top.textContent='לא נטען. נסה לרענן.'})}
+</script></body></html>
