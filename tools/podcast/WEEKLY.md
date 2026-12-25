@@ -3,6 +3,13 @@
 Read by the scheduled task "פודקאסט שבועי: תסריט לאישור" (every Monday and Thursday morning) and by the HeyGen task when Yakir asks
 for a fix (status 'script-fix', tools/heygen-edit/TASK.md section 6b).
 
+BULK BATCH, READ FIRST (Yakir 25.12.2026 12:28: "מאשר הכל. תריץ את כל הפרקים עד שיגמרו הקרדיטים לגמרי ואז אני אבטל את המנוי"):
+if docs podcast/show.batch.active is true, this task writes NOTHING: no episode, no topic proposal, no Telegram message. Log
+{skipped:'bulk-batch'} and stop. Episodes ep12 to ep47 (releases until June 2027) are written and voiced by the chat session in
+one go, before the ElevenLabs subscription ends (about 25.1.2027). Rows with status 'batch-voicing', 'batch-ready' or
+'batch-held' belong to that batch: no task may voice, mix or change them. After the subscription ends there is no way to voice
+or re-voice anything in his voice.
+
 DECEMBER 2026 EXCEPTION (Yakir 1.12.2026 11:23, docs podcast/show.decemberPlan): the ElevenLabs characters are almost used
 up until the plan renews on 25.12.2026. ep06 (releaseDate 2026-12-16) is a SHORT episode: about 7 minutes, the script at
 most about 5,000 characters (about 750 to 800 words), same structure and rules otherwise. Its 1-minute clip is made only if
