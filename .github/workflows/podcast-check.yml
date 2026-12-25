@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       eps: { description: 'episodes, JSON list', required: true }
+      vad: { description: 'voice filter 1 or 0', default: '1' }
 permissions: { contents: write }
 jobs:
   check:
@@ -30,4 +31,4 @@ jobs:
             case "$sha" in [0-9a-f]*) jq --arg s "$sha" '.sha=$s' /tmp/put.json > /tmp/p2.json && mv /tmp/p2.json /tmp/put.json;; esac
             gh api -X PUT "repos/${{ github.repository }}/contents/check/${{ matrix.ep }}.json" --input /tmp/put.json >/dev/null && exit 0; sleep $((RANDOM % 15 + 3))
           done; exit 1
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', VAD: '${{ inputs.vad }}' }
