@@ -61,6 +61,34 @@ def hold(ep, release, lead):
     print(json.dumps({'ok': True, 'held': ep, 'restoreFrom': m['restoreFrom']}))
 
 
+def verify():
+    """25.12.2026: download every waiting episode of the bulk batch and compare it with its manifest. Writes nothing."""
+    bad = 0
+    for f in sorted(REL.glob('ep*.json')):
+        m = json.loads(f.read_text())
+        if m.get('released') or not m.get('assets'):
+            continue
+        for x in m['files']:
+            try:
+                data = asset(m['assets'], x['asset']); ok = hashlib.sha256(data).hexdigest() == x['sha256'] and len(data) == x['bytes']
+            except subprocess.CalledProcessError:
+                ok = False
+            bad += not ok
+            print('ok ' if ok else 'BAD', x['path'], x['bytes'], m['release'])
+    sys.exit(1 if bad else 0)
+
+
+def tidy(days):
+    """25.12.2026: the video of a bulk batch episode is needed on the site only for the YouTube upload. It leaves the site
+    some days after the release, so the site does not grow by gigabytes. The copy in the draft release stays."""
+    now = dt.datetime.now(dt.timezone.utc); done = []
+    for f in sorted(REL.glob('ep*.json')):
+        m = json.loads(f.read_text()); p = ROOT / 'media' / 'podcast' / f"{m['ep']}.mp4"
+        if m.get('assets') and m.get('released') and p.exists() and now > dt.datetime.fromisoformat(m['release']) + dt.timedelta(days=days):
+            p.unlink(); done.append(m['ep'])
+    print(' '.join(done))
+
+
 def restore(only, now_flag):
     now = dt.datetime.now(dt.timezone.utc)
     done = []
@@ -90,8 +118,14 @@ if __name__ == '__main__':
     h = sub.add_parser('hold'); h.add_argument('--ep', required=True); h.add_argument('--release', required=True)
     h.add_argument('--lead', type=int, default=1440)  # 10.12.2026: a day ahead (GitHub schedules can run hours late)
     r = sub.add_parser('restore'); r.add_argument('--ep'); r.add_argument('--now', action='store_true')
+    sub.add_parser('verify')
+    t = sub.add_parser('tidy'); t.add_argument('--days', type=int, default=21)
     a = ap.parse_args()
-    if a.cmd == 'hold':
+    if a.cmd == 'verify':
+        verify()
+    elif a.cmd == 'tidy':
+        tidy(a.days)
+    elif a.cmd == 'hold':
         if not a.ep.startswith('ep') or not a.ep[2:].isdigit():
             sys.exit('bad --ep')
         hold(a.ep, a.release, a.lead)

@@ -19,8 +19,13 @@ Infrastructure: Supabase project mgjmnvpnovkewvqevjmz (execute_sql). Table docs(
   The big files wait in the DRAFT GitHub release "podcast-batch" (private), the manifest is media/podcast/release/epNN.json.
 - Schedule: pub row pub-<date>T<1900|2000>-podcast-epNN (YouTube). podcast-release.yml brings the files to GitHub Pages a day before the
   release. DB function podvoice_finalize (cron job podvoice-finalize) set status 'final-approved', the chapters and epNN.hold.
-- After the release the HeyGen task adds the episode to the feed (tools/heygen-edit/TASK.md 6b, 'final-approved', step b). Its steps 0 and a
-  have nothing to do here: the manifest and the pub row exist.
+- Feed (25.12.2026): the workflow .github/workflows/due.yml in the repo nadlan-podcast adds every released episode to feed.xml by itself
+  (ep07 on), from DB function podcast_feed_due (final-approved, release time passed, pub row not cancelled, no open fix note). The DB
+  cron job podcast-feed-sync marks the row 'published', sends Yakir the one line, alerts when an episode is 14 hours late, and stops an
+  episode with an open fix note 20 hours before its release. Nobody adds an episode by hand; TASK.md 6b steps 0, a and b have
+  nothing to do for these episodes.
+- podcast-release.yml with the input verify=1 downloads every waiting file and compares it with its manifest (writes nothing). The mp4 leaves
+  the site 21 days after the release (release.py tidy); its copy stays in the draft release.
 - To change an edit (leave out a section, new cover): change media/podcast/batch/epNN.json (any change starts a new edit) and push it.
 
 ## Before each release: law check (3 to 6 days ahead)
