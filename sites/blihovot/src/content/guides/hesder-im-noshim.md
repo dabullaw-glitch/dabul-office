@@ -29,7 +29,7 @@ sources:
     url: "https://www.kolzchut.org.il/he/חדלות_פירעון_ושיקום_כלכלי_(פשיטת_רגל)_לחובות_בסכום_נמוך"
   - title: "כל זכות: בקשה לאיחוד תיקים של חייב בהוצאה לפועל"
     url: "https://www.kolzchut.org.il/he/בקשה_לאיחוד_תיקים_של_חייב_בהוצאה_לפועל"
-related: [masa-umatan-bank, tzaadim-rishonim, ichud-tikim, ma-ze-hadlut-piraon]
+related: [masa-umatan-bank, hevrot-gviya, tzaadim-rishonim, ichud-tikim, ma-ze-hadlut-piraon]
 ---
 
 לפני הוצאה לפועל ולפני חדלות פירעון, יש דרך פשוטה יותר: **לדבר עם הנושה**. נושים רבים מעדיפים לקבל חלק מהכסף בוודאות מאשר להמשיך במרדף ארוך, יקר ולא בטוח. זה הבסיס של **הסדר חוב**.
