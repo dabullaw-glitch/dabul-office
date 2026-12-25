@@ -7,7 +7,7 @@ from faster_whisper import WhisperModel
 ep = sys.argv[1]
 m = WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8', cpu_threads=os.cpu_count())
 pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'/tmp/{ep}.mp3', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
-segs, _ = m.transcribe(np.frombuffer(pcm, np.int16).astype(np.float32) / 32768, language='he', beam_size=2, vad_filter=True, condition_on_previous_text=False)
+segs, _ = m.transcribe(np.frombuffer(pcm, np.int16).astype(np.float32) / 32768, language='he', beam_size=2, vad_filter=os.environ.get('VAD', '1') == '1', condition_on_previous_text=False)
 out = json.dumps([[round(s.start, 1), round(s.end, 1), s.text] for s in segs], ensure_ascii=False).encode()
 key, iv = os.urandom(32), os.urandom(16)
 c = subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-K', key.hex(), '-iv', iv.hex()], input=out, capture_output=True, check=True).stdout
