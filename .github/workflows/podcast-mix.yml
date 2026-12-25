@@ -12,7 +12,7 @@ name: podcast mix
 on:
   push:
     branches: [main]
-    paths: ['media/podcast/src/*.json']
+    paths: ['media/podcast/src/*.json', 'media/podcast/batch/*.json']
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,11 +21,11 @@ concurrency: { group: podcast-mix, cancel-in-progress: false }
 jobs:
   mix:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         # full history: the skip test below compares the commit times of the job and the mp3 (a shallow clone makes them equal)
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, filter: 'blob:none' }
       - name: tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: mix
@@ -53,3 +53,28 @@ jobs:
           git add media/podcast
           git commit -qm "podcast mix: ${{ steps.mix.outputs.done }}" || { echo nothing; exit 0; }
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 6; done
+      - name: bulk batch
+        # 25.12.2026 (Yakir: "תריץ הכל מקצה לקצה"): episodes recorded months ahead. media/podcast/batch/<ep>.json = a normal job
+        # plus cover and release. The finished mp3 / mp4 go to the draft (private) release "podcast-batch", never to the public
+        # tree; the manifest in media/podcast/release/ brings them back a day before the release (podcast-release.yml).
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git config user.name "podcast-mix"; git config user.email "podcast-mix@users.noreply.github.com"
+          ready=""
+          for f in media/podcast/batch/ep*.json; do
+            [ -f "$f" ] || continue
+            ep=$(basename "$f" .json); m="media/podcast/release/$ep.json"
+            want=$(sha256sum "$f" | cut -c1-16)
+            if [ -f "$m" ] && grep -q "\"job\": \"$want\"" "$m"; then continue; fi
+            if [ -f "$m" ] && grep -q '"released"' "$m"; then continue; fi
+            if [ -z "$ready" ]; then
+              pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
+              gh release view podcast-batch >/dev/null 2>&1 || gh release create podcast-batch --draft --title "podcast batch (private files)" --notes "Finished episodes waiting for their release."
+              ready=1
+            fi
+            if python3 tools/podcast/batch.py "$ep" "$want" > "/tmp/$ep.log" 2>&1; then rm -f "media/podcast/$ep.error.txt"; else tail -40 "/tmp/$ep.log" > "media/podcast/$ep.error.txt"; fi
+            tail -3 "/tmp/$ep.log"
+            git add media/podcast
+            git commit -qm "podcast batch: $ep" || continue
+            for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 6; done
+          done

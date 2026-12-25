@@ -27,6 +27,7 @@ jobs:
         with: { fetch-depth: 0, filter: 'blob:none' }
       - name: restore due episodes
         id: r
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           out=$(python3 tools/podcast/release.py restore | tail -1)
           echo "restored: $out"
