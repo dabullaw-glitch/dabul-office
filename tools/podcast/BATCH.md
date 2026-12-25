@@ -1,6 +1,6 @@
 # Podcast bulk batch: preparing each pre-recorded episode for its release
 
-How the pre-recorded episodes ep12 to ep53 (13.1.2027 to 28.6.2027) are built and released. Built 25.12.2026. Yakir approved that
+How the pre-recorded episodes ep12 to ep54 (13.1.2027 to 30.6.2027) are built and released. Built 25.12.2026. Yakir approved that
 day in the chat, 12:28 "מאשר הכל, תריץ את כל הפרקים עד שיגמרו הקרדיטים לגמרי ואז אני אבטל את המנוי" and 12:36 "תריץ הכל מקצה לקצה
 כולל כתיבה עריכה הקול שלי שמדבר והתזמון קדימה": writing, voice, editing and scheduling of ep12 onward need no further approval.
 His private listening page (podlisten/) lets him approve or ask for a fix; a fix he asked for is always honoured.
