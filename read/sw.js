@@ -1,5 +1,5 @@
 /* works offline: keeps the page, the dictionary and every book that was opened */
-var V='read-v2',CORE=['./','index.html','app.css?v=1','app.js?v=2','index.json','dict.json','daily.json','books/short.json','app.webmanifest','f/lit.woff2','f/frh.woff2','f/ash.woff2','f/asl.woff2','i/192.png'];
+var V='read-v3',CORE=['./','index.html','app.css?v=1','app.js?v=3','index.json','dict.json','daily.json','books/short.json','app.webmanifest','f/lit.woff2','f/frh.woff2','f/ash.woff2','f/asl.woff2','i/192.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE.map(function(u){return new Request(u,{cache:'reload'})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('read-')===0&&x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||r.url.indexOf(self.registration.scope)!==0)return;
