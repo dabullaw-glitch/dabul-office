@@ -19,7 +19,7 @@ The manifest holds no links and nothing secret. A held episode is skipped by pod
 accident). A private copy of the mp3 is also in storage (bucket files, podcast/<ep>/<ep>.mp3); the mp4 is over the 50 MB
 upload limit of the free plan, so its only copy is the git blob (which this script uses for both files anyway).
 """
-import argparse, datetime as dt, hashlib, json, pathlib, subprocess, sys
+import argparse, datetime as dt, hashlib, json, pathlib, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REL = ROOT / 'media' / 'podcast' / 'release'
@@ -28,6 +28,14 @@ REL = ROOT / 'media' / 'podcast' / 'release'
 def git(*a, binary=False):
     r = subprocess.run(['git', '-C', str(ROOT), *a], capture_output=True, check=True)
     return r.stdout if binary else r.stdout.decode().strip()
+
+
+def asset(tag, name):
+    """25.12.2026, bulk batch: the finished files of ep12 onward are kept as assets of a draft GitHub release (private), not as
+    git blobs, so the repository does not grow by gigabytes."""
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(['gh', 'release', 'download', tag, '-p', name, '-D', d], check=True, cwd=ROOT)
+        return (pathlib.Path(d) / name).read_bytes()
 
 
 def hold(ep, release, lead):
@@ -64,9 +72,9 @@ def restore(only, now_flag):
             print(m['ep'], 'not due before', m['restoreFrom'], file=sys.stderr)
             continue
         for x in m['files']:
-            data = git('cat-file', 'blob', x['blob'], binary=True)
+            data = asset(m['assets'], x['asset']) if x.get('asset') else git('cat-file', 'blob', x['blob'], binary=True)
             if hashlib.sha256(data).hexdigest() != x['sha256'] or len(data) != x['bytes']:
-                sys.exit(f"{x['path']}: the git blob does not match the manifest")
+                sys.exit(f"{x['path']}: the stored file does not match the manifest")
             p = ROOT / x['path']
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(data)
