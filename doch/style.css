@@ -32,3 +32,5 @@ label.f{display:block;font-weight:600}label.f input,label.f select{display:block
 .pick label,.pick span{height:100%}.pick span{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
 
 .src{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:4px 18px;padding:10px 0;border-bottom:1px solid rgba(16,27,51,.18)}@media(max-width:700px){.src{grid-template-columns:1fr}}
+
+::placeholder{color:#5C6780;opacity:1}
