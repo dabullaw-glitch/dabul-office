@@ -1,0 +1,1 @@
+document.querySelectorAll("[data-aa]").forEach(e=>{const t=()=>{const s=e.offsetHeight,i=window.innerHeight;e.style.setProperty("--aa-top",Math.min(88,i-s-16)+"px")};t(),window.addEventListener("resize",t,{passive:!0}),"ResizeObserver"in window&&new ResizeObserver(t).observe(e)});

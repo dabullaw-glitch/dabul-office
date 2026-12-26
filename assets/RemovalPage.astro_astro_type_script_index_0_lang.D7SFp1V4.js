@@ -1,0 +1,1 @@
+import{f as r}from"./firm-pick.DpADrb0t.js";const t=new URLSearchParams(location.search).get("firm"),e=document.getElementById("r-firm");t&&e&&[...e.options].some(m=>m.value===t)&&(e.value=t);r(e,document.getElementById("r-firm-q"),document.getElementById("r-firm-res"),document.querySelector(".fpick-sel"));
