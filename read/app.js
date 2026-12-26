@@ -24,12 +24,14 @@ var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on')
 function dk(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function secs(k){return S.days[k||dk()]||0}
 function met(k){return secs(k)>=S.goal*60}
-function full(k){if(met(k))return true;var n=0;for(var x in S.done)if(S.done[x]===k)n++;return n>=most()}
+function enough(m){return m>=S.goal*.65}
+function full(k){if(met(k))return true;var n=0,m=0,t;for(var x in S.done)if(S.done[x]===k){n++;if(t=title(x))m+=mins(t.w)}return n>=most()||enough(m)}
 function streak(){var d=new Date(),n=0;if(!full(dk(d)))d.setDate(d.getDate()-1);while(full(dk(d))&&n<9999){n++;d.setDate(d.getDate()-1)}return n}
-function mins(w){return Math.max(1,Math.round(w/85))}
+/* about 40 words a minute, measured from his own reading 26.12.2026 (taps and translations included) */
+function mins(w){return Math.max(1,Math.round(w/40))}
 /* data */
 function get(u){return fetch(u).then(function(r){if(!r.ok)throw Error(r.status);return r.json()})}
-function book(id){return cache[id]?Promise.resolve(cache[id]):get('books/'+id+'.json').then(function(x){return cache[id]=x})}
+function book(id){return cache[id]?Promise.resolve(cache[id]):get('books/'+id+'.json'+(isDay(id)&&dmeta(id)?'?w='+dmeta(id).w:'')).then(function(x){return cache[id]=x})}
 var DY=[];
 function isDay(id){return/^d-\d{8}$/.test(id)}
 function dmeta(id){return DY.filter(function(x){return x.id===id})[0]}
@@ -46,7 +48,7 @@ function nextShort(){var p=path();for(var i=0;i<p.length;i++)if(!S.done['short/'
 function readToday(){var d=dk();return Object.keys(S.done).filter(function(k){return S.done[k]===d&&title(k)})}
 function most(){return Math.max(1,Math.round(S.goal/5))}
 function plan(){var d=dk(),k=readToday().slice(0,most()),m=0,p=path(),i,n=dayOf(d);k.forEach(function(x){m+=mins(title(x).w)});
- function put(x){if(!x||S.done[x]||k.indexOf(x)>=0||k.length>=most()||m>=S.goal*.9||!title(x))return;k.push(x);m+=mins(title(x).w)}
+ function put(x){if(!x||S.done[x]||k.indexOf(x)>=0||k.length>=most()||enough(m)||!title(x))return;k.push(x);m+=mins(title(x).w)}
  if(n)put(n.id+'/0');else if(!k.length)put(S.book);
  for(i=0;i<p.length;i++)put('short/'+p[i]);return k}
 function left(){return plan().filter(function(k){return!S.done[k]})}

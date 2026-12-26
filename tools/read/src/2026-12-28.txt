@@ -7,40 +7,22 @@ src: קרן לונג נאו, שניהלה את ההתערבות | https://longno
 src: סי אן בי סי | https://www.cnbc.com/2018/02/24/warren-buffett-on-how-he-turned-a-300000-bet-into-2-million-for-charity-in-10-years.html
 src: מגזין פורצ׳ן | https://fortune.com/2017/12/30/warren-buffett-million-dollar-bet/
 ---
-Imagine a race between two cars. In the first car sit some of the smartest drivers in the world. They have the best maps, the fastest computers and a large team. In the second car there is no driver at all. It simply follows the road. Which one would you choose?
-= דמיין מרוץ בין שתי מכוניות. במכונית הראשונה יושבים כמה מהנהגים החכמים בעולם. יש להם המפות הטובות ביותר, המחשבים המהירים ביותר וצוות גדול. במכונית השנייה אין נהג בכלל. היא פשוט נוסעת לפי הכביש. במי היית בוחר?
-In 2007 one of the most famous investors in the world, Warren Buffett, chose the car without a driver. He was ready to put a million dollars on it.
-= בשנת 2007 אחד המשקיעים המפורסמים בעולם, וורן באפט, בחר במכונית בלי הנהג. הוא היה מוכן לשים על זה מיליון דולר.
-To understand the bet, we need two terms. The first is a hedge fund. This is a private fund for rich people and large organizations. A manager buys and sells, looks for special opportunities, and tries to earn money even when the market falls. For this work he takes high fees.
-= כדי להבין את ההתערבות צריך שני מונחים. הראשון הוא קרן גידור. זאת קרן פרטית לאנשים עשירים ולארגונים גדולים. מנהל קונה ומוכר, מחפש הזדמנויות מיוחדות, ומנסה להרוויח גם כשהשוק יורד. על העבודה הזאת הוא לוקח עמלות גבוהות.
-The second is an index fund. It buys a small piece of every company on a list. In this case the list was the S&P 500, which is made of five hundred large American companies. Nobody tries to be clever. Because there is almost no work, the fee is tiny.
-= השני הוא קרן מחקה מדד. היא קונה חתיכה קטנה מכל חברה ברשימה. במקרה הזה הרשימה הייתה מדד שכולל חמש מאות חברות אמריקאיות גדולות. אף אחד לא מנסה להיות חכם. מאחר שכמעט אין עבודה, העמלה זעירה.
-Buffett said that over ten years the simple index fund would do better than a group of hedge funds, after all the fees. Many professionals did not agree with him. Only one man, Ted Seides from a company called Protégé Partners, was ready to accept the bet in public.
-= באפט אמר שלאורך עשר שנים הקרן הפשוטה תצליח יותר מקבוצה של קרנות גידור, אחרי כל העמלות. הרבה אנשי מקצוע לא הסכימו איתו. רק אדם אחד, טד סיידס מחברה בשם פרוטז׳ה פרטנרס, היה מוכן לקבל את ההתערבות בפומבי.
-The rules were clear. The race would begin on the first of January 2008 and end on the last day of 2017. Protégé chose five funds, and each of them put money into many other hedge funds. The prize would go to charity.
-= הכללים היו ברורים. המרוץ יתחיל באחד בינואר 2008 וייגמר ביום האחרון של 2017. פרוטז׳ה בחרה חמש קרנות, וכל אחת מהן השקיעה בקרנות גידור רבות אחרות. הפרס ילך לצדקה.
-The timing looked terrible for Buffett. In 2008 the world entered a deep financial crisis. The American market lost more than a third of its value in one year. The hedge funds lost money too, but much less. After the first year the smart drivers were far ahead.
-= התזמון נראה נורא לבאפט. בשנת 2008 העולם נכנס למשבר פיננסי עמוק. השוק האמריקאי איבד יותר משליש מערכו בשנה אחת. גם קרנות הגידור הפסידו כסף, אבל הרבה פחות. אחרי השנה הראשונה הנהגים החכמים היו הרבה לפניו.
-Most of us would be nervous. We would read the news every morning, change the plan and look for somebody to blame. The index fund did nothing, because an index fund does not read the news. It just stayed on the road.
-= רובנו היינו לחוצים. היינו קוראים חדשות בכל בוקר, משנים את התוכנית ומחפשים את מי להאשים. הקרן לא עשתה כלום, כי קרן מחקה מדד לא קוראת חדשות. היא פשוט נשארה על הכביש.
-Slowly the market came back. In the fifth year the simple fund passed its rivals. From then on, the distance between them only grew. Seides admitted that he had lost even before the ten years were over.
-= לאט לאט השוק חזר. בשנה החמישית הקרן הפשוטה עברה את המתחרים. מאז המרחק ביניהם רק גדל. סיידס הודה שהפסיד עוד לפני שעשר השנים נגמרו.
-Here are the final numbers. The index fund earned 7.1 percent a year. The five groups of hedge funds earned 2.2 percent a year on average. Five percent may sound like a small difference. Let us see what it does in ten years.
-= הנה המספרים הסופיים. הקרן המחקה הרוויחה 7.1 אחוזים בשנה. חמש הקבוצות של קרנות הגידור הרוויחו בממוצע 2.2 אחוזים בשנה. חמישה אחוזים אולי נשמעים כמו הבדל קטן. בוא נראה מה זה עושה בעשר שנים.
-If you put one hundred thousand into the first, you finish with almost two hundred thousand. If you put the same amount into the second, you finish with about one hundred and twenty four thousand. The same years, the same world, and a very different life.
-= אם אתה שם מאה אלף בראשונה, אתה מסיים עם כמעט מאתיים אלף. אם אתה שם אותו סכום בשנייה, אתה מסיים עם בערך מאה עשרים וארבעה אלף. אותן שנים, אותו עולם, וחיים שונים מאוד.
-How could such talented people lose to a list? Buffett did not say that they were stupid. He said that they were expensive. Every year the managers took their part, in good times and in bad times. A good idea can earn a little more than the market, but then the fees eat it.
-= איך אנשים כל כך מוכשרים הפסידו לרשימה? באפט לא אמר שהם טיפשים. הוא אמר שהם יקרים. בכל שנה המנהלים לקחו את החלק שלהם, בזמנים טובים ובזמנים רעים. רעיון טוב יכול להרוויח קצת יותר מהשוק, אבל אז העמלות אוכלות אותו.
-There was another hidden cost. Each of the five groups took its own fee, and the hedge funds inside it took theirs as well. The investor paid two layers of managers before he saw one dollar of profit.
-= הייתה עוד עלות נסתרת. כל אחת מחמש הקבוצות לקחה עמלה משלה, וקרנות הגידור שבתוכה לקחו גם את שלהן. המשקיע שילם לשתי שכבות של מנהלים לפני שראה דולר אחד של רווח.
-There is one more small surprise in this story. At the beginning, each side paid about three hundred and twenty thousand dollars for safe government bonds. The plan was that they would slowly grow into the prize of one million.
-= יש עוד הפתעה קטנה בסיפור הזה. בהתחלה כל צד שילם בערך שלוש מאות ועשרים אלף דולר על איגרות חוב בטוחות של הממשלה. התוכנית הייתה שהן יגדלו לאט לאט עד לפרס של מיליון.
-In the middle of the race the two sides looked at the bonds again. The bonds were safe, but they paid almost nothing by then. So they sold them and bought shares in Buffett's own company. At the end the prize was not one million but more than two million dollars. It went to Girls Inc., an organization that helps girls in his home city, Omaha.
-= באמצע המרוץ שני הצדדים הסתכלו שוב על איגרות החוב. הן היו בטוחות, אבל באותו זמן הן כבר שילמו כמעט כלום. אז הם מכרו אותן וקנו מניות בחברה של באפט עצמו. בסוף הפרס לא היה מיליון אלא יותר משני מיליון דולר. הוא הלך לארגון שעוזר לבנות בעיר הולדתו, אומהה.
-We should be careful with the lesson. Ten years in one country do not promise anything about the next ten years. The index can also fall hard and stay down for a long time. Some managers really do better than the market, but it is difficult to know who they are before the race.
-= צריך להיזהר עם המסקנה. עשר שנים במדינה אחת לא מבטיחות שום דבר על עשר השנים הבאות. גם המדד יכול ליפול חזק ולהישאר למטה הרבה זמן. יש מנהלים שבאמת מצליחים יותר מהשוק, אבל קשה לדעת מי הם לפני המרוץ.
-Still, one question from this story is worth asking about any investment, any fund and any advisor. How much will I pay each year, whether I win or lose? It is not an exciting question. It was worth a million dollars.
-= ועדיין, שאלה אחת מהסיפור הזה שווה לשאול על כל השקעה, כל קרן וכל יועץ. כמה אשלם בכל שנה, בין אם ארוויח ובין אם אפסיד? זאת לא שאלה מרגשת. היא הייתה שווה מיליון דולר.
+Imagine a race between two cars. In the first car sit some of the smartest drivers in the world. In the second car there is no driver at all. It simply follows the road. Which one would you choose?
+= דמיין מרוץ בין שתי מכוניות. במכונית הראשונה יושבים כמה מהנהגים החכמים בעולם. במכונית השנייה אין נהג בכלל. היא פשוט נוסעת לפי הכביש. במי היית בוחר?
+In 2007 the famous investor Warren Buffett chose the car without a driver. He was ready to put a million dollars on it.
+= בשנת 2007 המשקיע המפורסם וורן באפט בחר במכונית בלי הנהג. הוא היה מוכן לשים על זה מיליון דולר.
+The smart drivers were hedge funds. In a hedge fund a manager buys and sells, looks for special opportunities, and takes high fees. The second car was an index fund. It buys a small piece of every company on a list. Nobody tries to be clever, so the fee is tiny.
+= הנהגים החכמים היו קרנות גידור. בקרן גידור מנהל קונה ומוכר, מחפש הזדמנויות מיוחדות ולוקח עמלות גבוהות. המכונית השנייה הייתה קרן מחקה מדד. היא קונה חתיכה קטנה מכל חברה ברשימה. אף אחד לא מנסה להיות חכם, ולכן העמלה זעירה.
+Only one man, Ted Seides, was ready to accept the bet in public. He chose five groups of hedge funds. The race would take ten years, and the prize would go to charity.
+= רק אדם אחד, טד סיידס, היה מוכן לקבל את ההתערבות בפומבי. הוא בחר חמש קבוצות של קרנות גידור. המרוץ יימשך עשר שנים, והפרס ילך לצדקה.
+The start looked terrible for Buffett. In 2008 the American market lost more than a third of its value. The hedge funds lost much less. But slowly the market came back, and in the fifth year the simple fund passed its rivals.
+= ההתחלה נראתה נורא לבאפט. בשנת 2008 השוק האמריקאי איבד יותר משליש מערכו. קרנות הגידור הפסידו הרבה פחות. אבל לאט לאט השוק חזר, ובשנה החמישית הקרן הפשוטה עברה את המתחרים.
+Here are the final numbers. The index fund earned 7.1 percent a year. The hedge funds earned 2.2 percent a year on average. If you put one hundred thousand into the first, you finish with almost two hundred thousand. In the second, you finish with about one hundred and twenty four thousand.
+= הנה המספרים הסופיים. הקרן המחקה הרוויחה 7.1 אחוזים בשנה. קרנות הגידור הרוויחו בממוצע 2.2 אחוזים בשנה. אם אתה שם מאה אלף בראשונה, אתה מסיים עם כמעט מאתיים אלף. בשנייה, אתה מסיים עם בערך מאה עשרים וארבעה אלף.
+Buffett did not say that the managers were stupid. He said that they were expensive.
+= באפט לא אמר שהמנהלים טיפשים. הוא אמר שהם יקרים.
+Ten years in one country do not promise anything about the next ten years. Still, one question is worth asking about any investment. How much will I pay each year, whether I win or lose?
+= עשר שנים במדינה אחת לא מבטיחות שום דבר על עשר השנים הבאות. ועדיין, שאלה אחת שווה לשאול על כל השקעה. כמה אשלם בכל שנה, בין אם ארוויח ובין אם אפסיד?
 This story explains an idea. It is not personal advice.
 = הסיפור הזה מסביר רעיון. הוא לא ייעוץ אישי.
 ---
@@ -51,8 +33,4 @@ race = מרוץ
 rivals = יריבים, מתחרים
 charity = צדקה
 prize = פרס
-bonds = איגרות חוב
-timing = תזמון
-advisor = יועץ
 fees = עמלות, דמי ניהול
-computers = מחשבים
