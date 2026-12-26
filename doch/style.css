@@ -35,3 +35,5 @@ label.f{display:block;font-weight:600}label.f input,label.f select{display:block
 
 ::placeholder{color:#5C6780;opacity:1}
 .bar.br{background:#1D3F8F}.bar.br button:not(.q){background:#FFB800;color:#14213D}
+
+.act{display:flex;flex-wrap:wrap;gap:12px}.btn.ln{background:none;border:2px solid currentColor;color:inherit}.bar a.tel{background:#F5B72E;color:#101B33;min-height:46px;padding:0 18px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
