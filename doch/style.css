@@ -34,3 +34,4 @@ label.f{display:block;font-weight:600}label.f input,label.f select{display:block
 .src{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:4px 18px;padding:10px 0;border-bottom:1px solid rgba(16,27,51,.18)}@media(max-width:700px){.src{grid-template-columns:1fr}}
 
 ::placeholder{color:#5C6780;opacity:1}
+.bar.br{background:#1D3F8F}.bar.br button:not(.q){background:#FFB800;color:#14213D}
