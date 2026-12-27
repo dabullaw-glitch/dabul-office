@@ -5,6 +5,7 @@
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import ArticleAside from '../components/ArticleAside.astro';
+import ArtEnd from '../components/ArtEnd.astro';
 import { P, u } from '../config/routes';
 import { BRAND } from '../config/brand';
 import { areas } from '../lib/data';
@@ -23,5 +24,6 @@ const AR = Object.fromEntries(areas().map((a) => [a.slug, [a.name, Math.max(0, G
     <div class="art" data-out><h1 class="h1 art-h1" data-title>תוכן ממומן</h1><p class="muted">טוען...</p></div>
     <ArticleAside />
   </div>
+  <template data-art-end><ArtEnd title="__T__" url="__U__" /></template>
   <script>import '../scripts/commerce/sponsored';</script>
 </Base>

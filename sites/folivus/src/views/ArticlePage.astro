@@ -8,6 +8,7 @@ import Crumbs from '../components/Crumbs.astro';
 import RelatedHub from '../components/RelatedHub.astro';
 import Icon from '../components/Icon.astro';
 import ArtToc from '../components/ArtToc.astro';
+import ArtEnd from '../components/ArtEnd.astro';
 import Faq from '../components/Faq.astro';
 import Sources from '../components/Sources.astro';
 import AuthorBox from '../components/AuthorBox.astro';
@@ -107,20 +108,12 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
       <RelatedHub area={a.areas[0]} parts={['terms']} n={6} />
       <Faq items={a.faq} />
       <Sources items={a.sources} updated={fmtDate(a.updated)} />
-      <p class="art-note"><Icon name="info" size={17} /><span>מידע כללי, לא ייעוץ משפטי. כל מקרה שונה, ולפני החלטה כדאי להתייעץ עם עורך דין. המדריך נכתב ונערך{editorial ? ' בידי מערכת האתר' : ''} לפי <a href={u(P.page('editorial'))}>מדיניות העריכה</a>.</span></p>
       <AdSlot place="end" />
       {!editorial && <AuthorBox a={a.author} reviewer={a.reviewer} />}
-      {main && (
-        <div class="art-cta on-dark">
-          <div><h2 class="h3">רוצים שעורך דין יבדוק את המקרה שלכם?</h2>
-          <p>כל משרדי {main.name}, לפי הסדר השקוף שמפורסם באתר. פונים ישירות למשרד.</p></div>
-          <a class="btn btn-w" href={u(P.area(main.he))}><span>ל{main.title.replace('עורך דין', 'משרדי')}</span><Icon name="arrow" size={18} /></a>
-        </div>
-      )}
+      <ArtEnd title={a.title} path={path} area={main?.slug} />
     </article>
     <ArticleAside area={main?.slug} exclude={a.slug} related={sideGuides} />
   </div>
   <div class="wrap art-after"><ArticleMore area={main?.slug} exclude={a.slug} related={cards} /></div>
   <style>.share{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:var(--sp-12) 0} .sh-b{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:var(--fs-14);text-decoration:none;cursor:pointer}</style>
-  <script>document.querySelectorAll<HTMLElement>('[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard?.writeText(b.dataset.copy || '').then(() => { b.textContent = 'הקישור הועתק'; }).catch(() => {}); }));</script>
 </Base>

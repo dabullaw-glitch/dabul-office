@@ -29,6 +29,10 @@ const q = new URLSearchParams(location.search); const slug = q.get('a'); const t
       const li = use.map((h, i) => { h.id = h.id || 's' + (i + 1); return `<li><a href="#${esc(h.id)}">${esc(h.textContent || '')}</a></li>`; }).join('');
       prose.insertAdjacentHTML('beforebegin', `<nav class="art-toc show-lg" aria-labelledby="toc-h"><h2 id="toc-h">תוכן העניינים</h2><ol>${li}</ol></nav><details class="toc-m toc"><summary>תוכן העניינים</summary><ol>${li}</ol></details>`);
     }
+    // the end of the article (ArtEnd.astro), with this article's title and address
+    const end = document.querySelector<HTMLTemplateElement>('template[data-art-end]');
+    if (end) { const enc = (t: string) => encodeURIComponent(t).replace(/'/g, '%27'); const url = new URL(d.item!.replace('__slug__', encodeURIComponent(a.slug)), location.href).href;
+      out.insertAdjacentHTML('beforeend', end.innerHTML.split('__T__').join(enc(a.title)).split('data-copy="__U__"').join(`data-copy="${esc(url)}"`).split('__U__').join(enc(url))); }
     const fig = $('[data-cover]', out); const img = fig.querySelector('img')!;
     img.addEventListener('error', () => { fig.outerHTML = live; }, { once: true });
   } else out.innerHTML = '<h1 class="h1 art-h1">תוכן ממומן</h1>' + (list.length ? '<ul class="aa-list">' + list.map((a: any) => `<li><a href="${a.test ? `${esc(d.self!)}?a=${esc(a.slug)}&fol_test=1` : esc(d.item!.replace('__slug__', encodeURIComponent(a.slug)))}"><strong>${esc(a.title)}</strong><span>${esc(a.label)} · ${esc(a.firm.name)}</span></a></li>`).join('') + '</ul>' : '<p>אין כרגע תוכן ממומן.</p>');

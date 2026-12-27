@@ -11,6 +11,7 @@ import { newsCoverName } from '../lib/newsCover';
 import NextSteps from '../components/NextSteps.astro';
 import AdSlot from '../components/AdSlot.astro';
 import ArtToc from '../components/ArtToc.astro';
+import ArtEnd from '../components/ArtEnd.astro';
 import '../styles/articles.css';
 const { path, item } = Astro.props as any;
 const L = await layer3();
@@ -48,6 +49,7 @@ const docTitle = withBrand.length <= 60 ? withBrand : clip(head, 59);
       <NextSteps areas={n.areas} />
       <RelatedHub area={n.areas[0]} parts={['articles', 'terms']} />
       </div>
+      <ArtEnd title={n.title} path={path} area={n.areas[0]} note={false} />
     </article>
     <aside class="stack gp12" style="min-width:0">
       {rel.map((a) => <a class="cm-panel" href={u(P.area(a.he))}><strong>{a.title}</strong><span class="cap">רשימת משרדים ומדריך לתחום</span></a>)}

@@ -1,0 +1,45 @@
+---
+// The end of every article, guide and sponsored article (27.12.2026, owner): sharing, one short note, and a way to
+// find a lawyer in the subject. Plain links, no tracking scripts. `note={false}` where the page has its own note.
+import Icon from './Icon.astro';
+import { P, u, abs } from '../config/routes';
+import { areas } from '../lib/data';
+const { title, path = '', url, area, note = true } = Astro.props as { title: string; path?: string; url?: string; area?: string; note?: boolean };
+const A = area ? areas().find((x) => x.slug === area) : null;
+const link = url || abs(path);
+const e = encodeURIComponent;
+---
+<section class="art-end no-print" aria-label="סוף המאמר">
+  <div class="ae-share">
+    <span class="ae-l">שיתוף המאמר:</span>
+    <a href={'https://api.whatsapp.com/send?text=' + e(title) + '%20' + e(link)} target="_blank" rel="noopener"><i><Icon name="chat" size={22} /></i><span>וואטסאפ</span></a>
+    <a href={'https://www.facebook.com/sharer/sharer.php?u=' + e(link)} target="_blank" rel="noopener"><i><b aria-hidden="true">f</b></i><span>פייסבוק</span></a>
+    <a href={'mailto:?subject=' + e(title) + '&body=' + e(link)}><i><Icon name="mail" size={22} /></i><span>מייל</span></a>
+    <button type="button" data-copy={link}><i><Icon name="link" size={22} /></i><span data-copy-l>העתקת קישור</span></button>
+  </div>
+  {note && <p class="ae-note"><Icon name="scale" size={24} /><span>המידע כאן כללי ואינו ייעוץ משפטי. כל מקרה שונה, וכדי לבדוק את המקרה שלכם כדאי לפנות לעורך דין שעוסק בתחום. כך אנחנו כותבים ובודקים: <a href={u(P.page('editorial'))}>מדיניות העריכה</a>.</span></p>}
+  <div class="art-cta on-dark ae-cta">
+    <div><h2 class="h3">צריכים עורך דין בנושא הזה?</h2><p>{A ? `משרדים בתחום ${A.name} מכל הארץ. פונים ישירות למשרד.` : 'משרדים בכל תחומי המשפט ומכל הארץ. פונים ישירות למשרד.'}</p></div>
+    <a class="btn btn-w" href={A ? u(P.area(A.he)) : u(P.page('search'))}><Icon name="search" size={18} /><span>חיפוש עורך דין</span></a>
+  </div>
+</section>
+<style is:global>
+.art-end{display:flex;flex-direction:column;gap:var(--sp-20);border-top:1px solid var(--line);padding-top:var(--sp-24);margin-top:var(--sp-12)}
+.ae-share{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-12) var(--sp-16)}
+.ae-l{align-self:flex-start;line-height:46px;color:var(--muted);font-size:var(--fs-15)}
+.ae-share a,.ae-share button{display:flex;flex-direction:column;align-items:center;gap:var(--sp-6);min-width:56px;padding:0;border:0;background:none;color:var(--text);text-decoration:none;font:400 var(--fs-13)/1.3 var(--sans);cursor:pointer}
+.ae-share i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--white);font-style:normal}
+.ae-share i b{font:700 24px/1 Arial,sans-serif}
+.ae-share a:hover span,.ae-share button:hover span{text-decoration:underline;text-underline-offset:3px}
+.ae-note{display:flex;gap:var(--sp-12);align-items:center;background:var(--paper-2);border-radius:var(--r-lg);padding:var(--sp-16) var(--sp-20);font-size:var(--fs-15);line-height:1.6;color:var(--text)}
+.ae-note svg{flex:none}
+.ae-cta .btn{gap:var(--sp-8)}
+@media (max-width:639.98px){.ae-l{flex:1 0 100%;line-height:1.4}.ae-cta .btn{width:100%}}
+</style>
+<script>
+  const D = document as Document & { _cp?: boolean };
+  if (!D._cp) { D._cp = true; D.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-copy]'); if (!b) return;
+    navigator.clipboard?.writeText(b.dataset.copy || '').then(() => { (b.querySelector('[data-copy-l]') || b).textContent = 'הקישור הועתק'; }).catch(() => {});
+  }); }
+</script>

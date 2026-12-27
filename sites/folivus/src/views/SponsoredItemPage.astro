@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
 import ArtToc from '../components/ArtToc.astro';
+import ArtEnd from '../components/ArtEnd.astro';
 import ArticleAside from '../components/ArticleAside.astro';
 import ArticleMore from '../components/ArticleMore.astro';
 import { P, u, abs } from '../config/routes';
@@ -49,12 +50,7 @@ const schema = [breadcrumbs(crumbs), { '@type': 'Article', '@id': abs(path) + '#
       <figure class="art-cover"><img src={a.cover || u('covers/sp-' + a.slug + '.svg')} width="1200" height="630" alt="" fetchpriority="high" decoding="async" style={a.cover ? 'object-fit:cover' : undefined} /></figure>
       <ArtToc items={r.toc} />
       <div class="prose" set:html={html} />
-      {A && (
-        <div class="art-cta on-dark">
-          <div><h2 class="h3">משווים לפני שבוחרים</h2><p>כל משרדי {A.name} באינדקס, לפי הסדר השקוף שמפורסם באתר.</p></div>
-          <a class="btn btn-w" href={u(P.area(A.he))}><span>ל{A.title.replace('עורך דין', 'משרדי')}</span><Icon name="arrow" size={18} /></a>
-        </div>
-      )}
+      <ArtEnd title={a.title} path={path} area={A?.slug} />
     </article>
     <ArticleAside area={area} related={side} />
   </div>
