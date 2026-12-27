@@ -18,10 +18,14 @@ const words = [
   [/מומח/, '"מומחה"'],
 ];
 let bad = 0, files = 0;
+// 27.12.2026 owner's request: one fixed line in the footer of every page names his office and links to its site. Only this exact
+// line is taken out before the checks; any other link to the office website outside sponsored pages still fails the build.
+const OWNER = /<p class="owner"[^>]*><strong[^>]*>יקיר דבול משרד עורכי דין<\/strong><br\s*\/?>\s*<a href="https:\/\/dabullaw\.co\.il\/"[^>]*>dabullaw\.co\.il<\/a><\/p>/;
+const read = (p) => fs.readFileSync(p, 'utf8').replace(/dabullaw-glitch\.github\.io/g, '').replace(OWNER, '');
 function check(p, onlyStrict = false) {
   files++;
   // the preview copy is served from the repo's GitHub Pages address; that is hosting, not content
-  const t = fs.readFileSync(p, 'utf8').replace(/dabullaw-glitch\.github\.io/g, '');
+  const t = read(p);
   const noReviews = t.replace(/<p class="rv-text"[^>]*>[\s\S]*?<\/p>/g, '').replace(/"reviewBody":"(?:[^"\\]|\\.)*"/g, '');
   for (const [rules, s] of onlyStrict ? [[strict, t]] : [[strict, t], [words, noReviews]]) {
     for (const [re, name] of rules) {
@@ -43,7 +47,7 @@ walk(path.join(dist, 'orchei-din'));
 const spWords = [...words, [/מוביל/, '"מוביל"']];
 function checkSponsored(p) {
   files++;
-  const t = fs.readFileSync(p, 'utf8').replace(/dabullaw-glitch\.github\.io/g, '');
+  const t = read(p);
   const rel = path.relative(dist, p);
   for (const [re, name] of [strict[0], [strict[2][0], strict[2][1]], ...spWords]) {
     const m = t.match(re);
@@ -61,7 +65,7 @@ function walkAll(d) {
     if (f.isDirectory()) { if (!['orchei-din', 'pagefind', 'og', 'assets'].includes(r[0]) || r.length > 1) walkAll(p); }
     else if (/\.html$/.test(f.name) && r[0] !== 'orchei-din') {
       if (r[0] === 'tochen-memuman') { checkSponsored(p); continue; }
-      const t = fs.readFileSync(p, 'utf8').replace(/dabullaw-glitch\.github\.io/g, '');
+      const t = read(p);
       const m = t.match(strict[1][0]);
       if (m) { bad++; console.error(`[check-portal] link to the law office website outside tochen-memuman/ in ${r.join('/')}: ...${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}...`); }
     }
@@ -71,4 +75,4 @@ walkAll(dist);
 for (const f of ['sitemap.xml', 'llms.txt']) if (fs.existsSync(path.join(dist, f))) check(path.join(dist, f), true); // the rest of the site is checked by its own writing rules
 if (!fs.existsSync(path.join(dist, 'orchei-din/index.html'))) { console.error('[check-portal] orchei-din/index.html is missing'); bad++; }
 if (bad) { console.error(`[check-portal] ${bad} problem(s)`); process.exit(1); }
-console.log(`[check-portal] ok: ${files} files checked (portal, sponsored content, sitemap, llms.txt); the law office website is linked only from sponsored pages, at most 2 outbound links each`);
+console.log(`[check-portal] ok: ${files} files checked (portal, sponsored content, sitemap, llms.txt); the law office website is linked only from the fixed footer line and sponsored pages, at most 2 outbound links each`);
