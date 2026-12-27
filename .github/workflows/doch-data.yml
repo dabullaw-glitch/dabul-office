@@ -1,0 +1,16 @@
+name: doch data
+on:
+  workflow_dispatch:
+    inputs:
+      step: {description: step, default: probe}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: tools/doch, fetch-depth: 1}
+      - run: pip -q install duckdb pyarrow shapely pyproj requests osmium numpy
+      - run: python3 tools/doch/$STEP.py
+        env: {STEP: "${{ inputs.step }}", GH_TOKEN: "${{ github.token }}"}
