@@ -45,7 +45,7 @@ h2{font-size:1.05rem;margin:22px 0 6px;color:var(--brand2)}
 .sv .k{font-size:.75rem;color:var(--mute);white-space:nowrap}
 .sv button{border:0;background:none;color:var(--brand);font-weight:700;padding:4px 6px}
 .sv button.del{color:var(--mute);font-weight:400}
-#login input{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font-size:16px;margin-top:8px;direction:ltr;text-align:left}
+#login input,#mfa input{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font-size:16px;margin-top:8px;direction:ltr;text-align:left}
 #acct{font-size:.9rem;color:var(--mute)}
 #acct b{color:var(--ok)}
 /* scripts from the office system (12.10.2026: same list as the admin panel, upload a video filmed with the camera, mark "won't film") */
@@ -162,6 +162,10 @@ details.skipd{margin-top:12px}details.skipd summary{cursor:pointer;color:var(--m
     <input id="lem" type="email" autocomplete="username" placeholder="אימייל של המערכת">
     <input id="lpw" type="password" autocomplete="current-password" placeholder="סיסמה">
     <div class="row"><button class="btn" type="submit">התחברות</button></div>
+  </form>
+  <form id="mfa" hidden>
+    <input id="mcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 ספרות" aria-label="הקוד מאפליקציית האימות">
+    <div class="row"><button class="btn" type="submit">אישור הקוד</button></div>
   </form>
   <div id="upWrap" hidden>
     <div class="upc">
@@ -282,7 +286,14 @@ details.skipd{margin-top:12px}details.skipd summary{cursor:pointer;color:var(--m
   async function refreshAcct() {
     if (!sb) { $('acct').textContent = 'אין חיבור למערכת כרגע. אפשר לצלם כרגיל.'; return; }
     var r = await sb.auth.getSession(); user = r && r.data && r.data.session ? r.data.session.user : null;
-    if (!user) { $('acct').textContent = 'כדי לראות את התסריטים ולשלוח צילומים לעריכה, מתחברים פעם אחת עם הפרטים של מערכת המשרד:'; $('login').hidden = false; $('sys').innerHTML = ''; return; }
+    if (!user) { $('acct').textContent = 'כדי לראות את התסריטים ולשלוח צילומים לעריכה, מתחברים פעם אחת עם הפרטים של מערכת המשרד:'; $('login').hidden = false; $('mfa').hidden = true; $('sys').innerHTML = ''; return; }
+    // the office data opens only after the code of the authenticator app (27.12.2026)
+    var lv = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (lv.data && lv.data.currentLevel !== 'aal2') {
+      user = null; $('login').hidden = true; $('mfa').hidden = false; $('upWrap').hidden = true; $('sys').innerHTML = '';
+      $('acct').textContent = 'עוד שלב אחד: מקלידים את הקוד שמופיע עכשיו באפליקציית האימות בטלפון.'; return;
+    }
+    $('mfa').hidden = true;
     $('login').hidden = true; $('acct').innerHTML = '<b>מחובר למערכת</b>'; $('upWrap').hidden = false; loadScripts();
   }
   $('login').onsubmit = async function (e) {
@@ -290,6 +301,15 @@ details.skipd{margin-top:12px}details.skipd summary{cursor:pointer;color:var(--m
     var r = await sb.auth.signInWithPassword({ email: $('lem').value.trim(), password: $('lpw').value });
     if (r.error) { $('acct').textContent = 'ההתחברות לא הצליחה. בודקים את האימייל והסיסמה ומנסים שוב.'; return; }
     $('lpw').value = ''; refreshAcct();
+  };
+  $('mfa').onsubmit = async function (e) {
+    e.preventDefault();
+    var f = await sb.auth.mfa.listFactors(), t = ((f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; })[0];
+    if (!t) { $('acct').textContent = 'אין אפליקציית אימות מחוברת לחשבון. נכנסים קודם למערכת המשרד.'; return; }
+    var r = await sb.auth.mfa.challengeAndVerify({ factorId: t.id, code: $('mcd').value.trim() });
+    $('mcd').value = '';
+    if (r.error) { $('acct').textContent = 'הקוד לא נכון או שפג תוקפו. מקלידים את הקוד החדש שמופיע באפליקציה.'; return; }
+    refreshAcct();
   };
   // the same list as "סרטונים > תסריטים לצילום" in the office system: docs coll "prompt" that are not archived.
   // (12.10.2026: the AI voiced YouTube videos, coll "ytscript", are made automatically and are not for filming, so they are not here)
@@ -408,7 +428,7 @@ details.skipd{margin-top:12px}details.skipd summary{cursor:pointer;color:var(--m
   }
   async function uploadFiles(files, ctx) {
     var log = $('upLog'); $('upWrap').hidden = false;
-    if (!sb || !(await sb.auth.getSession()).data.session) { alertBox('צריך להתחבר קודם למערכת.'); return; }
+    if (!sb || !user || !(await sb.auth.getSession()).data.session) { alertBox('צריך להתחבר קודם למערכת.'); return; }
     keepAwake();
     var head = document.createElement('div'); head.className = 'meta'; head.style.marginTop = '12px';
     head.textContent = ctx.scriptTitle ? 'מעלה לתסריט: ' + ctx.scriptTitle + '. לא לסגור את הדף עד שכל השורות מסומנות ✓.' : 'מעלה ' + files.length + (files.length === 1 ? ' סרטון' : ' סרטונים') + '. לא לסגור את הדף עד שכל השורות מסומנות ✓.';
@@ -462,7 +482,7 @@ details.skipd{margin-top:12px}details.skipd summary{cursor:pointer;color:var(--m
   async function sendTakes(list, statusEl) {
     if (!sb) { statusEl.textContent = 'אין חיבור למערכת.'; return false; }
     var s = await sb.auth.getSession();
-    if (!s.data.session) { statusEl.textContent = 'צריך להתחבר קודם למערכת (במסך הטקסט, למטה).'; return false; }
+    if (!s.data.session || !user) { statusEl.textContent = 'צריך להתחבר קודם למערכת (במסך הטקסט, למטה).'; return false; }
     var batch = stamp(), day = batch.slice(0, 8), ok = 0;
     for (var i = 0; i < list.length; i++) {
       var it = list[i];
