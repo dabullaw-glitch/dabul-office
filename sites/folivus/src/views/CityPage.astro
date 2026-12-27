@@ -4,7 +4,6 @@ import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
 import FirmList from '../components/FirmList.astro';
 import ListTools from '../components/ListTools.astro';
-import ResultsMap from '../components/ResultsMap.astro';
 import HowOrdered from '../components/HowOrdered.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import NearOffices from '../components/NearOffices.astro';
@@ -21,7 +20,6 @@ const list = all.filter((f) => f.city === c.slug);
 const { featured, rest } = rankFor(list, undefined, c.slug);
 const counts = areas().map((a) => ({ a, n: list.filter((f) => f.areas.includes(a.slug)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
 const near = cities().filter((x) => x.region === c.region && x.slug !== c.slug).map((x) => ({ c: x, n: all.filter((f) => f.city === x.slug).length })).sort((x, y) => y.n - x.n).slice(0, 10);
-const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 // quick links (12.12.2026): the services people often look for by city, and the languages firms here serve in
 const SERV = ['notary', 'enduring-poa', 'mediation', 'arbitration'].map((s) => counts.find((x) => x.a.slug === s)).filter(Boolean) as typeof counts;
 const LANGS_HERE = langPages(all).map((l) => ({ l, n: l.list.filter((f) => f.city === c.slug).length, page: l.cityPages.some((x) => x.c.slug === c.slug) })).filter((x) => x.n > 0);
@@ -51,8 +49,7 @@ const description = `משרדי עורכי דין ב${c.name} בכל תחומי 
   {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} firms={rest} />}
   <div class="wrap cols" style="padding-top:var(--sp-28);padding-bottom:var(--sp-56)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
-      <div class={'res-cols' + (list.length ? ' withmap' : '')}>
-        {list.length > 0 && <ResultsMap items={pins} city={c.slug} />}
+      <div class="res-cols">
         <div class="stack" style="gap:var(--sp-24);min-width:0"><HowOrdered /><FirmList featured={featured} rest={rest} city={c.slug} id="fl" emptyText={`עדיין אין ברשימה משרדים ב${c.name}.`} /></div>
       </div>
       <Disclaimer kind="list" />

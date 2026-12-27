@@ -5,7 +5,6 @@ import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
 import FirmList from '../components/FirmList.astro';
 import ListTools from '../components/ListTools.astro';
-import ResultsMap from '../components/ResultsMap.astro';
 import HowOrdered from '../components/HowOrdered.astro';
 import CarryCheck from '../components/CarryCheck.astro';
 import Disclaimer from '../components/Disclaimer.astro';
@@ -90,7 +89,6 @@ const updated = a.guide?.updated ? fmtDate(a.guide.updated) : '';
 const schema = [breadcrumbs(crumbs), collection(h1, path, description),
   list.length ? itemList(h1, [...featured, ...rest].map((f) => ({ name: f.name, path: P.firm(f.slug) }))) : null,
   faqPage(faqAll), !c ? guide(a, path) : null];
-const pins = [...featured.map((f) => ({ f, label: 'מ', ad: true, id: 'fr-' + f.slug + '-ad' })), ...rest.map((f, i) => ({ f, label: String(i + 1), ad: false, id: 'fr-' + f.slug }))];
 const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${many}`);
 ---
 <Base title={title} description={description} path={path} nav="areas" schema={schema} noindex={c ? !areaCityIndexable(a.slug, c.slug, all) : list.length < MIN_FIRMS_INDEXED && !a.guide}>
@@ -116,9 +114,7 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
   {rest.length > 1 && <ListTools target="fl-rank" total={rest.length} firms={rest} />}
   <div class="wrap cols" style="padding-top:var(--sp-28);padding-bottom:var(--sp-56)">
     <div class="stack" style="gap:var(--sp-40);min-width:0">
-      {list.length > 0 && <nav class="seg" aria-label="תצוגת התוצאות" data-view-seg><button type="button" aria-pressed="true" data-view-mode="map"><Icon name="pin" size={18} />מפה ורשימה</button><button type="button" aria-pressed="false" data-view-mode="list"><Icon name="menu" size={18} />רשימה בלבד</button></nav>}
-      <div class={'res-cols' + (list.length ? ' withmap' : '')}>
-        {list.length > 0 && <div data-map-pane><ResultsMap items={pins} city={c?.slug} /></div>}
+      <div class="res-cols">
         <div class="stack" style="gap:var(--sp-24);min-width:0">
           <HowOrdered />
           <FirmList featured={featured} rest={rest} area={a.slug} city={c?.slug} id="fl"
@@ -224,12 +220,6 @@ const n = (k: number, one: string, many: string) => (k === 1 ? one : `${k} ${man
     </aside>
   </div>
   <script>
-    document.querySelectorAll<HTMLElement>('[data-view-seg]').forEach((seg) => seg.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-view-mode]'); if (!b) return;
-      seg.querySelectorAll('[data-view-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      const pane = document.querySelector<HTMLElement>('[data-map-pane]'); if (pane) pane.hidden = b.dataset.viewMode === 'list';
-      document.querySelector('.res-cols')?.classList.toggle('withmap', b.dataset.viewMode !== 'list');
-    }));
     document.querySelectorAll<HTMLFormElement>('form[data-refine]').forEach((f) => f.addEventListener('submit', (e) => {
       e.preventDefault(); const v = (f.elements.namedItem('city') as HTMLSelectElement).value; location.href = f.dataset.base + (v ? v + '/' : '');
     }));

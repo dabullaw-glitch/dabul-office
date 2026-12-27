@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
-import IsraelMap from '../components/IsraelMap.astro';
 import { P, u } from '../config/routes';
 import { cities, REGIONS, firms } from '../lib/data';
 import { breadcrumbs, itemList, collection } from '../lib/schema';
@@ -17,11 +16,8 @@ const n = (s: string) => fs.filter((f) => f.city === s).length;
   <section class="phead"><div class="wrap"><Crumbs items={crumbs} /><div class="phead-in">
     <p class="eyebrow">מקריית שמונה ועד אילת</p>
     <h1 class="h1">עורכי דין לפי עיר</h1>
-    <p class="lead" style="max-width:640px">בחרו עיר במפה או ברשימה כדי לראות משרדים בכל תחומי המשפט שפועלים בה.</p>
+    <p class="lead" style="max-width:640px">בחרו עיר ברשימה כדי לראות משרדים בכל תחומי המשפט שפועלים בה.</p>
   </div></div></section>
-  <section class="sec mapsec" aria-label="מפת הערים">
-    <div class="wrap"><IsraelMap /></div>
-  </section>
   <div class="wrap stack" style="gap:var(--sp-32);padding-top:var(--sp-40);padding-bottom:var(--sp-56)">
     {REGIONS.map((r, i) => (
       <section aria-labelledby={'rg-' + i} class="stack gp12">
