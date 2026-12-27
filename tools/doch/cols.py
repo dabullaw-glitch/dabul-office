@@ -10,19 +10,11 @@ for k,u in F.items():
         if fn.endswith('parquet'):
             t=f"read_parquet('{fn}')"
         else: t=f"read_csv('{fn}',all_varchar=true,ignore_errors=true,max_line_size=30000000)"
-        n=duckdb.sql(f'select count(*) from {t}').fetchone()[0]
+        n=duckdb.sql(f'select count(*) from {t}').fetchall()[0][0]
         c=duckdb.sql(f'describe select * from {t}').fetchall()
         row=duckdb.sql(f'select * from {t} limit 2').fetchall()
         print(n,'|',' ; '.join(f'{a[0]}:{a[1][:9]}={str(row[0][i])[:46]}~{str(row[1][i])[:24]}' for i,a in enumerate(c))[:4500])
     except Exception as e: print('ERR',str(e)[:400])
-for q in ("select settlement,count(*) from 'gov.parquet' where settlement like '%תל אביב%' or settlement like '%ייה%' group by 1 order by 2 desc limit 20",):
+for q in ("select settlementNameHeb,count(*) from 'gov.parquet' where settlementNameHeb like '%תל אביב%' or settlementNameHeb like '%ייה%' group by 1 order by 2 desc limit 20",):
     try: print(duckdb.sql(q).fetchall())
     except Exception as e: print(str(e)[:300])
-for p in ('mosdot_edu','rail_stat','sviva','soil','contaminated'):
-    try:
-        j=requests.get('https://data.gov.il/api/3/action/package_search',params={'q':p,'rows':5},headers=H,timeout=40).json()
-        for x in j['result']['results']:
-            print('CKAN',p,x['name'],x['title'],[(r['name'],r['format'],r['url'],r['id']) for r in x['resources']][:5])
-    except Exception as e: print(p,'ERR',str(e)[:200])
-for i in ('30079c3f-1d57-4773-b36c-2aa3060f1803','f0e82f24-eda4-4384-acd0-0263b81c44dd','69a37f7d-b7c0-4563-9aaf-0e928322d0af'):
-    j=requests.get(f'https://www.over.org.il/api/v1/datasets/{i}/versions/latest',timeout=60).json();print(i,json.dumps(j,ensure_ascii=False)[:1800])
