@@ -55,12 +55,14 @@ function bindPicks(scope: HTMLElement) {
 }
 const optsOf = (map: Record<string, string>, sel = '', empty = '') => (empty ? `<option value="">${esc(empty)}</option>` : '') + Object.entries(map).sort((a, b) => a[1].localeCompare(b[1], 'he')).map(([k, v]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
 
-type Field = { id: string; label: string; type?: 'text' | 'number' | 'date' | 'textarea' | 'firm' | 'select'; value?: string; help?: string; optional?: boolean; opts?: Record<string, string>; more?: boolean };
+type Field = { id: string; label: string; type?: 'text' | 'number' | 'date' | 'textarea' | 'firm' | 'select' | 'checks'; value?: string; help?: string; optional?: boolean; opts?: Record<string, string>; more?: boolean };
 const dlg = $('[data-dlg]', root) as HTMLDialogElement;
 function fieldHtml(f: Field) {
   const id = 'dlg-' + f.id; const help = f.help ? `<div class="help">${esc(f.help)}</div>` : '';
   if (f.type === 'firm') return pickHtml(id, f.label, f.value) + help;
   if (f.type === 'select') return `<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}">${optsOf(f.opts || {}, f.value || '')}</select>${help}</div>`;
+  // several choices (27.12.2026): the answer is the chosen keys, joined with a comma
+  if (f.type === 'checks') { const on = String(f.value || '').split(','); return `<fieldset class="field" id="${id}" data-checks style="border:0;padding:0;margin:0"><legend>${esc(f.label)}</legend>${help}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px">${Object.entries(f.opts || {}).sort((a, b) => Number(on.includes(b[0])) - Number(on.includes(a[0])) || a[1].localeCompare(b[1], 'he')).map(([k, v]) => `<label class="check"><input type="checkbox" value="${esc(k)}" ${on.includes(k) ? 'checked' : ''} /><span>${esc(v)}</span></label>`).join('')}</div></fieldset>`; }
   if (f.type === 'textarea') return `<div class="field"><label for="${id}">${esc(f.label)}</label><textarea id="${id}" rows="5">${esc(f.value || '')}</textarea>${help}</div>`;
   return `<div class="field"><label for="${id}">${esc(f.label)}</label><input id="${id}" type="${f.type === 'date' ? 'date' : 'text'}" ${f.type === 'number' ? 'inputmode="decimal" dir="ltr"' : ''} value="${esc(f.value || '')}" />${help}</div>`;
 }
@@ -75,7 +77,7 @@ function ask(o: { title: string; text?: string; fields?: Field[]; ok?: string; d
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const out: Record<string, string> = {};
       for (const f of o.fields || []) {
-        const v = ((dlg.querySelector('#dlg-' + f.id) as HTMLInputElement | null)?.value || '').trim();
+        const v = f.type === 'checks' ? [...dlg.querySelectorAll<HTMLInputElement>(`#dlg-${f.id} input:checked`)].map((x) => x.value).join(',') : ((dlg.querySelector('#dlg-' + f.id) as HTMLInputElement | null)?.value || '').trim();
         if (!v && !f.optional) { say(dlg.querySelector('[data-dmsg]') as HTMLElement, `נא למלא: ${f.label}`, 'bad'); return; }
         out[f.id] = v;
       }
@@ -592,14 +594,35 @@ async function fixCard(row: any) {
   const tel = (txt.match(/(?:\+?972[\s-]?|0)[2-9](?:[\s-]?\d){7,8}(?!\d)/g) || []).map((x) => x.trim()).filter((x) => digits(x) !== digits(now.phone)).pop() || '';
   const web = (txt.match(/(?:https?:\/\/|www\.)[^\s,]+/gi) || []).filter((x) => !/lawmap/i.test(x)).pop() || '';
   const was = (v: any) => (v ? `היום בכרטיס: ${v}` : '');
-  const all: Field[] = [{ id: 'phone', label: 'טלפון', value: tel, help: was(now.phone) }, { id: 'website', label: 'אתר המשרד', value: web, help: was(now.website) }, { id: 'address', label: 'כתובת' }, { id: 'name', label: 'שם המשרד', help: was(now.name) },
-    { id: 'city_slug', label: 'עיר', type: 'select', opts: { '': 'בלי שינוי', ...NM.cities }, help: was(NM.cities[now.city_slug]) }];
-  const found = all.some((f) => f.value);
-  const fields: Field[] = all.map((f) => ({ ...f, optional: true, more: found && !f.value })); const known = remKnown(row);
+  // 27.12.2026 owner: everything a firm may ask for is changed here: also the name, the areas, and taking out the address or
+  // the city. What the request says is filled in ("שם:", "תחומים:", "להסיר את ..."); the owner checks it before approving.
+  const part = (re: RegExp) => ((txt.match(re) || [])[1] || '').trim().replace(/[.,;]+$/, '');
+  const nmNew = part(/(?:^|\n)\s*שם(?: המשרד)?\s*:\s*([^\n]{2,120})/);
+  const hasArea = (t: string, n: string) => new RegExp(`(^|[^א-ת])(?:ו|ב|ל|את )?${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^א-ת])`).test(t);
+  const outTxt = (txt.match(/(?:להסיר|להוריד|למחוק|איני עוסקת? עוד ב|כבר לא עוסקת? ב)[^\n.]{0,120}/g) || []).join(' ; ');
+  const inTxt = txt.replace(/(?:להסיר|להוריד|למחוק|איני עוסקת? עוד ב|כבר לא עוסקת? ב)[^\n.]{0,120}/g, ' ');
+  const listed = part(/תחומי?ם?(?: עיסוק)?\s*:\s*([^\n]{2,200})/).split(/להסיר|להוריד/)[0];
+  const cur: string[] = Array.isArray(now.areas) ? now.areas : [];
+  const add = Object.keys(NM.areas).filter((k) => hasArea(listed || inTxt, NM.areas[k])), del = Object.keys(NM.areas).filter((k) => hasArea(outTxt, NM.areas[k]));
+  const areasNew = (listed && add.length ? add : [...new Set([...cur, ...(listed ? add : [])])]).filter((k) => !del.includes(k) || (listed && add.includes(k)));
+  const areaChange = areasNew.length > 0 && JSON.stringify([...areasNew].sort()) !== JSON.stringify([...cur].sort());
+  const noAddr = /(?:להסיר|להוריד|למחוק)(?: את)?(?: ה)?כתובת|כתובת\s*:\s*להסיר/.test(txt);
+  const all: Field[] = [{ id: 'name', label: 'שם המשרד', value: nmNew && nmNew !== now.name ? nmNew : '', help: was(now.name) }, { id: 'phone', label: 'טלפון', value: tel, help: was(now.phone) }, { id: 'website', label: 'אתר המשרד', value: web, help: was(now.website) },
+    { id: 'address', label: 'כתובת חדשה', help: was(now.address) },
+    { id: 'address_do', label: 'הכתובת שמופיעה היום', type: 'select', value: noAddr && now.address ? 'del' : '', opts: { '': 'להשאיר (או להחליף בכתובת החדשה)', del: 'למחוק את הכתובת מהכרטיס' } },
+    { id: 'city_slug', label: 'עיר', type: 'select', opts: { '': 'בלי שינוי', '-': 'בלי עיר (משרד בלי כתובת בישראל)', ...NM.cities }, help: was(NM.cities[now.city_slug]) },
+    { id: 'areas', label: 'תחומי עיסוק', type: 'checks', value: areasNew.length ? areasNew.join(',') : cur.join(','), opts: NM.areas, help: was(cur.map((k) => NM.areas[k] || k).join(', ')) }];
+  const found = all.some((f) => f.value && f.id !== 'areas') || areaChange;
+  const fields: Field[] = all.map((f) => ({ ...f, optional: true, more: found && (f.id === 'areas' ? !areaChange : !f.value && !(f.id === 'city_slug' && noAddr)) })); const known = remKnown(row);
   if (!known) fields.push({ id: 'how', label: 'איך וידאת שהבקשה באמת מהמשרד? (למשל: התקשרתי למשרד)' });
-  const v = await ask({ title: `תיקון הכרטיס: ${name}`, text: `מה ביקשו: "${txt}". ${found ? 'מילאתי לך את הפרט החדש, רק לבדוק שהוא נכון.' : 'כותבים כאן את הפרט החדש. שדה ריק לא משתנה.'} אחרי האישור הכרטיס מתעדכן, ונשלח מייל קצר ל ${row.email} שהפרט תוקן.`, ok: 'אישור ותיקון', fields });
+  const v = await ask({ title: `תיקון הכרטיס: ${name}`, text: `מה ביקשו: "${txt}". ${found ? 'מילאתי לך את מה שזיהיתי בבקשה, רק לבדוק שהכול נכון.' : 'כותבים כאן את הפרט החדש.'} שדה ריק לא משתנה. אחרי האישור הכרטיס מתעדכן, ונשלח מייל קצר ל ${row.email} עם רשימת מה שהשתנה.`, ok: 'אישור ותיקון', fields });
   if (!v) return;
-  const proposed: any = {}; all.forEach((f) => { if (v[f.id]) proposed[f.id] = v[f.id]; });
+  const proposed: any = {}; ['name', 'phone', 'website', 'address'].forEach((k) => { if (v[k]) proposed[k] = v[k]; });
+  if (!v.address && v.address_do === 'del') proposed.address = '';
+  if (v.city_slug) proposed.city_slug = v.city_slug === '-' ? '' : v.city_slug;
+  const pickA = v.areas ? v.areas.split(',') : [];
+  if (pickA.length > 10) return say(top, 'אפשר לבחור עד 10 תחומים.', 'bad');
+  if (pickA.length && JSON.stringify([...pickA].sort()) !== JSON.stringify([...cur].sort())) proposed.areas = pickA;
   if (!Object.keys(proposed).length) return say(top, 'לא כתבת מה לתקן, ולכן שום דבר לא השתנה.', 'bad');
   say(top, 'מתקן את הכרטיס...', 'info');
   const q = await call(A('fix_to_inbox', { id: row.id })); if (q.status !== 200) return ok(q);
