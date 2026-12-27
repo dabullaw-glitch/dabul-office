@@ -11,6 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: tools/doch, fetch-depth: 1}
-      - run: pip -q install duckdb pyarrow shapely pyproj requests osmium numpy scipy
+      - run: pip -q install duckdb pyarrow shapely pyproj requests osmium numpy scipy pandas
       - run: python3 -u tools/doch/$STEP.py
         env: {STEP: "${{ inputs.step }}", GH_TOKEN: "${{ github.token }}"}
