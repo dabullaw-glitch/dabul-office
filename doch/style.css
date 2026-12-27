@@ -46,3 +46,5 @@ label.f{display:block;font-weight:600;font-size:16px;min-width:0}label.f input,l
 .pf{display:none}
 @media print{.noprint,.bar{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pt{zoom:.78}.pr section{break-inside:avoid;padding:28px 0 30px}
 .pf{display:flex;justify-content:space-between;align-items:center;gap:20px;position:fixed;bottom:0;left:0;right:0;height:34px;padding:0 22px;background:#fff;border-top:1px solid #C5A25A;font:400 9.5px/1.3 DochNt,Arial,sans-serif;color:#1C1B19;direction:rtl}.pf b{font-weight:600}}
+
+@container (max-width:420px){.bar .w{flex-wrap:nowrap;gap:4px;padding-inline:10px}.bar button,.bar a.tel{font-size:15px;padding:0 11px;white-space:nowrap}.bar button.q{padding:0 4px}}
