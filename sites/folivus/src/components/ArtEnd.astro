@@ -8,15 +8,16 @@ const { title, path = '', url, area, note = true } = Astro.props as { title: str
 const A = area ? areas().find((x) => x.slug === area) : null;
 const link = url || abs(path);
 const e = encodeURIComponent;
+const share = !link.includes('github.io'); // the preview copy has no sharing (its address is not the site's)
 ---
 <section class="art-end no-print" aria-label="סוף המאמר">
-  <div class="ae-share">
+  {share && <div class="ae-share">
     <span class="ae-l">שיתוף המאמר:</span>
     <a href={'https://api.whatsapp.com/send?text=' + e(title) + '%20' + e(link)} target="_blank" rel="noopener"><i><Icon name="chat" size={22} /></i><span>וואטסאפ</span></a>
     <a href={'https://www.facebook.com/sharer/sharer.php?u=' + e(link)} target="_blank" rel="noopener"><i><b aria-hidden="true">f</b></i><span>פייסבוק</span></a>
     <a href={'mailto:?subject=' + e(title) + '&body=' + e(link)}><i><Icon name="mail" size={22} /></i><span>מייל</span></a>
     <button type="button" data-copy={link}><i><Icon name="link" size={22} /></i><span data-copy-l>העתקת קישור</span></button>
-  </div>
+  </div>}
   {note && <p class="ae-note"><Icon name="scale" size={24} /><span>המידע כאן כללי ואינו ייעוץ משפטי. כל מקרה שונה, וכדי לבדוק את המקרה שלכם כדאי לפנות לעורך דין שעוסק בתחום. כך אנחנו כותבים ובודקים: <a href={u(P.page('editorial'))}>מדיניות העריכה</a>.</span></p>}
   <div class="art-cta on-dark ae-cta">
     <div><h2 class="h3">צריכים עורך דין בנושא הזה?</h2><p>{A ? `משרדים בתחום ${A.name} מכל הארץ. פונים ישירות למשרד.` : 'משרדים בכל תחומי המשפט ומכל הארץ. פונים ישירות למשרד.'}</p></div>
