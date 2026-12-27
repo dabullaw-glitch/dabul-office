@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import RelatedHub from '../components/RelatedHub.astro';
 import Icon from '../components/Icon.astro';
-import Toc from '../components/Toc.astro';
+import ArtToc from '../components/ArtToc.astro';
 import Faq from '../components/Faq.astro';
 import Sources from '../components/Sources.astro';
 import AuthorBox from '../components/AuthorBox.astro';
@@ -70,7 +70,6 @@ const editorial = a.author.slug === 'editorial';
 const authorName = editorial ? 'מערכת ' + BRAND.name : a.author.name;
 const cover = 'covers/' + a.slug + '.svg';
 const og = 'covers/' + a.slug + '.png';
-const h2s = toc.filter((t) => t.level === 2);
 const updatedDiff = a.updated && a.published && +a.updated !== +a.published;
 const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og), width: 1200, height: 630 }, ...(main ? { about: { '@type': 'Thing', name: main.name } } : {}) };
 ---
@@ -101,11 +100,7 @@ const ld = { ...articleLd(a, path), image: { '@type': 'ImageObject', url: abs(og
       </div>}
       <figure class="art-cover"><img src={u(cover)} width="1200" height="630" alt="" fetchpriority="high" decoding="async" /></figure>
       <div class="short"><strong>בקצרה</strong><p>{a.description}</p></div>
-      {h2s.length > 2 && (
-        <nav class="art-toc show-lg" aria-labelledby="toc-h"><h2 id="toc-h">בעמוד הזה</h2>
-          <ol>{h2s.map((t) => <li><a href={'#' + t.id}>{t.text}</a></li>)}</ol></nav>
-      )}
-      <Toc items={toc} mobile />
+      <ArtToc items={toc} />
       <div class="prose"><Fragment set:html={htmlA} />{adAt > 0 && <AdSlot place="mid" />}<Fragment set:html={htmlB} /></div>
       {vid && <VideoBox v={vid} />}
       <NextSteps areas={a.areas} />

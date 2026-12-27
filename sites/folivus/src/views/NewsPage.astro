@@ -10,12 +10,15 @@ import { BRAND } from '../config/brand';
 import { newsCoverName } from '../lib/newsCover';
 import NextSteps from '../components/NextSteps.astro';
 import AdSlot from '../components/AdSlot.astro';
+import ArtToc from '../components/ArtToc.astro';
+import '../styles/articles.css';
 const { path, item } = Astro.props as any;
 const L = await layer3();
 const n = L.news.find((x) => x.slug === item)!;
 const rel = areas().filter((a) => n.areas.includes(a.slug));
 const more = L.news.filter((x) => x.slug !== n.slug && x.areas.some((a) => n.areas.includes(a))).slice(0, 5);
 // 16.12.2026: the item's own cover (drawing of its area, the court or body, the date), also its og:image
+const body = n.body ? render(n.body) : null;
 const cover = u('covers/' + newsCoverName(n) + '.svg');
 const og = 'covers/' + newsCoverName(n) + '.png';
 const crumbs = [{ name: 'דף הבית', path: '' }, { name: 'חדשות משפטיות', path: P.page('news') }, { name: n.title, path }];
@@ -32,14 +35,19 @@ const docTitle = withBrand.length <= 60 ? withBrand : clip(head, 59);
     <h1 class="h1">{n.title}</h1>
   </div></div></section>
   <div class="wrap fgrid" style="padding-block:var(--sp-24) var(--sp-56)">
-    <article class="prose" style="min-width:0">
+    <article class="stack gp16" style="min-width:0">
+      <div class="prose">
       <img class="news-cover" src={cover} alt="" width="1200" height="630" loading="eager" decoding="async" />
       <p class="lead">{n.summary}</p>
-      {n.body && <Fragment set:html={linkTerms(render(n.body).html, await siteLinks(), 6)} />}
+      </div>
+      {body && <ArtToc items={body.toc} />}
+      <div class="prose">
+      {body && <Fragment set:html={linkTerms(body.html, await siteLinks(), 6)} />}
       <p class="note">מקור: <a href={n.url} target="_blank" rel="noopener">{n.source}</a>. הסיכום נכתב במילים שלנו בידי מערכת האתר, על סמך הידיעה במקור. הוא מידע כללי ואינו ייעוץ משפטי.</p>
       <AdSlot place="end" />
       <NextSteps areas={n.areas} />
       <RelatedHub area={n.areas[0]} parts={['articles', 'terms']} />
+      </div>
     </article>
     <aside class="stack gp12" style="min-width:0">
       {rel.map((a) => <a class="cm-panel" href={u(P.area(a.he))}><strong>{a.title}</strong><span class="cap">רשימת משרדים ומדריך לתחום</span></a>)}

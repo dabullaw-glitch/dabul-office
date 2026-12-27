@@ -23,6 +23,12 @@ const q = new URLSearchParams(location.search); const slug = q.get('a'); const t
     out.innerHTML = `<header class="art-head">${kick}<h1 class="h1 art-h1" id="art-h">${esc(a.title)}</h1>${note}<p class="byline-d">פורסם ${esc(heDate(a.published_at))} · ${Math.max(1, Math.round(words / 200))} דק׳ קריאה</p></header>`
       + `<figure class="art-cover" data-cover><img src="${esc(d.covers!)}sp-${esc(a.slug)}.svg" width="1200" height="630" alt=""></figure>`
       + `<div class="prose">${mdLite(a.body_md || '')}</div>`;
+    // contents list (27.12.2026): the same as on the static pages (ArtToc.astro)
+    const prose = $('.prose', out); const hs = [...prose.querySelectorAll<HTMLElement>('h2')]; const use = hs.length > 1 ? hs : [...prose.querySelectorAll<HTMLElement>('h2,h3')];
+    if (use.length > 1) {
+      const li = use.map((h, i) => { h.id = h.id || 's' + (i + 1); return `<li><a href="#${esc(h.id)}">${esc(h.textContent || '')}</a></li>`; }).join('');
+      prose.insertAdjacentHTML('beforebegin', `<nav class="art-toc show-lg" aria-labelledby="toc-h"><h2 id="toc-h">תוכן העניינים</h2><ol>${li}</ol></nav><details class="toc-m toc"><summary>תוכן העניינים</summary><ol>${li}</ol></details>`);
+    }
     const fig = $('[data-cover]', out); const img = fig.querySelector('img')!;
     img.addEventListener('error', () => { fig.outerHTML = live; }, { once: true });
   } else out.innerHTML = '<h1 class="h1 art-h1">תוכן ממומן</h1>' + (list.length ? '<ul class="aa-list">' + list.map((a: any) => `<li><a href="${a.test ? `${esc(d.self!)}?a=${esc(a.slug)}&fol_test=1` : esc(d.item!.replace('__slug__', encodeURIComponent(a.slug)))}"><strong>${esc(a.title)}</strong><span>${esc(a.label)} · ${esc(a.firm.name)}</span></a></li>`).join('') + '</ul>' : '<p>אין כרגע תוכן ממומן.</p>');
