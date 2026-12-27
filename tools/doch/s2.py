@@ -1,4 +1,4 @@
-import json,csv,collections,subprocess,math,os,sys,re,glob,zipfile,gzip
+import json,csv,collections,math,os,sys,re,gzip,time
 import numpy as np
 from lib import *
 from shapely.geometry import shape,mapping,Point;from shapely import wkt;from shapely.strtree import STRtree
@@ -118,9 +118,129 @@ for r in rows('stops.csv'):
     elif t=='רכבת קלה':ST.append(('rail','תחנת רכבת קלה',la,lo))
     elif t in('תחנה רגילה','מסוף','מטרונית / BRT'):ST.append(('stop',None,la,lo))
 dl('sch.csv','https://www.over.org.il/api/append/f0e82f24-eda4-4384-acd0-0263b81c44dd/download.csv?current=true')
-s0=list(rows('sch.csv'));print('schools',len(s0),{k:v for k,v in list(s0[3].items())})
-json.dump(None,open('x','w'))
-col=lambda *ks:next((k for k in s0[0] if any(x in k for x in ks)),None)
-KX,KY=col('ITM_X','X_','x_','קואורדינטת x','UTM_X','X'),col('ITM_Y','Y_','y_','UTM_Y','Y');print('xy cols',KX,KY)
-import pickle
-pickle.dump((SA,CITY,rates,pois,dict(bld),dict(road),dict(big),res,ST,s0),open('/tmp/s2.pkl','wb'))
+
+SCH=[];bad=0
+for r in rows('sch.csv'):
+    m=re.match(r'POINT\(([\d.]+) ([\d.]+)\)',r.get('geom') or '')
+    if not m or r['TEUR_STATUS_GEOCODE']=='מוקם במרכז ישוב':bad+=1;continue
+    lo,la=float(m[1]),float(m[2]);l=r['TEUR_SHLAV_HINUH'];k=r['TEUR_TAT_SUG_MISGERET'];n=r['SHEM_MOSAD'].strip()
+    if l.startswith('גן'):SCH.append(('kg',None,la,lo))
+    if k=='בית ספר':
+        if 'יסודי' in l:SCH.append(('prim',n,la,lo))
+        if 'עליונה' in l or 'חט"ב' in l:SCH.append(('sec',n,la,lo))
+print('schools',collections.Counter(x[0] for x in SCH),'without a real point',bad)
+# one place marked twice counts once
+def dedupe(L,gap):
+    o=[];g=collections.defaultdict(list)
+    for x in L:
+        k=(int(x[2]*200),int(x[3]*200))
+        if any(math.hypot((x[2]-y[2])*110900,(x[3]-y[3])*94000)<=gap for a in(-1,0,1) for b in(-1,0,1) for y in g[(k[0]+a,k[1]+b)]):continue
+        g[k].append(x);o.append(x)
+    return o
+ALL=collections.defaultdict(list)
+for x in pois+ST+SCH:ALL[x[0]].append(x)
+for k,v in GAP.items():ALL[k]=dedupe(ALL[k],v)
+print('places',{k:len(v) for k,v in ALL.items()})
+cell=lambda la,lo:int(la*100)*10000+int(lo*100)
+names_needed={'prim','sec','cl','hos','mall','lib','cult','beach','park','rail'}
+out('poi',([k,(n if k in names_needed else None),R(la),R(lo),cell(la,lo)] for k,v in ALL.items() for _,n,la,lo in v))
+# ---------- neighbourhood scores: every residential street of the city, by distance and number of places
+XY=lambda L:np.array([[x[2]*110900,x[3]*94000] for x in L]) if L else np.zeros((1,2))
+T={k:cKDTree(XY(v)) for k,v in ALL.items()}
+CAP=dict(prim=1900,sec=1900,ph=1900,cl=1900,park=1900,hos=20000,rail=20000,beach=20000,mall=6000,lib=6000)
+near=lambda k,q:-np.minimum(T[k].query(q)[0],CAP[k]);cnt=lambda k,q,r:np.array([len(a) for a in T[k].query_ball_point(q,r)],float)
+MT={'חינוך':[('n','prim'),('n','sec'),('c','kg',500)],'בריאות':[('n','cl'),('n','ph'),('n','hos')],'חנויות ושירותים':[('c','food',600),('n','mall'),('c','bank',1000),('n','lib')],'תחבורה':[('c','stop',400),('n','rail')],'ים וירוק':[('n','beach'),('n','park')]}
+geo=[g for s in SA for g in [s[2]]];tr=STRtree(geo);q=np.array(res);a,b=tr.query(np.array([Point(x[1],x[0]) for x in res],dtype=object),predicate='within')
+RC=collections.defaultdict(list)
+for i,j in zip(a,b):RC[SA[j][1]].append(res[i])
+QS=np.linspace(0,1,51);SCO={}
+for c,L in RC.items():
+    Q=np.array(L)*[110900,94000];Q=Q[cnt('stop',Q,700)>0]
+    if len(Q)<40:continue
+    if len(Q)>3000:Q=Q[np.random.default_rng(5).choice(len(Q),3000,replace=False)]
+    o={}
+    for k,ms in MT.items():
+        V=[near(m[1],Q) if m[0]=='n' else cnt(m[1],Q,m[2]) for m in ms];av=np.zeros(len(Q))
+        for v in V:
+            ss=np.sort(v);av+=(np.searchsorted(ss,v,'left')+np.searchsorted(ss,v,'right'))/2/len(v)
+        av/=len(V);o[k]=[[[round(float(x)) for x in np.quantile(v,QS)] for v in V],[round(float(x),3) for x in np.quantile(av,QS)]]
+    SCO[c]=o
+print('score cities',len(SCO))
+out('city2',([c,CITY.get(c),sorted(rates.get(c,[])),SCO.get(c)] for c in set(CITY)|set(SCO)))
+# ---------- map tiles, only near places where people live
+live=STRtree([g for s,g in zip(SA,geo) if (s[3].get('pop_approx') or 0)>0]);tk=[k for k in bld if 29<k[0]/200<33.5]
+a,_=live.query(np.array([Point(k[1]/200+.0025,k[0]/200+.0025).buffer(.004) for k in tk],dtype=object),predicate='intersects');keep={tk[i] for i in set(a.tolist())};print('tiles kept',len(keep))
+def clip(c,k):
+    la0,lo0=k[0]/200-.0008,k[1]/200-.0008;la1,lo1=la0+.0066,lo0+.0066;o=[];cur=[]
+    for i in range(len(c)-1):
+        p,q=c[i],c[i+1]
+        if max(p[0],q[0])<la0 or min(p[0],q[0])>la1 or max(p[1],q[1])<lo0 or min(p[1],q[1])>lo1:
+            if len(cur)>1:o.append(cur)
+            cur=[]
+        else:
+            if not cur:cur=[p]
+            cur.append(q)
+    if len(cur)>1:o.append(cur)
+    return o
+I=lambda v,b:round((v-b)*1e5)
+def tiles():
+    for k in keep:
+        la0,lo0=k[0]/200,k[1]/200
+        B=[[lv]+[z for x,y in g for z in(I(x,la0),I(y,lo0))] for lv,g in bld[k]]
+        W=[[w]+[z for x,y in p for z in(I(x,la0),I(y,lo0))] for i,w,c in road.get(k,[]) for p in clip(c,k)]
+        yield [k[0],k[1],B,W]
+out('tile',tiles())
+out('big',([k[0],k[1],[[t,R(a[0]),R(a[1]),R(b[0]),R(b[1])] for t,a,b in v]] for k,v in big.items() if 29<k[0]/20<33.6))
+# ---------- official layers: flood, antiquities, soil, renewal, plans
+GEO=[]
+dl('flood.csv','3c293ad0-75f5-4095-aad1-a3095c356902/v1/9364c2cd_file.csv');dl('ant.csv','9f1bfd3e-0f8e-468d-9ffb-8e4b01707ebb/v1/c66a9790_csv');dl('soil.csv','b9b601fd-9870-4b4b-89ab-84dd40f4366c/v1/e4ab3218_file.csv');dl('ren.csv','7224f67f-c7ea-467d-af2e-871c3334141a/v2/99cb68d4_file.csv');dl('ren.gz','fbc765da-053d-4622-98c1-3cdad0c28253/v1/0df25053_file.geojson.gz')
+def add(kind,g,p,tol):
+    r=ring(g,tol)
+    if r:GEO.append([kind,*bb(g),r,p])
+for r in rows('flood.csv'):
+    if r.get('geometry_wkt'):add('flood',wkt.loads(r['geometry_wkt']),None,.00005)
+nn=0
+for r in rows('ant.csv'):
+    d=(r.get('atar_heb_desc') or '').strip() or (r.get('ata_shem') or '').strip()
+    if r.get('geometry_wkt') and d:
+        try:add('antiq',wkt.loads(r['geometry_wkt']).buffer(0),d[:160],.00005)
+        except Exception:nn+=1
+for r in rows('soil.csv'):
+    x,y=num(r['x']),num(r['y'])
+    if not x or x<1e5 or r['legend'].startswith('סיים'):continue
+    lo,la=TR.transform(x,y);GEO.append(['soil',R(lo),R(la),R(lo),R(la),None,[(r['name'] or r['address'] or 'אתר')[:90],r['legend']]])
+stt={r['MisparMitham']:r for r in rows('ren.csv')}
+d=open('ren.gz','rb').read()
+try:d=gzip.decompress(d)
+except Exception:pass
+for f in json.loads(d)['features']:
+    p=f['properties'];n,a_,t=num(p.get('yachadKaya')),num(p.get('YachadTosa')),num(p.get('yachadMutz'));t=t or (n+a_ if n and a_ else None)
+    if not n or not t or t<=n:continue
+    x=stt.get(str(p.get('MisparProj')));s_=re.sub(r'\s+',' ',(x or {}).get('Status') or '').strip()
+    try:add('renew',shape(f['geometry']).buffer(0),[p.get('ShemMitcha'),round(n),round(t),(s_ if len(s_)<60 else '') or None,p.get('TeurMaslul')],.00004)
+    except Exception:nn+=1
+U='https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query';last=0;PL=[];ex=collections.Counter()
+while True:
+    for t in range(5):
+        try:
+            j=S.get(U,params=dict(where=f'objectid>{last}',orderByFields='objectid',outFields='*' if last==0 else 'objectid,pl_number,internet_short_status,pl_date_8,quantity_delta_125,pl_area_dunam',returnGeometry='true',outSR=4326,maxAllowableOffset=.0003,geometryPrecision=5,resultRecordCount=1000,f='json'),timeout=180).json()
+            if 'features' in j:break
+            print('plans',str(j)[:200])
+        except Exception as e:print('plans',str(e)[:120])
+        time.sleep(8*(t+1))
+    else:break
+    F2=j['features']
+    if last==0 and F2:print({k:v for k,v in F2[0]['attributes'].items() if v not in(None,'',0)})
+    if not F2:break
+    for f in F2:
+        a=f['attributes'];last=max(last,a['objectid']);rr=(f.get('geometry') or {}).get('rings');ex[a['internet_short_status']]+=1
+        if not rr or (a['pl_area_dunam'] or 0)>100:continue
+        xs=[p[0] for p in rr[0]];ys=[p[1] for p in rr[0]];s_=a['internet_short_status'] or '';y=a['pl_date_8'];y=time.gmtime(y/1000).tm_year if y else 0
+        k=1 if s_ in('פרסום אישור','התכנית אושרה') and y>=2015 else 0 if s_ in('קיום תנאי סף','בתהליך הפקדה','פרסום הפקדה','החלטה בדיון') else None
+        if k is None:continue
+        lo,la=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2;PL.append(['plan',R(lo),R(la),R(lo),R(la),None,[k,round(a['quantity_delta_125'] or 0)]])
+    time.sleep(1.2)
+print('plans',len(PL),ex.most_common(25));GEO+=PL
+print('geo',collections.Counter(x[0] for x in GEO),'bad',nn)
+out('geo',GEO)
+publish()
