@@ -20,7 +20,7 @@ const words = [
 let bad = 0, files = 0;
 // 27.12.2026 owner's request: one fixed line in the footer of every page names his office and links to its site. Only this exact
 // line is taken out before the checks; any other link to the office website outside sponsored pages still fails the build.
-const OWNER = /<p class="owner"[^>]*><strong[^>]*>יקיר דבול משרד עורכי דין<\/strong><br\s*\/?>\s*<a href="https:\/\/dabullaw\.co\.il\/"[^>]*>dabullaw\.co\.il<\/a><\/p>/;
+const OWNER = /<p class="owner"[^>]*><a href="https:\/\/dabullaw\.co\.il\/"[^>]*>יקיר דבול משרד עורכי דין<\/a><\/p>/;
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/dabullaw-glitch\.github\.io/g, '').replace(OWNER, '');
 function check(p, onlyStrict = false) {
   files++;

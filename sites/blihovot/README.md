@@ -6,7 +6,7 @@ no links to dabullaw.co.il from content, no posting to the office's social accou
 snippets or Supabase collections other than `hublead` (this site's leads) and `hubreport` (this site's reports).
 The owner's name appears only in `src/data/lawyers.json` (the paid lawyer list) and, as a paying sponsor, in his own sponsored
 article (see "Sponsored content" below). Two exceptions to the no-link rule: that clearly labelled sponsored article, and (27.12.2026,
-the owner's request) one fixed footer line on every page, "יקיר דבול משרד עורכי דין" with a link to dabullaw.co.il (rel=nofollow).
+the owner's request) one fixed footer line on every page, the words "יקיר דבול משרד עורכי דין", small, last in the footer under the legal note, are the link to dabullaw.co.il (rel=nofollow).
 
 - Static site (Astro). `npm ci && npm run build` builds to `dist/` (pages, share images, search index).
 - Every push to `main` that touches `sites/blihovot/**` runs `.github/workflows/blihovot.yml`, which publishes `dist/`
