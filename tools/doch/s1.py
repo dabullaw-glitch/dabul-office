@@ -17,6 +17,7 @@ con.sql("""create table ad as select try_cast(settlement_code as int) city,settl
 print('ad',q("select count(*),count(*) filter(where lat>0),count(*) filter(where lat>0 and ho>0),count(distinct city) from ad"),q("select src,count(*) from ad group by 1 order by 2 desc limit 8"),q("select gs,count(*) from ad group by 1 order by 2 desc limit 4"))
 names=dict(q("select city,mode(cname) from ad where city>0 group by 1"));tn=dict(q("select city,mode(cname) from tax where city>0 group by 1"))
 for k,v in tn.items():names.setdefault(k,v)
+if 2039 in names:names[2039]="קריית יערים (מוסד)"  # the source has its brackets reversed
 # --- parcels: point, year, top floor, first address
 P=collections.defaultdict(lambda:{'la':0,'lo':0,'n':0,'mf':None,'y':0,'ad':None,'c':0})
 for g,h,la,lo,n,c,ad in q("select g,h,avg(lat),avg(lon),count(*),mode(city),min_by(st||' '||ho,ho) from ad where lat between 29 and 34 and g>0 and h>0 and coalesce(gs,0)=0 group by 1,2"):
