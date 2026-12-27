@@ -34,6 +34,13 @@
 .art-toc a::before{content:counter(t);flex:none;min-width:18px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
 .art-toc a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
 details.toc-m{margin-bottom:0}
+/* contents: one closed line, opens on a press */
+.art-tocd{border-block:1px solid var(--line)}
+.art-tocd > summary{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-12);min-height:52px;font:600 var(--fs-16)/1.3 var(--sans);color:var(--text)}
+.art-tocd > summary::after{content:"";flex:none;width:8px;height:8px;margin-inline-end:var(--sp-4);border-left:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(-45deg);margin-top:-4px}
+.art-tocd[open] > summary::after{transform:rotate(135deg);margin-top:var(--sp-4)}
+.art-tocd .art-toc{border:0;padding-block:0 var(--sp-14)}
+@media (max-width:767.98px){.art-tocd .art-toc ol{columns:1}}
 
 /* one note line instead of several boxes */
 .art-note{display:flex;gap:var(--sp-8);align-items:flex-start;font-size:var(--fs-14);line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:var(--sp-14);max-width:70ch}

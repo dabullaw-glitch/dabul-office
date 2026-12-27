@@ -27,7 +27,7 @@ const q = new URLSearchParams(location.search); const slug = q.get('a'); const t
     const prose = $('.prose', out); const hs = [...prose.querySelectorAll<HTMLElement>('h2')]; const use = hs.length > 1 ? hs : [...prose.querySelectorAll<HTMLElement>('h2,h3')];
     if (use.length > 1) {
       const li = use.map((h, i) => { h.id = h.id || 's' + (i + 1); return `<li><a href="#${esc(h.id)}">${esc(h.textContent || '')}</a></li>`; }).join('');
-      prose.insertAdjacentHTML('beforebegin', `<nav class="art-toc show-lg" aria-labelledby="toc-h"><h2 id="toc-h">תוכן העניינים</h2><ol>${li}</ol></nav><details class="toc-m toc"><summary>תוכן העניינים</summary><ol>${li}</ol></details>`);
+      prose.insertAdjacentHTML('beforebegin', `<details class="art-tocd"><summary>תוכן העניינים</summary><nav class="art-toc" aria-label="תוכן העניינים"><ol>${li}</ol></nav></details>`);
     }
     // the end of the article (ArtEnd.astro), with this article's title and address
     const end = document.querySelector<HTMLTemplateElement>('template[data-art-end]');

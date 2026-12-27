@@ -1,18 +1,14 @@
 ---
-// Contents list of an article (27.12.2026, owner: every article, also a sponsored one, has a contents list).
-// Desktop: the list under the summary. Phone: a line that opens. Shown from two headings up; when a text has
-// fewer than two main headings, its sub headings are listed too.
+// Contents list of an article (27.12.2026, owner: every article, also a sponsored one, has a contents list; closed until
+// it is pressed, on phones and on computers). One element for all screens (styles: .art-tocd in articles.css).
+// Shown from two headings up; when a text has fewer than two main headings, its sub headings are listed.
 import type { Toc } from '../lib/md';
 const { items } = Astro.props as { items: Toc };
 const main = items.filter((t) => t.level === 2);
 const list = main.length > 1 ? main : items.filter((t) => t.level <= 3);
-const all = items.filter((t) => t.level <= 3).slice(0, 40);
 ---
 {list.length > 1 && (
-  <>
-    <nav class="art-toc show-lg" aria-labelledby="toc-h"><h2 id="toc-h">תוכן העניינים</h2>
-      <ol>{list.map((t) => <li><a href={'#' + t.id}>{t.text}</a></li>)}</ol></nav>
-    <details class="toc-m toc"><summary>תוכן העניינים</summary>
-      <ol>{all.map((t) => <li class={'l' + t.level}><a href={'#' + t.id}>{t.text}</a></li>)}</ol></details>
-  </>
+  <details class="art-tocd"><summary>תוכן העניינים</summary>
+    <nav class="art-toc" aria-label="תוכן העניינים"><ol>{list.map((t) => <li><a href={'#' + t.id}>{t.text}</a></li>)}</ol></nav>
+  </details>
 )}
