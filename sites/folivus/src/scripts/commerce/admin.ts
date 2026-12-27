@@ -609,7 +609,7 @@ async function fixCard(row: any) {
   const noAddr = /(?:להסיר|להוריד|למחוק)(?: את)?(?: ה)?כתובת|כתובת\s*:\s*להסיר/.test(txt);
   const all: Field[] = [{ id: 'name', label: 'שם המשרד', value: nmNew && nmNew !== now.name ? nmNew : '', help: was(now.name) }, { id: 'phone', label: 'טלפון', value: tel, help: was(now.phone) }, { id: 'website', label: 'אתר המשרד', value: web, help: was(now.website) },
     { id: 'address', label: 'כתובת חדשה', help: was(now.address) },
-    { id: 'address_do', label: 'הכתובת שמופיעה היום', type: 'select', value: noAddr && now.address ? 'del' : '', opts: { '': 'להשאיר (או להחליף בכתובת החדשה)', del: 'למחוק את הכתובת מהכרטיס' } },
+    { id: 'address_do', label: 'הכתובת שמופיעה היום', type: 'select', value: noAddr ? 'del' : '', opts: { '': 'להשאיר (או להחליף בכתובת החדשה)', del: 'למחוק את הכתובת מהכרטיס' } },
     { id: 'city_slug', label: 'עיר', type: 'select', opts: { '': 'בלי שינוי', '-': 'בלי עיר (משרד בלי כתובת בישראל)', ...NM.cities }, help: was(NM.cities[now.city_slug]) },
     { id: 'areas', label: 'תחומי עיסוק', type: 'checks', value: areasNew.length ? areasNew.join(',') : cur.join(','), opts: NM.areas, help: was(cur.map((k) => NM.areas[k] || k).join(', ')) }];
   const found = all.some((f) => f.value && f.id !== 'areas') || areaChange;
