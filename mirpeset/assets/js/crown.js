@@ -6,4 +6,5 @@ Shell.busy=function(){var c=g();if(c)c.save();return c?c.busy():null;};
 Shell.on('sound',function(v){var c=g();if(c)c.sound(v);});
 Shell.on('pause',function(){var c=g();if(c)c.pause(true);});Shell.on('resume',function(){var c=g();if(c&&!document.hidden)c.pause(false);});
 f.addEventListener('load',function(){if(!g())setTimeout(Shell.ready,300);});
+Shell.on('open',function(){scrollTo(0,0);});
 f.src=f.dataset.src;})();
