@@ -14,7 +14,9 @@ extra:function(w){var x=K.extra(w),a=[];for(var k in x)a.push(ST[k]+' +'+x[k]);r
 plus:function(w){return w.l?' +'+w.l:'';},
 nameOf:function(w){return D.ITEMS[w.i][1]+UI.plus(w);},
 glow:function(w){var l=w.l||0;return l>=13?' g3':l>=9?' g2':l>=5?' g1':'';},
-item:function(w,f,o){o=o||{};var d=D.ITEMS[w.i],df=K.better(w);var n=el(f?'button':'div',{class:'item k-item r'+w.r+UI.glow(w),type:f?'button':null,'aria-pressed':o.on===undefined?null:String(o.on),onclick:f||function(){}},[el('img',{src:IMG+d[2],alt:'',loading:'lazy'}),el('span',{class:'lv',text:o.tag||(w.n?'חדש':w.l?'+'+w.l:'')}),el('div',{},[el('b',{text:d[1]}),UI.rar(w),el('small',{text:UI.stat(w)}),o.cmp&&df>0?el('em',{class:'k-up',text:'חזק יותר ב־'+df}):''])]);return n;},
+// stronger or weaker than what is worn: the same words and colours in the bag, the weapon house, the market and the road
+cmp:function(w){var df=K.better(w);return df>0?el('em',{class:'k-up',text:'▲ חזק יותר ב־'+df}):df<0?el('em',{class:'k-dn',text:'▼ חלש יותר ב־'+(-df)}):el('em',{class:'k-eq',text:'שווה למה שעליך'});},
+item:function(w,f,o){o=o||{};var d=D.ITEMS[w.i];var n=el(f?'button':'div',{class:'item k-item r'+w.r+UI.glow(w),type:f?'button':null,'aria-pressed':o.on===undefined?null:String(o.on),onclick:f||function(){}},[el('img',{src:IMG+d[2],alt:'',loading:'lazy'}),el('span',{class:'lv',text:o.tag||(w.n?'חדש':w.l?'+'+w.l:'')}),el('div',{},[el('b',{text:d[1]}),UI.rar(w),el('small',{text:UI.stat(w)}),o.cmp?UI.cmp(w):''])]);return n;},
 // what makes this piece special
 does:function(w){var a=[],f=D.WF[w.i],t=D.TIER[D.tier(w.i)-1];if(f){a.push([D.FAM[f][0],D.FAM[f][1]]);if(t[3])a.push([t[0],t[4]]);}var x=UI.extra(w);if(x)a.push(['תוספת',x]);return a;},
 doesList:function(w){var a=UI.does(w);return a.length?el('ul',{class:'k-does'},a.map(function(x){return el('li',{},[el('b',{text:x[0]+': '}),x[1]]);})):'';},
