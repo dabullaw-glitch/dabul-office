@@ -6,10 +6,11 @@ var rnd=function(n){return Math.floor(R()*n);},pick=function(a){return a[rnd(a.l
 function wpick(w){var t=w.reduce(function(a,x){return a+x;},0),r=R()*t;for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.length-1;}
 // a merchant tries to bring something worth buying
 function ware(p,min){var w;for(var i=0;i<5;i++){w=K.make({lvl:Math.max(p.lvl,s.lvl),min:min});if(K.better(w)>0)break;}return w;}
-function fresh(){return{v:2,made:0,name:'',hero:'w',lvl:1,xp:0,hp:100,en:20,gold:120,pot:2,bot:0,gear:{head:1,body:1,weapon:1,shield:1,boots:1,amulet:1},wear:{head:{i:'h1',r:0},body:{i:'b1',r:0},weapon:{i:'w1',r:0},shield:{i:'s1',r:0},boots:{i:'f1',r:0},amulet:{i:'a1',r:0}},bag:[],u:1,free:0,pts:{atk:0,hp:0,agi:0},t:Date.now(),q:null,places:{},c:{wins:0,losses:0,block:0,ups:0,tries:0,stories:0,legend:0,visits:0,sold:0},ach:{},gift:{n:0,d:''},g:0,mates:{},on:[],flag:null,enc:null,pend:null};}
+function fresh(){return{v:2,made:0,name:'',hero:'w',lvl:1,xp:0,hp:100,en:20,gold:120,pot:2,bot:0,gear:{head:1,body:1,weapon:1,shield:1,boots:1,amulet:1},wear:{head:{i:'h1',r:0},body:{i:'b1',r:0},weapon:{i:'w1',r:0},shield:{i:'s1',r:0},boots:{i:'f1',r:0},amulet:{i:'a1',r:0}},bag:[],u:1,free:0,pts:{atk:0,hp:0,agi:0},t:Date.now(),q:null,places:{},c:{wins:0,losses:0,block:0,ups:0,tries:0,stories:0,legend:0,visits:0,sold:0},ach:{},gift:{n:0,d:''},g:0,mates:{},on:[],flag:null,enc:null,pend:null,mq:0,at:'city',shop:null};}
 var s=store.get('kingdom',null);
 if(!s)s=fresh();
 else if(s.v!==2){var o=s;s=fresh();['lvl','xp','hp','en','gold','pot','gear','t'].forEach(function(k){if(o[k]!==undefined)s[k]=o[k];});s.name=o.name||'';s.c.wins=o.wins||0;s.c.losses=o.losses||0;}
+if(s.mq===undefined){s.mq=0;s.at='city';s.shop=null;}s.c.perfect=s.c.perfect||0;
 var K=window.K={s:s,D:D,fresh:fresh,
 rng:function(f){R=f;},rnd:rnd,
 save:function(){store.set('kingdom',s);K.head();},
@@ -48,7 +49,7 @@ train:function(k){if(!s.free)return false;s.free--;s.pts[k]++;if(k==='hp')s.hp+=
 MAX:15,
 cost:function(k){var g=s.gear[k];return 30+g*g*20;},
 chance:function(k){return Math.min(100,Math.max(40,100-(s.gear[k]-1)*6)+(K.has('rotem')?8:0));},
-upgrade:function(k){var c=K.cost(k);if(s.gear[k]>=K.MAX)return'max';if(s.gold<c)return'gold';s.gold-=c;s.c.tries++;s.q.up++;var ok=R()*100<K.chance(k);if(ok){s.gear[k]++;s.c.ups++;}if(s.g===2)s.g=3;K.save();return ok?'ok':'fail';},
+upgrade:function(k,b){var c=K.cost(k);if(s.gear[k]>=K.MAX)return'max';if(s.gold<c)return'gold';s.gold-=c;s.c.tries++;s.q.up++;var ok=R()*100<K.chance(k)+(b||0);if(ok){s.gear[k]++;s.c.ups++;}if(s.g===2)s.g=3;K.save();return ok?'ok':'fail';},
 gain:function(x,g){s.xp+=Math.round(x);s.gold=Math.max(0,s.gold+Math.round(g));var up=0;while(s.xp>=K.need(s.lvl)){s.xp-=K.need(s.lvl);s.lvl++;s.free++;up++;var t=K.stats();s.hp=t.maxHp;s.en=Math.max(s.en,t.maxEn);}K.save();return up;},
 opened:function(l){return D.PLACES.filter(function(p){return p.lvl===l;}).map(function(p){return p.n;});},
 // quests of the day and daily gift
@@ -65,7 +66,7 @@ bottle:function(){if(!s.bot)return false;s.bot--;s.en+=10;K.save();return true;}
 count:function(k){return k==='lvl'?s.lvl:k==='places'?Object.keys(s.places).length:k==='mates'?Object.keys(s.mates).length:k==='flag'?(s.flag?1:0):s.c[k]||0;},
 check:function(){var n=[];D.ACH.forEach(function(a){if(!s.ach[a[0]]&&K.count(a[3])>=a[4]){s.ach[a[0]]=1;s.gold+=a[5];n.push(a);}});if(n.length)K.save();return n;},
 // the map
-open:function(p){return s.lvl>=p.lvl;},
+open:function(p){return s.lvl>=p.lvl&&(!p.east||!!s.c.b_keeper);},
 bossLvl:function(p){return p.boss?D.FOES[p.boss].boss+9*(s.c['b_'+p.boss]||0):99;},bossDue:function(p){return!!p.boss&&K.open(p)&&s.lvl>=K.bossLvl(p);},
 trip:function(p){return Math.max(1,p.cost-(K.has('shahar')?1:0));},
 unit:function(){return 14+s.lvl*5;},xunit:function(){return 11+s.lvl*4;},

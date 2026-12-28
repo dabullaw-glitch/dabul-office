@@ -11,8 +11,9 @@ var tags=$$('.st-tag[data-b]').map(function(b){var k=b.dataset.b;b.onclick=funct
 function put(e,p){e.style.transform='translate(-50%,-50%) translate('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px)';}
 var IN={steel:'pour',parts:'forge',works:'hall',port:'port'},NM={steel:'להיכנס ליציקה',parts:'לחשל בפטיש הקיטור',works:'להיכנס לאולם',port:'להיכנס לנמל'};
 var TY={steel:800,coal:542,ore:542,parts:542,works:542,store:800,port:884},hint=0;
-var C=Scene.make($('#cv'),{onpick:function(k){if(k==='tower')U.enter('tower');else if(k==='crate')grab();else if(k){if(IN[k]&&s().lv[k])U.enter(IN[k]);else show(k);}else shut();},ondrag:function(){hint=9;},onfirst:function(){if(U.now==='city')Shell.ready();},sound:function(k){if(U.now==='city')U.snd(k);},onframe:function(c){tags.forEach(function(t){put(t.b,c.at(t.k==='port'?1650:t.x,TY[t.k]));});var tp=c.at(1720,118),mn=innerHeight<=520?70:innerWidth<=1000?122:84;tp[1]=Math.max(mn,tp[1]);put(tw,tp);if(!cr.hidden){var h=c.hook();put(cr,c.at(h[0],h[1]+72));}}});
-function spots(){var x=s();tags.forEach(function(t){var l=x.lv[t.k],no=S.locked(t.k),can=!no&&x.coins>=S.cost(t.k),q=state(t.k);t.b.className='st-tag'+(t.k===open?' on':'')+(l?'':' off')+(can?' can':'')+(q[0]?' '+q[0]:'');U.set(t.s,q[1]||(l?'רמה '+l:can?'אפשר לפתוח':'סגור'));});var b=x.tower.best;U.set($('small',tw),b?'קומה '+b+' מתוך 10':'עוד לא נכבש');}
+var C=Scene.make($('#cv'),{onpick:function(k){if(k==='tower')U.enter('tower');else if(k==='crate')grab();else if(k){if(IN[k]&&s().lv[k])U.enter(IN[k]);else show(k);}else shut();},ondrag:function(){hint=9;},onfirst:function(){if(U.now==='city')Shell.ready();},sound:function(k){if(U.now==='city')U.snd(k);},onframe:function(c){tags.forEach(function(t){put(t.b,c.at(t.k==='port'?1650:t.x,TY[t.k]));});var tp=c.at(1720,118),mn=innerHeight<=520?70:innerWidth<=1000?122:84;tp[1]=Math.max(mn,tp[1]);tp[0]=Math.max(56,Math.min(innerWidth-56,tp[0]));put(tw,tp);if(!cr.hidden){var h=c.hook();put(cr,c.at(h[0],h[1]+72));}}});
+function goalAt(){var q=S.step();if(!q)return'';return{'steel/workshop/':'works','steel/market/':'port','steel/raid/':'tower'}[q[1]]||(q[2]==='#pour'?'steel':q[2]==='#forge'?'parts':q[2]==='#b-coal'&&s().lv.coal>=2?'ore':q[2].slice(0,3)==='#b-'?q[2].slice(3):'');}
+function spots(){var x=s(),ga=goalAt();tw.classList.toggle('goal',ga==='tower');tags.forEach(function(t){var l=x.lv[t.k],no=S.locked(t.k),can=!no&&x.coins>=S.cost(t.k),q=state(t.k);t.b.className='st-tag'+(t.k===open?' on':'')+(l?'':' off')+(can?' can':'')+(ga===t.k?' goal':'')+(q[0]?' '+q[0]:'');U.set(t.s,q[1]||(l?'רמה '+l:can?'אפשר לפתוח':'סגור'));});var b=x.tower.best;U.set($('small',tw),b?'קומה '+b+' מתוך 10':'עוד לא נכבש');}
 // ---- the sheet
 var side=$('#side'),R={};
 function shut(){if(!open)return;open=null;C.sel=null;side.hidden=true;$('#live').classList.remove('shown');C.free(0,bar());C.home();spots();}
@@ -80,6 +81,6 @@ U.goto=function(h){var m=/^#b-(\w+)/.exec(h);if(m&&S.B[m[1]])show(m[1]);else if(
 U.where=function(h){return /^#b-/.test(h)?'#upside':({'#make':'#hgo','#garage':'#hup','#go':'#start','#load':'#v-port .act','#offers':'#ol'}[h]||h);};
 addEventListener('resize',function(){if(open)fit();else C.free(0,bar());});C.free(0,bar());C.home();U.ambient=true;U.amb(true);U.sentShip=function(){C.ship();};
 tw.onclick=function(){U.enter('tower');};U.city=C;U.pv=PV;
-var first=(window.DATA||{}).place||'city';if(first==='city')U.start();else{Stage.wait(PL[first].pics).then(function(){swap(first,location.hash);U.start();Shell.ready();});}
+if(history.state&&history.state.p)history.replaceState(null,'');S.sync();PL.port.mdraw();var first=(window.DATA||{}).place||'city';if(first==='city')U.start();else{Stage.wait(PL[first].pics).then(function(){swap(first,location.hash);U.start();Shell.ready();});}
 if(location.hash&&first==='city')setTimeout(function(){U.travel('steel/',location.hash);},900);
 })();

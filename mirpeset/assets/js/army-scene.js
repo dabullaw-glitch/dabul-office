@@ -58,7 +58,7 @@ function torch(p){x.strokeStyle='rgb('+L.m.map(function(m,i){return Math.round([
 function glow(X,Y,R,a){if(a<=.01)return;x.globalAlpha=a;x.drawImage(GLOW,X-R,Y-R,R*2,R*2);}
 var GL=[[300,858],[420,846],[540,868],[640,888],[760,908],[880,932],[960,950],[1080,972],[1190,985],[1330,1002],[1480,1022],[1590,1036]],gl=GL.map(function(){return Math.random()*6;});
 function update(dt){T+=dt;E.BK.forEach(function(b){pop[b]=Math.max(0,(pop[b]||0)-dt*.8);});air.step(dt);}
-function paint(c,dt,V){x=c;zoom=V.z;var gr=lit('a_ground.jpg');if(!gr)return;x.drawImage(gr,0,0,W,Hh);var G={},l=[];E.BK.forEach(function(b){G[b]=geo(b);});
+function paint(c,dt,V){x=c;zoom=V.z;var gr=lit('a_ground.webp');if(!gr)return;x.drawImage(gr,0,0,W,Hh);var G={},l=[];E.BK.forEach(function(b){G[b]=geo(b);});
 if(L.n>.55){var R=E.rng(7);x.fillStyle='#fff';for(var i=0;i<46;i++){var tw=(L.n-.5)*1.5*(.35+R()*.6)*(.8+.2*Math.sin(T*2+i));x.globalAlpha=Math.min(.9,tw);var px=1395+R()*520,py=R()*62,z=R()<.2?2:1.2;x.fillRect(px,py,z,z);}x.globalAlpha=1;}
 x.globalCompositeOperation='lighter';GL.forEach(function(p,i){for(var j=0;j<3;j++){var a=Math.sin(T*(1.3+j*.5)+gl[i]+j*2.1);if(a<.2)continue;x.globalAlpha=(a-.2)*(.5-.28*L.n);x.fillStyle=L.n>.5?'#8FB0E8':'#EAF6FF';x.beginPath();x.ellipse(p[0]+j*31+Math.sin(T*.6+i)*7,p[1]+j*13+Math.sin(i*3+j)*7,15*a,1.7,.13,0,7);x.fill();}});
 // the big fire in the middle
@@ -83,7 +83,7 @@ air.draw(x,1-L.n*.45,17/zoom);}
 function need(){return E.BK.map(function(b){return'a_c_'+b+'_'+stage(Math.max(1,s.b[b]))+'.webp';});}
 relight();setInterval(relight,3e4);
 api={W:W,H:Hh,max:1.75,FIND:FIND,AT:AT_,
-ready:function(){return Promise.all(['a_ground.jpg','a_set_us.webp','a_set_work.webp','a_flag_us.jpg','a_ico.webp'].concat(need()).map(load)).then(function(){recrew();});},
+ready:function(){return Promise.all(['a_ground.webp','a_set_us.webp','a_set_work.webp','a_flag_us.jpg','a_ico.webp'].concat(need()).map(load)).then(function(){recrew();});},
 enter:function(){if(o.enter)o.enter();},update:update,draw:paint,tap:function(X,Y){if(o.tap)o.tap(X,Y);},
 geo:geo,select:function(b){sel=b;},
 /** new state: other people, other pictures */

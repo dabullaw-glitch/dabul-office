@@ -28,7 +28,7 @@ function update(dt){T+=dt;air.step(dt);if(go){go.t+=dt/go.l;if(go.t>=1&&go.f){va
 api={W:W,H:Hh,max:1.9,P:P,GATE:GATE,ready:function(){var s=o.s();return Promise.all(['a_valley.jpg','a_set_us.webp','a_set_foe.webp','a_flag_us.jpg','a_flag_foe.jpg','a_c_wall_'+CampScene.stage(Math.max(1,s.b.wall))+'.webp'].map(AV.load));},
 enter:function(v){V=v;go=null;if(o.enter)o.enter(v);},draw:draw,update:update,tap:function(X,Y){if(o.tap)o.tap(X,Y);},pos:function(i){return[E.RIV[i].pos[0]/100*W,E.RIV[i].pos[1]/100*Hh];},
 /** small signs that walk with the columns: {inc:tag, scout:tag, trip:tag} */
-signs:function(m){mk=m;},has:function(k){return!!heads[k];},
+signs:function(m){mk=m;},where:function(){var s=o.s(),d=Math.max(0,Math.min(1,(s.inc.at-Date.now())/(180*6e4)));return at(P[s.inc.r],.07+d*.9);},has:function(k){return!!heads[k];},
 /** the army leaves for camp i. a touch jumps to the end */
 march:function(i,n){return new Promise(function(ok){go={i:i,t:0,l:calm?.6:3.2+E.RIV[i].dist*.25,n:Math.max(4,Math.min(26,Math.ceil(E.sum(n)/2.5)+2)),k:kinds(n),f:ok};AS.march();AS.march(1.5);AS.march(3);AS.drum();});},skip:function(){if(go&&go.f)go.t=Math.max(go.t,.93);}};return api;};
 window.Valley.P=P;window.Valley.at=at;
