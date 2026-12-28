@@ -1,6 +1,6 @@
 // family league: everything is kept in this browser only
 (function(){'use strict';
-var box=$('#fam'),L=LEAGUE,GM=['dor','map','timeline','crossword'],w=L.week(DAY.now()),SH={dor:'דור מול דור',map:'איפה זה',timeline:'מה קדם',crossword:'התשחץ'};
+var box=$('#fam'),L=LEAGUE,GM=['word','groups','sudoku','dor','map','timeline','crossword'],w=L.week(DAY.now()),SH={dor:'דור מול דור',map:'איפה זה',timeline:'מה קדם',crossword:'התשחץ',word:'חלונות',groups:'שולחנות',sudoku:'סודוקו'};
 function id(f){var i=1;while(f.members.some(function(m){return m.id==='p'+i;})||f.log.some(function(x){return x.p==='p'+i;}))i++;return'p'+i;}
 function field(lab,i,o){var n=el('input',Object.assign({class:'in',id:i,maxlength:'14',autocomplete:'off'},o||{}));return el('div',{class:'da-fd'},[el('label',{for:i,text:lab}),n]);}
 function draw(){box.textContent='';var f=L.get();$('#fam-more').hidden=!f;if(!f)create();else table(f);}
@@ -13,12 +13,12 @@ function create(){var fm=el('form',{class:'da-box',novalidate:''}),g=el('div',{c
   if(!L.put({name:n,members:m.map(function(x,i){return{id:'p'+(i+1),n:x};}),log:[]})){e.textContent='הדפדפן לא נותן לשמור. במצב גלישה פרטית זה לא יעבוד.';return;}draw();$('h2',box).setAttribute('tabindex','-1');$('h2',box).focus();});
  box.append(fm);}
 /* ---- the week ---- */
-function table(f){var now=L.week(DAY.now()),t=L.table(w),any=t.some(function(r){return r.t;}),top=any?t.filter(function(r){return r.t===t[0].t;}):[];
+function table(f){var now=L.week(DAY.now()),t=L.table(w),any=t.some(function(r){return r.t;}),US=GM.filter(function(g){return t.some(function(r){return g in r.g;});}),top=any?t.filter(function(r){return r.t===t[0].t;}):[];
  var nav=el('div',{class:'fa-wk'},[el('button',{type:'button',class:'btn line',text:'שבוע קודם',disabled:w<=0?'':null,onclick:function(){w-=7;draw();}}),el('p',{},[el('b',{text:w===now?'השבוע':w===now-7?'שבוע שעבר':'שבוע'}),el('span')]),el('button',{type:'button',class:'btn line',text:'שבוע הבא',disabled:w>=now?'':null,onclick:function(){w+=7;draw();}})]);
  $('span',nav).textContent='מ-'+DAY.short(w)+' עד '+DAY.short(w+6);
- var hr=el('tr',{},[el('th',{scope:'col',text:'שם'})]);GM.forEach(function(g){hr.append(el('th',{scope:'col',class:'gm',text:SH[g]}));});hr.append(el('th',{scope:'col',text:'סך הכול'}));
- var tb=el('tbody');t.forEach(function(r){var x=el('tr',{class:any&&r.t===t[0].t?'lead':''},[el('th',{scope:'row',text:r.n})]);GM.forEach(function(g){x.append(el('td',{class:'gm',text:g in r.g?r.g[g]:''}));});x.append(el('td',{class:'tt',text:r.t}));tb.append(x);});
- box.append(el('div',{class:'da-box fa-t'},[el('h2',{text:f.name}),nav,el('table',{},[el('caption',{class:'sr',text:'טבלת הנקודות של השבוע'}),el('thead',{},[hr]),tb]),el('p',{class:'fa-s',text:!any?'עוד אין נקודות בשבוע הזה. משחקים, ובסוף המשחק בוחרים שם.':(w===now?'בראש כרגע: ':'ניצחון בשבוע הזה: ')+top.map(function(r){return r.n;}).join(' ו')+', '+t[0].t+' נקודות.'}),el('div',{class:'btns'},[el('a',{class:'btn',href:BASE+'games/dor/',text:'לשחק עכשיו'}),any?el('button',{type:'button',class:'btn line',text:'לשתף',onclick:function(){shareText('הליגה של '+f.name+', '+$('.fa-wk span',box).textContent+'\n'+t.map(function(r,i){return(i+1)+'. '+r.n+': '+r.t;}).join('\n'),new URL(BASE+'family/',location.href.split('#')[0]).href);}}):''])]));
+ var hr=el('tr',{},[el('th',{scope:'col',text:'שם'})]);US.forEach(function(g){hr.append(el('th',{scope:'col',class:'gm',text:SH[g]}));});hr.append(el('th',{scope:'col',text:'סך הכול'}));
+ var tb=el('tbody');t.forEach(function(r){var x=el('tr',{class:any&&r.t===t[0].t?'lead':''},[el('th',{scope:'row',text:r.n})]);US.forEach(function(g){x.append(el('td',{class:'gm',text:g in r.g?r.g[g]:''}));});x.append(el('td',{class:'tt',text:r.t}));tb.append(x);});
+ box.append(el('div',{class:'da-box fa-t'},[el('h2',{text:f.name}),nav,el('table',{class:US.length>5?'many':''},[el('caption',{class:'sr',text:'טבלת הנקודות של השבוע'}),el('thead',{},[hr]),tb]),el('p',{class:'fa-s',text:!any?'עוד אין נקודות בשבוע הזה. משחקים, ובסוף המשחק בוחרים שם.':(w===now?'בראש כרגע: ':'ניצחון בשבוע הזה: ')+top.map(function(r){return r.n;}).join(' ו')+', '+t[0].t+' נקודות.'}),el('div',{class:'btns'},[el('a',{class:'btn',href:BASE+'games/',text:'לשחק עכשיו'}),any?el('button',{type:'button',class:'btn line',text:'לשתף',onclick:function(){shareText('הליגה של '+f.name+', '+$('.fa-wk span',box).textContent+'\n'+t.map(function(r,i){return(i+1)+'. '+r.n+': '+r.t;}).join('\n'),new URL(BASE+'family/',location.href.split('#')[0]).href);}}):''])]));
  add(f);people(f);}
 /* ---- a result from another phone, or from a game without automatic points ---- */
 function sel(i,l,a){var s=el('select',{class:'in',id:i});a.forEach(function(o){s.append(el('option',{value:o[0],text:o[1]}));});return el('div',{class:'da-fd'},[el('label',{for:i,text:l}),s]);}

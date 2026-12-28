@@ -19,7 +19,7 @@ var SFX={pin:function(){tone(520,0,.09,.16,'triangle');tone(180,.02,.12,.18);},g
 var sb=$('#mgs');function sbtn(){sb.setAttribute('aria-pressed',snd);sb.setAttribute('aria-label',snd?'לכבות צלילים':'להפעיל צלילים');}sbtn();
 sb.onclick=function(){snd=!snd;store.set('sound',snd);sbtn();SFX.pin();};
 /* ---- view ---- */
-function wide(){return W>900||matchMedia('(max-height:500px) and (pointer:coarse) and (orientation:landscape)').matches;}
+function wide(){return (W>900)||matchMedia('(max-height:500px) and (pointer:coarse) and (orientation:landscape)').matches;}
 function inset(){if(wide()){var r=panel.getBoundingClientRect(),c=cv.getBoundingClientRect();return{l:24,r:c.right-r.left+16,t:28,b:28};}
  return{l:14,r:14,t:panel.offsetHeight+10,b:foot.offsetHeight+18};}
 function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(W*D);cv.height=Math.round(H*D);var f=fit([[33.36,34.2],[29.47,35.9]]);minZ=f.z*.86;maxZ=Math.max(760,f.z*7);}
@@ -104,14 +104,15 @@ function say(r){return(r.raw<1?'פחות מקילומטר מהמקום.':r.km===
 function count(){var n=$('#mgn'),v=S.g[cur].pts;if(!n)return;if(RM){n.textContent=v;return;}var s=performance.now();(function f(){var a=Math.min(1,(performance.now()-s)/600);n.textContent=Math.round(v*(1-Math.pow(1-a,3)));if(a<1&&n.isConnected)requestAnimationFrame(f);})();}
 function next(){if(phase!=='show')return;if(cur<ROUNDS-1)round(cur+1);else end(false);}
 function verdict(t){return t>=460?'מכירים כאן כל אבן.':t>=380?'עין של מטיילים.':t>=280?'יפה. עוד טיול או שניים.':t>=160?'הכיוון נכון, המרחק עוד לא.':'מחר יש מפה חדשה, ועוד הזדמנות.';}
-function stats(){var s=store.get('map.stats',{n:0,best:0,run:0,last:null}),t=total();if(s.last!==day){s.run=s.last===day-1?s.run+1:1;s.n++;s.last=day;s.best=Math.max(s.best,t);store.set('map.stats',s);}return s;}
+function stats(){var s=store.get('map.stats',{n:0,best:0,run:0,last:null}),t=total();if(s.last!==day){s.run=s.last===day-1?s.run+1:1;s.n++;s.last=day;s.best=Math.max(s.best,t);store.set('map.stats',s);}if(window.DAY)DAY.save('map',day+8,{s:Math.round(t/50),m:S.g.map(function(r){return r.pts>=80?1:r.pts>=45?2:0;}).join(''),t:t});return s;}
 function end(back){phase='end';S.look=undefined;root.className='mg on fin';var t=total(),s=free?null:stats();
  set([el('div',{class:'mg-n'},[el('b',{text:verdict(t)}),el('span',{class:'mg-s'},[el('strong',{text:t}),' מתוך 500'])]),
  el('ol',{class:'mg-l'},S.g.map(function(r,i){var p=P[S.q[i*2]];return el('li',{},[el('button',{type:'button',onclick:function(){S.look=i;fly(fit([[p[1]+.2,p[2]],[p[1]-.1,p[2]],[r.la,r.lo]],420),600);$$('.mg-l button').forEach(function(b,j){b.setAttribute('aria-pressed',i===j);});}},[el('span',{text:p[0]}),el('small',{text:Math.round(r.raw)+' ק"מ'}),el('b',{text:r.pts})])]);})),
  s?el('p',{class:'mg-f',text:(s.run>1?s.run+' ימים ברצף. ':'')+'השיא שלכם: '+s.best+'. חמש חידות חדשות מחר.'}):el('p',{class:'mg-f',text:'משחק חופשי לא נכנס לשיא.'})]);
- var b=$('#mgb');b.disabled=false;b.textContent='לשתף תוצאה';b.onclick=share;var f=$('#mg2');f.hidden=false;f.textContent='משחק חופשי';f.onclick=function(){start(true);};head();live.textContent='סך הכול '+t+' מתוך 500. '+verdict(t);after();fly(home(),back?0:800);if(!back&&t>=280)SFX.good();}
-function share(){var t='איפה זה בארץ? '+(free?'משחק חופשי':t0.d+'.'+t0.m+'.'+t0.y)+'\n'+total()+' מתוך 500\n'+S.g.map(function(r){return r.pts;}).join(' | '),u=location.href.split('?')[0].split('#')[0];
- if(navigator.share)navigator.share({text:t,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+u).then(function(){T('התוצאה הועתקה. אפשר להדביק בהודעה.');},function(){T('לא הצלחנו להעתיק');});else T(total()+' מתוך 500');}
+ var b=$('#mgb');b.disabled=false;b.textContent='לשתף תוצאה';b.onclick=share;var f=$('#mg2');f.hidden=false;f.textContent='משחק חופשי';f.onclick=function(){start(true);};head();live.textContent='סך הכול '+t+' מתוך 500. '+verdict(t);after();fly(home(),back?0:800);if(!back&&t>=280)SFX.good();after_();}
+function share(){Share.open({title:'איפה זה בארץ?',day:free?0:day+8,big:total()+' מתוך 500',line:free?'משחק חופשי':'הסיבובים: '+S.g.map(function(r){return r.pts;}).join(' | '),pic:Share.PIC.map,rows:[S.g.map(function(r){return r.pts>=80?'1':r.pts>=45?'2':'0';})],cta:'אפשר לנצח אותי?'});}
+/* the run and the next games, under the map */
+function after_(){var b=$('#mge');if(!b||free)return;b.hidden=false;b.querySelector('.in_').replaceChildren(dayEnd('map'));}
 var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){size();if(phase==='play'&&!pin||phase==='end')fly(home(),0);else kick();},120);});
 size();V=home();start(false);if(document.fonts)document.fonts.ready.then(function(){size();if(phase!=='show'&&!pin){V=home();}kick();});
 /* for the test script */
