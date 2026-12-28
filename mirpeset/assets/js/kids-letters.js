@@ -25,7 +25,7 @@ function go(q){if(done||demo)return;var s=S[si],T=18,best=-1,bd=1e9;for(var j=s.
 if(bd<T){off=0;if(best>s.i){if(Math.floor(best/9)>Math.floor(s.i/9))KD.fx('tap');s.i=best;}if(s.i>=s.p.length-4){s.i=s.p.length-1;next();}}else if(bd>27){off++;if(off===14){$('#nm').textContent='חוזרים לנקודה הכתומה';KD.say('חוזרים לנקודה');}}}
 function next(){var s=S[si],p=s.p[s.p.length-1],b=cv.getBoundingClientRect(),k=b.width/cv.width;KD.burst(b.left+(ox+p[0]*scale)*k,b.top+(oy+p[1]*scale)*k);si++;$('#nm').textContent=L[cur][1];down=false;if(si<S.length){KD.fx('good');return;}
 done=true;var l=L[cur],w=KD.W[l[2]][0],d=did(),first=d.indexOf(cur)<0;if(first){d.push(cur);store.set('kids.letters',d);}
-wd.textContent='';wd.append(el('img',{src:KD.pic(l[2]),alt:''}),el('b',{},[el('i',{text:w[0]}),w.slice(1)]));wd.classList.add('in');KD.fx('win');
+wd.textContent='';wd.append(el('img',{src:KD.pic(l[2]),alt:''}),el('b',{},[el('i',{text:w[0]}),w.slice(1)]));wd.classList.add('kdin');KD.fx('win');
 setTimeout(function(){KD.say(['יופי!','כל הכבוד!','איזה יופי!'][KD.rnd(3)]+' '+l[1]+' של '+w);},650);if(first)setTimeout(function(){KD.sticker(l[2]);},1700);$('#nx').focus({preventScroll:true});}
 cv.addEventListener('pointerdown',function(e){demo=null;if(!done&&S[si]&&S[si].i&&S.some(function(s,k){return k>si&&s.i;}))reset();down=true;try{cv.setPointerCapture(e.pointerId);}catch(x){}go(at(e));e.preventDefault();});
 cv.addEventListener('pointermove',function(e){if(!down)return;var l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(function(z){if(down)go(at(z));});});

@@ -20,3 +20,5 @@
 .arc-lock,.arc-lock body{overflow:hidden}.arc.arc-full{position:fixed;inset:0;height:100vh;height:100dvh;width:100vw;z-index:90;border-radius:0;min-height:0;max-height:none!important}.arc-full .arc-hud{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .arc-list .card img{aspect-ratio:6/5}
 @media(max-width:760px){.arc-wrap{padding:0}.arc{border-radius:0;height:calc(100svh - 56px - 74px);min-height:440px;max-height:720px}.arc.arc-board{height:calc(100svh - 56px - 74px)}.arc-head{padding:14px 16px 0;margin:0;order:2;display:block}.arc-head .crumbs{display:none}.arc-head h1{font-size:26px}.arc-wrap{display:flex;flex-direction:column}.arc-sc{font-size:30px}.arc-hud{padding:10px 12px}.arc-pn{padding:22px 18px}.arc-pn h2{font-size:30px}.arc-say{font-size:28px}.arc-say.num{font-size:88px}}
+.arc:not(.arc-on) .arc-nums{visibility:hidden}.arc-pn p{text-wrap:balance}
+.arc-ov.arc-st{align-items:flex-start}.arc-st .arc-pn{margin:min(7vh,60px) auto auto}

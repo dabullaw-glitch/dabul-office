@@ -74,12 +74,14 @@ function draw(G,c){back(G,c);G.world(c,function(){var i,m,d;
   c.fillStyle='#3b2614';c.beginPath();c.arc(0,tp-28,8,0,6.3);c.fill();c.fillStyle='#b98f58';c.beginPath();c.arc(-1,tp-29,5.4,0,6.3);c.fill();c.restore();
   if(S.n<4&&!f){var t=S.T[S.T.length-1];c.setLineDash([3,11]);c.lineCap='round';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.75)';c.beginPath();c.moveTo(h.x,h.y+d.h/2+12);c.lineTo(h.x,t.y-KIND[t.k].h*.55);c.stroke();c.setLineDash([]);c.lineCap='butt';}}
  });}
-Arc.game({key:'tower',title:'מגדל אבטיחים',line:'נגיעה אחת מפילה אבטיח. בונים גבוה ולא נותנים למגדל ליפול.',fit:[400,720],
+var GAME=Arc.game({key:'tower',title:'מגדל אבטיחים',line:'נגיעה אחת מפילה אבטיח. בונים גבוה ולא נותנים למגדל ליפול.',fit:[400,720],
  images:{bg:'ab_square.jpg',cl:{src:'ab_clouds.webp',frames:{a:[2,2,490,270],b:[2,276,353,135],c:[2,414,270,100]}},m:{src:'ab_melons.webp',frames:{oval:[2,2,410,319],long:[416,2,416,262],half:[2,325,321,202],small:[327,325,197,210],slice:[528,325,318,192]}}},
  music:{bpm:92,root:196,lead:[0,null,4,7,null,9,7,null,5,null,4,2,null,4,null,null],bass:[0,null,null,null,-5,null,null,null,5,null,null,null,-5,null,null,null]},
  start:function(G){S=G.st=fresh();if(G.el.classList.contains('arc-on')){next(G);hud(G);G.say('נוגעים כדי לשחרר',1.6);}else{[['long',9],['half',-14],['oval',12],['small',-6]].forEach(function(q){S.T.push({k:q[0],dx:q[1],a:0,w:0,f:0,sq:0});});}camera(G,0,true);},
  idle:function(G,dt){G.t+=dt;for(var i=0;i<2;i++){pose();wobble(G,dt/2);}S.T[2].w+=Math.sin(G.t*1.7)*.35*dt;camera(G,dt);},
  update:function(G,dt){wind(G,dt);swing(G,dt);world(G,dt);camera(G,dt);if(G.state==='play')hud(G);},
  resize:function(G){camera(G,0,true);},
- draw:draw,down:function(G){drop(G);},key:function(G,k,on){if(on&&(k==='space'||k==='down'||k==='enter')){drop(G);return true;}}});
+ draw:draw,down:function(G){drop(G);}});
+/* 'key' is also the name the score is kept under, so the keyboard handler goes in after the start */
+if(GAME)GAME.cfg.key=function(G,k,on){if(on&&(k==='space'||k==='down'||k==='enter')){drop(G);return true;}};
 })();

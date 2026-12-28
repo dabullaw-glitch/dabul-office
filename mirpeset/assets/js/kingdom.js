@@ -4,6 +4,8 @@
 var D=KD,day=ilToday().key,R=Math.random;
 var rnd=function(n){return Math.floor(R()*n);},pick=function(a){return a[rnd(a.length)];};
 function wpick(w){var t=w.reduce(function(a,x){return a+x;},0),r=R()*t;for(var i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.length-1;}
+// a merchant tries to bring something worth buying
+function ware(p,min){var w;for(var i=0;i<5;i++){w=K.make({lvl:Math.max(p.lvl,s.lvl),min:min});if(K.better(w)>0)break;}return w;}
 function fresh(){return{v:2,made:0,name:'',hero:'w',lvl:1,xp:0,hp:100,en:20,gold:120,pot:2,bot:0,gear:{head:1,body:1,weapon:1,shield:1,boots:1,amulet:1},wear:{head:{i:'h1',r:0},body:{i:'b1',r:0},weapon:{i:'w1',r:0},shield:{i:'s1',r:0},boots:{i:'f1',r:0},amulet:{i:'a1',r:0}},bag:[],u:1,free:0,pts:{atk:0,hp:0,agi:0},t:Date.now(),q:null,places:{},c:{wins:0,losses:0,block:0,ups:0,tries:0,stories:0,legend:0,visits:0,sold:0},ach:{},gift:{n:0,d:''},g:0,mates:{},on:[],flag:null,enc:null,pend:null};}
 var s=store.get('kingdom',null);
 if(!s)s=fresh();
@@ -71,9 +73,9 @@ travel:function(id,boss){var p=D.PLACES.filter(function(x){return x.id===id;})[0
 var L=Math.max(p.lvl,Math.min(s.lvl,p.lvl+4)),left=D.STORIES[id].map(function(x,i){return i;}).filter(function(i){return m.st.indexOf(i)<0;}),e;
 if(boss){var bl=K.bossLvl(p);e={k:'boss',foe:p.boss,lvl:Math.max(bl,Math.min(s.lvl,bl+2))};}
 else if(left.length&&(m.n===1||R()<.5))e={k:'story',i:left[0]};
-else{var t=wpick([46,30,24]);if(t===0)e={k:'fight',foe:pick(p.foes),lvl:L};
+else{var t=wpick([46,30,24]);if(t===0){var fo=p.foes.filter(function(k){return D.FOES[k].lvl<=Math.max(s.lvl,p.lvl);});e={k:'fight',foe:pick(fo.length?fo:p.foes),lvl:L};}
 else if(t===1){var g=R();e={k:'find',i:rnd(p.f.length)};if(g<.4)e.gold=Math.round(K.unit()*(.8+R()));else if(g<.62)e.pot=1+(R()<.3?1:0);else e.item=K.make({lvl:Math.max(p.lvl,s.lvl)});}
-else e={k:'shop',w:[K.make({lvl:Math.max(p.lvl,s.lvl)}),K.make({lvl:Math.max(p.lvl,s.lvl),min:1})],off:m.fav?.8:1,sold:[]};}
+else e={k:'shop',w:[ware(p,0),ware(p,1)],off:m.fav?.8:1,sold:[]};}
 e.p=id;s.enc=e;if(e.k==='find'){if(e.gold)s.gold+=e.gold;if(e.pot)s.pot+=e.pot;if(e.item)K.put(e.item);e.up=K.gain(K.xunit()*.6,0);}K.save();return e;},
 // from the meeting to the battle page. leave gives it up
 accept:function(){var e=s.enc;s.pend={foe:e.foe,lvl:e.lvl,p:e.p,boss:e.k==='boss'?1:0};s.enc=null;K.save();},leave:function(){s.enc=null;s.pend=null;K.save();},

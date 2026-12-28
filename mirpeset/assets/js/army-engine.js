@@ -28,14 +28,14 @@ trails:{n:'שבילי סתר',x:'סיור מדויק לגמרי, ובחצי הז
 flame:{n:'אש הסלע',x:'10% להתקפה ו 10% לכל העובדים',lv:6,p:['shifts','drums','herbs'],b:3,k:3}};
 var LK=Object.keys(LAB);
 // rivals. n0: soldiers on day 0, up: growth, mix of kinds 1..4, w: wall, ag: how much they like to attack
-var RIV=[{n:'גדי',camp:'מחנה הבאר',x:'רועה חולם. אף פעם לא תוקף ראשון',pos:[16,84],n0:7,up:.4,mix:[1,0,6,0],w:0,ag:0,dist:1,rich:'food',say:'חבל. בדיוק הכנתי תה.'},
-{n:'שירז',camp:'מחנה השיירה',x:'סוחרת חדה. הרבה זהב, מעט חומה',pos:[46,50],n0:13,up:.42,mix:[2,6,2,0],w:1,ag:1,dist:2,rich:'gold',say:'את המחיר הזה עוד נחזיר.'},
-{n:'ארז',camp:'מחנה המצוק',x:'ארך רומח וגאה. חייליו בנויים כמוהו',pos:[67,70],n0:19,up:.44,mix:[7,2,1,0],w:1,ag:2,dist:2,rich:'food',say:'ניצחתם היום. הרומח שלי זוכר.'},
-{n:'ברוך הסתת',camp:'מחנה המחצבה',x:'החומה העבה באזור. בלי פורצים קשה להיכנס',pos:[20,52],n0:21,up:.45,mix:[3,1,5,2],w:4,ag:1,dist:3,rich:'stone',say:'אבן אפשר לסתת מחדש.'},
-{n:'האחיות רז',camp:'קן הנשרים',x:'יורות יחד ומסיימות זו לזו משפטים',pos:[12.5,14],n0:28,up:.47,mix:[1,8,1,0],w:2,ag:2,dist:4,rich:'wood',say:'פספסנו. לא נפספס פעמיים.'},
-{n:'איריס',camp:'מחנה התנורים',x:'נפחית קפדנית. שריון כבד לכולם',pos:[87.5,48],n0:33,up:.49,mix:[2,1,7,2],w:3,ag:2,dist:4,rich:'stone',say:'השריון נסדק. אני לא.'},
-{n:'צל',camp:'נקיק הצללים',x:'אוהב להפתיע. המחסן שלו מלא במה שלקח',pos:[91,23],n0:38,up:.5,mix:[4,5,1,1],w:2,ag:4,dist:5,rich:'gold',say:'יפה. לא שמעתי אתכם מגיעים.'},
-{n:'רעם הזקן',camp:'מבצר האש האדומה',x:'המפקד החזק בעמק. ממעט לדבר',pos:[57,11],n0:46,up:.55,mix:[4,3,5,3],w:5,ag:3,dist:6,rich:'gold',say:'סוף סוף יריב.'}];
+var RIV=[{n:'גדי',camp:'מחנה הבאר',x:'רועה חולם. אף פעם לא תוקף ראשון',pos:[18,79],pic:1,up1:1,n0:7,up:.4,mix:[1,0,6,0],w:0,ag:0,dist:1,rich:'food',say:'חבל. בדיוק הכנתי תה.'},
+{n:'שירז',camp:'מחנה השיירה',x:'סוחרת חדה. הרבה זהב, מעט חומה',pos:[46.5,56.5],pic:2,n0:13,up:.42,mix:[2,6,2,0],w:1,ag:1,dist:2,rich:'gold',say:'את המחיר הזה עוד נחזיר.'},
+{n:'ארז',camp:'מחנה המצוק',x:'ארך רומח וגאה. חייליו בנויים כמוהו',pos:[70,75.5],pic:5,n0:19,up:.44,mix:[7,2,1,0],w:1,ag:2,dist:2,rich:'food',say:'ניצחתם היום. הרומח שלי זוכר.'},
+{n:'ברוך הסתת',camp:'מחנה המחצבה',x:'החומה העבה באזור. בלי פורצים קשה להיכנס',pos:[21,58.5],pic:3,n0:21,up:.45,mix:[3,1,5,2],w:4,ag:1,dist:3,rich:'stone',say:'אבן אפשר לסתת מחדש.'},
+{n:'האחיות רז',camp:'קן הנשרים',x:'יורות יחד ומסיימות זו לזו משפטים',pos:[12.5,20],pic:4,n0:28,up:.47,mix:[1,8,1,0],w:2,ag:2,dist:4,rich:'wood',say:'פספסנו. לא נפספס פעמיים.'},
+{n:'איריס',camp:'מחנה התנורים',x:'נפחית קפדנית. שריון כבד לכולם',pos:[86.5,57],pic:6,n0:33,up:.49,mix:[2,1,7,2],w:3,ag:2,dist:4,rich:'stone',say:'השריון נסדק. אני לא.'},
+{n:'צל',camp:'נקיק הצללים',x:'אוהב להפתיע. המחסן שלו מלא במה שלקח',pos:[89,27.5],pic:7,n0:38,up:.5,mix:[4,5,1,1],w:2,ag:4,dist:5,rich:'gold',say:'יפה. לא שמעתי אתכם מגיעים.'},
+{n:'רעם הזקן',camp:'מבצר האש האדומה',x:'המפקד החזק בעמק. ממעט לדבר',pos:[57,20],pic:8,n0:46,up:.55,mix:[4,3,5,3],w:5,ag:3,dist:6,rich:'gold',say:'סוף סוף יריב.'}];
 var GUIDE=[{t:'שני עובדים פנויים. שלחו אותם לעבודה',go:'army/#work',b:'לעובדים'},{t:'שדרגו את חורשת השיטה, כדי שיהיה יותר עץ',go:'army/build/#b-wood',b:'לבנייה'},{t:'אמנו 8 נושאי רומח. השמונה הראשונים במתנה',go:'army/build/#train',b:'לאימון'},{t:'שלחו סיירים אל מחנה הבאר, לראות מי שם',go:'army/attack/?r=0',b:'לסיור'},{t:'צאו לקרב הראשון נגד מחנה הבאר',go:'army/attack/?r=0',b:'לקרב'},{t:'שדרגו את החומה. בסוף ההגנה למתחילים יבואו אליכם',go:'army/build/#b-wall',b:'לחומה'}];
 var GOALS=[['build',2,'לסיים 2 שדרוגים'],['train',12,'לאמן 12 לוחמים'],['win',1,'לנצח בקרב אחד'],['scout',2,'לשלוח סיירים פעמיים'],['win',2,'לנצח בשני קרבות'],['train',25,'לאמן 25 לוחמים'],['gather',600,'לאסוף 600 משאבים']];
 // one small story a day. two choices, the outcome is written on the button. amounts are times the level of the main tent
@@ -127,21 +127,21 @@ function side(n,at,hp,front){var o={n:{},at:at,hp:hp,front:front||0,p:0,n0:{}};f
 function life(x){var p=0;for(var k=1;k<5;k++)p+=x.n[k]*U[k].h;return p;}
 function battle(A,D,wl,wb){return{A:A,D:D,wl:wl,w:wallMax(wl,wb),w0:wallMax(wl,wb),turn:0,done:''};}
 function blow(X,Y,cut,arrows){var tot=0,w={},out={1:0,2:0,3:0,4:0};for(var j=1;j<5;j++){w[j]=Y.n[j]*U[j].h*(Y.front==j?2.4:1);tot+=w[j];}if(!tot)return out;
-for(var i=1;i<5;i++){if(X.n[i]<=0)continue;var pow=X.n[i]*U[i].a*X.at*.82*(arrows?(i==2?1.25:.35):1),t2=0,q={};for(j=1;j<5;j++){q[j]=w[j]*(U[i].beats==j?1.7:1);t2+=q[j];}for(j=1;j<5;j++)out[j]+=pow*q[j]/t2*mult(i,j)*cut/(U[j].h*Y.hp);}
+for(var i=1;i<5;i++){if(X.n[i]<=0)continue;var pow=X.n[i]*U[i].a*X.at*.5*(arrows?(i==2?1.25:.35):1),t2=0,q={};for(j=1;j<5;j++){q[j]=w[j]*(U[i].beats==j?1.7:1);t2+=q[j];}for(j=1;j<5;j++)out[j]+=pow*q[j]/t2*mult(i,j)*cut/(U[j].h*Y.hp);}
 return out;}
 /** one wave. call: 1 attacker, 2 defender gets the war call. returns what happened */
-function wave(b,R,call){b.turn++;var arrows=b.turn===1,ra=.88+R()*.24,rd=.88+R()*.24,part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
+function wave(b,R,call){b.turn++;var arrows=b.turn===1,ra=.8+R()*.4,rd=.8+R()*.4,part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
 var toD=blow(b.A,b.D,ra*cover*(call===1?1.4:1),arrows),toA=blow(b.D,b.A,rd*(call===2?1.4:1),arrows),w1=b.w;
-if(b.w>0&&!arrows){var hit=0;for(var k=1;k<5;k++)hit+=b.A.n[k]*(k===4?46:4);b.w=Math.max(0,b.w-hit*ra+Math.min(b.w0*.1,b.D.n[4]*12));}
+if(b.w>0&&!arrows){var hit=0;for(var k=1;k<5;k++)hit+=b.A.n[k]*(k===4?30:3);b.w=Math.max(0,b.w-hit*ra+Math.min(b.w0*.07,b.D.n[4]*8));}
 var la={},ld={};for(k=1;k<5;k++){la[k]=Math.min(b.A.n[k],toA[k]);ld[k]=Math.min(b.D.n[k],toD[k]);b.A.n[k]-=la[k];b.D.n[k]-=ld[k];if(b.A.n[k]<.3)b.A.n[k]=0;if(b.D.n[k]<.3)b.D.n[k]=0;}
 var a=life(b.A)/(b.A.p0||1),d=life(b.D)/(b.D.p0||1);if(!b.D.p0)d=0;if(!b.A.p0)a=0;
-if(a<.32||d<.32)b.done=d<=a?'A':'D';else if(b.turn>=9)b.done='D';
+if(a<.32||d<.32)b.done=d<=a?'A':'D';else if(b.turn>=12)b.done='D';
 return{turn:b.turn,arrows:arrows,la:la,ld:ld,wall:w1-b.w,fell:w1>0&&b.w<=0,call:call||0,a:a,d:d,done:b.done};}
 function mySide(s,n,front){return side(n,(1+(has(s,'blades')?.1:0)+(has(s,'flame')?.1:0)),1+(has(s,'armor')?.1:0),front);}
 function best(n){var b=0,k,m=0;for(k=1;k<5;k++)if(n[k]>m){m=n[k];b=k;}return b;}
 function theirSide(n,sk){return side(n,sk,sk,n[3]>0&&n[3]>=n[1]*.5?3:best(n));}
 /** honest chance: the same battle, played many times with everything the scouts are not sure of */
-function chance(s,i,n,front,now,runs){var x=s.riv[i].seen;if(!x||!sum(n))return null;var w=0,N=runs||160,R=rng(s.seed^(x.t%1e7)),L=0,f=x.f,up=Math.min(1,x.cur+(now-x.t)/H/11)/x.cur*rivSize(s,i,now)/rivSize(s,i,x.t)*(1+f*.15);for(var q=0;q<N;q++){var e={};for(var k=1;k<5;k++)e[k]=x.army[k]?Math.max(1,Math.round(x.army[k]*up/(1+(R()*2-1)*f))):0;var b=battle(mySide(s,n,front),theirSide(e,rivSkill(s,now)),x.wall,1);while(!b.done)wave(b,R);if(b.done==='A')w++;L+=1-life(b.A)/b.A.p0;}return{p:Math.round(w/N*100),loss:L/N*(1-healed(s))};}
+function chance(s,i,n,front,now,runs){var x=s.riv[i].seen;if(!x||!sum(n))return null;var w=0,N=runs||160,R=rng(s.seed^(x.t%1e7)),L=0,f=x.f,up=Math.min(1,x.cur+(now-x.t)/H/11)/x.cur*rivSize(s,i,now)/rivSize(s,i,x.t)*(1+f*.15);for(var q=0;q<N;q++){var e={};for(var k=1;k<5;k++)e[k]=x.army[k]?Math.max(1,Math.round(x.army[k]*up/(1+(R()*2-1)*f))):0;var b=battle(mySide(s,n,front),theirSide(e,rivSkill(s,now)),x.wall,1);while(!b.done)wave(b,R);if(b.done==='A')w++;L+=1-life(b.A)/b.A.p0;}return{p:Math.max(1,Math.min(99,Math.round(w/N*100))),loss:L/N*(1-healed(s))};}
 function defChance(s,e,sk,runs){var w=0,N=runs||120,R=rng(s.seed+7);if(!sum(s.army))return 0;for(var q=0;q<N;q++){var b=battle(theirSide(e,sk),mySide(s,s.army,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);while(!b.done)wave(b,R);if(b.done==='D')w++;}return Math.round(w/N*100);}
 function healed(s){return Math.min(.85,.35+.035*s.b.heal+(has(s,'herbs')?.15:0));}
 function marchCost(n){return{food:sum(n)*2};}
@@ -175,7 +175,7 @@ function strike(s,now){var c=s.inc;s.inc=null;s.lastInc=now;s.fight={kind:'def',
 function goal(s,k,n){if(s.day)s.day.n[k]=(s.day.n[k]||0)+n;}
 /** new calendar day: three goals and one small story. rnd: random of the day, equal for everybody */
 function newDay(s,key,rnd){if(s.day&&s.day.key===key)return;var p=GOALS.slice(),o=[],k={};while(o.length<3){var g=p.splice(Math.floor(rnd()*p.length),1)[0];if(k[g[0]])continue;k[g[0]]=1;o.push(GOALS.indexOf(g));}s.day={key:key,g:o,n:{},got:{},tale:Math.floor(rnd()*TALES.length),told:0};}
-function goalPay(s){var n=50+45*s.b.hq;return{wood:n,stone:n,food:n,gold:Math.round(n*.5)};}
+function goalPay(s){var n=50+45*s.b.hq;return{wood:n,stone:n,food:n,gold:n};}
 function goalState(s){return s.day.g.map(function(i){var g=GOALS[i],n=Math.min(g[1],Math.floor(s.day.n[g[0]]||0));return{i:i,t:g[2],n:n,of:g[1],done:n>=g[1],got:!!s.day.got[i]};});}
 function claim(s,i){var g=goalState(s).filter(function(x){return x.i===i;})[0];if(!g||!g.done||g.got)return null;s.day.got[i]=1;s.pts+=4;return gainRes(s,goalPay(s),1);}
 function taleFx(s,c){var o={};each(TALES[s.day.tale][c][1],function(k,v){o[k]=k==='pts'?v:Math.round(v*(1+.75*(s.b.hq-1))/5)*5;});return o;}
