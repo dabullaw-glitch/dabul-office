@@ -9,7 +9,7 @@ function route(a,b){var A=key(a),B=key(b),dist={},prev={},Q=[A];dist[A]=0;while(
 var P=[],k=B;while(k!==A){if(!prev[k])return null;P.unshift({x:N[k].x,y:N[k].y,s:prev[k][1]});k=prev[k][0];}P.unshift({x:a.x,y:a.y});var L=0;P.forEach(function(p,i){if(i)L+=Math.hypot(p.x-P[i-1].x,p.y-P[i-1].y);p.l=L;});P.len=L;return P;}
 function along(P,l){for(var i=1;i<P.length;i++)if(P[i].l>=l){var a=P[i-1],b=P[i],t=(l-a.l)/((b.l-a.l)||1);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,dx:b.x-a.x,s:b.s};}var z=P[P.length-1];return{x:z.x,y:z.y,dx:0,s:z.s};}
 var M=W.map={id:'map',cam:{x:900,y:1000,z:.6},vx:0,vy:0,me:{x:560,y:960,d:1},ride:null,sel:null};
-M.route=route;M.along=along;
+M.byId=byId;M.go=function(){return go.apply(null,arguments);};M.route=route;M.along=along;
 M.ready=function(){return G.load(['kw_w_low.jpg','kw_map.webp']).then(function(){['kw_w00.jpg','kw_w01.jpg','kw_w10.jpg','kw_w11.jpg'].forEach(G.img);});};
 function minz(){return Math.max(G.W/IW,G.H/IH);}
 function clamp(){var c=M.cam;c.z=Math.max(minz(),Math.min(1.5,c.z));var w=G.W/c.z/2,h=G.H/c.z/2;c.x=Math.max(w,Math.min(IW-w,c.x));c.y=Math.max(h,Math.min(IH-h,c.y));}
@@ -30,11 +30,11 @@ function city(){focus(byId.city,base()*1.1);W.sheet({t:D.CITY.n,sub:'הבית',c
 async function home(){W.shut(1);if(s.at!=='city'&&s.at){var P=route(byId[s.at],byId.city);if(P&&P.len<900)await go(P);}W.toTown();}
 function show(id){var p=byId[id],o=K.open(p),m=s.places[id],due=K.bossDue(p),c=K.trip(p),here=s.at===id;M.sel=id;focus(p,Math.max(M.cam.z,base()*1.12));G.snd('tick');
 var b=[el('p',{text:p.d})];
-if(!o)b.push(el('p',{class:'w-warn',text:s.lvl<p.lvl?'נפתח ברמה '+p.lvl+'. עכשיו את ברמה '.replace('את','יש לך')+s.lvl+'.':'המקום הזה מעבר לנהר. קודם צריך לעבור את ענק המגדל בגשר השבור.'}));
+if(!o)b.push(el('p',{class:'w-warn',text:s.lvl<p.lvl?'נפתח ברמה '+p.lvl+'. הרמה שלך עכשיו: '+s.lvl+'.':'המקום הזה מעבר לנהר. קודם צריך לעבור את ענק המגדל בגשר השבור.'}));
 else{b.push(el('div',{class:'w-foes'},p.foes.map(function(f){return el('span',{},[thumb(D.FOES[f],58),el('small',{text:D.FOES[f].n})]);})));
 if(m&&m.mem.length)b.push(el('p',{class:'w-mem',text:m.mem[m.mem.length-1]+'.'}));
 if(p.boss&&!due&&!s.c['b_'+p.boss])b.push(el('p',{class:'w-warn',text:D.FOES[p.boss].n+' מחכה כאן לרמה '+K.bossLvl(p)+'.'}));}
-var f=[];if(o){if(due)f.push(W.btn('לקרב מול '+D.FOES[p.boss].n,function(){travel(id,1);},{cls:'gold',sub:c+' כוח'}));f.push(W.btn(here?'להסתובב כאן':p.sea?'להפליג לשם':'לרכוב לשם',function(){travel(id,0);},{cls:due?'':'gold',sub:c+' כוח',id:'wgo'}));}
+var f=[];if(o){if(due)f.push(W.btn('לקרב מול '+D.FOES[p.boss].n,function(){travel(id,1);},{cls:'gold',sub:c+' כוח'}));f.push(W.btn(here?'להסתובב כאן':p.sea?'להפליג לשם':'לרכוב לשם',function(){travel(id,0);},{cls:due?'':'gold',sub:c+' כוח',id:'wgo'}));var gp=W.gatherBtns(id);if(gp)f.push(gp);}
 W.sheet({t:p.n,sub:o?'רמה '+Math.max(p.lvl,Math.min(s.lvl,p.lvl+4)):'',cls:'low',body:b,foot:f,close:function(){M.sel=null;}});}
 W.show=show;
 function thumb(f,h){var c=el('canvas',{'aria-hidden':'true',width:h*4,height:h*2}),a=KWA[f.sp].idle,im=G.img(f.sp+'.webp');c.style.height=h+'px';c.style.width=h*2+'px';im.p.then(function(){var k=Math.min(h*4/a[2],h*2/a[3]),x=c.getContext('2d');if(f.look==='white')x.filter='grayscale(1) brightness(1.7)';x.drawImage(im,a[0],a[1],a[2],a[3],(h*4-a[2]*k)/2,h*2-a[3]*k,a[2]*k,a[3]*k);});return c;}
@@ -47,7 +47,7 @@ arrive(e);}
 W.travel=travel;
 function go(P,stop,foe,p){W.busy=1;M.fast=0;M.ride={P:P,l:0,v:0,dust:0};M.ride.stop=stop?P.len*stop:0;M.ride.foe=foe;M.ride.p=p;document.body.classList.add('w-ride');G.snd('open');G.to(M.cam,{z:Math.max(base()*1.25,Math.min(1.1,M.cam.z))},700);return new Promise(function(r){M.ride.r=r;});}
 function stopRide(){var r=M.ride;M.ride=null;W.busy=0;document.body.classList.remove('w-ride');r.r();}
-async function ambush(r){var f=D.FOES[r.foe],q=M.me;r.hold=1;M.wolf={x:q.x+M.me.d*520,y:q.y-40,t:0,d:M.me.d};G.snd('warn');W.ban('עצור','משהו זז ליד הדרך',D.MEET[r.foe]);await G.to(M.wolf,{x:q.x+M.me.d*70,y:q.y+6},900,G.E.i);M.wolf=null;G.shake(10);var lv=Math.max(r.p.lvl,Math.min(s.lvl,r.p.lvl+4));M.met=1;M.ride=null;W.busy=0;document.body.classList.remove('w-ride');r.r();W.fight({foe:r.foe,lvl:lv,bg:r.p.bg,name:'בדרך אל '+r.p.n,back:function(){M.after=1;return W.toMap();}});}
+async function ambush(r){var f=D.FOES[r.foe],q=M.me;r.hold=1;M.wolf={x:q.x+M.me.d*520,y:q.y-40,t:0,d:M.me.d};G.snd('warn');W.ban('רגע!','משהו זז ליד הדרך',D.MEET[r.foe]);await G.to(M.wolf,{x:q.x+M.me.d*70,y:q.y+6},900,G.E.i);M.wolf=null;G.shake(10);var lv=Math.max(r.p.lvl,Math.min(s.lvl,r.p.lvl+4));M.met=1;M.ride=null;W.busy=0;document.body.classList.remove('w-ride');r.r();W.fight({foe:r.foe,lvl:lv,bg:r.p.bg,name:'בדרך אל '+r.p.n,back:function(){M.after=1;return W.toMap();}});}
 function tired(p,id,boss){var n=K.trip(p),w=Math.ceil((n-s.en)*2),f=[];if(s.bot)f.push(W.btn('לשתות בקבוק כוח',function(){K.bottle();G.snd('heal');W.hud();travel(id,boss);},{cls:'gold',sub:'יש '+s.bot}));if(!s.bot&&s.gold>=K.BOTTLE)f.push(W.btn('לקנות בקבוק כוח ולצאת',function(){K.buyBottle();K.bottle();G.snd('coin');W.hud();travel(id,boss);},{cls:'gold',sub:K.BOTTLE+' זהב'}));f.push(W.btn('לחצר הקרב',function(){W.toTown().then(function(){W.room('arena');});},{sub:'לא עולה כוח'}));W.sheet({t:'הסוס צריך לנוח',cls:'low',body:[el('p',{text:'הדרך לכאן עולה '+n+' כוח, ויש לך '+Math.floor(s.en)+'. הכוח חוזר לבד, עוד '+(w===1?'דקה':w+' דקות')+'.'})],foot:f});}
 // ---- what waits at the end of the road
 function arrive(e){var p=byId[e.p],q=scr(p.x,p.y);G.fx({k:'ring',x:q.x,y:q.y,r:120,w:6,c:'#FFD27A',d:1.3,fl:.5});event(e);}

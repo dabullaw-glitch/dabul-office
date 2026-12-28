@@ -14,7 +14,7 @@ else if(s.v!==2){var o=s;s=fresh();['lvl','xp','hp','en','gold','pot','gear','t'
 if(!s.gv){Object.keys(s.wear).forEach(function(k){var w=s.wear[k];w.i=D.OLD[w.i]||w.i;w.l=Math.max(0,(s.gear[k]||1)-1);});(s.bag||[]).forEach(function(w){w.i=D.OLD[w.i]||w.i;});if(s.shop)s.shop=null;if(s.enc&&s.enc.k==='shop')s.enc=null;if(s.enc&&s.enc.item)s.enc.item.i=D.OLD[s.enc.item.i]||s.enc.item.i;s.iron=6;s.col={};s.circ=0;s.gv=1;}
 if(s.mq===undefined){s.mq=0;s.at='city';s.shop=null;}s.c.perfect=s.c.perfect||0;
 var K=window.K={s:s,D:D,fresh:fresh,
-rng:function(f){R=f;},rnd:rnd,
+mods:[],rng:function(f){R=f;},rnd:rnd,
 save:function(){store.set('kingdom',s);K.head();},
 head:function(){if(typeof $$!=='undefined')$$('[data-gold]').forEach(function(e){e.textContent=Math.floor(s.gold).toLocaleString('en');});},
 // items. w: i kind, r rarity, l how many times it was strengthened, u its number, n new
@@ -79,7 +79,7 @@ WATCH:20*60000,
 watch:function(id){if(!s.mates[id]||s.mates[id].out||K.has(id))return false;s.mates[id].out=Date.now()+K.WATCH;K.save();return true;},
 back:function(id){var m=s.mates[id];if(!m.out||Date.now()<m.out)return 0;m.out=0;m.w++;var g=Math.round((16+s.lvl*9)*K.mk(id));s.gold+=g;K.save();return g;},
 // the hero
-stats:function(){var g=s.wear,st=K.set(),o={atk:12+s.lvl*2+s.pts.atk*3+K.val('weapon'),def:K.val('head')+K.val('body')+K.val('shield'),agi:K.val('boots')+s.pts.agi*2,luck:K.val('amulet')};for(var k in g){var x=K.extra(g[k]);for(var a in x)o[a]+=x[a];}if(st){o.atk*=1+st.b;o.def*=1+st.b;o.atk=Math.round(o.atk);o.def=Math.round(o.def);}if(s.cup){o.atk=Math.round(o.atk*(1+(s.cup.atk||0)/100));o.def=Math.round(o.def*(1+(s.cup.def||0)/100));}if(s.on.indexOf('rotem')>=0)o.def+=Math.round((5+s.lvl*2)*K.mk('rotem'));o.maxHp=Math.round((100+(s.lvl-1)*12+s.pts.hp*14)*(st?1+st.b:1)*(1+(s.cup&&s.cup.hp||0)/100));o.maxEn=20+Math.min(10,s.lvl-1);o.need=K.need(s.lvl);o.fam=K.fam();o.pow=K.pow();o.crit=Math.min(45,Math.round(o.luck*1.5))+(o.fam==='dagger'?14:0)+(o.pow==='crit'?6:0);o.dodge=Math.min(28,Math.round(o.agi*.9))+(o.fam==='spear'?6:0);return o;},
+stats:function(){var g=s.wear,st=K.set(),o={atk:12+s.lvl*2+s.pts.atk*3+K.val('weapon'),def:K.val('head')+K.val('body')+K.val('shield'),agi:K.val('boots')+s.pts.agi*2,luck:K.val('amulet'),hpm:1,crx:0,dgx:0};for(var k in g){var x=K.extra(g[k]);for(var a in x)o[a]+=x[a];}if(st){o.atk*=1+st.b;o.def*=1+st.b;o.atk=Math.round(o.atk);o.def=Math.round(o.def);}if(s.cup){o.atk=Math.round(o.atk*(1+(s.cup.atk||0)/100));o.def=Math.round(o.def*(1+(s.cup.def||0)/100));}if(s.on.indexOf('rotem')>=0)o.def+=Math.round((5+s.lvl*2)*K.mk('rotem'));K.mods.forEach(function(f){f(o,s);});o.maxHp=Math.round((100+(s.lvl-1)*12+s.pts.hp*14)*o.hpm*(st?1+st.b:1)*(1+(s.cup&&s.cup.hp||0)/100));o.maxEn=20+Math.min(10,s.lvl-1);o.need=K.need(s.lvl);o.fam=K.fam();o.pow=K.pow();o.crit=Math.min(45,Math.round(o.luck*1.5))+(o.fam==='dagger'?14:0)+(o.pow==='crit'?6:0)+o.crx;o.dodge=Math.min(28,Math.round(o.agi*.9))+(o.fam==='spear'?6:0)+o.dgx;return o;},
 need:function(l){return Math.round(70+l*l*24+Math.max(0,l-4)*70);},
 sync:function(){var n=Date.now(),st=K.stats(),dt=Math.max(0,n-s.t);s.hp=Math.min(st.maxHp,s.hp+dt*st.maxHp/300000);s.en=Math.min(st.maxEn,Math.max(s.en,0)+dt/120000);s.t=n;},
 potv:function(){return 40+(s.lvl-1)*7;},innp:function(){return 12+s.lvl*4;},
@@ -177,10 +177,10 @@ F.end=function(){var w=F.over===1,o={win:w},L=F.lvl,first=!!f.boss&&!!(s.pend&&s
 s.pend=null;if(w){o.xp=Math.round((26+L*8)*f.rw*(first||!f.boss?1:.55));o.gold=Math.round((18+L*7)*f.rw*(first||!f.boss?1:.5)*(.9+R()*.2)*(1+(s.cup&&s.cup.gold||0)/100));s.c.wins++;s.q.win++;K.ev('win');K.ev('foe',id);
 if(f.boss){s.c['b_'+id]=(s.c['b_'+id]||0)+1;}s.on.forEach(function(m){s.mates[m].w++;});
 var t=K.stats();if(s.c.wins===1)o.item=K.make({i:'head2',r:0});else if(first)o.item=K.make({min:2});else if(R()*100<13+t.luck*.4)o.item=K.make({});
-if(o.item)K.put(o.item);else if(R()<.2){o.pot=1;s.pot++;}
+if(o.item)K.put(o.item);else if(R()<.2){o.pot=1;s.pot++;}if(K.drop)o.mt=K.drop(id);
 var h=Math.round(Math.min(t.maxHp-s.hp,t.maxHp*.15));s.hp+=h;o.rest=h;}
 else{s.c.losses++;o.xp=Math.round((8+L*2));o.gold=0;s.hp=Math.round(K.stats().maxHp*.25);}
-o.up=K.gain(o.xp,o.gold);return o;};
+if(K.bite)K.bite();o.up=K.gain(o.xp,o.gold);return o;};
 F.plan();return F;}
 // chance against an opponent, by playing it many times with simple choices. does not touch the state
 K.odd=function(id,lvl,N){var keep=JSON.stringify(s),sv=K.save,w=0;N=N||160;K.save=function(){};var hp=s.hp,q=JSON.stringify(s.q),c=JSON.stringify(s.c);

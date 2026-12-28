@@ -54,7 +54,7 @@ var pts={},moved=0,lastD=0,down=0;
 function at(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 cv.addEventListener('pointerdown',function(e){pts[e.pointerId]=at(e);moved=0;down=performance.now();lastD=0;try{cv.setPointerCapture(e.pointerId);}catch(x){}if(G.place&&G.place.press)G.place.press(at(e).x,at(e).y);});
 cv.addEventListener('pointermove',function(e){var a=pts[e.pointerId];if(!a)return;var b=at(e),k=Object.keys(pts);if(k.length>1){var o=pts[k[0]===String(e.pointerId)?k[1]:k[0]],d=Math.hypot(b.x-o.x,b.y-o.y);if(lastD&&G.place&&G.place.zoom)G.place.zoom(d/lastD,(b.x+o.x)/2,(b.y+o.y)/2);lastD=d;moved=99;}else{moved+=Math.abs(b.x-a.x)+Math.abs(b.y-a.y);if(moved>9&&G.place&&G.place.drag)G.place.drag(b.x-a.x,b.y-a.y);}pts[e.pointerId]=b;});
-function up(e){var a=pts[e.pointerId];delete pts[e.pointerId];lastD=0;if(!a||e.type==='pointercancel')return;if(moved<=9&&G.place&&G.place.tap)G.place.tap(a.x,a.y);else if(G.place&&G.place.drop)G.place.drop();}
+function up(e){var a=pts[e.pointerId];delete pts[e.pointerId];lastD=0;if(G.place&&G.place.up)G.place.up();if(!a||e.type==='pointercancel')return;if(moved<=9&&G.place&&G.place.tap)G.place.tap(a.x,a.y);else if(G.place&&G.place.drop)G.place.drop();}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',function(e){if(G.place&&G.place.zoom){e.preventDefault();var p=at(e);G.place.zoom(Math.pow(1.0014,-e.deltaY),p.x,p.y);}},{passive:false});
 // ---- going from place to place: dark curtain that opens like an eye
