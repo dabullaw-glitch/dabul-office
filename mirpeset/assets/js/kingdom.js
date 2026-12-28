@@ -32,7 +32,7 @@ make:function(o){o=o||{};var L=o.lvl||s.lvl,w=[72,22,5.4,.6],lu=K.stats().luck+(
 var top=0;D.TIER.forEach(function(x,i){if(x[1]<=L+1)top=i+1;});var t=Math.max(1,top-(o.min>1?0:wpick([45,35,20]))),k=wpick([36,13,15,14,11,11]),f=k?['head','body','shield','boots','amulet'][k-1]:pick(Object.keys(D.FAM));return{i:f+t,r:o.r===undefined?r:o.r,u:s.u++};},
 seen:function(w){if(!s.col[w.i]){s.col[w.i]=1;}},
 // puts a find in the bag. a full bag sells the cheapest one by itself
-put:function(w){w.n=1;s.bag.push(w);K.seen(w);K.ev('find');if(w.r===3)s.c.legend++;var out=null;if(s.bag.length>40){var m=s.bag.slice(0,-1).sort(function(a,b){return K.price(a)-K.price(b);})[0];s.bag.splice(s.bag.indexOf(m),1);s.gold+=K.sellp(m);out=m;}K.save();return out;},
+put:function(w){w.n=1;s.bag.push(w);K.seen(w);K.ev('find');if(w.r===3)s.c.legend++;var out=null;if(s.bag.length>40+(s.hm&&s.hm.chest?20:0)){var m=s.bag.slice(0,-1).sort(function(a,b){return K.price(a)-K.price(b);})[0];s.bag.splice(s.bag.indexOf(m),1);s.gold+=K.sellp(m);out=m;}K.save();return out;},
 gs:function(){for(var k in s.wear)s.gear[k]=(s.wear[k].l||0)+1;},
 // moving the strength from the old piece to the new one
 movep:function(w){var o=s.wear[D.ITEMS[w.i][0]],n=Math.min(o.l||0,K.cap(w)-1)-(w.l||0);return n>0?Math.round(20*n*(1+D.tier(w.i)*.5)):0;},
@@ -79,9 +79,9 @@ WATCH:20*60000,
 watch:function(id){if(!s.mates[id]||s.mates[id].out||K.has(id))return false;s.mates[id].out=Date.now()+K.WATCH;K.save();return true;},
 back:function(id){var m=s.mates[id];if(!m.out||Date.now()<m.out)return 0;m.out=0;m.w++;var g=Math.round((16+s.lvl*9)*K.mk(id));s.gold+=g;K.save();return g;},
 // the hero
-stats:function(){var g=s.wear,st=K.set(),o={atk:12+s.lvl*2+s.pts.atk*3+K.val('weapon'),def:K.val('head')+K.val('body')+K.val('shield'),agi:K.val('boots')+s.pts.agi*2,luck:K.val('amulet'),hpm:1,crx:0,dgx:0};for(var k in g){var x=K.extra(g[k]);for(var a in x)o[a]+=x[a];}if(st){o.atk*=1+st.b;o.def*=1+st.b;o.atk=Math.round(o.atk);o.def=Math.round(o.def);}if(s.cup){o.atk=Math.round(o.atk*(1+(s.cup.atk||0)/100));o.def=Math.round(o.def*(1+(s.cup.def||0)/100));}if(s.on.indexOf('rotem')>=0)o.def+=Math.round((5+s.lvl*2)*K.mk('rotem'));K.mods.forEach(function(f){f(o,s);});o.maxHp=Math.round((100+(s.lvl-1)*12+s.pts.hp*14)*o.hpm*(st?1+st.b:1)*(1+(s.cup&&s.cup.hp||0)/100));o.maxEn=20+Math.min(10,s.lvl-1);o.need=K.need(s.lvl);o.fam=K.fam();o.pow=K.pow();o.crit=Math.min(45,Math.round(o.luck*1.5))+(o.fam==='dagger'?14:0)+(o.pow==='crit'?6:0)+o.crx;o.dodge=Math.min(28,Math.round(o.agi*.9))+(o.fam==='spear'?6:0)+o.dgx;return o;},
+stats:function(){var g=s.wear,st=K.set(),o={atk:12+s.lvl*2+s.pts.atk*3+K.val('weapon'),def:K.val('head')+K.val('body')+K.val('shield'),agi:K.val('boots')+s.pts.agi*2,luck:K.val('amulet'),hpm:1,crx:0,dgx:0,enx:0};for(var k in g){var x=K.extra(g[k]);for(var a in x)o[a]+=x[a];}if(st){o.atk*=1+st.b;o.def*=1+st.b;o.atk=Math.round(o.atk);o.def=Math.round(o.def);}if(s.cup){o.atk=Math.round(o.atk*(1+(s.cup.atk||0)/100));o.def=Math.round(o.def*(1+(s.cup.def||0)/100));}if(s.on.indexOf('rotem')>=0)o.def+=Math.round((5+s.lvl*2)*K.mk('rotem'));K.mods.forEach(function(f){f(o,s);});o.maxHp=Math.round((100+(s.lvl-1)*12+s.pts.hp*14)*o.hpm*(st?1+st.b:1)*(1+(s.cup&&s.cup.hp||0)/100));o.maxEn=20+Math.min(10,s.lvl-1)+o.enx;o.need=K.need(s.lvl);o.fam=K.fam();o.pow=K.pow();o.crit=Math.min(45,Math.round(o.luck*1.5))+(o.fam==='dagger'?14:0)+(o.pow==='crit'?6:0)+o.crx;o.dodge=Math.min(28,Math.round(o.agi*.9))+(o.fam==='spear'?6:0)+o.dgx;return o;},
 need:function(l){return Math.round(70+l*l*24+Math.max(0,l-4)*70);},
-sync:function(){var n=Date.now(),st=K.stats(),dt=Math.max(0,n-s.t);s.hp=Math.min(st.maxHp,s.hp+dt*st.maxHp/300000);s.en=Math.min(st.maxEn,Math.max(s.en,0)+dt/120000);s.t=n;},
+sync:function(){var n=Date.now(),st=K.stats(),dt=Math.max(0,n-s.t);s.hp=Math.min(st.maxHp,s.hp+dt*st.maxHp/(s.hm&&s.hm.fire?150000:300000));s.en=Math.min(st.maxEn,Math.max(s.en,0)+dt/120000);s.t=n;},
 potv:function(){return 40+(s.lvl-1)*7;},innp:function(){return 12+s.lvl*4;},
 drink:function(F){if(!s.pot||F&&F.drunk>=2)return 0;var m=K.stats().maxHp;if(s.hp>=m-1)return 0;s.pot--;if(F)F.drunk++;var v=Math.min(m-s.hp,K.potv());s.hp+=v;K.save();return Math.round(v);},
 inn:function(){var c=K.innp(),m=K.stats().maxHp;if(s.hp>=m-1)return'full';if(s.gold<c){if(s.hp>=m*.6)return'poor';s.hp=m*.6;K.save();return'soup';}s.gold-=c;s.hp=m;K.save();return'ok';},
@@ -174,7 +174,7 @@ F.hp=Math.max(0,F.hp);s.hp=Math.max(0,s.hp);F.lg=G;F.ls=S;F.cd=p?2:Math.max(0,F.
 if(!F.hp)F.over=1;else if(!s.hp)F.over=2;else F.plan();K.save();return ev;};
 // closes the battle. returns the loot
 F.end=function(){var w=F.over===1,o={win:w},L=F.lvl,first=!!f.boss&&!!(s.pend&&s.pend.boss);
-s.pend=null;if(w){o.xp=Math.round((26+L*8)*f.rw*(first||!f.boss?1:.55));o.gold=Math.round((18+L*7)*f.rw*(first||!f.boss?1:.5)*(.9+R()*.2)*(1+(s.cup&&s.cup.gold||0)/100));s.c.wins++;s.q.win++;K.ev('win');K.ev('foe',id);
+s.pend=null;if(w){o.xp=Math.round((26+L*8)*f.rw*(first||!f.boss?1:.55));o.gold=Math.round((18+L*7)*f.rw*(first||!f.boss?1:.5)*(.9+R()*.2)*(1+(s.cup&&s.cup.gold||0)/100)*(s.hm&&s.hm.cup?1.05:1));s.c.wins++;if(K.petWin)o.pet=K.petWin(!!f.boss);s.q.win++;K.ev('win');K.ev('foe',id);
 if(f.boss){s.c['b_'+id]=(s.c['b_'+id]||0)+1;}s.on.forEach(function(m){s.mates[m].w++;});
 var t=K.stats();if(s.c.wins===1)o.item=K.make({i:'head2',r:0});else if(first)o.item=K.make({min:2});else if(R()*100<13+t.luck*.4)o.item=K.make({});
 if(o.item)K.put(o.item);else if(R()<.2){o.pot=1;s.pot++;}if(K.drop)o.mt=K.drop(id);

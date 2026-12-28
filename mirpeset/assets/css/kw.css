@@ -121,3 +121,8 @@ body[data-place=gather] .w-nav,body[data-place=gather] .w-top,body[data-place=ga
 @media(max-width:480px){.w-tabs button{font-size:16px;padding:0 2px}}
 @media(max-height:560px){.w-pull{min-height:64px;bottom:calc(16px + var(--sb));left:auto;right:16px;transform:none;width:220px}#wgm{top:calc(56px + var(--st))}.w-gl{justify-content:flex-start;right:auto}}
 .w-mt.yes{box-shadow:0 0 0 1px #7FC9A9;border-color:#7FC9A9}.w-mt.yes b{color:#B5F0DA}
+/* ===== the house and the companion ===== */
+@media(max-width:900px),(max-aspect-ratio:105/100){.w-sheet.room.home{height:50%}}
+.w-ph{display:flex;align-items:center;justify-content:space-between;gap:12px}.w-ph b{font:900 25px/1.15 var(--s);color:var(--goldL);display:block}.w-ph small{font-size:15px;color:#D0C4AE}.w-rc.egg>img,.w-rc>img[src*=kwy_]{object-fit:contain;background:#15100c;padding:4px}.w-rc.egg{grid-template-columns:86px minmax(0,1fr) auto}.w-rc.egg>img{width:86px;height:86px}.w-rc small.fx{color:#E9C77C;margin-top:3px}.w-rc em{font-style:normal;font-weight:700}.w-rc.has{opacity:.8}
+.w-egg img{width:92px;height:84px;object-fit:contain;display:block}
+#wgt.pl #wgm{top:calc(84px + var(--st))}
