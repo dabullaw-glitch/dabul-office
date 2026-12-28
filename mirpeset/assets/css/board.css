@@ -75,3 +75,7 @@ html.bd-lock,html.bd-lock body{overflow:hidden}
 @media(max-width:760px) and (max-height:700px){.bd-pl{min-height:42px}.bd-say{min-height:22px}}
 @media(max-height:520px) and (min-width:560px){.bd,.bd.playing{display:grid;height:calc(100svh - 54px);min-height:300px;grid-template-columns:270px minmax(0,1fr)}.bd-in{inset:6px}.bd-mid{margin:6px}.bd-pl{min-height:44px;padding-block:4px}.bd-ctl{padding-block:6px;gap:5px}.bd-set{padding:12px 14px;max-height:none}}
 @media(prefers-reduced-motion:reduce){.bd-q .nw svg{animation:none}.bd-ms{transition:opacity .2s}}
+
+/* the road */
+.bd .opts.c6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bd .opts.c6 .opt{min-height:44px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.bd .opts.c6 .opt i{font-style:normal;font-size:11px;letter-spacing:1px;color:#E9B44C}.bd .opts.c6 .opt:disabled{opacity:.35}
+.hd-n{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(20,14,6,0) 0,rgba(20,14,6,.12) 60px,rgba(8,7,10,.95) 128px)}.hd-n[hidden]{display:none}
