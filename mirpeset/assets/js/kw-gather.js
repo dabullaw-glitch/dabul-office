@@ -43,11 +43,13 @@ var GAME={};
 var F,WT={f1:[90,620],f2:[500,4200],f3:[1200,9800],f4:[300,2400]};
 function water(){return{y0:A.oy+400*A.k,y1:G.H-(G.up?150:110)};}
 function newFish(far){var id=K.gpick('fish',A.q),r=+id[1],w=water(),d=.12+Math.random()*.8;return{id:id,r:r,x:far?(Math.random()<.5?-80:G.W+80):Math.random()*G.W,y:w.y0+(w.y1-w.y0)*d,d:Math.random()<.5?-1:1,v:18+Math.random()*22+r*4,sz:[0,34,46,60,50][r]*(.85+Math.random()*.35),p:Math.random()*9,al:far?0:1,h:0};}
-GAME.fish={teach:[['נוגעים במים','הפיתיון נוחת שם, והדגים הקרובים מתקרבים. צל גדול הוא דג גדול'],['כשהמצוף שוקע, נוגעים מיד','מוקדם מדי מבריח אותו'],['ואז מושכים','לוחצים ומחזיקים כדי למשוך. כשהדג משתולל והקו אדום, מרפים']],
+GAME.fish={teach:[['נוגעים במים','הפיתיון נוחת שם, והדגים הקרובים מתקרבים. צל גדול הוא דג גדול'],['כשמופיע סימן קריאה, נוגעים','המצוף שוקע והדג על הקרס. יש זמן, לא צריך למהר'],['מחזיקים את האצבע כדי למשוך','כתוב "למשוך"? מחזיקים. כתוב "להרפות"? מרימים את האצבע, ואז מחזיקים שוב']],
 enter:function(){F={b:4+(A.tl>=3?1:0)+(A.tl>=5?1:0),ph:'aim',fish:[],t:0,ten:0,dist:1};for(var i=0;i<6;i++)F.fish.push(newFish());GAME.fish.F=F;cnt('פיתיונות: '+F.b);msg('');
-var b=$('#wgb');b.append(el('button',{type:'button',class:'w-pull',id:'wpull',hidden:''},[el('b',{text:'למשוך'}),el('small',{text:'לוחצים ומחזיקים'})]));b=$('#wpull');b.addEventListener('pointerdown',function(e){e.preventDefault();F.hold=1;});['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,function(){F.hold=0;});});},
+var b=$('#wgb');b.append(el('button',{type:'button',class:'w-pull',id:'wpull',hidden:''},[el('b',{text:'למשוך'}),el('small',{text:'לוחצים ומחזיקים'})]));b=$('#wpull');b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(x){}F.hold=1;});['pointerup','pointercancel'].forEach(function(n){b.addEventListener(n,function(){F.hold=0;});});
+// a long press on a phone must not open the menu of the browser and drop the line
+['touchstart','touchmove','contextmenu','selectstart'].forEach(function(n){b.addEventListener(n,function(e){e.preventDefault();},{passive:false});});},
 start:function(){msg('איפה לזרוק?');},
-press:function(x,y){if(F.ph==='reel')F.hold=1;else if(F.ph==='bite')hook();else if(F.ph==='wait'||F.ph==='nib'){if(F.t>.4)early();}},
+press:function(x,y){if(F.ph==='reel')F.hold=1;else if(F.ph==='bite')hook();else if(F.ph==='nib'){if(F.t<F.nt*.98)msg('עוד רגע... מחכים לסימן');}},
 up:function(){if(F)F.hold=0;},stop:function(){F.ph='';$('#wpull').hidden=true;},
 tap:function(x,y){if(F.ph!=='aim')return;var w=water();y=Math.max(w.y0+14,Math.min(w.y1,y));F.ph='fly';F.bx=x;F.by=y;F.t=0;msg('');G.snd('swing');},
 draw:function(dt){F.t+=dt;var w=water(),t=G.t,i;
@@ -62,11 +64,12 @@ F.fish=F.fish.filter(function(f){return f.al>-.1;});while(F.fish.length<6)F.fish
 if(F.ph==='fly'){var u=Math.min(1,F.t/.55),o=rod();F.cx=o.x+(F.bx-o.x)*u;F.cy=o.y+(F.by-o.y)*u-Math.sin(u*3.14)*170;if(u>=1){F.ph='wait';F.t=0;plop(F.bx,F.by,1);G.snd('miss');msg('מחכים...');F.f=null;F.w=.5+Math.random()*.5;}}
 else if(F.ph==='wait'){F.cx=F.bx;F.cy=F.by+Math.sin(t*2)*2;if(!F.f&&F.t>F.w){var b=null,bd=1e9;F.fish.forEach(function(f){if(f.run||f.x<20||f.x>G.W-20)return;var d=Math.hypot(f.x-F.bx,(f.y-F.by)*1.5)*(1+f.r*.08);if(d<bd){bd=d;b=f;}});if(b&&(bd<(G.up?150:220)||F.t>3)){F.f=b;}}
 if(F.f&&Math.hypot(F.f.x-F.bx,F.f.y-F.by)<34){F.ph='nib';F.t=0;F.n=1+K.rnd(3);F.nt=.5+Math.random()*.7;}}
-else if(F.ph==='nib'){F.cx=F.bx;F.dip=Math.max(0,(F.dip||0)-dt*5);F.cy=F.by+Math.sin(t*2)*2+F.dip*9;if(F.t>F.nt){F.t=0;if(F.n-->0){F.dip=1;plop(F.bx,F.by,.35);G.snd('tick');F.nt=.45+Math.random()*.9;}else{F.ph='bite';F.win=[0,1.05,.92,.78,.72][F.f.r];plop(F.bx,F.by,1.3);G.snd('warn');msg('עכשיו!','red');G.shake(5);}}}
-else if(F.ph==='bite'){F.cx=F.bx+Math.sin(t*30)*2;F.cy=F.by+20;if(F.t>F.win){lost('הוא ברח עם הפיתיון');}}
+else if(F.ph==='nib'){F.cx=F.bx;F.dip=Math.max(0,(F.dip||0)-dt*5);F.cy=F.by+Math.sin(t*2)*2+F.dip*9;if(F.t>F.nt){F.t=0;if(F.n-->0){F.dip=1;plop(F.bx,F.by,.35);G.snd('tick');F.nt=.45+Math.random()*.9;}else{F.ph='bite';F.win=[0,2.6,2.4,2.1,1.9][F.f.r];plop(F.bx,F.by,1.3);G.snd('warn');msg('עכשיו! לגעת במסך','red');G.shake(5);}}}
+else if(F.ph==='bite'){F.cx=F.bx+Math.sin(t*30)*2;F.cy=F.by+20;if(F.t>F.win){lost('הוא ברח. נוגעים כשמופיע סימן הקריאה');}}
 else if(F.ph==='reel')reel(dt,w);
 else if(F.ph==='show'){}
 line();
+if(F.ph==='bite'){var bs=1+.12*Math.sin(t*14),bx=Math.max(50,Math.min(G.W-50,F.bx)),by=Math.max(210,F.by-78);G.glow(bx,by,90,'255,190,90',.8);cx.save();cx.translate(bx,by);cx.scale(bs,bs);cx.fillStyle='#D8341E';cx.strokeStyle='#FFE9B0';cx.lineWidth=4;cx.beginPath();cx.arc(0,0,34,0,6.283);cx.fill();cx.stroke();cx.fillStyle='#FFF4D6';cx.fillRect(-4,-19,8,24);cx.beginPath();cx.arc(0,14,5,0,6.283);cx.fill();cx.restore();}
 if(F.ph==='show'){var c=F.c,q=Math.min(1,F.t/.5),e=G.E.o(q);G.glow(G.W/2,G.H*.42,230*e,c.r===4?'150,190,255':c.r===3?'255,200,110':'255,240,210',.5*e);var fy=G.H*.42+(1-e)*(F.by-G.H*.42),fx=G.W/2+(1-e)*(F.bx-G.W/2);spr(c.id,fx,fy+Math.sin(t*2)*5,Math.min(210,G.W*.42)*e,Math.sin(t*9)*.05*(F.t<1.2?1:0),1);}},
 over:function(){if(F.ph!=='reel')return;var w=Math.min(420,G.W-40),x=(G.W-w)/2,y=G.up?150:112;bar(x,y,w,18,F.ten);cx.globalAlpha=.95;cx.fillStyle='rgba(12,9,8,.75)';cx.fillRect(x,y+30,w,9);cx.fillStyle='#8FE0C8';var d=1-Math.min(1,F.dist);cx.fillRect(x+w-w*d,y+30,w*d,9);cx.globalAlpha=1;}};
 function bar(x,y,w,h,v){cx.fillStyle='rgba(12,9,8,.8)';cx.fillRect(x-3,y-3,w+6,h+6);var l=cx.createLinearGradient(x+w,0,x,0);l.addColorStop(0,'#5E9A5A');l.addColorStop(.5,'#E3C15A');l.addColorStop(.78,'#E8803A');l.addColorStop(1,'#D8341E');cx.fillStyle=l;cx.globalAlpha=.35;cx.fillRect(x,y,w,h);cx.globalAlpha=1;var q=Math.min(1,v)*w;cx.fillRect(x+w-q,y,q,h);cx.fillStyle='#fff';cx.fillRect(x+w-q-2,y-5,4,h+10);cx.strokeStyle=v>.8&&Math.sin(G.t*24)>0?'#FF6A4A':'rgba(243,212,136,.7)';cx.lineWidth=2;cx.strokeRect(x-3,y-3,w+6,h+6);}
@@ -76,17 +79,18 @@ function rod(){var x=G.up?G.W*.9:G.W*.74,y=G.H-(G.up?150:120),bend=F.ph==='reel'
 function line(){var o=rod(),c=cx;c.save();c.lineCap='round';c.strokeStyle='#2A1A0E';c.lineWidth=9;c.beginPath();c.moveTo(o.bx,o.by);c.quadraticCurveTo(o.bx-20,o.y+120,o.x,o.y);c.stroke();c.strokeStyle=['','#C9A664','#A9743A','#D08A55','#D5DDE6','#A9C8FF'][A.tl];c.lineWidth=5;c.beginPath();c.moveTo(o.bx,o.by);c.quadraticCurveTo(o.bx-20,o.y+120,o.x,o.y);c.stroke();c.fillStyle='#E3B255';c.beginPath();c.arc(o.x,o.y,4,0,6.283);c.fill();
 if(['fly','wait','nib','bite','reel'].indexOf(F.ph)>=0){var sag=F.ph==='reel'?6*(1-F.ten):60;c.strokeStyle=F.ph==='reel'&&F.ten>.8?'rgba(255,130,100,.95)':'rgba(255,250,235,.75)';c.lineWidth=1.6;c.beginPath();c.moveTo(o.x,o.y);c.quadraticCurveTo((o.x+F.cx)/2,(o.y+F.cy)/2+sag,F.cx,F.cy);c.stroke();if(F.ph!=='reel'){c.save();c.beginPath();c.rect(0,0,G.W,F.ph==='bite'?F.by-2:F.by+3+(F.ph==='fly'?999:0));c.clip();c.fillStyle='#F2EADA';c.beginPath();c.ellipse(F.cx,F.cy-6,7,10,0,0,6.283);c.fill();c.fillStyle='#C0392B';c.beginPath();c.ellipse(F.cx,F.cy-10,7,7,0,3.14,6.283);c.fill();c.fillRect(F.cx-1,F.cy-24,2,10);c.restore();}}c.restore();}
 function plop(x,y,k){G.fx({k:'ring',x:x,y:y,r:70*k,w:4,c:'#EAF7F4',d:1.2,fl:.36});G.fx({k:'ring',x:x,y:y,r:36*k,w:3,c:'#EAF7F4',d:1.7,fl:.36});if(k>.5)G.spark(x,y,12*k,['#fff','#BFE6EE'],{v:220*k,a:-1.57,w:1.6,s:2.4,g:900});}
-function early(){msg('מוקדם מדי. הוא נבהל');if(F.f){F.f.run=1;F.f.d=F.f.x<F.bx?-1:1;}F.f=null;plop(F.bx,F.by,.6);F.ph='rest';setTimeout(function(){if(A.end)return;F.ph='aim';msg('איפה לזרוק?');},650);}
 function used(){F.b--;cnt('פיתיונות: '+F.b);if(F.b<=0){F.ph='rest';setTimeout(function(){finish();},900);}else{F.ph='rest';setTimeout(function(){if(A.end)return;F.ph='aim';msg('איפה לזרוק?');},700);}}
 function lost(t){msg(t);G.snd('miss');if(F.f){F.f.run=1;F.f.al=1;}F.f=null;$('#wpull').hidden=true;used();}
-function hook(){F.ph='reel';F.t=0;F.ten=.3;F.dist=1;F.hold=0;F.sg=0;F.st=1+Math.random();F.ov=0;msg('למשוך!','gold');G.snd('perfect');plop(F.bx,F.by,1.4);$('#wpull').hidden=false;F.f.h=1;}
-function reel(dt,w){var f=F.f,str=[0,.3,.5,.72,.86][f.r]*(1-.09*(A.tl-1));F.st-=dt;if(F.st<0){F.sg=!F.sg;F.st=F.sg?.6+Math.random()*(.35+f.r*.14):1+Math.random()*1.3;if(F.sg){msg('הוא משתולל, להרפות!','red');G.snd('warn');}else msg('למשוך!','gold');}
-if(F.hold){F.ten+=(.3+(F.sg?str*1.9:str*.22))*dt;F.dist-=(F.sg?.05:.34-.05*f.r+.02*(A.tl-1))*dt;}else{F.ten-=(F.sg?.42:.75)*dt;F.dist+=(F.sg?.1:.025)*dt*(1+str);}
+function hook(){F.ph='reel';F.t=0;F.ten=.3;F.dist=1;F.hold=0;F.sg=0;F.st=1.3+Math.random();F.ov=0;F.gr=0;say(0);G.snd('perfect');plop(F.bx,F.by,1.4);$('#wpull').hidden=false;F.f.h=1;}
+function say(g){msg(g?'להרפות!':'למשוך!',g?'red':'gold');var b=$('#wpull');b.classList.toggle('no',!!g);$('b',b).textContent=g?'להרפות!':'למשוך';$('small',b).textContent=g?'להרים את האצבע':'לוחצים ומחזיקים';}
+// the rule is exactly what is written: hold on "pull", lift on "let go". pulling at a quiet time never breaks the line, and there is half a second to react
+function reel(dt,w){var f=F.f,easy=.08*(A.tl-1);F.st-=dt;if(F.st<0){F.sg=!F.sg;F.gr=.55;F.st=F.sg?.9+Math.random()*(.3+f.r*.12):1.5+Math.random()*1.4;say(F.sg);if(F.sg)G.snd('warn');}
+F.gr=Math.max(0,F.gr-dt);
+if(F.hold){if(F.sg){if(!F.gr)F.ten+=([0,.55,.7,.85,1][f.r]-easy)*dt;F.dist-=.04*dt;}else{F.ten+=(.55-F.ten)*Math.min(1,dt*2.2);F.dist-=([0,.42,.37,.32,.28][f.r]+.02*(A.tl-1))*dt;}}else{F.ten-=.9*dt;F.dist=Math.min(1,F.dist+(F.sg?.03:.015)*dt);}
 F.ten=Math.max(0,F.ten);var o=rod(),d=Math.max(0,F.dist);F.cx=o.x+(F.bx-o.x)*Math.min(1.1,.25+d*.75)+Math.sin(G.t*(F.sg?9:2.4))*(F.sg?34:12);F.cy=Math.min(w.y1,w.y0+(Math.max(F.by,w.y0+60)-w.y0)*(.4+.6*d)+(1-d)*(w.y1-w.y0)*.5);
 if(Math.random()<dt*(F.sg?16:4))G.spark(F.cx,F.cy,F.sg?6:3,['#fff','#BFE6EE'],{v:F.sg?260:140,a:-1.57,w:2,s:2.2,g:900});if(Math.random()<dt*3)G.fx({k:'ring',x:F.cx,y:F.cy,r:44,w:3,c:'#EAF7F4',d:1.4,fl:.36});
 f.x=F.cx;f.y=F.cy+12;f.d=Math.sin(G.t*(F.sg?9:2.4)+1.5)>0?-1:1;shade(f,f.sz);
-if(F.ten>=1){F.ov+=dt;G.shake(3);if(F.ov>.28){G.snd('crit');lost('החוט נקרע');return;}}else F.ov=0;if(F.dist>1.35){lost('הוא התרחק וברח');return;}
-if(F.dist<=0)land(f);}
+if(F.ten>=1){F.ov+=dt;G.shake(3);if(F.ov>.5){G.snd('crit');lost('החוט נקרע. כשכתוב להרפות, מרימים את האצבע');return;}}else F.ov=0;if(F.dist<=0)land(f);}
 function land(f){F.ph='show';F.t=0;F.bx=F.cx;F.by=F.cy;F.c=f;$('#wpull').hidden=true;plop(F.cx,F.cy,1.8);G.snd('up');F.fish.splice(F.fish.indexOf(f),1);F.f=null;var r=WT[f.id],g=Math.round(r[0]+(r[1]-r[0])*Math.pow(Math.random(),1.8)),rec=!s.rec[f.id]||g>s.rec[f.id];if(rec){if(s.rec[f.id])A.best='שיא חדש: '+D.MT[f.id][0]+', '+W.kg(g);s.rec[f.id]=g;}
 msg(D.MT[f.id][0]+', '+W.kg(g)+(rec?'. שיא!':''),f.r>2?'red gold':'gold');setTimeout(function(){if(A.end){return;}fly(f.id,G.W/2,G.H*.42,Math.min(210,G.W*.42));used();},1500);}
 })();
