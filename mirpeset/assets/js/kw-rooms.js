@@ -7,7 +7,7 @@ market:{bg:'kw_in_market.jpg',n:'השוק',who:'תמרה הסוחרת',say:['ה�
 hall:{bg:'kw_in_hall.jpg',n:'אולם המגדל',who:'המפקד אורן',say:['שבעה מגדלים, שבע להבות. כולן כבו בלילה אחד.','לא שולחים אף אחד לבד. בוחרים עם מי יוצאים.','על המפה זה נראה קרוב. על המפה הכול קרוב.'],fl:[[538,415,90,'255,170,80'],[1118,425,80,'255,170,80'],[8,410,80,'255,170,80']]},
 arena:{bg:'k_arena.jpg',n:'חצר הקרב',who:'',say:[],fl:[]}};
 var R=W.roomp={id:'room'},cur=null,r=null,slot='weapon';
-W.room=function(id){W.shut(1);cur=id;r=RM[id];return G.go(R,{});};
+W.room=function(id,tb){W.shut(1);if(tb)tab=tb;cur=id;r=RM[id];return G.go(R,{});};
 R.ready=function(){var l=[r.bg];if(cur==='arena')l.push('kw_hero_'+(s.hero==='m'?'m':'f')+'.webp');return G.load(l);};
 R.enter=function(){W.noq=true;W.hud();R.z=1.12;R.p=0;G.to(R,{z:1},1200,G.E.o);R.ham=0;cur==='arena'?arena():(cur==='forge'?forge():cur==='inn'?inn():cur==='market'?market():hall());};
 R.opened=function(){W.check();};

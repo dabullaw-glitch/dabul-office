@@ -49,7 +49,7 @@ if(F.hp>0&&K.has('yohai')&&s.hp<K.stats().maxHp/2&&B.turn>=(B.yo||1)){B.yo=B.tur
 return F.hp<=0;}
 async function friend(id){var m=D.MATES.filter(function(x){return x.id===id;})[0],n=el('div',{class:'w-mate'},[el('img',{src:G.IMG+m.pic,alt:''}),el('b',{text:m.n.split(/[ ,]/)[0]})]);$('#wb').append(n);setTimeout(function(){n.remove();},1500);await G.wait(380);}
 // ---- their turn
-function dmg(m){var t=K.stats(),L=o.lvl;return Math.max(4+Math.floor(L/2),Math.round((K.foeAtk(L)*f.atk*(B.rage?1.12:1)*Math.max(.6,.86-.045*L)+K.rnd(9)-t.def*.22)*m));}
+function dmg(m){var t=K.stats(),L=o.lvl;return Math.max(4+Math.floor(L/2),Math.round((K.foeAtk(L)*f.atk*(B.rage?1.12:1)*Math.max(.54,.86-.05*L)+K.rnd(9)-t.def*.22)*m));}
 async function theirs(){if(f.boss&&!B.rage&&F.hp<F.max/2){B.rage=1;G.snd('roar');E.pose=KWA[f.sp].rage?'rage':'hit';G.shake(20);B.cam.z=1.15;G.fx({k:'ring',x:P(E.x,0).x,y:B.gy-150*B.S,r:420,w:18,c:'#FF7A3A',d:1});msg(f.n+' בזעם','red');await G.wait(1100);G.to(B.cam,{z:1},400);E.pose='idle';}
 B.ph='foe';B.pr=null;B.lastp=-9;ctl('foe');
 if(f.boss&&(B.rage?B.turn%2===0:B.turn%4===3))return special();
