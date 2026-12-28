@@ -11,14 +11,15 @@ deep:{bg:'kw_bg_deep.jpg',n:'המגדל העמוק',who:'',say:[],fl:[[172,370,1
 work:{bg:'kw_in_work.jpg',n:'הסדנה',who:'רבקה בעלת המלאכה',say:['אין פסולת. יש רק דברים שמחכים לתורם.','מביאים לי דג, מקבלים ממני גבורה.','הכול כאן בנוי משאריות. גם הדלת.'],fl:[[870,95,80,'255,200,120'],[133,205,1,'255,190,100'],[695,405,46,'110,170,255'],[1448,195,60,'255,200,120'],[1170,445,40,'255,190,110']]},
 home:{bg:'kw_home1.jpg',n:'הבית שלך',px:800,who:'',say:[],fl:[]},
 clan:{bg:'kw_in_clan.jpg',n:'בית השבטים',who:'',say:[],fl:[[80,500,200,'255,130,40'],[606,590,70,'255,190,110'],[890,150,150,'255,190,110'],[874,360,50,'255,190,110']],em:[80,480]}};
-W.more={};W.RM=RM;W.R_=function(){return{R:R,sheet:sheet,back:back,said:said,room:r};};
+W.more={};W.RM=RM;W.R_=function(){return{tab:nt,R:R,sheet:sheet,back:back,said:said,room:r};};
 var R=W.roomp={id:'room'},cur=null,r=null,slot='weapon';
-W.room=function(id,tb){W.shut(1);if(tb)tab=tb;cur=id;r=RM[id];return G.go(R,{});};
+var nt=null;W.room=function(id,tb){W.shut(1);nt=id==='armory'?tb:null;if(tb)tab=tb;cur=id;r=RM[id];return G.go(R,{});};
 R.ready=function(){if(r.pre)r.pre();var l=[r.bg].concat(r.pics||[]);if(cur==='arena')l.push('kw_hero_'+(s.hero==='m'?'m':'f')+'.webp');return G.load(l);};
 R.enter=function(){W.noq=true;W.hud();R.z=1.12;R.p=0;G.to(R,{z:1},1200,G.E.o);R.ham=0;cur==='arena'?arena():(cur==='forge'?forge():cur==='inn'?inn():cur==='market'?market():W.more[cur]?W.more[cur]():hall());};
 R.opened=function(){W.check();};
 R.leave=function(){W.noq=false;W.shut(1);};
-function geo(){var up=G.up,h=up?(r.full?G.H*.92:G.H*.5):G.H,k=Math.max(h/IH,(up?0:G.W-430)/IW,up?0:G.H/IH)*R.z,x=up?(cur==='arena'?G.W/2-IW*k/2:r.px?Math.min(0,Math.max(G.W-IW*k,G.W/2-(R.fx||r.px)*k)):Math.min(0,-20*k)):Math.min(0,cur==='arena'?(G.W-430-IW*k)/2:0),y=up?(h-IH*k)/2:(G.H-IH*k)/2;if(up)y=Math.max(y,h-IH*k);if(up&&cur!=='arena')y+=46;return{k:k,x:x,y:y,h:h};}
+function pw(){return Math.min(430,G.W*.56);}
+function geo(){var up=G.up,h=up?(r.full?G.H*.92:G.H*.5):G.H,k=Math.max(h/IH,(up?0:G.W-430)/IW,up?0:G.H/IH)*R.z,x=up?(cur==='arena'?G.W/2-IW*k/2:r.px?Math.min(0,Math.max(G.W-IW*k,G.W/2-(R.fx||r.px)*k)):Math.min(0,-20*k)):r.pan?Math.min(0,Math.max(G.W-pw()-IW*k,(G.W-pw())/2-(R.fx||r.px)*k)):Math.min(0,cur==='arena'?(G.W-430-IW*k)/2:0),y=up?(h-IH*k)/2:(G.H-IH*k)/2;if(up)y=Math.max(y,h-IH*k);if(up&&cur!=='arena')y+=46;return{k:k,x:x,y:y,h:h};}
 R.draw=function(dt){var g=geo(),im=G.img(r.bg),sx=Math.sin(G.t*.25)*5,t=G.t;cx.fillStyle='#0E0B09';cx.fillRect(0,0,G.W,G.H);if(im.ok)cx.drawImage(im,g.x+sx,g.y,IW*g.k*(im.naturalWidth/IW)*(IW/im.naturalWidth),IH*g.k);
 r.fl.forEach(function(f,i){G.glow(g.x+sx+f[0]*g.k,g.y+f[1]*g.k,f[2]*g.k*(1+.1*Math.sin(t*8+i*2)+.05*Math.sin(t*21+i)),f[3],.42);});
 if(r.em&&Math.random()<dt*9&&!G.calm)G.fx({x:g.x+(r.em[0]+(Math.random()-.5)*90)*g.k,y:g.y+r.em[1]*g.k,vx:(Math.random()-.5)*40,vy:-90-Math.random()*110,g:-30,d:.7,c:'#FFB054',s:2,add:1});

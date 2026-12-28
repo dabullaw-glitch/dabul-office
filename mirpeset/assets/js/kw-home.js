@@ -78,7 +78,7 @@ var ST={tab:'pet'};
 function tabs(l,v,f){return el('div',{class:'w-tabs',role:'group'},l.map(function(x){return el('button',{type:'button','aria-pressed':String(x[0]===v),text:x[1],onclick:function(){G.snd('tick');f(x[0]);}});}));}
 W.more.home=ui;
 function ui(){var o=W.R_(),c=o.sheet({t:D.HL[s.hm.l][0],sub:D.HL[s.hm.l][1],cls:'home',body:[],foot:[o.back()]});H.redraw=draw;
-function draw(){if(!c.b.isConnected)return;K.sync();var b=c.b,y=b.scrollTop;b.textContent='';b.append(tabs([['pet','החיה שלי'],['hs','הבית']],ST.tab,function(t){ST.tab=t;draw();b.scrollTop=0;}));ST.tab==='pet'?pet(b):house(b);b.scrollTop=y;}
+function draw(){if(!c.b.isConnected)return;K.sync();var b=c.b,y=b.scrollTop;b.textContent='';b.append(tabs([['pet','החיה שלי'],['hs','הבית']],ST.tab,function(t){ST.tab=t;draw();b.scrollTop=0;}));if(W.homeDoors)b.append(W.homeDoors());ST.tab==='pet'?pet(b):house(b);b.scrollTop=y;}
 function pet(b){var p=P(),q;if(s.egg){q=D.PET[s.egg.k];b.append(el('p',{class:'big',text:s.egg.n?'הביצה ליד הלב שלך. עוד '+(s.egg.n===1?'ניצחון אחד':s.egg.n+' ניצחונות')+' והיא תיפתח.':'יש סדק. ועוד אחד.'}));if(!s.egg.n)b.append(W.btn('לעזור לה להיפתח',hatch,{cls:'gold big',id:'whatch'}));else b.append(W.btn('לחצר הקרב',function(){W.room('arena');},{cls:'gold'}));if(!p)return;}
 if(!p){if(s.lvl<3){b.append(el('p',{class:'big',text:'הסל ליד האח ריק. מרמה 3 מישהו ישאיר בו משהו.'}));return;}choose(b);return;}
 q=D.PET[s.po];var l=K.petLv(p),f=K.petFood(p),fr=K.petFree(p),st=K.petSt(l.l);

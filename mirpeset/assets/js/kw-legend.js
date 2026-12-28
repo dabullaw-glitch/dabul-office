@@ -1,0 +1,41 @@
+// the weapons with a name: a tab in the weapon house, steps that count by themselves, a last fight, and what each does in battle
+(function(){
+var W=KW,K=window.K,s=K.s,D=K.D,L=D.LEG,IDS=Object.keys(L);
+if(!s.lg)s.lg={on:null,q:{}};
+var q0=function(f){return s.lg.q[f]||(s.lg.q[f]={i:0,n:0});};
+D.ACH.push(['lg1','יש לו שם','להשיג נשק אגדי אחד','legs',1,1500],['lg8','שמונה שמות','להשיג את כל שמונת הנשקים האגדיים','legs',8,20000]);
+var cnt=K.count;K.count=function(k){return k==='legs'?IDS.filter(function(f){return(s.lg.q[f]||{}).done;}).length:cnt(k);};
+var pw=K.pow;K.pow=function(){var g=D.legOf(s.wear.weapon);return g?g.pow:pw.call(K);};
+var ds=UI.does;UI.does=function(w){var g=D.legOf(w);if(!g)return ds(w);var f=w.i.slice(1),t=D.TIER.filter(function(x){return x[3]===g.pow;})[0],a=[[g.n,g.sig],[D.FAM[f][0],D.FAM[f][1]]];if(t)a.push(['כוח',t[4]]);var x=UI.extra(w);if(x)a.push(['תוספת',x]);return a;};
+// ---------- counting
+var ev0=K.ev;K.ev=function(k,x,n){var r=ev0.call(K,k,x,n),f=s.lg.on,g=f&&L[f];if(g){var q=q0(f),t=g.st[q.i];if(t&&!q.done&&t[0]===k&&(k!=='foe'||t[3]===x)&&(k!=='siege'||W.sgWon)){q.n=Math.min(t[1],q.n+(n||1));if(q.n>=t[1]){q.i++;q.n=0;setTimeout(function(){W.ban(g.n,q.i<g.st.length?'עוד צעד נעשה':'נשאר רק קרב אחד',q.i<g.st.length?g.st[q.i][2]:'בבית הנשק, תחת אגדות');},1600);}}}return r;};
+function have(f){return s.wear.weapon.i==='L'+f||s.bag.some(function(w){return w.i==='L'+f;});}
+// ---------- the tab
+W.legTab=function(b,draw){var n=K.count('legs');b.append(el('p',{class:'w-m',text:'שמונה נשקים שיש להם שם. כל אחד מחכה למישהו אחר. אפשר ללכת אחרי סיפור אחד בכל פעם. '+(n?'אצלך: '+n+' מתוך 8.':'')}));
+IDS.forEach(function(f){var g=L[f],q=s.lg.q[f]||{i:0,n:0},op=s.lvl>=g.lvl,on=s.lg.on===f&&!q.done,own=have(f),img='kwl_'+f+'.webp';
+var tx=q.done?(own?g.sig+'.':'הוא כבר לא אצלך. אפשר לבקש אותו שוב.'):!op?'מישהו יספר עליו ברמה '+g.lvl:on?(q.i<g.st.length?step(g,q):'נשאר הקרב האחרון'):g.sig+'.';
+var bt=q.done?(own?el('em',{class:'k-eq',text:s.wear.weapon.i==='L'+f?'עליך':'בתיק'}):W.btn('לקבל שוב',function(){K.put(K.make({i:'L'+f,r:3}));K.save();G.snd('up');draw();},{cls:'s'})):!op?el('em',{text:'רמה '+g.lvl}):W.btn(on?'להמשיך':q.i||q.n?'לחזור אליו':'לשמוע',function(){tell(f);},{cls:'s'+(on?' gold':''),'data-leg':f});if(bt.setAttribute)bt.setAttribute('data-leg',f);
+b.append(el('div',{class:'w-rc leg'+(op?'':' lock')+(q.done?' won':'')},[el('img',{src:G.IMG+img,alt:''}),el('div',{},[el('b',{text:g.n}),el('small',{text:D.FAM[f][0]+(q.done?'':', רמה '+g.lvl)}),el('small',{class:'fx',text:tx})]),bt]));});};
+function step(g,q){var t=g.st[q.i];return t[0]==='mat'?t[2]+' '+Object.keys(t[1]).map(function(m){return t[1][m]+' '+D.MT[m][0];}).join(', '):t[2]+': '+q.n+' מתוך '+t[1];}
+function tell(f){var g=L[f],q=q0(f),first=s.lg.on!==f&&!q.i&&!q.n,i=0;if(s.lg.on&&s.lg.on!==f&&!q0(s.lg.on).done&&!first)first=false;
+if(first){(function page(){var last=i===g.say.length-1;W.sheet({t:g.n,sub:g.by,cls:'low story tale',lock:1,quiet:i>0,body:[el('div',{class:'w-gs'},[el('img',{src:G.IMG+g.pic,alt:''}),el('p',{class:'big',text:g.say[i]})]),last?el('div',{class:'w-lgp'},[el('img',{src:G.IMG+'kwl_'+f+'.webp',alt:''}),el('p',{class:'w-mem',text:g.sig+'.'})]):''],foot:last?[W.btn('ללכת אחריו',function(){s.lg.on=f;K.save();G.snd('bell');tell(f);},{cls:'gold',id:'wlgon'}),W.btn('אולי אחר כך',function(){W.room('armory','l');})]:[W.btn('להמשיך',function(){i++;page();},{cls:'gold',id:'wnext'})]});})();return;}
+s.lg.on=f;K.save();var du=q.i>=g.st.length,t=g.st[q.i],mat=t&&t[0]==='mat';
+W.sheet({t:g.n,sub:g.by,cls:'low',lock:1,quiet:1,body:[el('div',{class:'w-lgp'},[el('img',{src:G.IMG+'kwl_'+f+'.webp',alt:''}),el('p',{class:'w-mem',text:g.sig+'.'})]),W.sec('הדרך אליו',g.st.map(function(x,j){var d=j<q.i;return W.row(x[0]==='mat'?step(g,{i:j}):x[2],d?'נעשה':j===q.i?(x[0]==='mat'?'':q.n+' מתוך '+x[1]):'',d?el('em',{class:'k-eq',text:'✓'}):null);}).concat([W.row('הקרב האחרון',g.duel[2]+', רמה '+Math.max(g.lvl,Math.min(s.lvl,g.lvl+6)),null)])),mat?W.need(t[1]):''],
+foot:[du?W.btn('לקרב האחרון',function(){duel(f);},{cls:'gold',id:'wlgd'}):mat?W.btn('לתת',function(){if(!K.can(t[1]))return;K.pay(t[1]);q.i++;q.n=0;K.save();G.snd('heal');tell(f);},{cls:'gold',dis:!K.can(t[1])}):W.btn(t[0]==='siege'?'לחומת העיר':t[0]==='deep'?'למגדל העמוק':'לצאת לדרך',function(){W.shut(1);if(t[0]==='siege')W.toTown().then(function(){W.siege();});else if(t[0]==='deep')W.room('deep');else if(t[0]==='foe')toFoe(t[3]);else W.toMap();},{cls:'gold'}),W.btn('לבית הנשק',function(){W.room('armory','l');},{id:'wlgb'})]});}
+function toFoe(k){var p=D.PLACES.filter(function(x){return K.open(x)&&x.foes.indexOf(k)>=0;})[0];if(p){W.toMap(p.id);return;}p=(D.UND||[]).filter(function(x){return x.foes&&x.foes.indexOf(k)>=0;})[0];if(p&&W.unOpen()){W.toUnder(p.id);return;}W.toMap();}
+function duel(f){var g=L[f],d=g.duel,lv=Math.max(g.lvl,Math.min(s.lvl,g.lvl+6));W.shut(1);s.pend=null;W.fight({foe:d[0],lvl:lv,bg:g.bg,name:g.n,hpm:d[1],back:function(){return W.room('armory','l');},after:function(R,won){if(!won){W.sheet({t:'עוד לא',sub:'הוא חיכה עד עכשיו. הוא יחכה עוד קצת.',lock:1,quiet:1,cls:'low end',body:[UI.gains(R),el('p',{class:'w-m',text:D.FOES[d[0]].h+'.'}),UI.level(R.up)],foot:[W.btn('לחזור',function(){W.room('armory','l');},{cls:'gold',id:'wend'})]});return;}
+var q=q0(f);q.done=1;s.lg.on=null;var w=K.make({i:'L'+f,r:3});K.put(w);K.save();G.snd('win');W.sheet({t:g.n,sub:'שלך',lock:1,quiet:1,cls:'low end',body:[el('div',{class:'w-lgp big'},[el('img',{src:G.IMG+'kwl_'+f+'.webp',alt:''})]),el('p',{class:'big',text:g.fin}),el('p',{class:'w-mem',text:g.sig+'.'}),UI.gains(R),R.mt?W.gotm([R.mt]):'',UI.level(R.up)],foot:[W.btn('להחזיק בו',function(e){K.wear(w);G.snd('block');W.hud();W.check();e.currentTarget.disabled=true;},{cls:'gold',id:'wlgw'}),W.btn('לבית הנשק',function(){W.room('armory','l');},{id:'wend'})]});for(var i=0;i<4;i++)setTimeout(function(){G.spark(G.W/2,G.H*.22,60,['#FFE9A8','#FFD27A','#fff'],{v:460,add:1,s:3.6,life:1.4});},i*350);}});}
+// ---------- in the book
+var ib=W.isBook;W.isBook=function(b){var f=s.lg.on;if(f&&!q0(f).done){var q=q0(f),g=L[f];b.append(W.sec('נשק עם שם',[W.row(g.n,q.i<g.st.length?step(g,q):'נשאר הקרב האחרון: '+g.duel[2],W.btn('לשם',function(){tell(f);},{cls:'s'}))]));}if(ib)ib(b);};
+// ---------- in the fight
+var X={};function g0(){return D.legOf(s.wear.weapon);}function key(){return s.wear.weapon.i.slice(1);}
+var si=W.skIn;W.skIn=function(B){if(si)si(B);X={n:0,p:s.c.perfect||0,b:0};};
+function note(c,t){var q=c.zone(0);G.text(q.x,q.y-120,t,'#FFE28A',26);}
+var sm=W.skMul;W.skMul=function(c){var m=sm?sm(c):1;if(!g0())return m;var k=key();X.n++;if(k==='dagger'&&X.n%4===0){m*=2;note(c,'גאות!');}else if(k==='axe'&&c.F.hp<c.F.max/3){m*=1.6;}else if(k==='hammer'&&(s.c.perfect||0)>X.p){X.p=s.c.perfect;m*=2;note(c,'ירח מלא!');}else if(k==='flail')m*=1+.6*(1-Math.max(0,s.hp)/K.stats().maxHp);return m;};
+function blow(c,z,d,col){d=Math.max(1,Math.round(d));c.F.hp=Math.max(0,c.F.hp-d);c.E.white=1;G.snd('crit');G.shake(9);G.spark(z.x,z.y,26,[col,'#fff'],{v:420,add:1,s:3.2});G.text(z.x+(Math.random()-.5)*40,z.y-40,d,col,38,1);c.plates();}
+var sa=W.skAfter;W.skAfter=async function(c,p,d){if(sa)await sa(c,p,d);if(!g0()||c.F.hp<=0)return;var k=key(),A=K.stats().atk,z=c.zone(1),B=c.B;
+if(k==='spear'&&X.n%3===0){B.bx=z;B.bo=.3;G.snd('boom');await G.wait(60);blow(c,z,A*.42,'#9CC8FF');await G.wait(160);}
+else if(k==='sword'&&X.n%3===0){var u={y:-60};await G.tw(230,function(e){u.y=-60+(z.y+60)*e;G.glow(z.x+(1-e)*160,u.y,46,'255,230,150',.95);G.fx({k:'puff',x:z.x+(1-e)*160,y:u.y,r:7,al:.7,c:'#FFE9A8',d:2.6,vy:-10});},G.E.i);G.fx({k:'ring',x:z.x,y:z.y,r:230,w:12,c:'#FFE28A',d:1.5});blow(c,z,A*.55,'#FFE28A');await G.wait(170);}
+else if(k==='bow'&&!X.b){X.b=1;for(var i=0;i<3&&c.F.hp>0;i++){var t=c.zone(i),a=c.P(c.H.hx-60*B.S,B.gy-190*B.S);G.snd('arrow');await G.tw(150,function(e){var x=a.x+(t.x-a.x)*e,y=a.y+(t.y-a.y)*e;G.glow(x,y,40,'255,240,190',.9);G.fx({k:'puff',x:x,y:y,r:5,al:.7,c:'#FFF3C9',d:3,vy:0});},G.E.l);blow(c,t,A*.26,'#FFF3C9');await G.wait(70);}}
+else if(k==='staff'){var m=K.stats().maxHp,h=Math.min(m-s.hp,Math.round(m*.03));if(h>0){s.hp+=h;var g=c.P(c.H.hx,B.gy-210*B.S);G.text(g.x,g.y,'+'+Math.round(h),'#BFE8A8',26);c.plates();}}};
+})();

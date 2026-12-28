@@ -1,7 +1,7 @@
 // the living town: a painting that moves with the finger, seven towers that light up, names to touch, and a flight into each house
 (function(){
 var W=KW,s=K.s,D=K.D,cx=G.cx,IW=1920,IH=1088;
-var SP=[['gate',[366,640],'שער הדרכים','אל המפה הגדולה'],['hall',[436,250],'אולם המגדל','חברים, דגל והישגים'],['market',[720,868],'השוק','פריטים ושיקויים'],['forge',[925,735],'הנפחייה','לחזק את הציוד'],['inn',[640,372],'הפונדק','לנוח ולשמוע דברים'],['arena',[965,585],'חצר הקרב','יריבים מחכים'],['armory',[672,752],'בית הנשק','נשקים לכל רמה'],['deep',[150,455],'המגדל העמוק','קומות, מפלצות ושלל'],['clan',[868,500],'בית השבטים','שבט, שוק וצ\'אט'],['home',[84,655],'הבית שלך','לנוח, לשדרג, לשחק'],['work',[235,880],'הסדנה','נשק, אוכל וכלים']];
+var SP=[['gate',[366,640],'שער הדרכים','אל המפה הגדולה'],['hall',[436,250],'אולם המגדל','חברים, דגל והישגים'],['market',[720,868],'השוק','פריטים ושיקויים'],['forge',[925,735],'הנפחייה','לחזק את הציוד'],['inn',[640,372],'הפונדק','לנוח ולשמוע דברים'],['arena',[965,585],'חצר הקרב','יריבים מחכים'],['armory',[672,752],'בית הנשק','נשקים לכל רמה'],['deep',[150,455],'המגדל העמוק','קומות, מפלצות ושלל'],['clan',[868,500],'בית השבטים','שבט, שוק וצ\'אט'],['home',[84,655],'הבית שלך','לנוח, לשדרג, לשחק'],['work',[235,880],'הסדנה','נשק, אוכל וכלים'],['siege',[545,640],'חומת העיר','להגן על השער']];
 var TOP=[[114,172],[262,126],[436,52],[580,163],[690,218],[794,288],[185,392]];
 var T=W.town={id:'town',cam:{x:560,y:560,z:1},v:0,fl:null};
 T.ready=function(){return G.load(['k_key.jpg','kw_map.webp']);};
@@ -17,7 +17,7 @@ T.leave=function(){$('#wlab').textContent='';T.lab=null;};
 T.scr=function(x,y){return scr(x,y);};
 function scr(x,y){var k=T.base()*T.cam.z;return{x:G.W/2+(x-T.cam.x)*k,y:G.H/2+(y-T.cam.y)*k,k:k};}
 T.drag=function(dx,dy){if(W.busy)return;var k=T.base()*T.cam.z;T.cam.x-=dx/k;T.cam.y-=dy/k;T.v=-dx/k;clamp();};
-T.into=async function(p){if(W.busy||G.going)return;W.shut(1);W.busy=1;G.snd('open');T.lab.forEach(function(b){b.classList.add('off');});var k=scr(0,0);await G.to(T.cam,{x:p[1][0],y:p[1][1],z:G.up?2.1:2.6},620,G.E.i);W.busy=0;if(p[0]==='gate')W.toMap();else if(p[0]==='clan'&&s.lvl<2){window.T('בית השבטים נפתח מרמה 2');G.to(T.cam,{z:1},500);T.lab.forEach(function(b){b.classList.remove('off');});}else W.room(p[0]);};
+T.into=async function(p){if(W.busy||G.going)return;W.shut(1);W.busy=1;G.snd('open');T.lab.forEach(function(b){b.classList.add('off');});var k=scr(0,0);await G.to(T.cam,{x:p[1][0],y:p[1][1],z:G.up?2.1:2.6},620,G.E.i);W.busy=0;if(p[0]==='siege'){W.siege();G.to(T.cam,{z:1},500);T.lab.forEach(function(b){b.classList.remove('off');});}else if(p[0]==='gate')W.toMap();else if(p[0]==='clan'&&s.lvl<2){window.T('בית השבטים נפתח מרמה 2');G.to(T.cam,{z:1},500);T.lab.forEach(function(b){b.classList.remove('off');});}else W.room(p[0]);};
 T.tap=function(x,y){var b=null,bd=90;SP.forEach(function(p){var q=scr(p[1][0],p[1][1]),d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=p;}});if(b)T.into(b);};
 T.draw=function(dt){clamp();if(Math.abs(T.v)>.1&&!W.busy){T.cam.x+=T.v*.4;T.v*=Math.pow(.02,dt);clamp();}
 var im=G.img(T.pic||'k_key.jpg'),pt=W.part?W.part():'eve',k=T.base()*T.cam.z,c=T.cam,sw=Math.sin(G.t*.18)*4;cx.fillStyle='#14110E';cx.fillRect(0,0,G.W,G.H);if(im.ok)cx.drawImage(im,G.W/2-c.x*k,G.H/2-c.y*k,IW*k,IH*k);
