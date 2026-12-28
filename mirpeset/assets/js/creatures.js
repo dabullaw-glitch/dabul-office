@@ -97,7 +97,7 @@ var HAB=[['valley','העמק','c_key.jpg','פתוח תמיד'],['coast','החו�
 // weight of meeting an animal now. t={ph,se}
 function chance(a,t,cave){var act=a.act,p;if(cave)p=act==='night'?1.4:0;else if(act==='any')p=.8;else if(act==='night')p=t.ph==='night'?1.3:t.ph==='day'?.04:.6;else if(act==='day')p=t.ph==='day'?1:t.ph==='night'?.15:.8;else p=t.ph==='dawn'||t.ph==='dusk'?1.5:t.ph==='day'?.5:.45;
  var s=a.sea;if(s==='migrate')p*=t.se==='spring'||t.se==='autumn'?2:t.se==='winter'?.7:.35;else if(s==='nowinter')p*=t.se==='winter'?.45:1.1;else if(s)p*=s===t.se?2:.5;return p;}
-G.CR={EL:EL,WHEEL:WHEEL,FX:FX,STRIKE:STRIKE,SUP:SUP,SIG:SIG,A:A,an:an,pic:pic,K:K,HAB:HAB,MAXL:MAXL,GROW:GROW,GCOST:GCOST,need:need,calc:calc,beats:beats,eff:eff,battle:battle,round:round,act:act,moves:moves,hitv:hitv,ai:ai,nextIn:nextIn,chance:chance,stage:function(id,st){return(an(id).g==='f'?STAGEF:STAGE)[st];}};
+G.CR={EL:EL,WHEEL:WHEEL,FX:FX,STRIKE:STRIKE,SUP:SUP,SIG:SIG,A:A,an:an,pic:pic,K:K,HAB:HAB,MAXL:MAXL,GROW:GROW,GCOST:GCOST,need:need,calc:calc,beats:beats,eff:eff,battle:battle,copy:copy,round:round,act:act,moves:moves,hitv:hitv,ai:ai,nextIn:nextIn,chance:chance,stage:function(id,st){return(an(id).g==='f'?STAGEF:STAGE)[st];}};
 })(typeof window==='undefined'?globalThis:window);
 
 // ---- page part: saved state, clock, sound, small shared pieces
