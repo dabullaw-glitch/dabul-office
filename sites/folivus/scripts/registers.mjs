@@ -142,6 +142,10 @@ fs.writeFileSync(path.join(OUT, 'failed.txt'), failed.join('\n'));
 
 // Sitemaps for search engines: one child sitemap per 45,000 addresses, added to the existing sitemap index.
 // Run with --sitemaps after the files exist (also when yesterday's files were kept).
+function rich(fields, a) {
+  const v = (n) => clean(a[fields.indexOf(n)]), d = v('תאור חברה');
+  return [v('שם רחוב') && v('שם עיר'), v('שם באנגלית'), v('שנה אחרונה של דוח שנתי (שהוגש)'), v('מפרה') || v('תת סטטוס') || v('מגבלות') !== 'מוגבלת' || v('סוג תאגיד') !== 'ישראלית חברה פרטית', d && d !== 'לעסוק בכל עיסוק חוקי' && d !== 'כל עיסוק חוקי'].filter(Boolean).length;
+}
 export function sitemaps(distDir, site) {
   const SEG = { companies: 'חברות', amutot: 'עמותות', brokers: 'מתווכי-מקרקעין', appraisers: 'שמאי-מקרקעין', notaries: 'מאגר-הנוטריונים', embassies: 'שגרירויות-בישראל', missions: 'שגרירויות-ישראל' };
   const GW = { embassies: 'סוג', missions: 'יבשת' };
@@ -153,7 +157,11 @@ export function sitemaps(distDir, site) {
     const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
     const day = String(m.at || '').slice(0, 10);
     const urls = [seg + '/', seg + '/א-ב/', ...m.cities.map(([c]) => seg + '/' + (GW[k] || 'עיר') + '/' + c + '/')];
-    if (m.fields) { for (let c = 0; c < m.chunks; c++) for (const x of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(distDir, '_reg', k, 'az', c + '.json.gz'))))) urls.push(seg + '/' + x[0] + '/'); }
+    // 29.12.2026 (owner approved): a company with almost no information is not offered to search engines (richness() in public/reg/app.js)
+    const skip = new Set();
+    if (k === 'companies' && m.fields) for (const f of fs.readdirSync(path.join(distDir, '_reg', k, 'id'))) for (const [id, a] of Object.entries(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(distDir, '_reg', k, 'id', f)))))) if (rich(m.fields, a) < 2) skip.add(id);
+    if (skip.size) console.log('companies without real information, left out of the sitemap:', skip.size);
+    if (m.fields) { for (let c = 0; c < m.chunks; c++) for (const x of JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(distDir, '_reg', k, 'az', c + '.json.gz'))))) if (!skip.has(String(x[0]))) urls.push(seg + '/' + x[0] + '/'); }
     for (let i = 0; i * 45000 < urls.length; i++) {
       const name = `reg-${k}-${i + 1}.xml`;
       const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.slice(i * 45000, (i + 1) * 45000).map((u) => `<url><loc>${loc(u).replace(/&/g, '&amp;')}</loc><lastmod>${day}</lastmod></url>`).join('\n') + '\n</urlset>\n';

@@ -46,7 +46,10 @@ const faq = deep ? deep.faq : ex ? [
   { q: 'איזו לשכה מטפלת בנכס שלי?', a: 'הלשכה נקבעת לפי מיקום הנכס (הגוש והחלקה), ולא לפי מקום המגורים. את שם הלשכה רואים בנסח הרישום של הנכס.' },
   { q: 'מה רושמים בלשכת רישום המקרקעין?', a: 'העברת בעלות במכר, מתנה או ירושה, הערות אזהרה, משכנתאות, רישום בית משותף ותיקון רישומים. ברוב העסקאות עורך הדין של הקונה מגיש את המסמכים.' },
 ];
-const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים בלשכה, מה אפשר לעשות באינטרנט בלי להגיע, מוקד טלפוני ועורכי דין ב${o.city}.`.slice(0, 158);
+// 29.12.2026 (owner approved): the first line of the page and the search description answer what people look for
+const quick = ([['כתובת', o.address], ['מוקד', src.phone], ['פקס', officeFax(o)], ['קבלת קהל', 'בזימון תור']] as [string, string | undefined | null][]).filter(([, v]) => v) as [string, string][];
+let desc = `${o.name}.`;
+for (const x of [...quick.map(([k, v]) => `${k}: ${v}.`), 'מה עושים בלשכה ומה אפשר לעשות באינטרנט בלי להגיע.']) if ((desc + ' ' + x).length <= 158) desc += ' ' + x;
 ---
 <Base title={ex ? `הוצאה לפועל ${o.city}: כתובת הלשכה וטלפון` : `טאבו ${o.city}: ${o.branch ? 'שלוחת' : 'לשכת'} רישום מקרקעין, כתובת וטלפון`} description={desc} path={path} nav="courts" schema={[breadcrumbs(crumbs), faqPage(faq)]}>
   <section class="phead">
@@ -55,7 +58,8 @@ const desc = `${o.name}${o.address ? ': ' + o.address : ''}. מה עושים ב�
       <div class="phead-in">
         <p class="eyebrow">{kindName}</p>
         <h1 class="h1">{o.name}</h1>
-        <p class="lead" style="max-width:620px">{deep ? deep.lead : ex ? 'כתובת, מוקד טלפוני, ומה אפשר לעשות באינטרנט בלי להגיע ללשכה.' : 'כתובת, מוקד טלפוני, ומה רושמים בלשכה ומה עושים באינטרנט.'}</p>
+        {o.address && <p class="lead" style="max-width:760px;display:flex;flex-wrap:wrap;gap:var(--sp-4) var(--sp-20)">{quick.map(([k, v]) => <span>{k}: <b style="font-weight:600" dir={k === 'מוקד' || k === 'פקס' ? 'ltr' : undefined}>{v}</b></span>)}</p>}
+        {!o.address && <p class="lead" style="max-width:620px">{deep ? deep.lead : ex ? 'כתובת, מוקד טלפוני, ומה אפשר לעשות באינטרנט בלי להגיע ללשכה.' : 'כתובת, מוקד טלפוני, ומה רושמים בלשכה ומה עושים באינטרנט.'}</p>}
         <div class="flex">
           {map && <a class="btn btn-w btn-lg" href={map} target="_blank" rel="noopener"><Icon name="pin" size={18} /><span>ניווט ללשכה</span></a>}
           <a class="btn btn-o btn-lg" href={src.list} target="_blank" rel="noopener"><Icon name="link" size={18} /><span>לרשימה הרשמית</span></a>

@@ -94,6 +94,14 @@ const descMore = [
 ].filter(Boolean);
 let description = `${f.name}${c ? ' ב' + c.name : ''}: ${what}.`;
 for (const x of descMore) if ((description + ' ' + x).length <= 158) description += ' ' + x;
+// 29.12.2026 (owner approved): most visits from Google are searches for a lawyer's name, so a basic card also says in whole
+// sentences what is known about the office. Only facts that are on the page, nothing about quality.
+const brief = [
+  `${f.name}${c && !f.name.includes(c.name) ? `, ${c.name}` : ''}. ${ars.length === 1 ? 'תחום העיסוק' : 'תחומי העיסוק'}: ${ars.slice(0, 5).map((a) => a.name).join(', ')}.`,
+  f.address ? `כתובת המשרד: ${withCity(f.address, c?.name)}.${branches.length ? ` כתובת נוספת: ${branches.map((b) => b.text).join('; ')}.` : ''}` : '',
+  f.phone ? `טלפון: ${f.phone}.` : '',
+  gStored ? `בגוגל יש למשרד ${Number(f.google.count) === 1 ? 'ביקורת אחת' : Number(f.google.count).toLocaleString('he-IL') + ' ביקורות'}, בדירוג ${Number(f.google.rating).toFixed(1)}.` : '',
+].filter(Boolean).join(' ');
 // directions to the office (plain links, no embedded map: the site's CSP blocks frames)
 const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' + c.name : '') : '';
 ---
@@ -165,6 +173,7 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
       ) : (
         <section class="panel pad" aria-labelledby="pd-h">
           <h2 id="pd-h" class="h4" style="margin-bottom:var(--sp-8)">פרטים ממקורות ציבוריים</h2>
+          {ars.length > 0 && <p style="margin:0 0 var(--sp-8)">{brief}</p>}
           <dl class="dl">
             <div><dt>תחומים</dt><dd>{ars.map((a) => a.name).join(', ')}</dd></div>
             {/* owner, 13.12.2026: not every firm has a phone or a website; what was not found is written as "אין" and the firm adds it when it takes over the profile */}

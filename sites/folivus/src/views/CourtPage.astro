@@ -58,6 +58,12 @@ const short = courtSearchName(c.name);
 const has = [c.address && 'כתובת', c.phone && 'טלפון', c.fax && 'פקס', c.hours && 'שעות'].filter(Boolean) as string[];
 const hasText = has.length > 1 ? has.slice(0, -1).join(', ') + ' ו' + has[has.length - 1] : has[0] || '';
 const seoTitle = c.address ? [`${short}: כתובת, טלפון ושעות קבלת קהל`, `${short}: כתובת, טלפון ושעות`, `${short}: כתובת ושעות`].find((x) => x.length <= 60) || short : `${short}: ${noAddr.t}`;
+// 29.12.2026 (owner approved): people search for the fax, the hours and the address, so the first line of the page answers
+// them, and the same line is the description in the search results.
+const hoursShort = (c.hours || '').replace(/\s*\([^)]*\)/g, '').split(/[;.\n]/)[0].trim().slice(0, 60);
+const quick = ([['כתובת', c.address], ['טלפון', c.phone], ['פקס', c.fax], ['קבלת קהל', hoursShort]] as [string, string | undefined][]).filter(([, v]) => v) as [string, string][];
+let quickDesc = `${c.name}.`;
+for (const [k, v] of quick) if ((quickDesc + ` ${k}: ${v}.`).length <= 158) quickDesc += ` ${k}: ${v}.`;
 const sameCity = city ? [
   ...courts().filter((x) => x.slug !== c.slug && !c.related.includes(x.slug) && (x.city === city.name || x.city === city.slug)).map((x) => ({ href: u(P.court(x.he)), label: x.name })),
   ...OFFICES.filter((o) => o.city === city.name || city.name.startsWith(o.city)).map((o) => ({ href: u(P.office(officeSlug(o))), label: o.name })),
@@ -68,7 +74,7 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
   return { href: local ? u(P.areaCity(a!.he, city!.he)) : u(P.area(a!.he)), label: local ? `${a!.title} ב${city!.name}` : a!.title };
 });
 ---
-<Base title={seoTitle} description={(c.address ? `${c.name}, ${c.address}. ${hasText.includes('פקס') ? 'שעות קבלת קהל, טלפון ופקס' : 'שעות קבלת קהל וטלפון'}, דרכי הגעה, מה מביאים לדיון ועורכי דין בתחום.` : `${c.name}: ${noAddr.d}`).slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), infoArticle({ title: c.name, description: c.address ? `${c.name}, ${c.address}: שעות קבלת קהל, דרכי הגעה ומה כדאי לדעת לפני דיון.` : c.name, path, modified: c.updated }), faqPage(c.faq)]}>
+<Base title={seoTitle} description={c.address ? quickDesc : `${c.name}: ${noAddr.d}`.slice(0, 158)} path={path} nav="courts" noindex={c.hold} schema={[breadcrumbs(crumbs), courthouse(c, path), infoArticle({ title: c.name, description: c.address ? `${c.name}, ${c.address}: שעות קבלת קהל, דרכי הגעה ומה כדאי לדעת לפני דיון.` : c.name, path, modified: c.updated }), faqPage(c.faq)]}>
   <section class="phead">
     <div class="wrap">
       <Crumbs items={crumbs} />
@@ -76,7 +82,8 @@ const lawyerLinks = (TYPE_AREAS[typeKey] || []).map((s) => areas().find((a) => a
         <p class="eyebrow">{courtType(c.type)?.[2] || 'בית משפט'}{c.district ? ' · מחוז ' + c.district.replace(/^מחוז\s*/, '') : ''} {c.draft && <span class="draft-b">טיוטה</span>}</p>
         <h1 class="h1">{c.name}</h1>
         {c.hold && <p class="note warn"><Icon name="info" size={18} /><span>עמוד בבדיקה: הפרטים עוד לא אושרו מול הרשימה הרשמית. הוא מוצג רק בגרסת התצוגה ולא מופיע ברשימות, במפה או במפת האתר.</span></p>}
-        <p class="lead" style="max-width:620px">{c.address ? 'כתובת, שעות, טלפון ומה להביא לדיון,' : noAddr.l} ועורכי דין לפי תחום התיק.</p>
+        {c.address ? <p class="lead" style="max-width:760px;display:flex;flex-wrap:wrap;gap:var(--sp-4) var(--sp-20)">{quick.map(([k, v]) => <span>{k}: <b style="font-weight:600" dir={k === 'טלפון' || k === 'פקס' ? 'ltr' : undefined}>{v}</b></span>)}</p>
+          : <p class="lead" style="max-width:620px">{noAddr.l} ועורכי דין לפי תחום התיק.</p>}
         <div class="flex">
           {map && <a class="btn btn-w btn-lg" href={map} target="_blank" rel="noopener"><Icon name="pin" size={18} /><span>ניווט לבית המשפט</span></a>}
           {c.officialPage && <a class="btn btn-o btn-lg" href={c.officialPage} target="_blank" rel="noopener"><Icon name="link" size={18} /><span>לעמוד הרשמי</span></a>}
