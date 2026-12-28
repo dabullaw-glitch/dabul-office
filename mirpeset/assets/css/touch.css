@@ -1,0 +1,93 @@
+/* phone layer, last in the head of every page. script: touch.js. sizes and places only, colours come from site.css and world.css */
+a,button,input,select,textarea,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,.btn,.tabbar a,.card,.drawer a,.chip,.opt,.ib{-webkit-touch-callout:none}
+/* ---- every press answers at once */
+.btn,.chip,.opt,.ib,.card img,.dly a,.tabbar svg,.wt button,.list a,.tl a,.dg a,.w-b{transition:transform .16s cubic-bezier(.3,.7,.3,1),filter .16s,background-color .16s,border-color .16s,box-shadow .16s,color .16s}
+:where(.tch) :where(button,[role=button]):where(:active:not(:disabled)){filter:brightness(.88)}
+.tch .btn:active:not(:disabled),.tch .w-b:active:not(:disabled){transform:scale(.965);filter:brightness(.93);transition-duration:.05s}
+.tch .chip:active,.tch .opt:active,.tch .bd .opt:active{transform:scale(.95);transition-duration:.05s}
+.tch .ib:active,.tch .arc-ib:active{transform:scale(.88);background-color:rgba(128,136,150,.22);border-radius:12px;transition-duration:.05s}
+.tch .card:active img{transform:scale(.97);filter:brightness(.92);transition-duration:.08s}.tch .card:active b{color:var(--goldD)}
+.tch .dly a:active,.tch .list a:active,.tch .tl a:active,.tch .drawer a:active{background-color:rgba(217,164,65,.14);transition-duration:.05s}
+.tch .more:active,.tch .crumbs a:active,.tch .ft a:active{opacity:.6}
+/* a finger leaves no hover behind */
+@media(hover:none){.card:hover b,.dly a:hover b{color:inherit}.btn:hover{filter:none}.more:hover{color:inherit}.card:active b{color:var(--goldD)!important}}
+/* ---- change of page: with a direction. forward comes from the left, as in Hebrew */
+::view-transition-group(hd),::view-transition-group(tb){z-index:5;animation-duration:.01s}::view-transition-old(hd),::view-transition-old(tb){display:none}::view-transition-new(hd),::view-transition-new(tb){animation:none}
+@keyframes pin{from{transform:translateX(-34%);opacity:0}}@keyframes pou{to{transform:translateX(9%);opacity:0}}@keyframes bin{from{transform:translateX(14%);opacity:0}}@keyframes bou{to{transform:translateX(-30%);opacity:0}}@keyframes fou{to{opacity:0}}@keyframes fin{from{opacity:0}}
+@media(max-width:1000px){.hd,.whd{view-transition-name:hd}.tabbar{view-transition-name:tb}
+html:active-view-transition-type(in,next)::view-transition-old(root){animation:pou .24s cubic-bezier(.4,0,.8,.4) both}html:active-view-transition-type(in,next)::view-transition-new(root){animation:pin .34s cubic-bezier(.16,.84,.3,1) both}
+html:active-view-transition-type(out,prev)::view-transition-old(root){animation:bou .24s cubic-bezier(.4,0,.8,.4) both}html:active-view-transition-type(out,prev)::view-transition-new(root){animation:bin .34s cubic-bezier(.16,.84,.3,1) both}
+/* the picture of the card grows into the page or into the opening of the game */
+html:active-view-transition-type(open)::view-transition-old(root){animation:fou .2s both}html:active-view-transition-type(open)::view-transition-new(root){animation:fin .3s .06s both}
+::view-transition-group(pic){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1);z-index:4;overflow:hidden}::view-transition-old(pic),::view-transition-new(pic){width:100%;height:100%;object-fit:cover}}
+.vtp{view-transition-name:pic}
+/* ---- windows: rise from below, menu from its side, and a soft way out */
+dialog::backdrop{transition:opacity .26s,display .26s allow-discrete,overlay .26s allow-discrete;opacity:0}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]::backdrop{opacity:0}}
+.drawer{transition:transform .32s cubic-bezier(.2,.85,.25,1),display .32s allow-discrete,overlay .32s allow-discrete;transform:translateX(-102%)}.drawer[open]{transform:none}@starting-style{.drawer[open]{transform:translateX(-102%)}}
+.drag{transition:none!important}.drawer.drag{user-select:none}
+.drawer{overscroll-behavior:contain;width:min(400px,90vw);overflow:hidden auto;padding-bottom:env(safe-area-inset-bottom,0px)}.drawer .dh{position:sticky;top:0;z-index:2;background:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 20px 6px;min-height:60px}.drawer .dh .logo{border:0;padding:0;min-height:44px}
+.drawer .ds{padding:4px 20px 28px}.drawer .ds h2{font-size:15px;font-weight:600;color:var(--ink2);margin:22px 0 4px;letter-spacing:0}
+.drawer .dq{border:1px solid #B9C0CB;border-radius:8px;gap:10px;min-height:50px;padding:0 14px;color:var(--ink2);font-weight:500;margin-bottom:14px}
+.drawer .dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.drawer .dg a{flex-direction:column;justify-content:center;gap:8px;min-height:84px;padding:8px 4px;border:0;border-radius:10px;background:var(--bg);font-size:15px;line-height:1.1}.drawer .dg svg{color:var(--goldD)}.drawer .dg a[aria-current]{background:var(--ink);color:#fff}.drawer .dg a[aria-current] svg{color:var(--goldL)}
+.drawer .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.drawer .dl a{padding:0;min-height:48px;font-weight:500;font-size:16px;line-height:1.25}.drawer .dl a[aria-current]{font-weight:700;box-shadow:inset 0 -2px 0 var(--gold)}
+/* toast comes and stays above the bottom row */
+.toast{animation:tst .3s cubic-bezier(.2,1.3,.4,1);width:max-content;text-align:center}@keyframes tst{from{transform:translate(-50%,24px);opacity:0}}
+.gm-m{display:none!important}.ld{opacity:0}.shelf img,.card img{transition:opacity .35s,transform .16s,filter .16s}
+.ft h3 button{all:unset;color:inherit;cursor:inherit}
+.mlist{display:flex;flex-direction:column;margin-top:8px}.mrow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:6px 2px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.13);color:#F2EADA;text-align:start;cursor:pointer;touch-action:manipulation}.mrow:last-child{border-bottom:0}.mrow b,.mrow small{display:block}.mrow b{font-size:18px;font-weight:600}.mrow small{font-size:14px;color:#C9BFAE}.mrow:active{background:rgba(217,164,65,.12)}
+.mtg{flex:none;width:52px;height:31px;border-radius:16px;background:#4A443D;position:relative;transition:background-color .2s}.mtg:after{content:"";position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,1.4,.5,1)}.mrow[aria-pressed=true] .mtg{background:#C08A2E}.mrow[aria-pressed=true] .mtg:after{transform:translateX(-21px)}
+/* ================ phone, any way it is held */
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+.in,input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)}
+.hd{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px);transition:transform .28s cubic-bezier(.3,.7,.3,1),box-shadow .2s}.scd .hd{box-shadow:0 1px 0 var(--line),0 6px 18px -12px rgba(20,23,31,.4)}.hup .hd{transform:translateY(-105%)}body:has(.gy-top) .hd,body:has(.mg) .hd,body:has(.cw-w) .hd{position:relative}
+.hd .acb{min-width:44px;justify-content:center}.hd .wrap>div{gap:0!important;margin-inline-end:-10px}
+.gb{padding-top:env(safe-area-inset-top,0px)}
+/* bottom row: a gold line moves to the chosen place, and the sign fills */
+.tabbar{transition:transform .28s cubic-bezier(.3,.7,.3,1);touch-action:manipulation}.typ .tabbar{transform:translateY(110%)}
+.tabbar a{position:relative;border-radius:12px}.tabbar a:before{content:"";position:absolute;top:-5px;left:50%;width:30px;height:3px;margin-left:-15px;border-radius:0 0 3px 3px;background:var(--gold);transform:scaleX(0);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}.tabbar a[aria-current]:before,.tabbar a.go:before{transform:none}.tabbar a.go{color:var(--ink)}.world .tabbar a.go{color:var(--goldL)}.tabbar a[aria-current] svg{stroke-width:2.200}.tabbar a:active svg{transform:scale(.84)}.tabbar:has(.go) a:not(.go):before{transform:scaleX(0)}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.play .toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+/* row that moves with a finger */
+.shelf{display:flex!important;gap:12px!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.shelf::-webkit-scrollbar{display:none}.shelf>*{flex:0 0 auto;width:var(--sw,38vw);max-width:240px;scroll-snap-align:start}.shelf.w2{--sw:66vw}.shelf.w2>*{max-width:320px}
+.g6.shelf .card b{font-size:15px}.shelf .card span{font-size:14px}
+body:has(.da-stage.on) .hd{position:relative}
+.cw-k div{direction:ltr}
+/* sheets */
+.sdlg{margin:auto 0 0;width:100%;max-width:none;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:0;border-top:1px solid rgba(217,164,65,.5);border-radius:18px 18px 0 0;padding:26px 20px calc(18px + env(safe-area-inset-bottom,0px));transition:transform .32s cubic-bezier(.2,.85,.25,1),display .32s allow-discrete,overlay .32s allow-discrete;transform:translateY(102%)}.sdlg[open]{transform:none;animation:none}@starting-style{.sdlg[open]{transform:translateY(102%)}}
+.sdlg:before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgba(255,255,255,.28)}.sdlg h2{font-size:25px}.sdlg .btn{min-height:52px}.sdlg .sb{gap:8px}
+/* game bar: a way out, the name, sound and one menu */
+.gb .gx{padding-inline:2px 12px}.gb .gn{font-size:17px}.gb:has(.gm-m) [data-sh=how],.gb:has(.gm-m) [data-sh=full]{display:none}.gb .gm-m{display:flex!important}
+.st-app .whd .name{min-width:44px;justify-content:center}.whd .out{min-width:44px;justify-content:center}
+/* footer in folds */
+.ft .wrap{display:block;padding-block:30px 20px}.ft .wrap>div:first-child{margin-bottom:14px}.fold{border-top:1px solid rgba(255,255,255,.14)}.ft .fold h3{margin:0;font-size:17px}.ft .fold h3 button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;cursor:pointer;touch-action:manipulation}.ft .fold h3 button:focus-visible{outline:3px solid #8FC1FF}.ft .fold h3 button:after{content:"";width:9px;height:9px;margin-inline-end:4px;border:solid #B9BEC9;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .22s}.fold.on h3 button:after{transform:translateY(4px) rotate(225deg)}.fold>a{display:none!important}.fold.on>a{display:flex!important;min-height:46px;font-size:16px;animation:fin .25s}.fold.on{padding-bottom:10px}
+/* games never pull the page down to refresh */
+html:has(body.play){overscroll-behavior-y:none}
+/* start of a board game: the button is always in sight */
+.bd-go{position:sticky;bottom:-14px;z-index:2;background:linear-gradient(0deg,#100B09 78%,rgba(16,11,9,0));padding:10px 0 14px!important;margin-bottom:-14px}
+}
+/* ================ short phone, upright */
+@media(max-width:760px) and (max-height:660px) and (orientation:portrait){.bd-l{margin-bottom:3px;font-size:14px}.bd-g{margin-bottom:8px}.bd-qb{display:none!important}.bd-n{margin:-3px 0 7px}.bd-set{max-height:66%;padding-top:10px}.bd-board{min-height:180px}.ck-sub{display:none}.arc-pn h2{font-size:26px}.arc-gl li{min-height:31px}}
+/* ================ phone on its side */
+@media(max-height:500px) and (pointer:coarse){
+body:not(.world) .tabbar{display:none}body:not(.world){padding-bottom:0}.hd .wrap,.hd nav a{min-height:48px}.hd nav{display:none}.hd .mn{display:flex}.hd .wrap{justify-content:space-between}
+.gb .wrap{min-height:46px}.gb .gx,.gb .ib{min-height:44px;height:44px}
+.wrap{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.world .tabbar{grid-auto-flow:column;padding:0 max(8px,env(safe-area-inset-left,0px))}.world .tabbar a{flex-direction:row;min-height:44px;gap:8px;font-size:14px}.world .tabbar a:before{top:0}body.world{padding-bottom:46px}
+.sdlg{width:min(560px,100%);margin-inline:auto;max-height:94dvh;padding-top:22px}.sdlg h2{font-size:22px}.sdlg .sb{margin-top:12px}.mrow{min-height:48px}
+.bd-set .opts:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.bd-qb{display:none!important}.bd-go{bottom:-12px;margin-bottom:-12px;padding-bottom:12px!important}.bd-g{margin-bottom:9px}
+.toast{bottom:18px}
+.ck-set:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#ck-only{display:contents}#ck-only>.ck-f:first-child,.ck-set>h2,.ck-go{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none!important}.toast{animation:none}}
+/* ================ single games, small repairs for the phone */
+.sdlg .btn.line,.sdlg .btn.ink{background:rgba(255,255,255,.06);color:#F2EADA;border-color:rgba(255,255,255,.34)}
+@media(max-height:520px) and (orientation:landscape){.a-gate{display:none}.a-hud{background:linear-gradient(180deg,rgba(20,10,5,.75),rgba(20,10,5,0))}}
+@media(max-height:500px) and (pointer:coarse) and (orientation:landscape){
+/* map: the clue beside the map */
+.mg{height:calc(100svh - 48px)!important;min-height:0!important;max-height:none!important}.mg-w{padding:0!important;max-width:none}.mg-p{position:absolute;top:0;bottom:0;right:0;width:min(330px,44vw)!important;border:0;border-inline-end:0;border-radius:0;overflow:auto;padding:4px 14px 10px!important;display:flex;flex-direction:column}.mg-d{margin:0 0 8px!important}.mg-c{font-size:18px;line-height:1.35}.mg-f{font-size:15px!important;line-height:1.4;margin-top:4px}.mg-b{position:sticky!important;bottom:-10px;padding:8px 0 10px!important;margin-top:auto!important;background:linear-gradient(0deg,#0C1219 76%,rgba(12,18,25,0))!important}.mg-z{left:max(12px,env(safe-area-inset-left,0px));bottom:12px}.mg-t h1{font-size:16px!important;white-space:nowrap}.mg-t{gap:8px;font-size:13px}
+/* crossword: the letters beside the board */
+.cw-w{--c:calc((100svh - 56px)/9)!important;padding:4px max(10px,env(safe-area-inset-right,0px)) 14px max(10px,env(safe-area-inset-left,0px))!important;max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:14px;grid-template-areas:"b h" "b c" "b k" "l l"}.cw-m{display:contents}.cw-gw{grid-area:b}.cw-h{grid-area:h;padding:0!important;min-height:44px}.cw-c{grid-area:c;margin:0;min-height:50px}.cw-e{grid-area:c;margin:0;padding:12px 14px}.cw-k{grid-area:k;position:static!important;transform:none!important;visibility:visible!important;padding:8px 0 0!important;border:0;background:none;align-content:start;gap:5px}.done .cw-k{display:none}.cw-k button{height:clamp(38px,calc((100svh - 190px)/3),50px)!important}.cw-l{grid-area:l;margin:16px 0 0!important}.cw-g i{font-size:9px;top:1px}
+/* questions: picture beside the text */
+.da-stage{grid-template-columns:minmax(0,1fr) 38%!important;min-height:0!important}.da-stage>*{grid-row:1!important}.da-stage>img{grid-column:2}#play{grid-column:1}.da-stage.on{grid-template-columns:minmax(0,1fr)!important}.da-stage.on>img{display:none}.da-stage img{height:100%!important;aspect-ratio:auto!important;object-fit:cover}.da-top{display:none}
+.hero .wrap{padding-top:96px}.hero h1{font-size:44px}.hero p{min-height:0;margin:2px 0 12px}
+.st-app .whd .out{min-width:44px}
+}

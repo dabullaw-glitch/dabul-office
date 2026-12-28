@@ -1,0 +1,34 @@
+/* writing sheets. Letters are drawn as single strokes in the order that is taught: from the top, from right to left. Box: top line 22, base line 102 (the same letters as the letters game of the children) */
+(function(){'use strict';
+var L={'א':["M23 20L79 102","M77 20V32Q77 50 56 66","M41 47Q22 58 22 102"],'ב':["M26 22H60Q76 22 76 38V101","M90 102H14"],'ג':["M42 22H52Q64 22 64 36V70L74 102","M64 72L36 102"],'ד':["M88 22H18","M72 22V102"],'ה':["M20 22H62Q78 22 78 38V102","M28 54V102"],'ו':["M42 22H48Q60 22 60 36V102"],'ז':["M72 22H32","M54 22Q60 50 54 102"],'ח':["M20 22H62Q78 22 78 38V102","M28 22V102"],'ט':["M24 20V76Q24 102 50 102H54Q80 102 80 76V46Q80 22 62 22Q48 22 48 40"],'י':["M42 22H48Q60 22 60 36V58"],'כ':["M24 22H46Q78 22 78 62Q78 102 46 102H24"],'ל':["M28 2V38H60Q76 38 76 52Q76 72 46 104"],'מ':["M20 22L34 46Q44 22 60 22Q80 22 80 46V102H52","M34 46L22 102"],'נ':["M42 22H50Q64 22 64 36V102H32"],'ס':["M18 22H50Q82 22 82 60Q82 102 50 102Q22 102 22 60Q22 38 34 23"],'ע':["M78 22V52Q78 90 18 104","M24 22L50 90"],'פ':["M50 60H40Q26 60 26 46V22H50Q80 22 80 62Q80 102 50 102H22"],'צ':["M24 22L78 101","M78 22V32Q78 50 56 66","M78 102H22"],'ק':["M20 22H80V40Q80 66 56 88","M30 50V130"],'ר':["M22 22H56Q76 22 76 46V102"],'ש':["M84 22Q84 102 44 102H28L16 22","M50 22Q50 58 24 70"],'ת':["M22 22H60Q80 22 80 42V102","M36 22V86Q36 102 16 102"],
+'ך':["M26 22H58Q76 22 76 40V130"],'ם':["M22 22H78V102H22V22"],'ן':["M44 22H48Q60 22 60 36V130"],'ף':["M50 58H40Q26 58 26 44V22H52Q78 22 78 48V130"],'ץ':["M24 22Q26 52 46 66V130","M78 22V30Q78 54 47 66"]};
+var AB='אבגדהוזחטיכלמנסעפצקרשת',FIN='ךםןףץ',NM={'א':"אל\"ף",'ב':"בי\"ת",'ג':"גימ\"ל",'ד':"דל\"ת",'ה':"ה\"א",'ו':"וי\"ו",'ז':"זי\"ן",'ח':"חי\"ת",'ט':"טי\"ת",'י':"יו\"ד",'כ':"כ\"ף",'ל':"למ\"ד",'מ':"מ\"ם",'נ':"נו\"ן",'ס':"סמ\"ך",'ע':"עי\"ן",'פ':"פ\"א",'צ':"צד\"י",'ק':"קו\"ף",'ר':"רי\"ש",'ש':"שי\"ן",'ת':"ת\"ו",'ך':"כ\"ף סופית",'ם':"מ\"ם סופית",'ן':"נו\"ן סופית",'ף':"פ\"א סופית",'ץ':"צד\"י סופית"};
+var PIC={'א':['lion','אריה'],'ב':['balloon','בלון'],'ג':['camel','גמל'],'ד':['fish','דג'],'ה':['hippo','היפופוטם'],'ו':['rose','ורד'],'ז':['zebra','זברה'],'ח':['cat','חתול'],'ט':['lamb','טלה'],'י':['owl','ינשוף'],'כ':['dog','כלב'],'ל':['lemon','לימון'],'מ':['umbrella','מטרייה'],'נ':['candle','נר'],'ס':['horse','סוס'],'ע':['cake','עוגה'],'פ':['elephant','פיל'],'צ':['tortoise','צב'],'ק':['hedgehog','קיפוד'],'ר':['train','רכבת'],'ש':['fox','שועל'],'ת':['apple','תפוח']};
+var B={};/* left and right side of the ink of each letter */
+Object.keys(L).forEach(function(c){var x0=1e9,x1=-1e9,x=0;L[c].forEach(function(d){d.replace(/([MLHVQ])([^MLHVQ]*)/g,function(_,k,v){var n=(v.match(/-?[\d.]+/g)||[]).map(Number);if(k==='H')n.forEach(function(q){x=q;x0=Math.min(x0,q);x1=Math.max(x1,q);});else if(k!=='V')for(var i=0;i<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);}});});B[c]=[x0,x1];});
+window.WR={L:L,B:B};
+if(!window.PR||!document.getElementById('prs'))return;
+var S=PR.S,TR=26;
+function wide(t){var w=0;Array.from(t).forEach(function(c,i){w+=c===' '?44:B[c][1]-B[c][0]+(i?TR:0);});return w;}
+/* word with its right side at x. k = size of one unit. kind: ink, dots, light. marks = numbers where every stroke starts */
+function word(t,x,y,k,kind,marks){var g=S('g',{}),p=x;Array.from(t).forEach(function(c,i){if(c===' '){p-=44*k;return;}if(i)p-=TR*k;var b=B[c],G=S('g',{transform:'translate('+(p-b[1]*k).toFixed(3)+' '+(y-22*k).toFixed(3)+') scale('+k.toFixed(4)+')'});
+  L[c].forEach(function(d){G.append(S('path',kind==='dots'?{d:d,fill:'none',stroke:'#5B6370','stroke-width':3.4,'stroke-linecap':'round','stroke-dasharray':'.1 8.2'}:{d:d,fill:'none',stroke:kind==='light'?'#CDD2DA':'#14171F','stroke-width':kind==='light'?11:9,'stroke-linecap':'round','stroke-linejoin':'round'}));});
+  if(marks)L[c].forEach(function(d,j){var m=d.match(/^M([\d.]+) ([\d.]+)/),mx=+m[1],my=+m[2];if(j&&L[c].slice(0,j).some(function(e){var q=e.match(/^M([\d.]+) ([\d.]+)/);return Math.hypot(q[1]-mx,q[2]-my)<19;}))my+=18;G.append(S('circle',{cx:mx,cy:my,r:8.6,fill:'#fff',stroke:'#14171F','stroke-width':2}),S('text',{x:mx,y:my+4.4,'font-size':12.5,'font-weight':700,'text-anchor':'middle',fill:'#14171F'},j+1));});
+  g.append(G);p-=(b[1]-b[0])*k;});return g;}
+/* lines of one row: top, base (dark) and the depth of the long letters */
+function rule(v,y,k){v.append(PR.line(15,y,195,y,.25,'#9AA3AF'),S('line',{x1:15,y1:y+40*k,x2:195,y2:y+40*k,stroke:'#C3C9D2','stroke-width':.2,'stroke-dasharray':'1.6 1.6'}),PR.line(15,y+80*k,195,y+80*k,.45,'#14171F'));}
+/* a page of rows of one word */
+function rows(v,t,s,y0){var n={3:4,2:6,1:9}[s.size],H=278-y0,h=H/n,k=Math.min(h/150,150/80/ (t.length>1?1:1)),max=176,w=wide(t);if(w*k>max)k=max/w;h=Math.max(h,0);
+ for(var r=0;r<n;r++){var y=y0+r*h+22*k+(h-132*k)*.35;rule(v,y,k);var x=192,step=w*k+34*k,i=0;if(r===n-1&&n>4)continue;while(x-w*k>=17){var many=Math.floor((177+34*k)/step),full=r===0&&i===0;if(!full&&r>0&&many>2&&i>=Math.ceil(many*(r<n/2?.7:.4)))break;v.append(word(t,x,y,k,full?'ink':s.style,full));x-=step;i++;}}}
+function letter(c,s){var p=PIC[c],v=PR.sheet({title:'האות '+NM[c],foot:'דף כתיבה',sub:p?'האות הראשונה במילה '+p[1]:'כותבים אותה רק בסוף מילה'});
+ if(p){v.append(PR.img('kids_'+p[0]+'.webp',15,34,36,36));var k=.27,w=wide(p[1]);if(w*k>120)k=120/w;v.append(word(p[1],192,42,k,'light'));rows(v,c,s,78);}else rows(v,c,s,42);return v;}
+function all(s){var l=Array.from(AB+FIN),v=PR.sheet({title:'אותיות הא"ב',sub:'עוברים על כל אות בעיפרון. חמש האחרונות הן אותיות סופיות',foot:'דף כתיבה'}),cw=30,rh=45.500,k=.27;l.forEach(function(c,i){var x=195-(i%6)*cw,y=48+Math.floor(i/6)*rh,b=B[c];v.append(PR.line(x-cw+2,y,x-2,y,.25,'#9AA3AF'),PR.line(x-cw+2,y+80*k,x-2,y+80*k,.4,'#14171F'),word(c,x-cw/2+(b[1]-b[0])*k/2,y,k,s.style,true));});return v;}
+PR.start({key:'writing',ctl:[
+ {k:'mode',t:'מה כותבים',d:'letter',v:[['letter','אות אחת'],['name','שם או מילה'],['all','כל האותיות']]},
+ {k:'c',t:'איזו אות',d:'א',cls:'sq',v:Array.from(AB+FIN).map(function(c){return[c,c];}),when:function(s){return s.mode==='letter';}},
+ {k:'name',t:'השם או המילה',type:'text',d:'',ph:'למשל: נועה',max:14,when:function(s){return s.mode==='name';}},
+ {k:'style',t:'איך נראה הקו',d:'dots',v:[['dots','נקודות'],['light','קו בהיר']]},
+ {k:'size',t:'גודל השורות',d:2,v:[[3,'גדול'],[2,'בינוני'],[1,'קטן']],when:function(s){return s.mode!=='all';}}],
+ make:function(s){if(s.mode==='all')return{pages:[all(s)]};if(s.mode==='letter')return{pages:[letter(s.c,s)]};
+  var t=s.name.replace(/[\u0591-\u05C7]/g,'').replace(/[^א-ת ]/g,'').replace(/\s+/g,' ').trim(),note='';if(!t){note=s.name.trim()?'הדף הזה כותב רק אותיות בעברית.':'זה שם לדוגמה. כותבים למעלה את השם שלכם.';t='נועה';}var v=PR.sheet({title:t,foot:'דף כתיבה',sub:'מתחילים בימין. המספרים מראים מאיפה מתחיל כל קו'});rows(v,t,s,40);return{pages:[v],note:note};}});
+})();

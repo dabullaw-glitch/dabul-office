@@ -19,7 +19,7 @@ var SFX={pin:function(){tone(520,0,.09,.16,'triangle');tone(180,.02,.12,.18);},g
 var sb=$('#mgs');function sbtn(){sb.setAttribute('aria-pressed',snd);sb.setAttribute('aria-label',snd?'לכבות צלילים':'להפעיל צלילים');}sbtn();
 sb.onclick=function(){snd=!snd;store.set('sound',snd);sbtn();SFX.pin();};
 /* ---- view ---- */
-function wide(){return W>900;}
+function wide(){return W>900||matchMedia('(max-height:500px) and (pointer:coarse) and (orientation:landscape)').matches;}
 function inset(){if(wide()){var r=panel.getBoundingClientRect(),c=cv.getBoundingClientRect();return{l:24,r:c.right-r.left+16,t:28,b:28};}
  return{l:14,r:14,t:panel.offsetHeight+10,b:foot.offsetHeight+18};}
 function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(W*D);cv.height=Math.round(H*D);var f=fit([[33.36,34.2],[29.47,35.9]]);minZ=f.z*.86;maxZ=Math.max(760,f.z*7);}

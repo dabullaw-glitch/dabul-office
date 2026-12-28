@@ -1,0 +1,13 @@
+/* pages by kind of game (play/...). Prefix ty */
+.ty{padding-top:36px;display:grid;gap:44px}.ty.two{padding-top:48px}
+.ty-g{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:20px 44px;align-items:center}
+.ty-i img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);background:#E6E9EE}.ty-i.pg img{object-position:50% 0;border:1px solid var(--line);background:#fff}
+.ty-g h2{font-size:30px}.ty-g h2 a{text-decoration:none}.ty-g h2 a:hover{color:var(--goldD)}
+.ty-g dl{display:flex;flex-wrap:wrap;gap:6px 32px;margin:12px 0 14px;padding:0 0 14px;border-bottom:1px solid #D5D9E0}.ty-g dt{font-size:14px;color:var(--ink2)}.ty-g dd{margin:0;font-weight:600;font-size:16px;line-height:1.45}
+.ty-g p{margin-bottom:12px;max-width:640px}.ty-g .btn{margin-top:6px}
+.ty-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 64px}.ty-t h2{margin-bottom:14px}.ty-t p{margin-bottom:12px}.ty-t dl{margin:0}.ty-t dt{font-weight:700;font-size:18px;line-height:1.4}.ty-t dd{margin:4px 0 20px}
+.tl.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){.ty-g{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 28px;align-items:start}.ty-t{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ty{padding-top:24px;gap:36px}.ty.two{padding-top:32px}.ty-g{grid-template-columns:minmax(0,1fr);gap:14px}.ty-g h2{font-size:24px}.ty-g dl{gap:8px 24px}.ty-g .btn{width:100%}.tl.t3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ty-g dl{display:grid;gap:4px;margin:10px 0 12px;padding-bottom:12px}.ty-g dl>div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:baseline}.ty-g dd{font-size:15px}}
+.ty-i.ct img{object-fit:contain;object-position:50% 50%}

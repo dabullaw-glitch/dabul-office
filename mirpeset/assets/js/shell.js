@@ -9,6 +9,8 @@
 (function(){
 var S=window.Shell={busy:null,sound:!!store.get('sound',false)},H={},P=window.PLAY||{},calm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),open=false;
 S.on=function(n,f){(H[n]=H[n]||[]).push(f);};S.fire=function(n,v){(H[n]||[]).forEach(function(f){try{f(v);}catch(e){console.error(e);}});};
+// the last game or world, for the button on the home page
+if(P.name&&P.path)store.set('last',{u:P.path,n:P.name,p:P.pic||'',t:Date.now()});
 var cu=$('#curt'),ln=cu&&cu.querySelector('u');
 S.progress=function(v){if(ln)ln.style.transform='scaleX('+Math.max(.04,Math.min(1,v))+')';};
 S.ready=function(){if(open||!cu)return;open=true;S.progress(1);var seen=false;try{seen=sessionStorage.getItem('seen.'+P.key);sessionStorage.setItem('seen.'+P.key,'1');}catch(e){}
@@ -18,14 +20,15 @@ if(cu){try{if(sessionStorage.getItem('seen.'+P.key))cu.classList.add('fast');}ca
  setTimeout(S.ready,P.wait?15000:5000);}
 addEventListener('pageshow',function(e){if(e.persisted&&cu){cu.hidden=true;}});
 function dark(cb){if(!cu||calm){cb();return;}cu.hidden=false;cu.classList.add('go','out');void cu.offsetWidth;cu.classList.remove('go');setTimeout(cb,300);}
-S.go=function(u){dark(function(){location.href=u;});};
+S.go=function(u){S.leaving=1;setTimeout(function(){S.leaving=0;},3000);dark(function(){if(history.state&&history.state.mrp)location.replace(u);else location.href=u;});};
 function dlg(t,x,btns){var d=el('dialog',{class:'sdlg'},[el('h2',{text:t}),x?(typeof x==='string'?el('p',{text:x}):x):'',el('div',{class:'sb'},btns)]);d.addEventListener('close',function(){d.remove();S.fire('resume');});d.addEventListener('click',function(e){if(e.target===d)d.close();});document.body.append(d);S.fire('pause');d.showModal();return d;}
 S.dialog=dlg;
 S.leave=function(u){var w=S.busy&&S.busy();if(!w){S.go(u);return;}var d=dlg('לצאת מהמשחק?',w,[el('button',{type:'button',class:'btn',text:'להמשיך לשחק',onclick:function(){d.close();}}),el('button',{type:'button',class:'btn line',text:'לצאת',onclick:function(){S.busy=null;d.close();S.go(u);}})]);};
 S.how=function(){var l=el('ul',{},(P.how||[]).map(function(t){return el('li',{text:t});})),d=dlg('איך משחקים',l,[el('button',{type:'button',class:'btn',text:'הבנתי',onclick:function(){d.close();}})]);};
 S.scene=function(fn,o){o=o||{};var n=el('div',{class:'scn','aria-hidden':'true'},[o.pic?el('img',{src:BASE+'img/'+o.pic,alt:''}):'',o.title?el('b',{class:'gt',text:o.title}):'',o.sub?el('span',{text:o.sub}):'']);if(calm){fn();return Promise.resolve();}document.body.append(n);void n.offsetWidth;n.classList.add('on');return new Promise(function(r){setTimeout(function(){Promise.resolve(fn()).then(function(){setTimeout(function(){n.classList.remove('on');setTimeout(function(){n.remove();r();},420);},o.title?620:60);});},420);});};
 document.addEventListener('click',function(e){var a=e.target.closest('a[data-leave],a[data-go]');if(a){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();a.dataset.leave!==undefined?S.leave(a.href):S.go(a.href);return;}
- var b=e.target.closest('[data-sh]');if(!b)return;var k=b.dataset.sh;if(k==='how')S.how();else if(k==='sound'){S.sound=!S.sound;store.set('sound',S.sound);paint();S.fire('sound',S.sound);}else if(k==='full'){var d=document,r=d.documentElement;if(d.fullscreenElement)d.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen().catch(function(){});}});
+ var b=e.target.closest('[data-sh]');if(b)S.toggle(b.dataset.sh);});
+S.toggle=function(k){if(k==='how')S.how();else if(k==='menu'){if(S.menu)S.menu();else S.how();}else if(k==='sound'){S.sound=!S.sound;store.set('sound',S.sound);paint();S.fire('sound',S.sound);}else if(k==='full'){var d=document,r=d.documentElement;if(d.fullscreenElement)d.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen().catch(function(){});}};
 function paint(){$$('[data-sh=sound]').forEach(function(b){b.setAttribute('aria-pressed',S.sound);b.setAttribute('aria-label',S.sound?'להשתיק':'להפעיל צלילים');});}paint();
 if(!document.documentElement.requestFullscreen)$$('[data-sh=full]').forEach(function(b){b.hidden=true;});
 document.addEventListener('visibilitychange',function(){S.fire(document.hidden?'pause':'resume');});
