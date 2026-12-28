@@ -296,6 +296,21 @@ function kv(rows) {
   return `<div class="kv" style="border-color:var(--line)">${rows.filter(([, v]) => v !== '' && v != null).map(([k, v]) => `<div style="border-color:var(--line)"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
 }
 
+// how many real facts a company record has besides its name, number and date
+function richness(x) {
+  const v = (k) => clean(x[k]), d = v('תאור חברה');
+  return [v('שם רחוב') && v('שם עיר'), v('שם באנגלית'), v('שנה אחרונה של דוח שנתי (שהוגש)'), v('מפרה') || v('תת סטטוס') || v('מגבלות') !== 'מוגבלת' || v('סוג תאגיד') !== 'ישראלית חברה פרטית', d && d !== 'לעסוק בכל עיסוק חוקי' && d !== 'כל עיסוק חוקי'].filter(Boolean).length;
+}
+// the same facts in plain words
+function companyWords(x, name, city) {
+  const y = (String(x['תאריך התאגדות'] || '').match(/^\d{2}\/\d{2}\/(\d{4})/) || [])[1], now = new Date().getFullYear(), n = y ? now - +y : 0, rep = clean(x['שנה אחרונה של דוח שנתי (שהוגש)']), sub = clean(x['תת סטטוס']), out = [];
+  if (y) out.push(`${name} נרשמה ברשם החברות בשנת ${y}${n > 1 ? `, לפני ${n === 2 ? 'שנתיים' : n + (n > 10 ? ' שנה' : ' שנים')}` : ''}${city ? `, והכתובת הרשומה שלה היא ב${city}` : ''}.`);
+  out.push(rep ? `הדוח השנתי האחרון שמופיע במרשם הוא לשנת ${rep}.` : 'במרשם לא מופיע דוח שנתי שהוגש.');
+  if (clean(x['מפרה'])) out.push('המרשם מסמן אותה כחברה מפרה. הסימון ניתן בדרך כלל בגלל דוח שנתי שלא הוגש או אגרה שלא שולמה, והחברה יכולה להסדיר את החוב ולבקש להסיר אותו.');
+  if (sub) out.push(`מצב נוסף במרשם: ${sub}.`);
+  return out.join(' ');
+}
+
 async function detail(env, origin, R, seg, id) {
   if (!/^\d{1,10}$/.test(id)) return null;
   const M = await meta(env, origin, R);
@@ -350,7 +365,7 @@ async function detail(env, origin, R, seg, id) {
   const main = `<section class="phead"><div class="wrap">${crumbs(items)}<div class="phead-in"><h1 class="h1">${esc(dispName)}</h1>
 <div class="facts">${facts.filter(([, v]) => v).map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div></div></div></section>
 <div class="wrap stack" style="gap:var(--sp-24);padding-top:var(--sp-32);padding-bottom:var(--sp-56);max-width:820px">
-<section class="card"><strong>פרטי ה${R.one}</strong>${kv(rows)}</section>${extraBox}
+${R.k === 'companies' ? `<section class="card stack gp8"><strong>במילים פשוטות</strong><p style="margin:0">${esc(companyWords(x, name, city))}</p></section>` : ''}<section class="card"><strong>פרטי ה${R.one}</strong>${kv(rows)}</section>${extraBox}
 <section class="card stack gp8"><strong>${esc(R.lawyer.t)}</strong><p style="margin:0">${esc(R.lawyer.d)} <a href="${esc(R.lawyer.href)}">${esc(R.lawyer.a)}</a></p></section>
 ${cityLink}
 <p style="font-size:var(--fs-13);color:var(--muted);margin:0">מקור המידע: ${esc(R.source)}. המידע מוצג כפי שהוא ומתעדכן אוטומטית, ואינו מחליף מסמך רשמי. מצאתם טעות? <a href="/בקשת-הסרה/">בקשה לתיקון או הסרה</a>.</p></div>`;
@@ -359,7 +374,10 @@ ${cityLink}
     : R.k === 'companies'
     ? `${name}, ח.פ. ${id}: ${clean(x['סטטוס חברה'])}${city ? ', ' + city : ''}. כתובת רשומה, תאריך התאגדות, מטרה ודוח שנתי אחרון, מתוך מרשם החברות.`
     : `${name}, ע.ר. ${id}: ${clean(x['סטטוס עמותה'])}${city ? ', ' + city : ''}. מטרות, תחום פעילות, כתובת ומחזור כספי, מתוך רשם העמותות.`;
-  return { title: (R.k === 'embassies' || R.k === 'missions') ? `${dispName}: כתובת וטלפון` : `${name} | ${R.k === 'companies' ? 'ח.פ.' : 'ע.ר.'} ${id}`, desc: desc.slice(0, 160), path, main, ld };
+  // 29.12.2026 (owner approved): a company page with almost no information does not enter the search engines (rich() in
+  // scripts/registers.mjs is the same rule for the sitemap: change both together)
+  const thin = R.k === 'companies' && richness(x) < 2;
+  return { noindex: thin, title: (R.k === 'embassies' || R.k === 'missions') ? `${dispName}: כתובת וטלפון` : `${name} | ${R.k === 'companies' ? 'ח.פ.' : 'ע.ר.'} ${id}`, desc: desc.slice(0, 160), path, main, ld };
 }
 
 export function render(tpl, page) {
