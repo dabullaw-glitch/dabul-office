@@ -1,7 +1,7 @@
 // shared by the daily games and the family league. DAY: day number by Israel time, records, streak. LEAGUE: the family table kept on this phone. CH: a result carried inside a link
 (function(){'use strict';
 var EPOCH=Date.UTC(2026,11,21),CYCLE=60,MS=864e5; // day 1 = 21.12.2026
-var NAMES={dor:'דור מול דור',timeline:'מה קדם למה?',map:'איפה זה בארץ?',crossword:'התשחץ היומי',word:'חלונות',groups:'ארבעה שולחנות',sudoku:'סודוקו יומי'};
+var NAMES={dor:'דור מול דור',timeline:'מה קדם למה?',map:'איפה זה בארץ?',crossword:'התשחץ היומי',word:'חלונות',groups:'ארבעה שולחנות',sudoku:'סודוקו יומי',level:'השלב היומי'};
 var D=window.DAY={
  now:function(t){var k=ilToday(t);return Math.round((Date.UTC(k.y,k.m-1,k.d)-EPOCH)/MS)+1;},
  date:function(n){return new Date(EPOCH+(n-1)*MS+432e5);},
