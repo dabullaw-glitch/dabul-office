@@ -4,7 +4,7 @@ var GR=900,KEEP=7,KIND={oval:{w:138,h:107,m:1.15},long:{w:146,h:92,m:1.05},half:
 Object.keys(KIND).forEach(function(k){var d=KIND[k];d.e=d.h*(d.top||.94);});
 var JUICE=['#E8344A','#F2566A','#C81F38','#FF8A93'],SEED='#1B1210',WORD=['יפה','מדויק','מושלם','איזה דיוק','בלתי נתפס'];
 var S;
-function fresh(){return{T:[{k:'oval',dx:0,a:0,w:0,x:0,y:0,f:0,sq:0}],free:[],drops:[],lives:3,streak:0,n:0,ph:-1.2,hang:null,fall:null,cy:null,cx:0,wind:0,windT:0,windNext:9,dying:0,slow:1,birds:0,best:0};}
+function fresh(){return{T:[{k:'oval',dx:0,a:0,w:0,x:0,y:0,f:0,sq:0}],free:[],drops:[],lives:3,streak:0,n:0,ph:-1.2,hang:null,fall:null,cy:null,cx:0,wind:0,windT:0,windNext:9,dying:0,slow:1,birds:0,best:0,kt:null,kn:7};}
 function next(G){var r=Math.random(),n=S.n,k=r<.36?'oval':r<.66?'long':r<.86||n<6?'half':'small';if(n<2)k='oval';S.hang={k:k,in:0,flip:Math.random()<.5};}
 /* positions of all melons from the table up. returns the contact point on top */
 function pose(){var x=0,y=0,a=0,i,m,d;for(i=0;i<S.T.length;i++){m=S.T[i];d=KIND[m.k];var c=Math.cos(a),s=Math.sin(a);x+=m.dx*c;y+=m.dx*s;a+=m.a;m.px=x;m.py=y;m.f=a;m.x=x+Math.sin(a)*d.e/2;m.y=y-Math.cos(a)*d.e/2;x+=Math.sin(a)*d.e;y-=Math.cos(a)*d.e;}return{x:x,y:y,a:a};}
@@ -47,6 +47,11 @@ function world(G,dt0){var dt=dt0*S.slow,i,b,cut;S.slow=G.damp(S.slow,1,1.4,dt0);
  for(i=S.free.length-1;i>=0;i--){b=S.free[i];b.vy+=1150*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=b.vr*dt;if(b.bit){if(b.y>-14&&b.vy>0&&Math.abs(b.x)<half(G)){b.y=-14;b.vy*=-.3;b.vx*=.6;b.vr*=.4;if(Math.abs(b.vy)<40)b.vy=0;}if(b.y>400)S.free.splice(i,1);}else if(b.y+KIND[b.k].h*.4>0&&Math.abs(b.x)<half(G)+60){S.free.splice(i,1);smash(G,b);}else if(b.y>420)S.free.splice(i,1);}}
 function wind(G,dt){if(S.n<9||S.dying){S.wind=G.damp(S.wind,0,2,dt);return;}S.windNext-=dt;if(S.windNext<0){S.windT=2.6;S.dir=Math.random()<.5?-1:1;S.windNext=G.rnd(8,13);G.say(S.dir>0?'רוח ימינה':'רוח שמאלה',1.1);G.sfx('whoosh',.45);}
  S.windT-=dt;var p=S.windT>0?S.dir*Math.sin(Math.PI*(1-S.windT/2.6))*Math.min(330,150+S.n*5):0;S.wind=G.damp(S.wind,p,5,dt);if(S.windT>0&&Math.random()<dt*22)G.burst(S.cx-S.dir*G.w*.5,S.cy+G.rnd(0,G.h),{n:1,kind:'leaf',color:['#7C9A3C','#A9B94E','#C9A24A'],speed:20,vx:S.dir*430,size:9,life:2.2,grav:30});}
+/* a kite crosses under the rope: a melon that touches it on the way down is pushed aside */
+function kite(G,dt){var k=S.kt;if(!k){if(S.n<5||S.dying)return;S.kn-=dt;if(S.kn>0)return;S.kn=G.rnd(9,14);var d=Math.random()<.5?-1:1;S.kt={d:d,x:-d*(G.w/2+90),h:G.h>G.w?G.rnd(330,400):G.rnd(210,250),t:0,v:G.rnd(105,140)+Math.min(60,S.n*2),r:0,vr:0,hit:0};G.sfx('whoosh',1.3);if(!S.ks){S.ks=1;G.say('עפיפון בדרך',1.2);}return;}
+ k.t+=dt;k.x+=k.d*k.v*dt*(k.hit?2.6:1);k.r+=k.vr*dt;if(k.hit)k.h-=170*dt;k.wx=S.cx+k.x;k.wy=S.cy+k.h+Math.sin(k.t*2.4)*22;var f=S.fall;if(f&&!k.hit&&!f.miss&&Math.abs(f.x-k.wx)<78&&Math.abs(f.y-k.wy)<64){k.hit=1;k.vr=k.d*7;f.vx+=k.d*165;f.vr+=k.d*1.6;f.vy*=.8;G.sfx('bounce',1.4);G.shake(4);G.burst(k.wx,k.wy,{n:12,kind:'leaf',color:['#C9342E','#F3E3C0','#8E1F1B'],speed:260,size:8,life:.9,grav:200});}
+ if(Math.abs(k.x)>G.w/2+150)S.kt=null;}
+function kiteDraw(G,c){var k=S.kt;if(!k||k.wx===undefined)return;c.save();c.strokeStyle='rgba(255,250,235,.6)';c.lineWidth=1.4;c.beginPath();c.moveTo(k.wx,k.wy+10);c.quadraticCurveTo(k.wx-k.d*90,k.wy+190,k.wx-k.d*240,k.wy+G.h);c.stroke();c.restore();G.sprite(c,'kite','k',k.wx,k.wy+56,{h:112,rot:k.r+Math.sin(k.t*2.4)*.16-k.d*.12,flip:k.d<0});}
 /* drawing */
 /* paint something heavy once, at the exact size of the screen */
 var BAKE=null,BKEY='';
@@ -68,6 +73,7 @@ function draw(G,c){back(G,c);G.world(c,function(){var i,m,d;
  for(i=0;i<S.T.length;i++){m=S.T[i];if(m.py<S.cy-60||m.y>S.cy+G.h+140)continue;d=KIND[m.k];melon(G,c,m.k,m.px-Math.sin(m.f)*4,m.py+Math.cos(m.f)*4,m.f,{flip:m.flip,sq:m.sq});
   if(i<S.T.length-1){c.save();c.translate(m.px,m.py);c.rotate(m.f);c.globalAlpha=.34;c.fillStyle='#0b0f06';c.beginPath();var n=S.T[i+1];c.ellipse(n.dx,-d.e+(d.top?1:5),KIND[n.k].w*.25,d.top?7:6,0,0,6.3);c.fill();c.restore();}}
  S.free.forEach(function(b){d=KIND[b.k]||{h:72};c.save();c.translate(b.x,b.y);c.rotate(b.r);melon(G,c,b.k,0,(b.bit?34*b.s:d.h/2),0,{s:b.s,flip:b.flip});c.restore();});
+ kiteDraw(G,c);
  var f=S.fall;if(f){d=KIND[f.k];var st=Math.min(.09,f.vy/14000);c.save();c.translate(f.x,f.y);c.rotate(f.r);melon(G,c,f.k,0,d.h/2,0,{flip:f.flip,sq:-st});c.restore();}
  var h=S.hang;if(h&&h.x!==undefined&&G.state!=='ready'){d=KIND[h.k];var ax=S.cx,ay=S.cy-260,kx=h.x,ky=h.y-d.h/2-26;
   [[7,'#3b2614'],[4.6,'#a9814c'],[1.6,'#dcb97e']].forEach(function(q){c.lineWidth=q[0];c.strokeStyle=q[1];c.beginPath();c.moveTo(ax,ay);c.lineTo(kx,ky);c.stroke();});
@@ -80,11 +86,11 @@ function draw(G,c){back(G,c);G.world(c,function(){var i,m,d;
  if(G.state==='play'&&G.t<8&&S.n<2&&!S.dying){var ha=Math.min(1,(8-G.t))*Math.min(1,G.t*3),hy=G.h-(G.h>900?70:40);c.globalAlpha=ha;c.fillStyle='rgba(12,13,18,.74)';c.fillRect(G.w/2-132,hy-22,264,44);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.2;c.strokeRect(G.w/2-132,hy-22,264,44);G.text(c,'נוגעים כדי לשחרר',G.w/2,hy+1,{size:21,weight:700});c.globalAlpha=1;}}
 var GAME=Arc.game({key:'tower',title:'מגדל אבטיחים',line:'נגיעה אחת מפילה אבטיח. בונים גבוה ולא נותנים למגדל ליפול.',fit:[400,720],
  panel:'top',road:[['h',4,28,'','להגיע לגובה # אבטיחים','streak',2,6,'','# הנחות מדויקות ברצף'],['perfect',2,12,'','# הנחות מדויקות','h',8,20,'','גובה # אבטיחים'],['streak',2,7,'','# הנחות מדויקות ברצף','h',7,18,'','גובה # אבטיחים'],['score',10,130,'','לצבור # נקודות','perfect',2,9,'','# הנחות מדויקות'],['wind',1,4,'להניח אבטיח בזמן רוח','להניח # אבטיחים בזמן רוח','h',9,24,'','גובה # אבטיחים']],goals:[['h',8,'להגיע לגובה 8 אבטיחים'],['streak',3,'3 הנחות מדויקות ברצף'],['score',25,'לצבור 25 נקודות'],['h',18,'להגיע לגובה 18 אבטיחים'],['perfect',12,'12 הנחות מדויקות בסיבוב'],['wind',4,'להניח 4 אבטיחים בזמן רוח'],['h',30,'להגיע לגובה 30 אבטיחים'],['streak',7,'7 הנחות מדויקות ברצף'],['score',150,'לצבור 150 נקודות']],
- images:{bg:'ab_square.jpg',cl:{src:'ab_clouds.webp',frames:{a:[2,2,490,270],b:[2,276,353,135],c:[2,414,270,100]}},m:{src:'ab_melons.webp',frames:{oval:[2,2,410,319],long:[416,2,416,262],half:[2,325,321,202],small:[327,325,197,210],slice:[528,325,318,192]}}},
+ images:{bg:'ab_square.jpg',kite:{src:'arq_kite.webp',frames:{k:[0,0,324,260]}},cl:{src:'ab_clouds.webp',frames:{a:[2,2,490,270],b:[2,276,353,135],c:[2,414,270,100]}},m:{src:'ab_melons.webp',frames:{oval:[2,2,410,319],long:[416,2,416,262],half:[2,325,321,202],small:[327,325,197,210],slice:[528,325,318,192]}}},
  music:{bpm:92,root:196,lead:[0,null,4,7,null,9,7,null,5,null,4,2,null,4,null,null],bass:[0,null,null,null,-5,null,null,null,5,null,null,null,-5,null,null,null]},
  start:function(G){S=G.st=fresh();if(G.el.classList.contains('arc-on')){next(G);hud(G);}else{[['long',9],['half',-14],['oval',12],['small',-6]].forEach(function(q){S.T.push({k:q[0],dx:q[1],a:0,w:0,f:0,sq:0});});}camera(G,0,true);},
  idle:function(G,dt){G.t+=dt;for(var i=0;i<2;i++){pose();wobble(G,dt/2);}S.T[2].w+=Math.sin(G.t*1.7)*.35*dt;camera(G,dt);},
- update:function(G,dt){wind(G,dt);swing(G,dt);world(G,dt);camera(G,dt);if(G.state==='play')hud(G);},
+ update:function(G,dt){wind(G,dt);kite(G,dt*S.slow);swing(G,dt);world(G,dt);camera(G,dt);if(G.state==='play')hud(G);},
  resize:function(G){camera(G,0,true);},
  draw:draw,down:function(G){drop(G);}});
 if(GAME)GAME.cfg.keys=function(G,k,on){if(on&&(k==='space'||k==='down'||k==='enter')){drop(G);return true;}};

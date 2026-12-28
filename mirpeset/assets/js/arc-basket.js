@@ -10,7 +10,7 @@ function newNet(){var n=[],i,j;for(j=0;j<6;j++){n.push([]);for(i=0;i<12;i++)n[j]
 /* rest place of a net knot, in units round the middle of the ring */
 function knot(i,j){var a=i/12*Math.PI*2+(j%2?Math.PI/12:0),r=[72,63,53,45,41,43][j],k=S.net[j][i];return{x:Math.cos(a)*r+k.x,y:Math.sin(a)*r*.225+j*17+(j?6:3)+k.y,back:Math.sin(a)<0};}
 function ready(G){var l=S.lvl,m=S.tall?.3:.7;S.held={x:l<1?0:G.rnd(-m,m)*Math.min(1,.35+l*.1),t:0};S.ax=0;}
-function fresh(){return{balls:[],held:null,net:newNet(),h:{x:0,y:1},made:0,lvl:0,run:0,time:60,lives:3,wind:0,ws:0,windT:0,slow:1,w:400,ph:0,trail:[],hot:0,swish:0,shots:0,sz:0,fin:0,aim:0,kb:0};}
+function fresh(){return{balls:[],held:null,net:newNet(),h:{x:0,y:1},made:0,lvl:0,run:0,time:60,lives:3,wind:0,ws:0,windT:0,slow:1,w:400,ph:0,trail:[],hot:0,swish:0,shots:0,sz:0,fin:0,aim:0,kb:0,mg:null,mn:6};}
 /* flick to speed. direction goes where the finger points, strength forgives the middle range */
 function throwBall(G,sx,sy,sp){var b=S.held;if(!b||b.t<.12||S.fin)return;var X0=px(b.x,0),Y0=S.sy,k=(S.hy-Y0)/sy,X=X0+sx*k,h=hoopPos(S.ph+T0/S.slow),tx=(X-S.w/2)/sc(ZH),dz=ZH,p=sp/1000,f=p<.62?Math.max(.8,.8+(p-.2)*.47):p>1.9?Math.min(1.13,1+(p-1.9)*.09):1;
  var help=S.made<6?.42:S.made<15?.26:.14;if(Math.abs(tx-h.x)<.34)tx+=(h.x-tx)*help;
@@ -26,7 +26,11 @@ function score(G,b){if(G.state!=='play'){b.done=1;hitNet(b.vx,1.3);return;}var c
  if(S.lvl>=3&&S.lvl!==l){S.ws=G.pick([-1,1])*Math.min(.85,.25+S.lvl*.05)*G.rnd(.6,1);G.sfx('whoosh',.5);}}
 function missed(G,b){if(b.done||G.state!=='play')return;b.done=2;S.run=0;if(S.mode!=='time'){S.lives--;G.pop(px(b.x,b.z),py(b.y,b.z)-50,'פספוס',{size:28,color:'#fff'});if(S.lives<=0&&!S.fin)S.fin=.9;}}
 function bounce(b,nx,ny,nz,e){var d=b.vx*nx+b.vy*ny+b.vz*nz;if(d>=0)return 0;b.vx-=(1+e)*d*nx;b.vy-=(1+e)*d*ny;b.vz-=(1+e)*d*nz;return -d;}
-function fly(G,b,dt){var H=S.h,oy=b.y,p;b.t+=dt;b.vy-=GV*dt;if(b.y>.2&&!b.done)b.vx+=S.wind*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.r+=b.vr*dt;
+/* a magnet beside the hoop pulls the ball to its side. the finger has to aim a little to the other side */
+function magnet(G,dt){var m=S.mg;if(!m){if(S.made<7||S.fin||S.lvl<1)return;S.mn-=dt;if(S.mn>0)return;S.mn=G.rnd(9,14);var d=Math.random()<.5?-1:1;S.mg={d:d,t:0,life:9};G.sfx('gem',.6);if(!S.ms){S.ms=1;G.say('מגנט, מכוונים לצד השני',1.7);}return;}m.t+=dt;m.a=Math.min(1,m.t*2.5)*Math.min(1,Math.max(0,(m.life-m.t)*2));m.x=S.h.x+m.d*(S.tall?.47:.66);m.y=S.h.y-.2+Math.sin(m.t*2)*.05;if(m.t>m.life)S.mg=null;}
+function pull(b,dt){var m=S.mg;if(!m||b.done||m.x===undefined||b.t<.12)return;b.vx+=m.d*.62*m.a*dt*Math.min(1,b.z/1.2);m.on=b.z>.5?1:0;}
+function magDraw(G,c){var m=S.mg;if(!m||m.x===undefined)return;var X=G.clamp(px(m.x,ZH),52,G.w-52),Y=py(m.y,ZH),s=sc(ZH)*.0052,i;c.save();c.globalAlpha=m.a;for(i=0;i<3;i++){var u=(m.t*.9+i/3)%1;c.strokeStyle='rgba(255,226,150,'+(.55*u)+')';c.lineWidth=3;c.beginPath();c.arc(X-m.d*20,Y,30+(1-u)*92,m.d>0?2.5:-.65,m.d>0?3.8:.65);c.stroke();}c.restore();G.sprite(c,'mag','m',X,Y+44,{h:92*Math.max(.8,Math.min(1.25,s*1.6)),rot:m.d>0?1.35:-1.9,alpha:m.a});}
+function fly(G,b,dt){var H=S.h,oy=b.y,p;b.t+=dt;b.vy-=GV*dt;pull(b,dt);if(b.y>.2&&!b.done)b.vx+=S.wind*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.r+=b.vr*dt;
  if(b.t>.05){/* board */var bb=H.y-.07,bt=H.y+.55,hw=.47;if(b.z>ZB-RB&&b.z<ZB+.1&&b.y>bb&&b.y<bt&&Math.abs(b.x-H.x)<hw+.04&&b.vz>0){b.z=ZB-RB;p=bounce(b,0,0,-1,.52);if(p>.2){b.board=1;b.touch=b.touch||1;S.bs=Math.min(1,p*.4);G.sfx('land',.75);G.noise({d:.09,f:300,v:.26,q:.6});}}
   /* wall and floor */if(b.z>ZW-RB&&b.vz>0){b.z=ZW-RB;if(bounce(b,0,0,-1,.45)>.3)G.sfx('land',.6);}
   if(b.y<RB&&b.vy<0){b.y=RB;p=bounce(b,0,1,0,.62);b.vx*=.86;b.vz*=.86;b.vr*=-.5;if(p>.5){G.sfx('land',1);G.burst(px(b.x,b.z),py(0,b.z),{n:4,kind:'smoke',color:'#E6D3B0',speed:70,size:9,life:.4,grav:-20});}missed(G,b);b.fl=(b.fl||0)+1;}
@@ -39,7 +43,7 @@ function fly(G,b,dt){var H=S.h,oy=b.y,p;b.t+=dt;b.vy-=GV*dt;if(b.y>.2&&!b.done)b
  return b.t>4.2||(b.fl||0)>3||Math.abs(px(b.x,b.z)-S.w/2)>S.w/2+140;}
 function netStep(dt){S.net.forEach(function(r,j){r.forEach(function(k,i){if(!j)return;var u=S.net[j-1][i],o=S.net[j][(i+1)%12],q=S.net[j][(i+11)%12];k.vx+=(-210*k.x+150*(u.x-k.x)+60*(o.x+q.x-2*k.x)-7*k.vx+S.wind*70*j)*dt;k.vy+=(-190*k.y+120*(u.y-k.y)+40*(o.y+q.y-2*k.y)-7*k.vy)*dt;k.x+=k.vx*dt;k.y+=k.vy*dt;});});}
 function update(G,dt0){var dt,i,b;S.w=G.w;S.slow=G.damp(S.slow,1,2.6,dt0);dt=dt0*S.slow;S.ph+=dt;var h=hoopPos(S.ph);S.mx=G.damp(S.mx||0,1,1.2,dt);S.h.vx=(h.x-S.h.x)/Math.max(dt,1e-4);S.h.x=G.damp(S.h.x,h.x,9,dt);S.h.y=G.damp(S.h.y,h.y,9,dt);S.rs=(S.rs||0)*Math.exp(-7*dt);S.bs=(S.bs||0)*Math.exp(-8*dt);
- S.wind=G.damp(S.wind,S.ws,1.5,dt);if(S.wind&&Math.random()<dt*Math.abs(S.wind)*16)G.burst(S.wind>0?-10:G.w+10,G.rnd(G.h*.08,G.h*.7),{n:1,kind:'leaf',color:['#7C9A3C','#D65C93','#A9B94E'],speed:15,vx:S.wind*430,size:9,life:2.6,grav:22});
+ magnet(G,dt);S.wind=G.damp(S.wind,S.ws,1.5,dt);if(S.wind&&Math.random()<dt*Math.abs(S.wind)*16)G.burst(S.wind>0?-10:G.w+10,G.rnd(G.h*.08,G.h*.7),{n:1,kind:'leaf',color:['#7C9A3C','#D65C93','#A9B94E'],speed:15,vx:S.wind*430,size:9,life:2.6,grav:22});
  if(S.held){S.held.t+=dt0;if(G.keys.left||G.keys.right){S.kb=1;S.aim=G.clamp(S.aim+(G.keys.right?1:-1)*dt0*.75,-.9,.9);}}
  for(i=S.balls.length-1;i>=0;i--)if(fly(G,S.balls[i],dt))S.balls.splice(i,1);
  netStep(dt);
@@ -74,7 +78,7 @@ function draw(G,c){S.w=G.w;var s=Math.max(G.w/1088,G.h/1920),fy=S.hz+S.cam*sc(ZW
  c.drawImage(G.img.s,f.back[0],f.back[1],f.back[2],f.back[3],rx-rw/2,ry-71*k,rw,71*k);rope(c,rx,ry,true);
  layer(2);
  rope(c,rx,ry,false);c.drawImage(G.img.s,f.front[0],f.front[1],f.front[2],f.front[3],rx-rw/2,ry,rw,95*k);
- layer(3);
+ layer(3);magDraw(G,c);
  var b=S.held;if(b){var e=Math.min(1,b.t*5),q=1-Math.pow(1-e,3),by=S.B+(1-q)*.0,drag=S.pull||0;ballAt(G,c,b.x,by-(1-q)*.35-drag,0,b.x*3,1);
   if(S.kb||G.state==='play'&&!S.shots){var tx=S.kb?px(S.aim,ZH):X,x0=px(b.x,0),i;c.fillStyle='#fff';for(i=1;i<9;i++){var u=i/9,m=(u+G.t*.35)%1;c.globalAlpha=.85*(1-m)*Math.min(1,m*6);c.beginPath();c.arc(x0+(tx-x0)*m,S.sy-70+(S.hy+90-S.sy+70)*m,4.4-m*1.8,0,6.3);c.fill();}c.globalAlpha=1;}}
  if(S.wind&&Math.abs(S.wind)>.06){var ww=Math.abs(S.wind)*70,wx=G.w/2,wy=S.tall?S.hy+250:34,d=S.wind>0?1:-1;c.lineWidth=5;c.lineCap='round';[['rgba(20,12,6,.55)',7],['#fff',3]].forEach(function(p){c.strokeStyle=p[0];c.lineWidth=p[1];c.beginPath();c.moveTo(wx-d*ww,wy);c.lineTo(wx+d*ww,wy);c.moveTo(wx+d*(ww-9),wy-8);c.lineTo(wx+d*ww,wy);c.lineTo(wx+d*(ww-9),wy+8);c.stroke();});G.text(c,'רוח',wx,wy+20,{size:16,weight:600,stroke:1});}}
@@ -86,7 +90,7 @@ function up(G,p){if(!tr.length)return;var a=tr[0],dx=p.x-a.x,dy=p.y-a.y,dt=Math.
 function menu(G){var d=el('div',{class:'arc-menu'}),l=[['time','60 שניות'],['free','חופשי, 3 פספוסים']],bs=l.map(function(o){return el('button',{type:'button','aria-pressed':mode===o[0]?'true':'false',text:o[1],onclick:function(){mode=o[0];G.save.mode=mode;G.keep();G.rebest();bs.forEach(function(b,i){b.setAttribute('aria-pressed',l[i][0]===mode?'true':'false');});}});});bs.forEach(function(b){d.append(b);});return d;}
 var GAME=Arc.game({key:'basket',title:'קליעה לסל',line:'מחליקים את הכדור למעלה, ישר אל הסל.',fit:[400,720],
  daily:function(){mode='time';},road:[['made',4,20,'','לקלוע # סלים','clean',1,8,'קליעה נקייה אחת','# קליעות נקיות'],['run',2,8,'','לקלוע # סלים ברצף','clean',1,5,'קליעה נקייה אחת','# קליעות נקיות'],['clean',2,11,'','לקלוע # קליעות נקיות','run',2,6,'','# סלים ברצף'],['board',1,4,'לקלוע סל מהקרש','לקלוע # סלים מהקרש','made',4,14,'','# סלים'],['score',15,105,'','לצבור # נקודות','run',2,7,'','# סלים ברצף']],goals:[['made',6,'לקלוע 6 סלים'],['clean',3,'3 קליעות נקיות'],['run',3,'3 קליעות ברצף'],['board',2,'לקלוע פעמיים מהקרש'],['run',7,'7 קליעות ברצף'],['score',50,'לצבור 50 נקודות'],['made',20,'לקלוע 20 סלים'],['clean',12,'12 קליעות נקיות'],['score',110,'לצבור 110 נקודות']],menu:menu,
- later:{bg2:'ab_court2.jpg'},images:{bg:'ab_court.jpg',s:{src:'ab_hoop.webp',frames:{board:[2,2,784,501],ball:[2,507,320,320],back:[326,507,564,71],front:[2,831,564,95]}}},
+ later:{bg2:'ab_court2.jpg'},images:{bg:'ab_court.jpg',mag:{src:'arq_magnet.webp',frames:{m:[0,0,294,260]}},s:{src:'ab_hoop.webp',frames:{board:[2,2,784,501],ball:[2,507,320,320],back:[326,507,564,71],front:[2,831,564,95]}}},
  music:{bpm:104,root:196,lead:[0,null,null,3,5,null,7,null,null,5,null,3,null,0,null,null],bass:[0,null,0,null,null,null,-5,null,-2,null,-2,null,null,null,-5,null]},
  say:'56%',slot:function(){return mode==='time'?'best':'free';},synced:function(G){mode=G.save.mode==='free'?'free':'time';G.rebest();},
  start:function(G){S=G.st=fresh();S.w=G.w;S.mode=mode;lay(G);S.h={x:0,y:S.Y};ready(G);if(G.el.classList.contains('arc-on'))G.say(mode==='time'?'60 שניות':'משחק חופשי',1);},
