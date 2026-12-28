@@ -1,0 +1,78 @@
+// shared by the five board games: stage, setup panel, sound, animation, worker, saved game
+(function () {
+  'use strict';
+  var root = $('#bd'), game = root.dataset.game, reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var BD = window.BD = { root: root, game: game, reduced: reduced };
+  var key = function (k) { return 'bd.' + game + '.' + k; };
+  BD.get = function (k, d) { return store.get(key(k), d); }; BD.set = function (k, v) { store.set(key(k), v); };
+  BD.sleep = function (ms) { return new Promise(function (r) { setTimeout(r, reduced ? Math.min(ms, 350) : ms); }); };
+
+  // ---------- pictures ----------
+  BD.pic = function (n) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = BASE + 'img/' + n; }); };
+  BD.cv = function (w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  // six materials cut out of one picture. falls back to flat colours when the picture does not arrive
+  BD.woods = function () { return BD.pic('bd_wood.jpg').then(function (im) { var o = {}; [['walnut', '#4a2616'], ['mahogany', '#6e1f10'], ['maple', '#d9ab66'], ['ebony', '#1d1613'], ['olive', '#b9853d'], ['felt', '#0f3a22']].forEach(function (n, i) { var c = BD.cv(628, 532), x = c.getContext('2d'); if (im) x.drawImage(im, i % 3 * 640 + 6, (i / 3 | 0) * 544 + 6, 628, 532, 0, 0, 628, 532); else { x.fillStyle = n[1]; x.fillRect(0, 0, 628, 532); } o[n[0]] = c; }); return o; }); };
+  // fills a shape with wood. scale = size of one texture pixel, rot in quarter turns
+  BD.wood = function (x, tex, path, scale, ox, oy, rot) { x.save(); x.clip(path); var p = x.createPattern(tex, 'repeat'), m = new DOMMatrix(); m.translateSelf(ox || 0, oy || 0); if (rot) m.rotateSelf(90 * rot); m.scaleSelf(scale, scale); p.setTransform(m); x.fillStyle = p; x.fill(path); x.restore(); };
+  BD.rect = function (x, y, w, h, r) { var p = new Path2D(); if (r && p.roundRect) p.roundRect(x, y, w, h, r); else p.rect(x, y, w, h); return p; };
+
+  // ---------- animation: draws only while something moves ----------
+  var A = [], dirty = true, on = false, last = 0; BD.draw = function () {}; BD.live = null;
+  function frame(t) { on = false; var dt = Math.min(50, t - (last || t)); last = t; for (var i = A.length - 1; i >= 0; i--) { var a = A[i]; if (!a) continue; if (a.s === null) a.s = t; var k = Math.min(1, Math.max(0, (t - a.s - a.d) / a.ms)); a.f(a.e(k), k); if (k >= 1) { A.splice(A.indexOf(a), 1); a.ok(); } } var more = BD.live && BD.live(dt); BD.draw(t); if (A.length || dirty || more) BD.kick(); else last = 0; dirty = false; }
+  BD.kick = function () { if (!on) { on = true; requestAnimationFrame(frame); } }; BD.dirty = function () { dirty = true; BD.kick(); };
+  var E = BD.ease = { io: function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }, out: function (k) { return 1 - Math.pow(1 - k, 3); }, lin: function (k) { return k; }, back: function (k) { var c = 1.5; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } };
+  BD.tween = function (ms, f, e, delay) { return new Promise(function (ok) { A.push({ s: null, d: reduced ? 0 : delay || 0, ms: reduced ? Math.min(ms, 60) : ms, f: f, e: e || E.io, ok: ok }); BD.kick(); }); };
+
+  // ---------- canvas that always fits its box ----------
+  BD.fit = function (canvas, cb) { var box = canvas.parentElement, w = 0, h = 0; function go() { var r = box.getBoundingClientRect(), W = Math.floor(r.width), H = Math.floor(r.height); if (W < 20 || H < 20 || (W === w && H === h)) return; w = W; h = H; var d = Math.min(2.5, window.devicePixelRatio || 1); canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; cb(W, H, d); BD.dirty(); } new ResizeObserver(go).observe(box); go(); BD.refit = function () { w = 0; go(); }; };
+
+  // ---------- pointer: tap and drag for finger and mouse. real buttons lie on top for the keyboard and for screen readers ----------
+  BD.pointer = function (layer, h) { var id = null, sx, sy, mv; function xy(e) { var r = layer.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    layer.addEventListener('pointerdown', function (e) { if (id !== null || (e.button && e.pointerType === 'mouse')) return; var p = xy(e); id = e.pointerId; sx = p[0]; sy = p[1]; mv = false; try { layer.setPointerCapture(id); } catch (x) {} BD.audio(); h.down(p[0], p[1]); e.preventDefault(); });
+    layer.addEventListener('pointermove', function (e) { if (e.pointerId !== id) { if (id === null && h.hover) { var q = xy(e); h.hover(q[0], q[1]); } return; } var p = xy(e); if (!mv && Math.hypot(p[0] - sx, p[1] - sy) > 6) mv = true; if (mv) h.move(p[0], p[1]); });
+    layer.addEventListener('pointerup', function (e) { if (e.pointerId !== id) return; id = null; var p = xy(e); h.up(p[0], p[1], mv); }); layer.addEventListener('pointercancel', function (e) { if (e.pointerId === id) { id = null; h.up(-999, -999, true); } }); layer.addEventListener('pointerleave', function () { if (id === null && h.hover) h.hover(-999, -999); }); };
+  BD.keys = function (layer, n, act) { var L = []; for (var i = 0; i < n; i++) (function (i) { var b = el('button', { type: 'button', class: 'bd-k', tabindex: i ? -1 : 0, onclick: function () { act(i); } }); b.addEventListener('focus', function () { L.forEach(function (x) { x.tabIndex = -1; }); b.tabIndex = 0; }); layer.append(b); L.push(b); })(i); return L; };
+
+  // ---------- sound: made here, silent until the player turns it on ----------
+  var ac = null, out = null, noise = null, snd = store.get('bd.sound', false) === true;
+  BD.audio = function () { if (!snd) return null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { snd = false; return null; } out = ac.createGain(); out.gain.value = .5; var c = ac.createDynamicsCompressor(); out.connect(c); c.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function nz(t, len, f, q, g) { var s = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b); b.connect(v); v.connect(out); s.start(t, Math.random() * .8, len + .02); }
+  function tone(t, f, len, g, type, f2) { var o = ac.createOscillator(), v = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); v.gain.setValueAtTime(.0008, t); v.gain.linearRampToValueAtTime(g, t + .006); v.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(v); v.connect(out); o.start(t); o.stop(t + len + .03); }
+  var S = { wood: function (t, k) { nz(t, .05, 1500, 1.2, .8 * k); nz(t, .09, 420, 2, 1.1 * k); tone(t, 170, .08, .35 * k, 'sine', 90); }, soft: function (t) { nz(t, .04, 900, 1, .4); tone(t, 220, .05, .12); }, hit: function (t) { S.wood(t, 1.2); S.wood(t + .055, .7); }, dice: function (t) { for (var i = 0, x = 0; i < 9; i++) { nz(t + x, .035, 2600 + Math.random() * 1400, 3, .6 * (1 - i / 14)); tone(t + x, 700 + Math.random() * 500, .03, .08); x += .045 + i * .012 + Math.random() * .03; } }, glass: function (t, k) { tone(t, 1250, .16, .12 * k, 'sine'); tone(t, 2110, .1, .06 * k); nz(t, .04, 700, 1.5, .8 * k); }, flip: function (t) { nz(t, .11, 2600, .7, .22); nz(t + .07, .05, 700, 1, .3); }, good: function (t) { tone(t, 659, .3, .16, 'triangle'); tone(t + .09, 988, .42, .15, 'triangle'); }, bad: function (t) { tone(t, 220, .16, .16, 'triangle', 160); }, check: function (t) { tone(t, 523, .14, .15, 'triangle'); tone(t + .1, 494, .22, .13, 'triangle'); }, win: function (t) { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(t + i * .11, f, .7, .15, 'triangle'); tone(t + i * .11, f * 2, .35, .03); }); }, lose: function (t) { [392, 349, 311, 262].forEach(function (f, i) { tone(t + i * .16, f, .5, .13, 'triangle'); }); } };
+  BD.play = function (n, k, delay) { if (!snd || !BD.audio()) return; try { S[n](ac.currentTime + (delay || 0) + .001, k || 1); } catch (e) {} };
+  var sb = $('#bdSound'); function sBtn() { sb.setAttribute('aria-pressed', snd); sb.textContent = snd ? 'צליל פועל' : 'צליל כבוי'; } sb.onclick = function () { snd = !snd; store.set('bd.sound', snd); sBtn(); BD.play('good'); }; sBtn();
+
+  // ---------- worker, with the same engine on the page when a worker cannot start ----------
+  BD.brain = function (file, local) { var w = null, n = 0, wait = {}, bad = false; function fail() { bad = true; if (w) w.terminate(); w = null; Object.keys(wait).forEach(function (k) { var q = wait[k]; delete wait[k]; run(q); }); } function run(q) { setTimeout(function () { q.ok(local(q.m)); }, 30); }
+    function start() { try { w = new Worker(BASE + 'assets/js/' + file); w.onmessage = function (e) { var q = wait[e.data.id]; if (q) { delete wait[e.data.id]; q.ok(e.data.r); } }; w.onerror = fail; } catch (e) { bad = true; } }
+    return { ask: function (m) { return new Promise(function (ok) { m.id = ++n; var q = { m: m, ok: ok }; if (!w && !bad) start(); if (bad) return run(q); wait[m.id] = q; w.postMessage(m); }); }, drop: function () { if (w && Object.keys(wait).length) { w.terminate(); w = null; } wait = {}; } }; };
+
+  // ---------- small gold sparks on their own canvas ----------
+  var fx = $('#bdFx'), fxx = fx.getContext('2d'), P = [], fon = false;
+  function fxLoop() { fon = false; var d = Math.min(2, devicePixelRatio || 1); fxx.setTransform(1, 0, 0, 1, 0, 0); fxx.clearRect(0, 0, fx.width, fx.height); fxx.setTransform(d, 0, 0, d, 0, 0); fxx.globalCompositeOperation = 'lighter'; P = P.filter(function (p) { p.t++; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .985; p.vy *= .985; var k = 1 - p.t / p.l; if (k <= 0) return false; fxx.globalAlpha = k; fxx.fillStyle = p.c; fxx.beginPath(); fxx.arc(p.x, p.y, p.r * (.4 + .6 * k), 0, 7); fxx.fill(); return true; }); if (P.length) { fon = true; requestAnimationFrame(fxLoop); } }
+  BD.sparks = function (x, y, n, o) { if (reduced) return; o = o || {}; var r = fx.parentElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (fx.width !== Math.round(r.width * d) || fx.height !== Math.round(r.height * d)) { fx.width = Math.round(r.width * d); fx.height = Math.round(r.height * d); } var C = o.c || ['#FBE9B8', '#E3B255', '#D9A441', '#fff4d0']; for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = (o.v || 2.4) * (.3 + Math.random()); P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), g: o.g === undefined ? .05 : o.g, t: 0, l: 28 + Math.random() * 34, r: (o.r || 2) * (.5 + Math.random()), c: C[i % C.length] }); } if (!fon) { fon = true; requestAnimationFrame(fxLoop); } };
+  BD.rain = function () { var r = fx.parentElement.getBoundingClientRect(); for (var i = 0; i < 6; i++) setTimeout(function () { BD.sparks(r.width * (.15 + Math.random() * .7), r.height * (.15 + Math.random() * .4), 34, { v: 3.4, g: .06 }); }, i * 170); };
+
+  // ---------- stage: setup and play. on phones play fills the whole screen ----------
+  var phone = matchMedia('(max-width:760px)'), full = false, pushed = false;
+  BD.full = function (v) { if (v === full) return; full = v; root.classList.toggle('full', v); document.body.classList.toggle('bd-lock', v); var f = $('#bdFull'); if (f) f.setAttribute('aria-pressed', v); if (v && !pushed) { try { history.pushState({ bd: 1 }, ''); pushed = true; } catch (e) {} } else if (!v && pushed) { pushed = false; history.back(); } if (BD.onfull) BD.onfull(v); };
+  addEventListener('popstate', function () { if (pushed) { pushed = false; full = false; root.classList.remove('full'); document.body.classList.remove('bd-lock'); if (BD.playing) BD.leave(); } });
+  var fb = $('#bdFull'); if (fb) fb.onclick = function () { BD.full(!full); }; addEventListener('keydown', function (e) { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) BD.full(false); });
+  BD.say = function (t) { var s = $('#bdSay'); if (s.textContent !== t) s.textContent = t; };
+  BD.plate = function (i, o) { var p = $$('.bd-pl')[i]; if (o.name !== undefined) $('b', p).textContent = o.name; if (o.sub !== undefined) $('span', p).textContent = o.sub; if (o.num !== undefined) $('em', p).textContent = o.num; if (o.on !== undefined) p.classList.toggle('on', !!o.on); if (o.think !== undefined) p.classList.toggle('think', !!o.think); };
+  // setup form: every group is a row of choices. {show(state)}
+  BD.setup = function (G, onStart, onResume, hasSaved) {
+    var st = BD.get('opt', {}); G.forEach(function (g) { if (!g.v.some(function (o) { return o[0] === st[g.k]; })) st[g.k] = g.d; }); var box = $('#bdOpts');
+    function draw() { box.textContent = ''; G.forEach(function (g) { if (g.when && !g.when(st)) return; var r = el('div', { class: 'opts' + (g.c ? ' c' + g.c : ''), role: 'group', 'aria-label': g.t }); g.v.forEach(function (o) { r.append(el('button', { type: 'button', class: 'opt', 'aria-pressed': st[g.k] === o[0], text: o[1], onclick: function () { st[g.k] = o[0]; BD.set('opt', st); draw(); var b = $$('.opt', box).filter(function (x) { return x.textContent === o[1]; })[0]; if (b) b.focus({ preventScroll: true }); if (BD.onopt) BD.onopt(st); } })); }); box.append(el('div', { class: 'bd-g' }, [el('p', { class: 'bd-l', text: g.t }), r])); var n = g.note && g.note(st); if (n) box.append(el('p', { class: 'bd-n', text: n })); }); }
+    BD.menu = function () { BD.playing = false; root.classList.remove('playing'); $('#bdEnd').hidden = true; var h = hasSaved(); $('#bdCont').hidden = !h; $('#bdGo').className = 'btn full' + (h ? ' night' : ''); $('#bdGo').textContent = h ? 'משחק חדש' : 'להתחיל לשחק'; draw(); var r = $('#bdRec'); if (BD.record) { r.textContent = BD.record(st); r.hidden = !r.textContent; } if (BD.onmenu) BD.onmenu(st); BD.dirty(); };
+    BD.st = st; var oldOpt = BD.onopt; BD.onopt = function (s) { if (BD.record) { var r = $('#bdRec'); r.textContent = BD.record(s); r.hidden = !r.textContent; } if (oldOpt) oldOpt(s); };
+    BD.enter = function () { BD.playing = true; root.classList.add('playing'); $('#bdEnd').hidden = true; if (phone.matches) BD.full(true); BD.audio(); BD.dirty(); };
+    BD.leave = function () { if (BD.onleave) BD.onleave(); BD.full(false); BD.menu(); };
+    $('#bdGo').onclick = function () { BD.enter(); onStart(Object.assign({}, st)); }; $('#bdCont').onclick = function () { BD.enter(); onResume(); }; $('#bdOut').onclick = BD.leave; BD.menu();
+  };
+  BD.end = function (t, s, again) { var e = $('#bdEnd'); $('h2', e).textContent = t; $('p', e).textContent = s; e.hidden = false; $('#bdAgain').onclick = function () { e.hidden = true; again(); }; $('#bdBack').onclick = BD.leave; $('#bdAgain').focus({ preventScroll: true }); };
+  BD.LV = [[1, 'קל'], [2, 'בינוני'], [3, 'קשה'], [4, 'קשה מאוד']]; BD.lvName = function (l) { return ['', 'קל', 'בינוני', 'קשה', 'קשה מאוד'][l]; };
+  // wins and losses against every level
+  BD.tally = function (lv, r) { var t = BD.get('tally', {}), a = t[lv] || [0, 0, 0]; a[r]++; t[lv] = a; BD.set('tally', t); };
+  BD.tallyText = function (st) { if (st.mode !== 'pc') return ''; var a = BD.get('tally', {})[st.level]; return a ? 'ברמה ' + BD.lvName(st.level) + ': ' + a[0] + ' ניצחונות, ' + a[1] + ' הפסדים' + (a[2] ? ', ' + a[2] + ' תיקו' : '') : ''; };
+})();

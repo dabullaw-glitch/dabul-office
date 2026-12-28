@@ -1,0 +1,21 @@
+/* shared frame of the quick game pages. every class starts with arc */
+.arc-wrap{max-width:var(--w);width:100%;margin-inline:auto;padding:22px 20px 0}
+.arc-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px}.arc-head h1{font-size:32px}.arc-head .crumbs{margin:0}
+.arc{position:relative;overflow:hidden;width:100%;height:min(675px,calc(100vh - 180px));min-height:420px;background:#0E1016;border-radius:var(--r);color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.arc.arc-board{height:min(760px,calc(100vh - 150px))}
+.arc-cv{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}.arc-on .arc-cv{touch-action:none}.arc-cv:focus-visible{outline:0}
+.arc-hud{position:absolute;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;pointer-events:none;z-index:2}
+.arc-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.5)}.arc-sc{font-size:34px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}.arc-sc:empty{display:none}.arc-bs{font-size:16px;font-weight:600;color:#F1E3C2}.arc-ht{font-size:17px;font-weight:700}
+.arc-bts{display:flex;gap:6px;pointer-events:auto}.arc-ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;color:#fff;background:rgba(14,16,22,.62);border:1px solid rgba(255,255,255,.2);border-radius:6px;cursor:pointer}.arc-ib:hover{background:rgba(14,16,22,.85)}.arc-ib:focus-visible,.arc-ov :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.arc:not(.arc-on) .arc-bts>:first-child{display:none}
+.arc-say{position:absolute;top:24%;left:0;right:0;text-align:center;font-weight:800;font-size:34px;line-height:1.2;padding:0 20px;text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s}.arc-say.on{opacity:1;animation:arc-in .3s}
+@keyframes arc-in{from{transform:translateY(12px) scale(.94)}}
+.arc-ov{position:absolute;inset:0;display:none;z-index:1}.arc-ov.on{display:flex;align-items:center;justify-content:center;padding:70px 20px 24px;background:rgba(9,10,14,.5);overflow:auto}
+.arc-pn{width:min(400px,100%);margin:auto;padding:28px 26px;text-align:center;background:rgba(12,13,18,.9);border:1px solid rgba(217,164,65,.45);display:flex;flex-direction:column;gap:10px;animation:arc-in .28s}
+.arc-pn h2{font-size:34px;color:#fff}.arc-pn p{font-size:17px;line-height:1.5;color:#E4E6EC}.arc-pn small{font-size:15px;color:#D6C9A8;min-height:24px}.arc-pn .btn{width:100%;margin-top:4px}.arc-pn h2+.btn{margin-top:12px}.arc-pn p+.btn{margin-top:14px}
+.arc-big b{display:block;font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.arc-big span{font-size:16px;color:#C9CDD6}.arc-lk{background:none;border:0;color:#E4E6EC;min-height:44px;text-decoration:underline;cursor:pointer}
+.arc-menu{display:flex;gap:8px;margin-top:6px}.arc-menu button{flex:1;min-height:48px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.24);color:#fff;border-radius:6px;cursor:pointer;font-weight:600}.arc-menu button[aria-pressed=true]{border-color:#D9A441;background:rgba(217,164,65,.18)}
+.arc-info{max-width:none}.arc-how h2{font-size:24px;margin-bottom:12px}.arc-how ul{margin:0;padding:0 20px 0 0}.arc-how li{margin-bottom:8px}.arc-keys{margin-top:14px;color:var(--ink2);font-size:16px}
+.arc-lock,.arc-lock body{overflow:hidden}.arc.arc-full{position:fixed;inset:0;height:100vh;height:100dvh;width:100vw;z-index:90;border-radius:0;min-height:0}.arc-full .arc-hud{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.arc-list .card img{aspect-ratio:6/5}
+@media(max-width:760px){.arc-wrap{padding:0}.arc{border-radius:0;height:calc(100svh - 56px - 74px);min-height:440px;max-height:720px}.arc.arc-board{height:calc(100svh - 56px - 74px)}.arc-head{padding:14px 16px 0;margin:0;order:2;display:block}.arc-head .crumbs{display:none}.arc-head h1{font-size:26px}.arc-wrap{display:flex;flex-direction:column}.arc-sc{font-size:30px}.arc-hud{padding:10px 12px}.arc-pn{padding:22px 18px}.arc-pn h2{font-size:30px}.arc-say{font-size:28px}}
