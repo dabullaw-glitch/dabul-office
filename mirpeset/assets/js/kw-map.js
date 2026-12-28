@@ -15,8 +15,8 @@ function minz(){return Math.max(G.W/IW,G.H/IH);}
 function clamp(){var c=M.cam;c.z=Math.max(minz(),Math.min(1.5,c.z));var w=G.W/c.z/2,h=G.H/c.z/2;c.x=Math.max(w,Math.min(IW-w,c.x));c.y=Math.max(h,Math.min(IH-h,c.y));}
 M.size=clamp;
 function scr(x,y){var c=M.cam;return{x:G.W/2+(x-c.x)*c.z,y:G.H/2+(y-c.y)*c.z};}M.scr=scr;
-function base(){return G.up?.62:.66;}
-M.enter=function(){var p=byId[s.at]||byId.city;M.me={x:p.x,y:p.y,d:1};M.cam={x:p.x,y:p.y-40,z:base()*1.35};clamp();M.lit=D.PLACES.map(function(q){return K.open(q)?0:1;});labels();W.noq=false;W.hud();G.to(M.cam,{z:base()},1300,G.E.o).then(clamp);};
+function base(){return G.up?.54:.62;}
+M.enter=function(){var p=byId[s.at]||byId.city;M.me={x:p.x,y:p.y,d:1};M.cam={x:p.x,y:p.y-40,z:base()*1.5};clamp();M.lit=D.PLACES.map(function(q){return K.open(q)?0:1;});labels();W.noq=false;W.hud();G.to(M.cam,{z:base()},1300,G.E.o).then(clamp);};
 M.opened=function(){W.check();if(s.enc){event(s.enc);return;}if(s.c.b_keeper&&!s.bri){s.bri=1;K.save();bridge();return;}if(M.want){var w=M.want;M.want=null;show(w);}};
 async function bridge(){W.busy=1;await G.to(M.cam,{x:2110,y:850,z:base()*1.5},1400);M.br=0;G.snd('stone');for(var i=1;i<=7;i++){await G.wait(170);M.br=i/7;var q=scr(2072+80*i/7,858+10*i/7);G.spark(q.x,q.y,12,['#D8B27A','#8A6A42','#fff'],{v:160,s:2.4});G.snd('block');}M.br=1;W.ban('הגשר נפתח','הדרך מזרחה פתוחה','מעבר לנהר מחכים עוד '+D.PLACES.filter(function(p){return p.east;}).length+' מקומות');await G.wait(1200);W.busy=0;labels();}
 M.leave=function(){$('#wlab').textContent='';M.lab=null;M.ride=null;M.sel=null;};
@@ -61,12 +61,12 @@ function result(x,p,t){G.snd(x.foe?'warn':x.ok===false?'miss':'heal');if(x.up)G.
 function after(){labels();W.check();}
 // ---- drawing
 var cl=[],cloud=document.createElement('canvas');(function(){cloud.width=512;cloud.height=300;var q=cloud.getContext('2d');for(var i=0;i<34;i++){var x=80+Math.random()*350,y=90+Math.random()*120,r=40+Math.random()*60,g=q.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(x-r,y-r,r*2,r*2);}for(i=0;i<9;i++)cl.push({x:Math.random()*4400-300,y:Math.random()*IH,z:1.2+Math.random()*1.5,v:9+Math.random()*10});})();
-var fogc=document.createElement('canvas');fogc.width=512;fogc.height=300;(function(){var q=fogc.getContext('2d');q.drawImage(cloud,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#57627A';q.fillRect(0,0,512,300);})();
+var fogc=document.createElement('canvas');fogc.width=512;fogc.height=300;(function(){var q=fogc.getContext('2d');q.drawImage(cloud,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#8D97A8';q.fillRect(0,0,512,300);})();
 var pal=function(a,b){return route(byId[a],byId[b]);};
 var MOV=[{k:'w',P:pal('city','shezif'),l:0,v:26},{k:'w',P:pal('shezif','alon'),l:400,v:24},{k:'c',P:pal('delta','nomad'),l:200,v:20},{k:'c',P:pal('nomad','mikdash'),l:0,v:18},{k:'w',P:pal('melah','delta'),l:500,v:25}],
 SEA=[{x:300,y:1950,v:12,a:0},{x:1500,y:2080,v:-9,a:2},{x:1750,y:1560,v:7,a:4},{x:110,y:1500,v:6,a:1}],RAV=[{t:0,x:0,y:500},{t:9,x:0,y:900},{t:21,x:0,y:300}];
 function sp(n,x,y,h,flip,al){var a=KWA.kw_map[n],q=scr(x,y),k=h*Math.max(M.cam.z,.42)/130;G.pose('kw_map',n,q.x,q.y,{sc:k,flip:flip,al:al});}
-M.draw=function(dt){var c=M.cam,i,q,t=G.t;
+M.draw=function(dt){clamp();var c=M.cam,i,q,t=G.t;
 if(M.ride){var r=M.ride;if(!r.hold){r.v+=((M.fast?760:300)-r.v)*Math.min(1,dt*3);r.l+=r.v*dt;var a=along(r.P,r.l);M.me.x=a.x;M.me.y=a.y;M.me.s=a.s;if(Math.abs(a.dx)>2)M.me.d=a.dx>0?1:-1;r.dust-=dt;if(r.dust<0&&!G.calm){r.dust=.09;q=scr(a.x-M.me.d*24,a.y);G.fx(a.s?{k:'ring',x:q.x,y:q.y,r:22,w:2,c:'#CFEFFF',d:1.2,fl:.4}:{k:'puff',x:q.x,y:q.y-3,r:7*c.z+3,al:.4,c:'#E2C79C',d:1.6,vy:-14});r.h=(r.h||0)+1;if(r.h%3===0&&!a.s)G.snd('hoof');}
 if(r.stop&&r.l>=r.stop){r.stop=0;ambush(r);}else if(r.l>=r.P.len)stopRide();}
 var kx=1-Math.pow(.05,dt);c.x+=(M.me.x-c.x)*kx;c.y+=(M.me.y-30-c.y)*kx;clamp();}

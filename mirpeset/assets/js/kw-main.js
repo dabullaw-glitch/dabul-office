@@ -4,7 +4,7 @@ var W=KW,s=K.s,cx=G.cx;
 Shell.busy=function(){var p=document.body.dataset.place;return p==='battle'&&W.battle.F&&W.battle.F.hp>0&&s.hp>0?'הקרב עוד לא נגמר. יציאה עכשיו מסיימת אותו.':null;};
 var C={id:'create',h:s.hero,t:0};
 C.ready=function(){return G.load(['k_key.jpg','kw_hero_f.webp','kw_hero_m.webp']);};
-C.enter=function(){W.noq=true;var inp=el('input',{class:'in k-in',id:'kname',maxlength:'12',autocomplete:'off',placeholder:C.h==='m'?'איתן':'מאיה'});
+C.enter=function(){W.noq=true;W.hud();var inp=el('input',{class:'in k-in',id:'kname',maxlength:'12',autocomplete:'off',placeholder:C.h==='m'?'איתן':'מאיה'});
 var bs=[['w','הלוחמת'],['m','הלוחם']].map(function(x){return el('button',{type:'button','aria-pressed':String(C.h===x[0]),text:x[1],onclick:function(){C.pick(x[0]);}});});C.pick=function(h){C.h=h;inp.placeholder=h==='m'?'איתן':'מאיה';bs.forEach(function(b,i){b.setAttribute('aria-pressed',String('wm'[i]===h));});G.snd('swing');C.pop=1;G.to(C,{pop:0},420,G.E.o);};
 W.sheet({t:'מי יוצא לדרך?',sub:'שבעת המגדלים כבו בלילה אחד. מישהו צריך להחזיר את האור.',lock:1,quiet:1,cls:'low make',body:[el('div',{class:'w-tabs',role:'group','aria-label':'בחירת גיבור'},bs),el('form',{onsubmit:function(e){e.preventDefault();go();}},[el('label',{class:'w-lb',for:'kname',text:'השם שלי'}),inp,W.btn('לצאת מהשער',null,{cls:'gold big',id:'kgo'})])]});$('#kgo').type='submit';
 function go(){s.hero=C.h;s.name=inp.value.replace(/\s+/g,' ').trim().slice(0,12);s.made=1;K.save();W.face();W.hud();W.shut(1);G.snd('bell');W.fight({foe:'boar',lvl:1,bg:'k_arena2.jpg',name:'ליד השער',back:W.toTown});}};

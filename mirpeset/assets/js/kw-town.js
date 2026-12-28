@@ -18,7 +18,7 @@ function scr(x,y){var k=T.base()*T.cam.z;return{x:G.W/2+(x-T.cam.x)*k,y:G.H/2+(y
 T.drag=function(dx,dy){if(W.busy)return;var k=T.base()*T.cam.z;T.cam.x-=dx/k;T.cam.y-=dy/k;T.v=-dx/k;clamp();};
 T.into=async function(p){if(W.busy||G.going)return;W.shut(1);W.busy=1;G.snd('open');T.lab.forEach(function(b){b.classList.add('off');});var k=scr(0,0);await G.to(T.cam,{x:p[1][0],y:p[1][1],z:G.up?2.1:2.6},620,G.E.i);W.busy=0;if(p[0]==='gate')W.toMap();else W.room(p[0]);};
 T.tap=function(x,y){var b=null,bd=90;SP.forEach(function(p){var q=scr(p[1][0],p[1][1]),d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=p;}});if(b)T.into(b);};
-T.draw=function(dt){if(Math.abs(T.v)>.1&&!W.busy){T.cam.x+=T.v*.4;T.v*=Math.pow(.02,dt);clamp();}
+T.draw=function(dt){clamp();if(Math.abs(T.v)>.1&&!W.busy){T.cam.x+=T.v*.4;T.v*=Math.pow(.02,dt);clamp();}
 var im=G.img('k_key.jpg'),k=T.base()*T.cam.z,c=T.cam,sw=Math.sin(G.t*.18)*4;cx.fillStyle='#14110E';cx.fillRect(0,0,G.W,G.H);if(im.ok)cx.drawImage(im,G.W/2-c.x*k,G.H/2-c.y*k,IW*k,IH*k);
 // clouds of light, sea glitter, birds
 var q=scr(990,205);G.glow(q.x,q.y,(330+sw*6)*q.k,'255,190,110',.3+.05*Math.sin(G.t*.7));
