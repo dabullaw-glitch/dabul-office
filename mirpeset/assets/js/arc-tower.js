@@ -48,6 +48,9 @@ function world(G,dt0){var dt=dt0*S.slow,i,b,cut;S.slow=G.damp(S.slow,1,1.4,dt0);
 function wind(G,dt){if(S.n<9||S.dying){S.wind=G.damp(S.wind,0,2,dt);return;}S.windNext-=dt;if(S.windNext<0){S.windT=2.6;S.dir=Math.random()<.5?-1:1;S.windNext=G.rnd(8,13);G.say(S.dir>0?'רוח ימינה':'רוח שמאלה',1.1);G.sfx('whoosh',.45);}
  S.windT-=dt;var p=S.windT>0?S.dir*Math.sin(Math.PI*(1-S.windT/2.6))*Math.min(330,150+S.n*5):0;S.wind=G.damp(S.wind,p,5,dt);if(S.windT>0&&Math.random()<dt*22)G.burst(S.cx-S.dir*G.w*.5,S.cy+G.rnd(0,G.h),{n:1,kind:'leaf',color:['#7C9A3C','#A9B94E','#C9A24A'],speed:20,vx:S.dir*430,size:9,life:2.2,grav:30});}
 /* drawing */
+/* paint something heavy once, at the exact size of the screen */
+var BAKE=null,BKEY='';
+function bake(G,w,h,fn){var k=G.canvas.width/G.w,W=Math.ceil(w*k),H=Math.ceil(h*k),key=W+'x'+H+'x'+G.w.toFixed(1);if(key!==BKEY){BKEY=key;BAKE=document.createElement('canvas');BAKE.width=W;BAKE.height=H;var c=BAKE.getContext('2d',{alpha:false});c.imageSmoothingQuality='high';c.scale(k,k);fn(c);}return BAKE;}
 var CL=[];for(var i=0;i<16;i++)CL.push({x:((i*577)%1000)/1000,y:760+i*330+(i*271)%150,f:['a','b','c'][i%3],s:.7+((i*37)%10)/14,v:6+(i*13)%11});
 function mix(a,b,t){return'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t);}).join(',')+')';}
 var SKY=[[0,[54,105,188]],[1700,[33,70,150]],[3400,[70,54,122]],[5000,[24,26,62]],[8000,[8,10,28]]];
@@ -56,7 +59,7 @@ function back(G,c){var s=sc(G),low=-(G.h-base(G)),up=Math.max(0,low-S.cy),lim=23
  x=G.clamp(x,G.w-iw,0);
  if(y>-2){var g=c.createLinearGradient(0,0,0,Math.max(1,Math.min(G.h,y)));g.addColorStop(0,sky(y));g.addColorStop(1,sky(Math.max(0,y-G.h)));c.fillStyle=g;c.fillRect(0,0,G.w,Math.min(G.h,y)+1);
   if(y>2600){c.fillStyle='#fff';for(var i=0;i<60;i++){var sy=((i*197.3+up*.12)%G.h),a=Math.min(1,(y-2600)/2600)*(.35+.6*Math.abs(Math.sin(i*7+G.t*(.5+i%3*.3))));c.globalAlpha=a;c.fillRect((i*331.7)%G.w,sy,1.6+i%3*.7,1.6+i%3*.7);}c.globalAlpha=1;}}
- if(y<G.h){c.drawImage(G.img.bg,x,y,iw,1920*s);if(y>-300){var b=c.createLinearGradient(0,y,0,y+300);b.addColorStop(0,'rgb(54,105,188)');b.addColorStop(1,'rgba(54,105,188,0)');c.fillStyle=b;c.fillRect(0,y-1,G.w,301);}}
+ if(y<G.h){var bk=bake(G,iw,1920*s,function(q){q.drawImage(G.img.bg,0,0,iw,1920*s);});var dk=G.canvas.width/G.w;c.drawImage(bk,Math.round(x*dk)/dk,Math.round(y*dk)/dk,bk.width/dk,bk.height/dk);if(y>-300){var b=c.createLinearGradient(0,y,0,y+300);b.addColorStop(0,'rgb(54,105,188)');b.addColorStop(1,'rgba(54,105,188,0)');c.fillStyle=b;c.fillRect(0,y-1,G.w,301);}}
  CL.forEach(function(q){var yy=G.h-q.y+up*.8;if(yy<-260||yy>G.h+260)return;var w=G.w+700,xx=((q.x*w+(G.t+20)*q.v)%w)-400;c.globalAlpha=.85;var r=G.frames.cl[q.f];c.drawImage(G.img.cl,r[0],r[1],r[2],r[3],xx,yy,r[2]*q.s,r[3]*q.s);c.globalAlpha=1;});}
 function melon(G,c,k,x,y,r,o){o=o||{};var d=KIND[k],s=o.s||1;G.sprite(c,'m',k,x,y,{w:(d?d.w:120)*s,rot:r,flip:o.flip,sx:1+(o.sq||0)*.6,sy:1-(o.sq||0)});}
 function draw(G,c){back(G,c);G.world(c,function(){var i,m,d;

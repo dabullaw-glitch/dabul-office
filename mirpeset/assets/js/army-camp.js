@@ -13,7 +13,7 @@ $$('[data-u]').forEach(function(b){b.textContent=s.army[b.dataset.u];});$('#c-ca
 $$('[data-sp]').forEach(function(x){var k=x.dataset.sp,q=s.build.filter(function(z){return z.k===k;})[0];x.querySelector('small').textContent=q?'מוכן בעוד '+A.dur(q.end-n):s.b[k]?'רמה '+s.b[k]:'עוד לא נבנה';});
 $$('#t-l [data-end]').forEach(function(x){x.textContent=A.dur(x.dataset.end-n);if(s.trip)x.previousSibling.firstChild.style.width=(1-(s.trip.end-n)/s.trip.dur)*100+'%';});}
 var gs='';A.on(function(ev,ch){s=A.s;live();var g=JSON.stringify(E.goalState(s));if(ch||g!==gs){gs=g;goals();}if(ch){trips();tale();}});
-if(A.back&&A.back.ms>6e5){var b=$('#a-back'),seen={},l=A.back.ev.map(A.msg).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true;});var h=A.back.ms/36e5;b.hidden=false;b.append(el('div',{},[el('h2',{text:'מה קרה כשלא הייתם כאן'}),el('p',{text:l.slice(-6).join('. ')+'.'})]),el('button',{type:'button',class:'btn night',text:'הבנתי',onclick:function(){b.hidden=true;}}));}
+if(A.back){var b=$('#a-back'),seen={},l=A.back.ev.map(A.msg).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true;});b.hidden=false;b.append(el('div',{},[el('h2',{text:'מה קרה כשלא הייתם כאן'}),el('p',{text:(A.list(A.back.got)?'העובדים הביאו '+A.list(A.back.got)+'. ':'המחסן היה מלא. ')+l.slice(-6).map(function(x){return x+'. ';}).join('')})]),el('button',{type:'button',class:'btn night',text:'הבנתי',onclick:function(){b.hidden=true;}}));}
 gs='';A.redraw();if(location.hash){var q=$(location.hash);if(q)setTimeout(function(){q.scrollIntoView({block:'center'});},200);}
 window.addEventListener('hashchange',function(){var q=location.hash&&$(location.hash);if(q)q.scrollIntoView({block:'center'});});
 })();

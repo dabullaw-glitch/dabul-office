@@ -25,8 +25,9 @@ tick:tick,redraw:function(){subs.forEach(function(f){f([],true);});head();}};
 function day(){if(!s.over)E.newDay(s,ilToday().key,dailyRnd('army'));}
 var MSG={build:function(v){return E.B[v].n+' ברמה '+s.b[v];},study:function(v){return'למדתם: '+E.LAB[v].n;},scout:function(v){return'הסיירים חזרו מ'+E.RIV[v].camp;},train:function(v){return E.U[v].n+' סיימו להתאמן';},trip:function(v,n){return'המשלחת חזרה עם '+A.f(n)+' '+E.RN[v];},def:function(v){return v.win?'הדפתם את '+E.RIV[v.r].n:E.RIV[v.r].n+' פרץ למחנה';},inc:function(){return'התוקפים ליד החומה';},over:function(v){return'העונה הסתיימה. מקום '+v;}};
 var lastG=s.guide;
-function tick(first){var n=Date.now(),was=s.t,ev=E.sync(s,n);day();if(!first||n-was<6e4)E.plan(s,n);
-if(ev.length){if(first&&n-was>12e4){A.back={ms:n-was,ev:ev};}else{var e=ev[ev.length-1];T(MSG[e.k](e.v,e.n));}}
+function tick(first){var n=Date.now(),was=s.t,r0=Object.assign({},s.res),ev=E.sync(s,n);day();if(!first||n-was<6e4)E.plan(s,n);
+if(ev.length){if(first&&n-was>12e4){}else{var e=ev[ev.length-1];T(MSG[e.k](e.v,e.n));}}
+if(first&&n-was>18e5){var got={};E.RES.forEach(function(r){got[r]=Math.max(0,Math.floor(s.res[r]-r0[r]));});A.back={ms:n-was,ev:ev,got:got};}
 if(s.guide!==lastG){lastG=s.guide;if(!first)setTimeout(function(){T(s.guide>=E.GUIDE.length?'סיימתם את הצעדים הראשונים. קיבלתם פרס גדול':'יפה מאוד. קיבלתם פרס קטן');},ev.length?1700:0);ev.push({k:'guide'});}
 if(ev.length||n%5===0||first)A.save();head();subs.forEach(function(f){f(ev,!!ev.length);});}
 A.msg=function(e){return MSG[e.k]?MSG[e.k](e.v,e.n):'';};

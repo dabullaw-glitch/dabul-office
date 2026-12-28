@@ -22,10 +22,10 @@ tower:{n:'מגדל התצפית',need:2,c:{wood:90,stone:60},x:'סיור מהי�
 lab:{n:'בית המלאכה',need:2,c:{wood:80,stone:80,gold:40},x:'פותח מחקרים חדשים'},
 heal:{n:'אוהל המרפא',need:3,c:{wood:100,food:90,gold:40},x:'יותר פצועים חוזרים לשורות אחרי קרב'}};
 var BK=Object.keys(B),MAXL=10;
-var LAB={tools:{n:'כלי נחושת',x:'כל העובדים מביאים 15% יותר',lv:1,p:[],b:0,k:0},carts:{n:'עגלות ומשקלות',x:'מחסן גדול ב 25%, ושלל גדול ב 20%',lv:2,p:['tools'],b:0,k:1},shifts:{n:'סדר עבודה',x:'בנייה מהירה ב 20%',lv:4,p:['carts'],b:0,k:2},
-blades:{n:'להבים מושחזים',x:'התקפה חזקה ב 10%',lv:1,p:[],b:1,k:0},armor:{n:'שריון שכבות',x:'10% יותר חיים לכל לוחם',lv:3,p:['blades'],b:1,k:1},drums:{n:'תופי אימון',x:'אימון מהיר ב 25%',lv:4,p:['armor'],b:1,k:2},
-trails:{n:'שבילי סתר',x:'סיור מדויק לגמרי, ובחצי הזמן',lv:2,p:[],b:2,k:0},mortar:{n:'טיט ואבן',x:'חומה חזקה ב 25%',lv:3,p:['trails'],b:2,k:1},herbs:{n:'צמחי מרפא',x:'עוד 15% מהנפגעים חוזרים',lv:5,p:['mortar'],b:2,k:2},
-flame:{n:'אש הסלע',x:'10% להתקפה ו 10% לכל העובדים',lv:6,p:['shifts','drums','herbs'],b:3,k:3}};
+var LAB={tools:{n:'כלי נחושת',x:'כל העובדים מביאים 15% יותר',lv:1,p:[],b:0,k:0},carts:{n:'עגלות ומשקלות',x:'מחסן גדול ב-25%, ושלל גדול ב-20%',lv:2,p:['tools'],b:0,k:1},shifts:{n:'סדר עבודה',x:'בנייה מהירה ב-20%',lv:4,p:['carts'],b:0,k:2},
+blades:{n:'להבים מושחזים',x:'התקפה חזקה ב-10%',lv:1,p:[],b:1,k:0},armor:{n:'שריון שכבות',x:'10% יותר חיים לכל לוחם',lv:3,p:['blades'],b:1,k:1},drums:{n:'תופי אימון',x:'אימון מהיר ב-25%',lv:4,p:['armor'],b:1,k:2},
+trails:{n:'שבילי סתר',x:'סיור מדויק לגמרי, ובחצי הזמן',lv:2,p:[],b:2,k:0},mortar:{n:'טיט ואבן',x:'חומה חזקה ב-25%',lv:3,p:['trails'],b:2,k:1},herbs:{n:'צמחי מרפא',x:'עוד 15% מהנפגעים חוזרים',lv:5,p:['mortar'],b:2,k:2},
+flame:{n:'אש הסלע',x:'התקפה חזקה ב-10%, והעובדים מביאים 10% יותר',lv:6,p:['shifts','drums','herbs'],b:3,k:3}};
 var LK=Object.keys(LAB);
 // rivals. n0: soldiers on day 0, up: growth, mix of kinds 1..4, w: wall, ag: how much they like to attack
 var RIV=[{n:'גדי',camp:'מחנה הבאר',x:'רועה חולם. אף פעם לא תוקף ראשון',pos:[18,79],pic:1,up1:1,n0:7,up:.4,mix:[1,0,6,0],w:0,ag:0,dist:1,rich:'food',say:'חבל. בדיוק הכנתי תה.'},
@@ -90,7 +90,7 @@ function canTrain(s,u){var n=room(s);if(gift(s,u))return gift(s,u);each(U[u].cos
 function train(s,u,n,now){n=Math.min(n,canTrain(s,u));if(s.over||n<1||s.train.length>=4)return 0;if(!gift(s,u))each(U[u].cost,function(r,v){s.res[r]-=v*n;});var e=trainEach(s);s.train.push({u:+u,n:n,each:e,next:s.train.length?0:now+e});return n;}
 function studyCost(k){var t=LAB[k].k,g=[90,420,1700,5200][t];return{gold:g,food:Math.round(g*.8/10)*10,wood:Math.round(g*.6/10)*10};}
 function studyTime(k){return[4*M,35*M,2.5*H,6*H][LAB[k].k];}
-function studyBlock(s,k){var x=LAB[k];if(has(s,k))return'נלמד';if(s.study)return s.study.k===k?'לומדים עכשיו':'לומדים משהו אחר';var m=x.p.filter(function(p){return!has(s,p);});if(m.length)return'קודם: '+m.map(function(p){return LAB[p].n;}).join(', ');if(s.b.lab<x.lv)return'צריך בית מלאכה ברמה '+x.lv;if(!can(s,studyCost(k)))return'חסר';return'';}
+function studyBlock(s,k){var x=LAB[k];if(has(s,k))return'נלמד';if(s.study&&s.study.k===k)return'לומדים עכשיו';var m=x.p.filter(function(p){return!has(s,p);});if(m.length)return'קודם: '+m.map(function(p){return LAB[p].n;}).join(', ');if(s.b.lab<x.lv)return'צריך בית מלאכה ברמה '+x.lv;if(s.study)return'אחרי המחקר הנוכחי';if(!can(s,studyCost(k)))return'חסר';return'';}
 function study(s,k,now){if(s.over||studyBlock(s,k))return false;pay(s,studyCost(k));s.study={k:k,end:now+studyTime(k),dur:studyTime(k)};return true;}
 function trade(s,from,to,n){if(from===to||n<=0||s.res[from]<n)return 0;var g=Math.floor(n*(to==='gold'?.35:from==='gold'?1.1:.6));g=Math.min(g,Math.max(0,Math.floor(cap(s)-s.res[to])));if(g<=0)return 0;s.res[from]-=n;s.res[to]+=g;return g;}
 
@@ -130,7 +130,7 @@ function blow(X,Y,cut,arrows){var tot=0,w={},out={1:0,2:0,3:0,4:0};for(var j=1;j
 for(var i=1;i<5;i++){if(X.n[i]<=0)continue;var pow=X.n[i]*U[i].a*X.at*.5*(arrows?(i==2?1.25:.35):1),t2=0,q={};for(j=1;j<5;j++){q[j]=w[j]*(U[i].beats==j?1.7:1);t2+=q[j];}for(j=1;j<5;j++)out[j]+=pow*q[j]/t2*mult(i,j)*cut/(U[j].h*Y.hp);}
 return out;}
 /** one wave. call: 1 attacker, 2 defender gets the war call. returns what happened */
-function wave(b,R,call){b.turn++;var arrows=b.turn===1,ra=.8+R()*.4,rd=.8+R()*.4,part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
+function wave(b,R,call){if(!b.turn){b.ma=.84+R()*.32;b.md=.84+R()*.32;}b.turn++;var arrows=b.turn===1,ra=b.ma*(.85+R()*.3),rd=b.md*(.85+R()*.3),part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
 var toD=blow(b.A,b.D,ra*cover*(call===1?1.4:1),arrows),toA=blow(b.D,b.A,rd*(call===2?1.4:1),arrows),w1=b.w;
 if(b.w>0&&!arrows){var hit=0;for(var k=1;k<5;k++)hit+=b.A.n[k]*(k===4?30:3);b.w=Math.max(0,b.w-hit*ra+Math.min(b.w0*.07,b.D.n[4]*8));}
 var la={},ld={};for(k=1;k<5;k++){la[k]=Math.min(b.A.n[k],toA[k]);ld[k]=Math.min(b.D.n[k],toD[k]);b.A.n[k]-=la[k];b.D.n[k]-=ld[k];if(b.A.n[k]<.3)b.A.n[k]=0;if(b.D.n[k]<.3)b.D.n[k]=0;}
@@ -142,7 +142,7 @@ function best(n){var b=0,k,m=0;for(k=1;k<5;k++)if(n[k]>m){m=n[k];b=k;}return b;}
 function theirSide(n,sk){return side(n,sk,sk,n[3]>0&&n[3]>=n[1]*.5?3:best(n));}
 /** honest chance: the same battle, played many times with everything the scouts are not sure of */
 function chance(s,i,n,front,now,runs){var x=s.riv[i].seen;if(!x||!sum(n))return null;var w=0,N=runs||160,R=rng(s.seed^(x.t%1e7)),L=0,f=x.f,up=Math.min(1,x.cur+(now-x.t)/H/11)/x.cur*rivSize(s,i,now)/rivSize(s,i,x.t)*(1+f*.15);for(var q=0;q<N;q++){var e={};for(var k=1;k<5;k++)e[k]=x.army[k]?Math.max(1,Math.round(x.army[k]*up/(1+(R()*2-1)*f))):0;var b=battle(mySide(s,n,front),theirSide(e,rivSkill(s,now)),x.wall,1);while(!b.done)wave(b,R);if(b.done==='A')w++;L+=1-life(b.A)/b.A.p0;}return{p:Math.max(1,Math.min(99,Math.round(w/N*100))),loss:L/N*(1-healed(s))};}
-function defChance(s,e,sk,runs){var w=0,N=runs||120,R=rng(s.seed+7);if(!sum(s.army))return 0;for(var q=0;q<N;q++){var b=battle(theirSide(e,sk),mySide(s,s.army,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);while(!b.done)wave(b,R);if(b.done==='D')w++;}return Math.round(w/N*100);}
+function defChance(s,e,sk,runs){var w=0,N=runs||120,R=rng(s.seed+7);if(!sum(s.army))return 0;for(var q=0;q<N;q++){var b=battle(theirSide(e,sk),mySide(s,s.army,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);while(!b.done)wave(b,R);if(b.done==='D')w++;}return Math.max(1,Math.min(99,Math.round(w/N*100)));}
 function healed(s){return Math.min(.85,.35+.035*s.b.heal+(has(s,'herbs')?.15:0));}
 function marchCost(n){return{food:sum(n)*2};}
 function attackBlock(s,i,n,now){if(s.over)return'העונה הסתיימה';if(s.fight)return'יש כבר קרב';if(s.riv[i].cool>now)return'המחנה מתאושש';if(!sum(n))return'בחרו לוחמים';if(!can(s,marchCost(n)))return'חסר מזון לדרך';return'';}

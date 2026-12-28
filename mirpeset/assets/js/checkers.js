@@ -101,7 +101,7 @@ function finish(){var my=tok,w=over.win,me=mode==='ai'?w*cfg.side:0,mv=Math.ceil
  setTimeout(function(){if(my!==tok||!open)return;var s=stats[cfg.level]||{};
   $('#ck-end img').src=BASE+'img/ck_'+(w<0||!w&&cfg.side<0?'bronze':'stone')+'.jpg';$('#ck-et').textContent=!w?'תיקו':mode==='two'?(w>0?'האבן ניצחה':'הברונזה ניצחה'):me>0?'ניצחון':'המחשב ניצח';
   $('#ck-ew').textContent={empty:'כל השומרים של '+(w>0?'הברונזה':'האבן')+' נתפסו.',blocked:'ל'+(w>0?'ברונזה':'אבן')+' לא נשאר לאן לזוז.',repeat:'אותה עמדה חזרה שלוש פעמים.',quiet:'עברו 25 מהלכים של כל צד בלי תפיסה ובלי תזוזה של שומר רגיל.'}[over.why];
-  $('#ck-es').textContent='המשחק נמשך '+mv+' מהלכים.'+(mode==='ai'?(s.nw?' זה הניצחון המהיר שלך ברמה הזאת.':'')+' ברמה '+cfg.level+': '+s.w+' ניצחונות, '+s.l+' הפסדים, '+s.d+' תיקו.':'');
+  $('#ck-es').textContent='המשחק נמשך '+mv+' מהלכים.'+(mode==='ai'?(s.nw?' זה הניצחון המהיר שלך ברמה הזאת.':'')+' ברמה '+cfg.level+' עד עכשיו: ניצחונות '+s.w+', הפסדים '+s.l+', תיקו '+s.d+'.':'');
   $('#ck-up').hidden=!(mode==='ai'&&me>0&&cfg.level<5);$('#ck-end').hidden=false;$('#ck-et').focus();},calm||window.CKFAST?200:2300);}
 $('#ck-again').onclick=begin;$('#ck-up').onclick=function(){cfg.level++;save();groups.forEach(function(f){f();});begin();};
 

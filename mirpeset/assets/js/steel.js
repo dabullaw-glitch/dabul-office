@@ -25,7 +25,7 @@ S.MEN=[
 {id:'itai',n:'איתי',r:'המכונאי',t:'באולם ההרכבה: בנייה ותיקון מהירים, מכונות חזקות יותר',cost:260000,lv:80}];
 // ---- machines. hp, attack, speed, price in steel and parts, build seconds, level of the hall that opens it
 S.M={
-hammer:{n:'פטיש',i:2,hp:170,atk:40,sp:5,steel:30,parts:6,sec:25,lv:1,t:'כל מכה שלישית כפולה'},
+hammer:{n:'פטיש',i:2,hp:170,atk:40,sp:5,steel:24,parts:6,sec:25,lv:1,t:'כל מכה שלישית כפולה'},
 anvil:{n:'סדן',i:1,hp:310,atk:22,sp:2,steel:90,parts:12,sec:90,lv:2,t:'שריון עבה. האויבים נמשכים אליו'},
 drill:{n:'מקדח',i:3,hp:190,atk:46,sp:4,steel:240,parts:45,sec:300,lv:4,t:'חודר שריון, כאילו איננו'},
 fixer:{n:'מתקן',i:4,hp:200,atk:24,sp:6,steel:600,parts:130,sec:900,lv:6,t:'מתקן בכל תור את המכונה הפגועה ביותר'},

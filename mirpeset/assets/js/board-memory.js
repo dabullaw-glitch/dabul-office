@@ -16,7 +16,7 @@
   function save() { var o = Object.assign({}, G); BD.set('save', !G || G.over ? null : o); }
   function ui() {
     if (!G) return; var left = G.ok.filter(function (v) { return !v; }).length / 2; if (G.two) { [1, 0].forEach(function (p, i) { BD.plate(i, { name: 'שחקן ' + (p + 1), sub: G.s[p] === 1 ? 'זוג אחד' : G.s[p] + ' זוגות', num: String(G.s[p]), on: !G.over && G.t === p }); }); BD.say(G.over ? '' : 'התור של שחקן ' + (G.t + 1) + (left === 1 ? ', נשאר זוג אחד' : ', נשארו ' + left + ' זוגות')); }
-    else { BD.plate(0, { name: 'ניסיונות', sub: left === 1 ? 'נשאר זוג אחד' : 'נשארו ' + left + ' זוגות', num: String(G.m), on: false }); BD.plate(1, { name: 'זמן', sub: best(), num: clock(G.sec), on: false }); } }
+    else { BD.plate(0, { name: 'ניסיונות', sub: !left ? 'הכול נמצא' : left === 1 ? 'נשאר זוג אחד' : 'נשארו ' + left + ' זוגות', num: String(G.m), on: false }); BD.plate(1, { name: 'זמן', sub: best(), num: clock(G.sec), on: false }); } }
   function key() { return G.n + (G.two ? 't' : ''); } function best() { var b = BD.get('best', {})[G.n]; return b ? 'השיא: ' + b[0] + ' ניסיונות, ' + clock(b[1]) : 'עוד אין שיא'; }
   function flip(i) {
     if (!BD.playing || lock || !G || G.over || G.ok[i] || open.indexOf(i) >= 0) return; BD.play('flip'); BD.audio(); cards[i].classList.remove('deal'); cards[i].classList.add('up'); face(cards[i], i); open.push(i); if (!G.go) { G.go = true; }

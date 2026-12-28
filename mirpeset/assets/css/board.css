@@ -57,5 +57,5 @@
 .bd-ctl{border:0;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}.bd-ctl .opt{flex:1 1 0;min-width:0;font-size:14px;padding:0 2px}.bd-only-d{display:none!important}
 .bd-end h2{font-size:36px}.bd-how>div{gap:18px}.bd-how p{font-size:15px}
 .bd-memory .bd-board{margin:12px 12px 0}.bd-memory.full .bd-board{margin:8px}
-.bd-hide .bd-board{margin:0;height:230px}.bd-hide.full .bd-board{margin:0}.hd-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;margin-top:2px}.hd-l li{min-height:30px;font-size:14px;padding:2px 6px;justify-content:center;text-align:center;line-height:1.1}.hd-l.pic{grid-template-columns:repeat(5,minmax(0,1fr))}.hd-l.pic li{padding:2px;min-height:58px}.hd-l li i{margin:0}}
+.bd-hide .bd-board{margin:0;height:230px}.bd-hide.full .bd-board{margin:0}.hd-l{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:4px 0 2px;overflow:visible}.hd-l li{min-height:44px;font-size:14px;padding:2px 3px;justify-content:center;text-align:center;line-height:1.1}.hd-l.pic{grid-template-columns:repeat(5,minmax(0,1fr))}.hd-l.pic li{padding:2px;min-height:58px}.hd-l li i{margin:0}}
 @media(max-width:760px) and (max-height:700px){.bd-pl{min-height:42px}.bd-say{min-height:22px}}

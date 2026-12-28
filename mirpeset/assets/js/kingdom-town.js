@@ -14,11 +14,13 @@ else if(st===1){t='מצאת פריט חזק יותר. הוא בתיק, ואפש�
 else if(st===2){t='בנפחייה מחזקים את הציוד. השדרוג הראשון של כל פריט תמיד מצליח.';b='לנפחייה';f=function(){to('forge');};}
 else if(st===3){t='שער הדרכים פתוח. כפר השיזף קרוב, ויש שם מישהי שצריכה עזרה.';b='לצאת למפה';f='map/';}
 else if(st===4){t='בכל יום מחכה כאן מתנה חדשה. הראשונה שלך כבר הגיעה.';b='לקחת את המתנה';f=gift;}
-else{var due=D.PLACES.filter(K.bossDue)[0],bw=best(),q=K.quests().filter(function(i){var x=D.QUESTS[i];return s.q[x[0]]>=x[1]&&!s.q.got[i];})[0];
+else{var mt=D.MATES.filter(function(m){return!s.mates[m.id]&&s.lvl>=m.lvl&&s.gold>=m.cost;})[0],up=Object.keys(s.gear).filter(function(k){return s.gear[k]<K.MAX&&s.gold>=K.cost(k)*1.6&&K.chance(k)>=60;}).sort(function(a,b){return K.cost(a)-K.cost(b)-(a==='weapon'?40:0)+(b==='weapon'?40:0);})[0],due=D.PLACES.filter(K.bossDue)[0],bw=best(),q=K.quests().filter(function(i){var x=D.QUESTS[i];return s.q[x[0]]>=x[1]&&!s.q.got[i];})[0];
 if(s.free){t='יש לך נקודת אימון. בחרו במה להתחזק.';b='לאימון';f=function(){to('tr');};}
 else if(K.giftReady()){t='המתנה של היום הגיעה.';b='לקחת את המתנה';f=gift;}
 else if(bw){t=D.ITEMS[bw.i][1]+' מהתיק חזק יותר ממה שלובשים עכשיו.';b='להשוות';f=function(){UI.open(bw,draw);};}
 else if(q!==undefined){t='משימה הושלמה: '+D.QUESTS[q][2]+'.';b='לקבל '+D.QUESTS[q][3]+' זהב';f=function(){claim(q);};}
+else if(mt){t=mt.n+' מחכה באולם השבט. '+mt.t+'.';b='לאולם השבט';f='clan/';}
+else if(up){t='יש לך '+Math.floor(s.gold)+' זהב. בנפחייה אפשר לחזק את '+D.ITEMS[s.wear[up].i][1]+'.';b='לשדרג, '+K.cost(up)+' זהב';f=function(){pick=up;store.set('kforge',up);draw();to('forge');};}
 else if(due){t=D.FOES[due.boss].n+' מחכה לך: '+due.n+'. כדאי להגיע עם חיים מלאים ושני שיקויים.';b='למפה';f='map/';}
 else{var nx=D.PLACES.filter(function(p){return p.lvl>s.lvl;})[0],left=K.need(s.lvl)-s.xp;t='עוד '+left+' ניסיון לרמה '+(s.lvl+1)+'.'+(nx?' '+nx.n+' ייפתח ברמה '+nx.lvl+'.':'');b=s.en>=3?'לצאת למפה':'לחצר הקרב';f=s.en>=3?'map/':'battle/';}}
 g.textContent='';g.append(el('p',{},[sm?el('small',{text:sm}):'',t]),el('div',{class:'btns'},[typeof f==='string'?el('a',{class:'btn',href:f,text:b}):UI.b(b,'',f),skip?el('button',{type:'button',class:'k-quiet',text:'לדלג על ההדרכה',onclick:function(){s.g=5;K.save();draw();}}):'']));}

@@ -22,7 +22,7 @@
  21 Tween: G.tween(obj,{x:10,y:20},.3,'out',done)   eases: lin in out io back bounce elastic. G.after(sec,fn). Both run on game time and are cleared on a new round.
  22 Sound (off until the player turns it on): G.sfx('jump'|'land'|'pick'|'gem'|'hit'|'break'|'over'|'win'|'click'|'whoosh'|'bounce'|'place', pitch=1)
  23   G.tone({f:440,f2:880,d:.2,type:'triangle',v:.2,at:0})  G.noise({d:.2,f:800,f2:200,q:1,v:.2})  loop: var n=G.hum({f:80}); n.set(f,volume); n.stop()
- 24   music:{bpm:96,lead:[0,4,7,null,...],bass:[0,null,-5,...],root:220} in the game settings = soft endless tune, half tones from root
+ 24   later:{name:'file'} = pictures that load after the start screen, loaded(G,name){} tells when.  music:{bpm:96,lead:[0,4,7,null,...],bass:[0,null,-5,...],root:220} in the game settings = soft endless tune, half tones from root
  25 Help: G.rnd(a,b) G.int(a,b) G.pick(list) G.clamp(v,a,b) G.lerp(a,b,t) G.damp(a,b,speed,dt) G.calm (person asked for less motion)
  26 Input state: G.keys.left ... and G.ptr {down,x,y}. G.state: 'load' 'ready' 'play' 'pause' 'over'. G.t = game seconds.
  27 Tests: Arc.cur is the running game, Arc.cur.begin() starts, Arc.cur.run(10) plays 10 seconds at once with no drawing.
@@ -79,7 +79,7 @@ var mt=null,mi=0,mn=0;function musicOff(){clearInterval(mt);mt=null;}
 function musicOn(){if(!cfg.music||mt||!sound||!wake())return;var m=cfg.music,s=60/m.bpm/2;mi=0;mn=AC.currentTime+.1;mt=setInterval(function(){if(!AC)return;if(mn<AC.currentTime-.5)mn=AC.currentTime+.05;while(mn<AC.currentTime+.25){var at=mn-AC.currentTime,l=m.lead&&m.lead[mi%m.lead.length],b=m.bass&&m.bass[mi%m.bass.length],r=m.root||220;if(l!==null&&l!==undefined)tone({f:r*2*Math.pow(2,l/12),d:s*2.4,v:.045,type:'triangle',at:at});if(b!==null&&b!==undefined)tone({f:r/2*Math.pow(2,b/12),d:s*2.8,v:.09,type:'sine',at:at});mi++;mn+=s;}},90);}
 /* size */
 function size(){var b=root.getBoundingClientRect();if(!b.width||!b.height)return;W=b.width;H=b.height;dpr=Math.min(2,window.devicePixelRatio||1)*q;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);var f=cfg.fit;G.scale=Math.min(W/f[0],H/f[1]);G.w=W/G.scale;G.h=H/G.scale;if(cfg.resize&&G.state!=='load')cfg.resize(G);if(G.state!=='load')render(0);}
-G.size=size;if(window.ResizeObserver)new ResizeObserver(size).observe(root);else addEventListener('resize',size);
+G.size=size;G.q=1;if(window.ResizeObserver)new ResizeObserver(size).observe(root);else addEventListener('resize',size);
 var phone=function(){return matchMedia('(max-width:760px),(max-height:500px)').matches;};
 function fill(on,quiet){root.classList.toggle('arc-full',on);document.documentElement.classList.toggle('arc-lock',on);swap(bFull,on?'exit':'full',on?'לצאת ממסך מלא':'מסך מלא');try{if(on&&!quiet&&!phone()&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(function(){});}catch(e){}size();}
 document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&!phone()&&root.classList.contains('arc-full'))fill(false,true);});
@@ -89,7 +89,7 @@ var shown=null;function nums(){if(cfg.noScore)return;var s=Math.floor(G.score);i
 function render(dt){var k=G.scale*dpr;c.setTransform(k,0,0,k,0,0);c.globalAlpha=1;if(shk>.2){c.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);}cfg.draw(G,c,dt);c.save();c.translate(-G.cam.x,-G.cam.y);fx(c,dt);c.restore();if(fl){fl.t-=dt;if(fl.t<=0)fl=null;else{c.globalAlpha=fl.t/fl.d*.34;c.fillStyle=fl.c;c.fillRect(-20,-20,G.w+40,G.h+40);c.globalAlpha=1;}}nums();}
 function loop(ts){requestAnimationFrame(loop);if(G.state==='load')return;var d=Math.min(.1,(ts-last)/1000);last=ts;if(document.hidden)return;if(d<=0)return;
 [1/60,1/120,1/90,1/30].forEach(function(s){if(Math.abs(d-s)<.0016)d=s;});
-if(G.state==='play'){if(d>.024)slow++;if(++frames>=90){if(slow>50&&q>.55){q-=.2;size();}slow=frames=0;}}
+if(G.state==='play'){if(d>.024)slow++;if(++frames>=40){if(slow>26&&q>.45){q-=.2;G.q=q;size();}slow=frames=0;}}
 shk*=Math.exp(-9*d);
 if(G.state==='play'){if(hold>0)hold-=d;else{acc+=d;var n=0;while(acc>=STEP-1e-6&&n<12){sim(STEP);acc-=STEP;n++;if(G.state!=='play'||hold>0){acc=0;break;}}if(n>=12)acc=0;}render(d);}
 else if(G.state==='over')render(d);else if(G.state==='ready'&&!CALM&&cfg.idle){cfg.idle(G,d);render(d);}}
@@ -121,6 +121,6 @@ addEventListener('keyup',function(e){var k=name(e);if(!G.keys[k])return;G.keys[k
 document.addEventListener('visibilitychange',function(){if(document.hidden)pause();});addEventListener('blur',function(){if(G.state==='play'&&!cfg.scroll)pause();});
 /* load */
 bests();screen('arc-st',[el('h2',{text:cfg.title}),el('p',{text:'טוען'})]);var list=Object.keys(cfg.images||{});
-Promise.all(list.map(function(k){return new Promise(function(ok){var v=cfg.images[k],im=new Image();im.decoding='async';im.onload=function(){G.img[k]=im;if(v.frames)G.frames[k]=v.frames;ok();};im.onerror=function(){ok();};im.src=(window.BASE||'./')+'img/'+(v.src||v);});}).concat([document.fonts&&document.fonts.ready])).then(function(){if(Object.keys(G.img).length<list.length){screen('arc-st',[el('h2',{text:cfg.title}),el('p',{text:'חלק מהתמונות לא נטענו.'}),gbtn('לנסות שוב',function(){location.reload();})]);return;}size();if(cfg.init)cfg.init(G);ready();requestAnimationFrame(function(t){last=t;loop(t);});});
+Promise.all(list.map(function(k){return new Promise(function(ok){var v=cfg.images[k],im=new Image();im.decoding='async';im.onload=function(){G.img[k]=im;if(v.frames)G.frames[k]=v.frames;ok();};im.onerror=function(){ok();};im.src=(window.BASE||'./')+'img/'+(v.src||v);});}).concat([document.fonts&&document.fonts.ready])).then(function(){if(Object.keys(G.img).length<list.length){screen('arc-st',[el('h2',{text:cfg.title}),el('p',{text:'חלק מהתמונות לא נטענו.'}),gbtn('לנסות שוב',function(){location.reload();})]);return;}size();if(cfg.init)cfg.init(G);ready();requestAnimationFrame(function(t){last=t;loop(t);});Object.keys(cfg.later||{}).forEach(function(k){var im=new Image();im.onload=function(){G.img[k]=im;if(cfg.loaded)cfg.loaded(G,k);};im.src=(window.BASE||'./')+'img/'+cfg.later[k];});});
 return G;}};
 })();

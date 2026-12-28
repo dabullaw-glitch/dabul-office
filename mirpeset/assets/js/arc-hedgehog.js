@@ -69,7 +69,7 @@ function step(G,dt){
  for(i=S.fru.length-1;i>=0;i--){var f=S.fru[i];if(f.x<S.x-400){S.fru.splice(i,1);continue;}var dx=S.x+6-f.x,dy=S.y-46-f.y,m=dx*dx+dy*dy;if(m<130*130){f.x+=dx*dt*9;f.y+=dy*dt*9;}if(m<56*56){S.fru.splice(i,1);var add=f.k?5:1;S.carry+=add;S.chain=(S.ct>0?S.chain||0:0)+1;S.ct=.6;G.sfx(f.k?'gem':'pick',Math.min(1.9,.9+S.chain*.07));G.burst(f.x,f.y,{n:f.k?20:7,color:['#FFF1C9','#F3B63F','#fff'],kind:'spark',speed:f.k?380:230,size:6,grav:300,life:.4});if(f.k)G.pop(f.x,f.y-30,'+5');}}
  S.ct=(S.ct||0)-dt;
  if(S.x>S.gate){var n=S.carry;S.gateX=S.gate;S.gateSet=false;S.bank+=n;var gain=n*10+50;for(i=0;i<Math.min(14,n);i++)(function(i){G.after(i*.045,function(){S.send=S.send||[];S.send.push({t:0,k:G.pick(LAND[S.prev<0?0:S.prev].fruits)});G.sfx('pick',1+i*.06);});})(i);
-  S.total+=gain;S.carry=Math.min(1,n);G.sfx('win');G.say(n?n+' פירות בסל, '+gain+' נקודות':'שער! 50 נקודות',1.7);G.shake(5);G.burst(S.x+60,-170,{n:34,color:LAND[S.land].fly,kind:'leaf',speed:360,size:10,grav:220,life:1.5});S.prev=S.land;S.land=(S.land+1)%3;S.fade=0;S.gate=S.x+S.v*25;}
+  S.total+=gain;S.carry=Math.min(1,n);G.sfx('win');G.say(n?n+' פירות בסל, '+gain+' נקודות':'שער! 50 נקודות',1.7);G.shake(5);G.burst(S.x+60,-170,{n:34,color:LAND[S.land].fly,kind:'leaf',speed:360,size:10,grav:220,life:1.5});S.prev=S.land;do S.land=(S.land+1)%3;while(!pre[LAND[S.land].key]);S.fade=0;S.gate=S.x+S.v*25;}
  if(S.send)for(i=S.send.length-1;i>=0;i--){S.send[i].t+=dt*2.6;if(S.send[i].t>=1)S.send.splice(i,1);}
  S.fade=Math.min(1,S.fade+dt/1.1);
  G.cam.x=S.x-hogX(G)-(S.v-V0)*.05;G.cam.y=G.damp(G.cam.y,-ground(G)+Math.min(0,S.y+190)*.55,9,dt);
@@ -90,11 +90,11 @@ function hog(G,c){var y=S.y,ball=S.roll>0||S.spin>0;shadow(c,S.x,G.clamp(46+y*.1
  c.scale(1-sq*.75,1+sq);c.translate(0,bob);c.rotate(rot);var n=Math.min(5,S.carry),fl=LAND[S.land].fruits;for(var i=n-1;i>=0;i--){var p=SEAT[i],jy=S.air?G.clamp(-S.vy*.006,-5,5):Math.sin(S.ph*12.6+i)*1.6;G.sprite(c,'props',fl[i%fl.length],p[0]-(f==='jump'?6:0),p[1]+16+jy+(f==='jump'?-8:0),{h:i>2?30:33,rot:p[2]});}
  G.sprite(c,'hog',f,0,5,{h:G.frames.hog[f][3]*HOGH/G.frames.hog.run1[3]});c.restore();}
 function gate(G,c,x,front){var h=330,k=h/G.frames.props.gate[3];if(!front){shadow(c,x-95,40);shadow(c,x+95,40);G.sprite(c,'props','gate',x,8,{h:h});}else{shadow(c,x+235,52);G.sprite(c,'props','basket',x+235,8,{h:104});}}
-var tipT=0;
+function prep(G,l){var im=G.img[l.key];pre[l.key]={h:im.height,bg:strip(im,0,l.gy+.02),gr:strip(im,l.gy-.012,1,Math.round(.009*im.height))};var r=parseInt(l.below.slice(1,3),16),g=parseInt(l.below.slice(3,5),16),b=parseInt(l.below.slice(5),16);l.clear='rgba('+r+','+g+','+b+',0)';}
 Arc.game({key:'hedgehog',title:'קיפוד בדרך',line:'קופצים, מתגלגלים, ומביאים כמה שיותר פרי אל השער.',fit:[560,720],
-images:{hog:A.hog,props:A.props,garden:'arc_garden.webp',orchard:'arc_orchard.webp',forest:'arc_forest.webp'},
+images:{hog:A.hog,props:A.props,garden:'arc_garden.webp'},later:{orchard:'arc_orchard.webp',forest:'arc_forest.webp'},loaded:function(G,k){LAND.forEach(function(l){if(l.key===k)prep(G,l);});},
 music:{bpm:104,root:196,lead:[0,null,4,null,7,null,4,null,9,null,7,null,4,null,2,null,0,null,4,null,7,null,12,null,11,null,7,null,4,null,null,null],bass:[0,null,null,null,-5,null,null,null,-3,null,null,null,-7,null,null,null]},
-init:function(G){LAND.forEach(function(l){var im=G.img[l.key];pre[l.key]={h:im.height,bg:strip(im,0,l.gy+.02),gr:strip(im,l.gy-.012,1,Math.round(.009*im.height))};var r=parseInt(l.below.slice(1,3),16),g=parseInt(l.below.slice(3,5),16),b=parseInt(l.below.slice(5),16);l.clear='rgba('+r+','+g+','+b+',0)';});pre.fg=[soft(G,'lavender',1),soft(G,'bramble',1)];},
+init:function(G){prep(G,LAND[0]);pre.fg=[soft(G,'lavender',1),soft(G,'bramble',1)];},
 start:function(G){reset(G);G.cam.x=-hogX(G);G.cam.y=-ground(G);if(G.state==='ready'){S.carry=5;}},
 resize:function(G){G.cam.y=-ground(G);},
 idle:function(G,dt){G.t+=dt;S.x+=220*dt;S.ph+=dt*1.25;G.cam.x=S.x-hogX(G);G.cam.y=-ground(G);},

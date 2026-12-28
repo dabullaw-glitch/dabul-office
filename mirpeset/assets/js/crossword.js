@@ -24,7 +24,7 @@ function open(a,focus){ago=a;var p=pz(a);G=p.g;E=entries(G);['a','d'].forEach(fu
 function L(i){var c=S.l[i];return c==='.'?'':c;}
 function put(s,i,c){return s.slice(0,i)+c+s.slice(i+1);}
 function full(e){return e.c.every(function(i){return L(i);});}
-function word(e){var s=e.c.map(function(i){return G[i];}).join(''),z=s.slice(-1);return s.slice(0,-1)+(END[z]||z);}
+function word(e){var s=e.c.map(function(i){return G[i];}).join(''),z=s.slice(-1);return/^(קליפ|סירופ|טרמפ)$/.test(s)?s:s.slice(0,-1)+(END[z]||z);}
 function save(){store.set(id(ago),S);}
 function label(i){var e=at[dir][i]||at.a[i]||at.d[i];return(L(i)||'ריק')+', '+(e.d==='a'?'מאוזן':'מאונך')+' '+e.n+', '+e.t+', אות '+(e.c.indexOf(i)+1)+' מתוך '+e.c.length;}
 function paint(){cells.forEach(function(b,i){if(!b)return;b.lastChild.textContent=L(i);var h=S.h[i];b.className=(h==='2'?'rv ':h==='3'?'no ':h==='1'?'ok ':'')+(w&&w.c.indexOf(i)>=0?'w ':'')+(i===cur?'cur':'');b.tabIndex=i===cur?0:-1;b.setAttribute('aria-label',label(i));});

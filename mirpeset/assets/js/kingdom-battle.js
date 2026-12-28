@@ -26,8 +26,9 @@ function pop(id){var m=D.MATES.filter(function(x){return x.id===id;})[0],i=el('i
 function say(t,c){$('#in').hidden=true;$('#log').prepend(el('div',{class:'lg',style:'color:'+c,text:t}));while($('#log').children.length>7)$('#log').lastChild.remove();}
 function hero(){var f=$('#f1');f.className='fi'+(s.hero==='m'?' m':'');f.textContent='';f.append(el('img',{src:UI.heroPic(),alt:''}));}
 function enemy(id){var f=D.FOES[id],n=$('#f2');n.className='fi '+(f.look||'');n.style.setProperty('--ht',f.ht);n.style.setProperty('--as',AS[f.pic]);var im=$('img',n);if(!im||im.getAttribute('src')!==UI.IMG+f.pic){n.textContent='';n.append(el('img',{src:UI.IMG+f.pic,alt:''}));}$('#bn').textContent=f.n;$('#bc').className=f.boss?'boss':'';}
+function hab(l,f){var n=$('#bs');n.textContent='רמה '+l;n.append(el('span',{class:'hb',text:', '+f.h}));}
 function bars(){var t=K.stats();$('#an').textContent=UI.nm();$('#ah').textContent=Math.ceil(s.hp)+'/'+t.maxHp;$('#aw').style.width=s.hp/t.maxHp*100+'%';var m=s.on.map(function(i){return D.MATES.filter(function(x){return x.id===i;})[0].n.split(/[ ,]/)[0];});$('#as').textContent='רמה '+s.lvl+', התקפה '+t.atk+(m.length?', עם '+m.join(' ועם '):'');
-if(F){$('#bh').textContent=F.hp+'/'+F.max;$('#bw').style.width=F.hp/F.max*100+'%';$('#bs').textContent='רמה '+F.lvl+', '+F.f.h;}else{$('#bh').textContent='';$('#bw').style.width='100%';$('#bs').textContent='רמה '+s.lvl+', '+D.FOES[foe].h;}K.head();}
+if(F){$('#bh').textContent=F.hp+'/'+F.max;$('#bw').style.width=F.hp/F.max*100+'%';hab(F.lvl,F.f);}else{$('#bh').textContent='';$('#bw').style.width='100%';hab(s.lvl,D.FOES[foe]);}K.head();}
 // words that teach the first battle
 function tell(){if(first)return['בוחרים לאן לתקוף ועל מה להגן, ואז לוחצים לתקוף.','החזיר אוהב לתקוף נמוך. ההגנה הטובה מולו היא צד ורגליים.','מכת כוח חזקה יותר, וחוזרת אחרי שני סיבובים. שווה לנסות.','החיים יורדים? שיקוי מחזיר '+K.potv()+' חיים, עד פעמיים בקרב.'][F.turn-1]||F.tell+'.';return F.tell+'.';}
 function draw(){var t=K.stats();bars();if(!F)return;$('#tn').textContent='סיבוב '+F.turn;$('#tell').textContent=tell();
@@ -63,7 +64,7 @@ e.append(el('h2',{class:'gt',text:w?(f.boss?'ניצחון גדול':'ניצחו�
 var b=el('div',{class:'k-btns'});if(was){b.append(el('a',{class:'btn',href:'../',text:w?'לעיר, ללבוש את מה שמצאת':'לעיר, להתחזק ולחזור'}),UI.b('עוד קרב','night',again));}
 else if(back){b.append(el('a',{class:'btn',href:'../map/',text:'חזרה למפה'}));if(!w)b.append(UI.b('לחצר הקרב','night',choose));b.append(el('a',{class:'btn night',href:'../',text:'לעיר'}));}
 else b.append(UI.b('עוד קרב','',again,{id:'ag'}),el('a',{class:'btn night',href:'../',text:'חזרה לעיר'}));e.append(b);
-F=null;$('#as').textContent='';var lvv=lv;bars();$('#bw').style.width=w?'0%':$('#bw').style.width;$('#bs').textContent='רמה '+lvv+', '+f.h;if(w)$('#bh').textContent='';UI.news();
+F=null;$('#as').textContent='';var lvv=lv;bars();$('#bw').style.width=w?'0%':$('#bw').style.width;hab(lvv,f);if(w)$('#bh').textContent='';UI.news();
 var r=e.getBoundingClientRect();if(r.top<60||r.top>innerHeight*.75)e.scrollIntoView({block:'center'});}
 function tip(f){return f.tr==='mirror'||f.tr==='mirror2'?'הוא תוקף את מה שנשאר פתוח קודם, אז כדאי לכסות דווקא אותו.':f.tr==='heavy'?'כשהאגרוף עולה, מגנים על ראש וחזה.':f.tr==='order'?'הוא מכה לפי סדר. אפשר לספור יחד איתו.':f.tr==='dodge'?'הוא בא מלמעלה. ראש וחזה הם ההגנה הטובה מולו.':f.boss||f.tr?'הנשיכה הכפולה באה בעיקר למטה.':'הוא תוקף נמוך. צד ורגליים הם ההגנה הטובה מולו.';}
 function again(){choose();$('#ar').scrollIntoView({block:'start'});}
