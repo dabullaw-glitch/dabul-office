@@ -1,0 +1,7 @@
+/* כתר האפר: the frame fills everything under the bar. On a phone the page itself does not scroll, so a drag on the map never moves the page */
+.play{--cnb:60px}.play main{background:#070B1C}
+.cn-stage{height:calc(100vh - var(--cnb));height:calc(100dvh - var(--cnb));background:#070B1C;position:relative;overflow:hidden}
+.cn-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#070B1C}
+.cn-info{background:#0E1016;color:#E9E4D8;padding:44px 0 36px;border-top:1px solid rgba(217,164,65,.35)}.cn-info h2{font-family:var(--s);font-size:32px;color:#F3D488;margin:0 0 10px}.cn-info p{max-width:62ch;font-size:18px;line-height:1.7;margin:0 0 10px}.cn-info .ad{margin:26px auto 0}
+@media(max-width:760px),(pointer:coarse){.play{--cnb:54px}html,body.play{height:100%;overflow:hidden;overscroll-behavior:none}.cn-info,body.play .ft{display:none}}
+@media(max-height:460px){.play{--cnb:44px}.play .gb .wrap{min-height:44px}.play .gb .gx{min-height:44px}.play .gb .ib{height:44px}}

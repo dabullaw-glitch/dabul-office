@@ -3,10 +3,13 @@
 var E=window.AE,KEY='army',s=store.get(KEY,null),subs=[],dead=false;
 if(!s||s.v!==2)s=E.fresh(Date.now());
 var A=window.A={E:E,s:s,
-save:function(){if(!dead)store.set(KEY,s);},
+save:function(){if(dead)return;var o=store.get(KEY,null);if(o&&o.v===2&&o.t>s.t+1500&&o.t<=Date.now()+5000&&!A.busy){for(var k in s)delete s[k];Object.assign(s,o);lastG=s.guide;setTimeout(function(){A.redraw();},0);return;}store.set(KEY,s);},
 now:function(){return Date.now();},
 f:function(n){return Math.floor(n).toLocaleString('en');},
 on:function(fn){subs.push(fn);},
+/** what the next level of a building gives, in numbers */
+gives:function(k){var z=E.clone(s),l=s.b[k];z.b[k]=l+1;if(!l||l>=E.MAXL)return E.B[k].x;if(E.B[k].r)return'כל עובד מביא '+A.f(E.perWorker(s,k))+' בשעה. אחרי השדרוג '+A.f(E.perWorker(z,k));if(k==='hq')return'2 עובדים נוספים, ומבנים עד רמה '+Math.min(E.MAXL,l+2)+(l+1===2?'. פותח 3 מבנים':l+1===3?'. פותח את אוהל המרפא':l+1===4?'. צוות בנייה שני':'');if(k==='store')return'מקום ל'+A.f(E.cap(s))+' מכל סוג. אחרי השדרוג '+A.f(E.cap(z));if(k==='train')return'עד '+E.armyCap(s)+' לוחמים. אחרי השדרוג '+E.armyCap(z);if(k==='heal')return'חוזרים '+Math.round(E.healed(s)*100)+'% מהנפגעים. אחרי השדרוג '+Math.round(E.healed(z)*100)+'%';return E.B[k].x;},
+pic:function(k,l){return BASE+'img/a_c_'+k+'_'+(l>=6?3:l>=3?2:1)+'.webp';},
 dur:function(ms){var t=Math.max(0,Math.ceil(ms/1000));if(t<60)return t===1?'שנייה':t+' שניות';var h=Math.floor(t/3600),m=Math.floor(t%3600/60),q=t%60;if(h>=48)return Math.floor(h/24)+' ימים'+(h%24?' ו'+(h%24===1?'שעה':' '+h%24+' שעות'):'');if(h)return h+':'+(m<10?'0':'')+m+' שעות';return m+':'+(q<10?'0':'')+q+' דקות';},
 ago:function(ms){var m=Math.floor(ms/6e4);if(m<1)return'עכשיו';if(m<60)return m===1?'לפני דקה':'לפני '+m+' דקות';var h=Math.floor(m/60);if(h<24)return h===1?'לפני שעה':h===2?'לפני שעתיים':'לפני '+h+' שעות';var d=Math.floor(h/24);return d===1?'אתמול':'לפני '+d+' ימים';},
 link:function(p){return BASE+p;},
@@ -23,32 +26,28 @@ beats:function(u){var b=E.U[u].beats;return b?'חזק מול '+E.U[b].n:'חזק 
 reset:function(old){s=A.s=E.fresh(Date.now(),old?s:null);day();A.save();},
 tick:tick,redraw:function(){subs.forEach(function(f){f([],true);});head();}};
 function day(){if(!s.over)E.newDay(s,ilToday().key,dailyRnd('army'));}
-var MSG={build:function(v){return E.B[v].n+' ברמה '+s.b[v];},study:function(v){return'למדתם: '+E.LAB[v].n;},scout:function(v){return'הסיירים חזרו מ'+E.RIV[v].camp;},train:function(v){return E.U[v].n+' סיימו להתאמן';},trip:function(v,n){return'המשלחת חזרה עם '+A.f(n)+' '+E.RN[v];},def:function(v){return v.win?'הדפתם את '+E.RIV[v.r].n:E.RIV[v.r].n+' פרץ למחנה';},inc:function(){return'התוקפים ליד החומה';},over:function(v){return'העונה הסתיימה. מקום '+v;}};
+var MSG={build:function(v){return E.B[v].n+' ברמה '+s.b[v];},study:function(v){return'למדתם: '+E.LAB[v].n;},scout:function(v){return'הסיירים חזרו מ'+E.RIV[v].camp;},train:function(v){return E.U[v].n+' סיימו להתאמן';},trip:function(v,n){return'המשלחת חזרה עם '+A.f(n)+' '+E.RN[v];},def:function(v){return v.win?'הדפתם את '+E.RIV[v.r].n:E.RIV[v.r].n+' פרץ למחנה';},inc:function(){return'התוקפים ליד החומה';},fight:function(){return'';},over:function(v){return'העונה הסתיימה. מקום '+v;}};
 var lastG=s.guide;
 function tick(first){var n=Date.now(),was=s.t,r0=Object.assign({},s.res),ev=E.sync(s,n);day();if(!first||n-was<6e4)E.plan(s,n);
-if(ev.length){if(first&&n-was>12e4){}else{var e=ev[ev.length-1];T(MSG[e.k](e.v,e.n));}}
+if(ev.length){if(first){}else if(!A.mute){var e=ev[ev.length-1];T(MSG[e.k](e.v,e.n));}}
 if(first&&n-was>18e5){var got={};E.RES.forEach(function(r){got[r]=Math.max(0,Math.floor(s.res[r]-r0[r]));});A.back={ms:n-was,ev:ev,got:got};}
 if(s.guide!==lastG){lastG=s.guide;if(!first)setTimeout(function(){T(s.guide>=E.GUIDE.length?'סיימתם את הצעדים הראשונים. קיבלתם פרס גדול':'יפה מאוד. קיבלתם פרס קטן');},ev.length?1700:0);ev.push({k:'guide'});}
 if(ev.length||n%5===0||first)A.save();head();subs.forEach(function(f){f(ev,!!ev.length);});}
 A.msg=function(e){return MSG[e.k]?MSG[e.k](e.v,e.n):'';};
-function head(){var C=E.cap(s);E.RES.forEach(function(r){var b=$('.a-res [data-r='+r+']');if(!b)return;var v=s.res[r];b.children[1].textContent=A.f(v);b.children[2].firstChild.style.width=Math.min(100,v/C*100)+'%';b.children[3].textContent=v>=C?'המחסן מלא':A.f(E.rate(s,r))+' בשעה';b.classList.toggle('full',v>=C);});
-var d=$('#a-day');if(d)d.textContent=s.over?'העונה הסתיימה':'יום '+E.dayNo(s,Date.now())+' מתוך '+E.DAYS;alertBox();nowBox();
-$$('.whd nav a,.tabbar a').forEach(function(a){if(/army\/reports\/$/.test(a.href)||(/reports\/$/.test(location.pathname)&&a.getAttribute('aria-current'))){var m=a.querySelector('.a-dot');if(s.unread&&!a.getAttribute('aria-current')){if(!m){m=el('span',{class:'a-dot'});a.append(m);}m.textContent=s.unread+' חדשים';}else if(m)m.remove();}});}
-var aSig='';
-function alertBox(){var x=$('#a-alert');if(!x)return;var n=Date.now(),c=s.inc,f=s.fight,sig=f?'f'+f.r+f.kind:c?'i'+c.r+c.at+s.b.tower+E.sum(s.army)+s.b.wall:'';
-if(sig!==aSig){aSig=sig;x.textContent='';x.hidden=!sig;if(f&&f.kind==='def'){x.append(el('img',{src:A.lead(f.r),alt:''}),el('div',{},[el('h2',{text:E.RIV[f.r].n+' ליד החומה'}),el('p',{text:'הקרב מתחיל. אפשר לצפות ולתת קריאת קרב ברגע הנכון.'})]),el('a',{class:'btn',href:A.link('army/attack/'),text:'לקרב'}));}
-else if(f){x.append(el('div',{},[el('h2',{text:'הצבא באמצע קרב'}),el('p',{text:'הקרב מול '+E.RIV[f.r].camp+' מחכה לכם במקום שבו עצרתם.'})]),el('a',{class:'btn',href:A.link('army/attack/'),text:'להמשיך'}));}
-else if(c){var tot=E.sum(c.army),b=E.best(c.army),tw=s.b.tower,strong=[1,2,3].filter(function(u){return E.U[u].beats==b;})[0],ch=E.defChance(s,c.army,E.rivSkill(s,n));
-x.append(el('img',{src:A.lead(c.r),alt:''}),el('div',{},[el('h2',{},[E.RIV[c.r].n+' בדרך אליכם. יגיע בעוד ',el('span',{class:'a-cd'})]),el('p',{text:(tw?'המגדל סופר בערך '+Math.round(tot/(tw<4?5:1))*(tw<4?5:1)+' לוחמים, רובם '+E.U[b].n+'. ':'בלי מגדל תצפית קשה לדעת כמה הם. ')+(strong&&tw?E.U[strong].n+' חזקים מולם. ':'')+(E.sum(s.army)?'סיכוי להדוף אותם עם מי שבמחנה עכשיו: '+ch+'%.':'אין עכשיו לוחמים במחנה.')})]),el('a',{class:'btn',href:A.link('army/build/#train'),text:'להתכונן'}));}}
-var q=$('.a-cd',x);if(q&&c)q.textContent=A.dur(c.at-n);}
-var nSig='',nAt=0,PG=(/army\/.*$/.exec(location.pathname)||['army/'])[0].replace('index.html','');
-function nowBox(){var x=$('#a-now');if(!x)return;var n=Date.now();if(n-nAt<900)return;nAt=n;var l=E.advice(s,n),a=l[0],g=s.guide<E.GUIDE.length&&!s.over;if(!a){var w=[].concat(s.build.map(function(q){return[q.end,E.B[q.k].n+' מוכן'];}),s.trip?[[s.trip.end,'המשלחת חוזרת']]:[],s.study?[[s.study.end,'המחקר מסתיים']]:[]).sort(function(p,q){return p[0]-q[0];})[0];a={k:'rest',t:w?'הכול בעבודה. '+w[1]+' בעוד '+A.dur(w[0]-n):'הכול מסודר. אפשר לחזור מאוחר יותר',go:'army/reports/',b:'ליומן'};}
-var sig=a.k+a.t+s.guide;if(sig===nSig)return;nSig=sig;$('#a-nk').textContent=g?'צעד '+(s.guide+1)+' מתוך '+E.GUIDE.length:'מה עכשיו';$('#a-nt').textContent=a.t;var b=$('#a-nb');b.textContent=a.b;b.href=A.link(a.go);b.hidden=x.classList.contains('line')&&a.go.split(/[?#]/)[0]===PG&&a.go.indexOf('#')<0;x.hidden=x.classList.contains('g')&&!g;}
+function head(){var C=E.cap(s),n=Date.now();E.RES.forEach(function(r){var b=$('.a-res [data-r='+r+']');if(!b)return;var v=s.res[r],t=innerWidth<600&&v>=1e4?(Math.floor(v/100)/10)+'K':A.f(v);if(b.dataset.v!==t){b.dataset.v=t;b.querySelector('b').textContent=t;}b.querySelector('u').style.width=Math.min(100,v/C*100)+'%';b.querySelector('small').textContent=v>=C?'מלא':A.f(E.rate(s,r))+' בשעה';b.classList.toggle('full',v>=C);b.setAttribute('aria-label',E.RN[r]+' '+t+(v>=C?', המחסן מלא':''));});
+var d=$('#a-day');if(d)d.textContent=s.over?'העונה הסתיימה':'יום '+E.dayNo(s,n)+' מתוך '+E.DAYS;
+var x=$('#a-alert'),c=s.inc;x.hidden=!c;if(c){$('span',x).textContent=E.RIV[c.r].n+' בדרך אליכם';$('b',x).textContent=A.dur(c.at-n);var im=$('img',x),sr=A.lead(c.r);if(im.getAttribute('src')!==sr)im.src=sr;}
+nowBox();}
+var nSig='',nAt=0;
+/** the one line that says what is useful now */
+function nowBox(){var x=$('#a-now'),n=Date.now();if(n-nAt<900)return;nAt=n;var a=E.advice(s,n)[0],g=s.guide<E.GUIDE.length&&!s.over;if(!a){var w=[].concat(s.build.map(function(q){return[q.end,E.B[q.k].n+' מוכן'];}),s.trip?[[s.trip.end,'המשלחת חוזרת']]:[],s.study?[[s.study.end,'המחקר מסתיים']]:[]).sort(function(p,q){return p[0]-q[0];})[0];a={k:'rest',t:w?w[1]+' בעוד '+A.dur(w[0]-n):'הכול מסודר. אפשר לחזור מאוחר יותר',go:'army/#log',b:'ליומן'};}
+A.adv=a;var sig=a.k+a.t+s.guide;if(sig===nSig)return;nSig=sig;$('#a-nk').textContent=g?'צעד '+(s.guide+1)+' מתוך '+E.GUIDE.length:'';$('#a-nk').hidden=!g;$('#a-nt').textContent=a.t;var b=$('#a-nb');b.textContent=a.b;b.onclick=function(){if(A.goto)A.goto(a.go);};x.classList.toggle('g',g);x.classList.remove('a-nw');void x.offsetWidth;x.classList.add('a-nw');}
+A.renow=function(){nSig='';nAt=0;nowBox();};
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){var o=store.get(KEY,null);if(o&&o.v===2&&o.t>s.t&&!A.busy){for(var k in s)delete s[k];Object.assign(s,o);lastG=s.guide;tick();A.redraw();}}else A.save();});
 window.addEventListener('storage',function(e){if(e.key==='mrp.'+KEY&&document.visibilityState==='hidden')dead=true;else dead=false;});
 document.addEventListener('visibilitychange',function(){dead=false;});
 window.addEventListener('pagehide',function(){A.save();});
-day();tick(true);setInterval(function(){if(!A.busy)tick();else E.RES;},1000);
+A.head=head;day();tick(true);setInterval(function(){if(!A.busy)tick();},1000);
 })();
 // battle report pieces, used after a battle and in the journal
 (function(){var E=AE;

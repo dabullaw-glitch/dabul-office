@@ -27,10 +27,10 @@ function sc(G){return Math.max(G.w/1088,.6);}
 function base(G){return G.h>G.w?118:104;}
 function place(G,f,t){var top=S.T[S.T.length-1],dx=(f.x-t.x)*Math.cos(t.a)+0,d=KIND[f.k],lim=.42*Math.min(d.w,KIND[top.k].w),perfect=Math.abs(dx)<8;
  if(Math.abs(dx)>lim)return false;
- if(perfect)dx*=.15;var m={k:f.k,dx:dx,a:f.r*.35-t.a*.25,w:0,flip:f.flip,sq:.1,sv:-1.2};S.T.push(m);pose();S.n=S.T.length-1;S.top=Math.max(S.top||0,S.n);
+ if(perfect)dx*=.15;var m={k:f.k,dx:dx,a:f.r*.35-t.a*.25,w:0,flip:f.flip,sq:.1,sv:-1.2};S.T.push(m);pose();S.n=S.T.length-1;S.top=Math.max(S.top||0,S.n);G.reach('h',S.n);if(S.windT>0)G.count('wind');
  var n=S.T.length,b=Math.max(1,n-KEEP);for(var i=b;i<n;i++){var q=S.T[i],r=Math.max(60,Math.hypot(m.x-q.px,m.y-q.py));q.w=perfect?q.w*.35:q.w+G.clamp((m.x-q.px)/r/r*150,-.9,.9)*(1/(1+(n-1-i)*.5));if(perfect)q.a*=.8;}
  for(i=n-2;i>=0&&i>n-6;i--){S.T[i].sq=.05/(n-1-i);S.T[i].sv=0;}
- var pts=1;if(perfect){S.streak++;pts=1+Math.min(5,S.streak);G.ring(m.px,m.py,{r:120,color:'#F3D488',life:.5});G.burst(m.px,m.py,{n:16,color:['#F3D488','#fff'],speed:260,size:5,life:.5,kind:'spark',grav:100});G.sfx('gem',Math.pow(1.06,Math.min(9,S.streak)));if(S.streak>1)G.say(WORD[Math.min(4,S.streak-1)],.9);G.freeze(.03);}
+ var pts=1;if(perfect){S.streak++;G.count('perfect');G.reach('streak',S.streak);if(S.streak===3||S.streak===7)G.slowmo(.35,.4);pts=1+Math.min(5,S.streak);G.ring(m.px,m.py,{r:120,color:'#F3D488',life:.5});G.burst(m.px,m.py,{n:16,color:['#F3D488','#fff'],speed:260,size:5,life:.5,kind:'spark',grav:100});G.sfx('gem',Math.pow(1.06,Math.min(9,S.streak)));if(S.streak>1)G.say(WORD[Math.min(4,S.streak-1)],.9);G.freeze(.03);}
  else{S.streak=0;G.burst(m.px,m.py,{n:7,color:['#d9c9a8','#b9a883'],speed:120,size:6,life:.4,kind:'smoke',grav:0});}
  G.sfx('land',1.1-Math.min(.35,S.n*.01));G.add(pts);G.pop(m.x+d.w*.55,m.y-20,'+'+pts,{color:perfect?'#F3D488':'#fff',size:perfect?38:30});
  if(S.n%10===0&&S.n===S.top)G.say(S.n+' אבטיחים',1.5);return true;}
@@ -76,15 +76,16 @@ function draw(G,c){back(G,c);G.world(c,function(){var i,m,d;
   [[6,'#3b2614'],[3.8,'#a9814c'],[1.2,'#dcb97e']].forEach(function(q){c.lineWidth=q[0];c.strokeStyle=q[1];c.beginPath();c.moveTo(-w,tp+d.h*.22);c.quadraticCurveTo(-w*1.12,0,-w*.55,d.h*.47);c.moveTo(w,tp+d.h*.22);c.quadraticCurveTo(w*1.12,0,w*.55,d.h*.47);c.stroke();});
   c.fillStyle='#3b2614';c.beginPath();c.arc(0,tp-28,8,0,6.3);c.fill();c.fillStyle='#b98f58';c.beginPath();c.arc(-1,tp-29,5.4,0,6.3);c.fill();c.restore();
   if(S.n<4&&!f){var t=S.T[S.T.length-1];c.setLineDash([3,11]);c.lineCap='round';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.75)';c.beginPath();c.moveTo(h.x,h.y+d.h/2+12);c.lineTo(h.x,t.y-KIND[t.k].h*.55);c.stroke();c.setLineDash([]);c.lineCap='butt';}}
- });}
+ });
+ if(G.state==='play'&&G.t<8&&S.n<2&&!S.dying){var ha=Math.min(1,(8-G.t))*Math.min(1,G.t*3),hy=G.h-(G.h>900?70:40);c.globalAlpha=ha;c.fillStyle='rgba(12,13,18,.74)';c.fillRect(G.w/2-132,hy-22,264,44);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.2;c.strokeRect(G.w/2-132,hy-22,264,44);G.text(c,'נוגעים כדי לשחרר',G.w/2,hy+1,{size:21,weight:700});c.globalAlpha=1;}}
 var GAME=Arc.game({key:'tower',title:'מגדל אבטיחים',line:'נגיעה אחת מפילה אבטיח. בונים גבוה ולא נותנים למגדל ליפול.',fit:[400,720],
+ panel:'top',goals:[['h',8,'להגיע לגובה 8 אבטיחים'],['streak',3,'3 הנחות מדויקות ברצף'],['score',25,'לצבור 25 נקודות'],['h',18,'להגיע לגובה 18 אבטיחים'],['perfect',12,'12 הנחות מדויקות בסיבוב'],['wind',4,'להניח 4 אבטיחים בזמן רוח'],['h',30,'להגיע לגובה 30 אבטיחים'],['streak',7,'7 הנחות מדויקות ברצף'],['score',150,'לצבור 150 נקודות']],
  images:{bg:'ab_square.jpg',cl:{src:'ab_clouds.webp',frames:{a:[2,2,490,270],b:[2,276,353,135],c:[2,414,270,100]}},m:{src:'ab_melons.webp',frames:{oval:[2,2,410,319],long:[416,2,416,262],half:[2,325,321,202],small:[327,325,197,210],slice:[528,325,318,192]}}},
  music:{bpm:92,root:196,lead:[0,null,4,7,null,9,7,null,5,null,4,2,null,4,null,null],bass:[0,null,null,null,-5,null,null,null,5,null,null,null,-5,null,null,null]},
- start:function(G){S=G.st=fresh();if(G.el.classList.contains('arc-on')){next(G);hud(G);G.say('נוגעים כדי לשחרר',1.6);}else{[['long',9],['half',-14],['oval',12],['small',-6]].forEach(function(q){S.T.push({k:q[0],dx:q[1],a:0,w:0,f:0,sq:0});});}camera(G,0,true);},
+ start:function(G){S=G.st=fresh();if(G.el.classList.contains('arc-on')){next(G);hud(G);}else{[['long',9],['half',-14],['oval',12],['small',-6]].forEach(function(q){S.T.push({k:q[0],dx:q[1],a:0,w:0,f:0,sq:0});});}camera(G,0,true);},
  idle:function(G,dt){G.t+=dt;for(var i=0;i<2;i++){pose();wobble(G,dt/2);}S.T[2].w+=Math.sin(G.t*1.7)*.35*dt;camera(G,dt);},
  update:function(G,dt){wind(G,dt);swing(G,dt);world(G,dt);camera(G,dt);if(G.state==='play')hud(G);},
  resize:function(G){camera(G,0,true);},
  draw:draw,down:function(G){drop(G);}});
-/* 'key' is also the name the score is kept under, so the keyboard handler goes in after the start */
-if(GAME)GAME.cfg.key=function(G,k,on){if(on&&(k==='space'||k==='down'||k==='enter')){drop(G);return true;}};
+if(GAME)GAME.cfg.keys=function(G,k,on){if(on&&(k==='space'||k==='down'||k==='enter')){drop(G);return true;}};
 })();

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>כתר האפר</title><meta name="robots" content="noindex"><meta name="theme-color" content="#070b1c">
+<link rel="preload" href="rubik-he.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="game.css?1c7c78ac">
+<script>try{if(JSON.parse(localStorage.getItem('mrp.crown.lang')||'""')==='en')document.write('<script src="en.js?1c7c78ac"><\/script>');}catch(e){}</script></head><body>
+
+
+<div id="app" dir="rtl" lang="he">
+  <canvas id="map" aria-label="מפת הממלכה"></canvas>
+  <div id="mapLabels"></div>
+  <header id="hud" hidden>
+    <button class="pframe" data-act="open" data-arg="hero" aria-label="הגיבור שלי"><img id="hPort" alt=""><span class="lvb" id="hLv">1</span></button>
+    <div class="hmeta"><div class="hname"><span id="hName"></span><span id="hTitle"></span></div><div class="xpbar"><i id="hXp" style="width:0%"></i></div><div class="curs" id="hCur"></div></div>
+    <button class="hbtn" data-act="open" data-arg="chat" aria-label="צ'אט" id="hChat"></button>
+    <button class="hbtn" data-act="open" data-arg="admin" aria-label="פאנל ניהול" id="hAdm" hidden></button>
+    <button class="hbtn" data-act="settings" aria-label="הגדרות" id="hSet"></button>
+  </header>
+  <div id="rail"></div>
+  <div id="announce" hidden></div>
+  <div id="online" hidden><i></i><span id="onlineN">1</span></div>
+  <div id="dock" hidden>
+    <button id="autoChip" data-act="stopfarm" hidden><span class="ai"></span>ציד אוטומטי פעיל</button>
+    <button id="nextbar" data-act="nextgo" hidden></button>
+    <button id="ticker" data-act="open" data-arg="chat"></button>
+    <nav class="dockbar" id="dockbar"></nav>
+  </div>
+  <div id="sheet" hidden></div>
+  <section id="panel" hidden></section>
+  <div id="battle" hidden>
+    <div class="bhud">
+      <div class="bcard foe"><div class="bport"><img id="bEp" alt=""><span class="blv" id="bElv"></span></div><div class="bi2"><div class="bname" id="bEn"></div><div class="bar hp"><b id="bEhb"></b><i id="bEh"></i><em id="bEht"></em></div><div class="bst" id="bEst"></div></div></div>
+      <div class="bcard me"><div class="bport"><img id="bPp" alt=""><span class="blv" id="bPlv"></span></div><div class="bi2"><div class="bname" id="bPn"></div><div class="bar hp"><b id="bPhb"></b><i id="bPh"></i><em id="bPht"></em></div><div class="bar en"><i id="bPe"></i></div><div class="bst" id="bPst"></div></div></div>
+    </div>
+    <div class="bstage" id="bStage"><canvas id="bc"></canvas><div class="bturn" id="bTurn"></div></div>
+    <div class="bread" id="bRead"></div>
+    <div class="bctl">
+      <div class="zrow">
+        <div class="zfig atk" id="zA"></div>
+        <button class="strike" data-act="strike" id="bStrike" aria-label="תקוף"></button>
+        <div class="zfig blk" id="zB"></div>
+      </div>
+      <div class="sks" id="bSk"></div>
+      <div class="brow"><button class="b3 dark" data-act="bauto" id="bAuto"></button><button class="b3 dark" data-act="bspeed" id="bSpd"></button><button class="b3 dark" data-act="bstrat" id="bStrat"></button><button class="b3 dark" data-act="flee" id="bFlee"></button></div>
+    </div>
+  </div>
+  <div id="vs" hidden></div>
+  <canvas id="iris" hidden></canvas>
+  <div id="loc" hidden></div>
+  <div id="create" hidden></div>
+  <div id="landing" hidden></div>
+  <div id="guide" hidden></div>
+  <div id="intro" hidden></div>
+  <div id="banned" hidden></div>
+  <div id="modal" hidden></div>
+  <div id="toasts"></div>
+</div>
+<canvas id="fx"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="zAtk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb0b8"/><stop offset="1" stop-color="#d0182e"/></linearGradient>
+  <linearGradient id="zBlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8fbff"/><stop offset="1" stop-color="#1a8ac0"/></linearGradient>
+</defs></svg>
+<script src="game.js?1c7c78ac"></script></body></html>

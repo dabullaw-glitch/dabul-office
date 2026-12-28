@@ -1,10 +1,10 @@
 /* "איפה זה בארץ?" five clues a day on a relief map. Data comes from mapgame-data.js: MG={p:[[name,lat,lon,radius,area,clue,clue,fact]],d:[[place,clue,...x5]]} */
 (function(){
-var K=.8535507972753275,P=MG.p,ROUNDS=5,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var K=.8535507972753275,P=MG.p.concat(MG.xp||[]),ROUNDS=5,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var root=$('#mg'),cv=$('#mgc'),g=cv.getContext('2d'),panel=$('#mgp'),foot=$('#mgf');
 var LAND={src:'map_land.webp',b:[33.1,33.75,37.0,29.1]},DET={src:'map_detail.webp',b:[34.1,33.45,36.0,29.4]};
 var t0=ilToday(),day=Math.floor((Date.UTC(t0.y,t0.m-1,t0.d)-Date.UTC(2026,11,28))/864e5);
-var N=MG.d.length,today=MG.d[((day%N)+N)%N];
+var N=MG.d.length,today=MG.x&&MG.x[day]||MG.d[((day%N)+N)%N];
 var free=false,S,cur,phase,pin=null,hint=false,anim=null,fx=[],W=0,H=0,D=1,V={x:35*K,y:31.4,z:100},minZ=60,maxZ=900;
 function load(o){var i=new Image();i.decoding='async';i.onload=function(){o.i=i;kick();if(o===LAND)root.classList.add('on');};i.src=BASE+'img/'+o.src;}
 load(LAND);
@@ -83,7 +83,7 @@ function place(la,lo){pin={la:la,lo:lo,t:performance.now()};SFX.pin();kick();var
 /* ---- the game ---- */
 var el1=$('#mgq'),live=$('#mgl');
 function qs(){return free?S.q:today;}
-function start(f){free=!!f;if(f){var u={},q=[];today.forEach(function(v,i){if(i%2===0)u[v]=1;});while(q.length<10){var r=Math.floor(Math.random()*P.length);if(!u[r]){u[r]=1;q.push(r,Math.random()<.5?0:1);}}S={q:q,g:[]};}
+function start(f){free=!!f;if(f){var u={},q=[];today.forEach(function(v,i){if(i%2===0)u[v]=1;});while(q.length<10){var r=Math.floor(Math.random()*MG.p.length);if(!u[r]){u[r]=1;q.push(r,Math.random()<.5?0:1);}}S={q:q,g:[]};}
  else{var o=store.get('map.today',null);S=o&&o.day===day&&o.g?{q:today,g:o.g,day:day}:{q:today,g:[],day:day};}
  fx=[];if(S.g.length>=ROUNDS){cur=0;end(true);}else round(S.g.length);}
 function save(){if(!free)store.set('map.today',{day:day,g:S.g});}

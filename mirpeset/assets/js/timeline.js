@@ -4,7 +4,7 @@ var G='timeline',st=$('#stage'),box=$('#play'),N=7,today=DAY.now(),S=null;
 var ICO={up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',grip:'<path d="M5 8h14M5 12h14M5 16h14"/>'};
 function ico(k){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');[['width',22],['height',22],['viewBox','0 0 24 24'],['fill','none'],['stroke','currentColor'],['stroke-width',1.8],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']].forEach(function(a){s.setAttribute(a[0],a[1]);});s.innerHTML=ICO[k];return s;}
 function year(e){return(e[1]?'בערך ':'')+(e[0]<0?-e[0]+' לפני הספירה':String(e[0]));}
-function events(n){return TL.d[DAY.set(n)-1].map(function(i){return TL.e[i];}).slice().sort(function(a,b){return a[0]-b[0];});}
+function events(n){return(TL.x&&TL.x[n]||TL.d[DAY.set(n)-1].map(function(i){return TL.e[i];})).slice().sort(function(a,b){return a[0]-b[0];});}
 // the same mixed order for everybody, with one event at most already in place
 function start(n){var h=(n*2654435761+97)>>>0,a,k,ok;function r(){h=(Math.imul(h^h>>>15,2246822519)+0x9E3779B9)>>>0;return(h>>>8)/16777216;}do{a=[0,1,2,3,4,5,6];for(k=6;k>0;k--){var j=Math.floor(r()*(k+1)),t=a[k];a[k]=a[j];a[j]=t;}ok=a.filter(function(v,i){return v===i;}).length;}while(ok>1);return a;}
 function put(){box.textContent='';for(var i=0;i<arguments.length;i++)if(arguments[i])box.append(arguments[i]);}

@@ -1,0 +1,7 @@
+/* ממלכת חד הקרן: the frame fills everything under the bar, and the way in has the colours of the game */
+.play{--unb:60px}html,body.play{height:100%;overflow:hidden;overscroll-behavior:none}body.play{background:#B9B0FF}.play .ft{display:none}
+.play .gb{background:#4A2F86}.play .gb .ib:hover,.play .gb .gx:hover{color:#FFE28A}
+.un-stage{position:relative;height:calc(100vh - var(--unb));height:calc(100dvh - var(--unb));background:#B9B0FF;overflow:hidden}.un-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.curt{background:#9D8CFF;color:#fff}.curt:after{background:linear-gradient(0deg,rgba(74,47,134,.9) 0%,rgba(74,47,134,.35) 42%,rgba(74,47,134,0) 75%)}.curt img{object-position:20% 50%}.curt .gt{font-family:Heebo,sans-serif;font-weight:800;background:none;color:#fff;-webkit-text-fill-color:#fff}.curt i{background:rgba(255,255,255,.35)}.curt u{background:#FFD45C}
+@media(max-width:760px),(pointer:coarse){.play{--unb:54px}}
+@media(max-height:460px){.play{--unb:44px}.play .gb .wrap{min-height:44px}.play .gb .gx{min-height:44px}.play .gb .ib{height:44px}}

@@ -63,7 +63,7 @@
   }
   /* level 1 easy: moves almost by feeling. 2 medium: sees the board, often imprecise. 3 hard: steady judgement. 4 very hard: also counts all answers of the other side */
   function choose(m, o, d1, d2, level, deep) {
-    var T = turns(m, o, d1, d2), i, noise = [0, .75, .22, .03, 0][level]; if (T.length < 2) return T[0];
+    var T = turns(m, o, d1, d2), i, noise = [0, .75, .3, .1, 0][level]; if (T.length < 2) return T[0];
     for (i = 0; i < T.length; i++) T[i].v = -eq(T[i].o, T[i].m) + (noise ? (Math.random() + Math.random() - 1) * noise * 1.6 : 0);
     T.sort(function (a, b) { return b.v - a.v; });
     if (level === 4) { T = T.filter(function (t, i) { return i < 7 && t.v > T[0].v - .25; }); if (T.length > 1) { for (i = 0; i < T.length; i++) T[i].v = reply(T[i].m, T[i].o, false); T.sort(function (a, b) { return b.v - a.v; }); if (deep) { T = T.filter(function (t, i) { return i < 3 && t.v > T[0].v - .08; }); if (T.length > 1) { for (i = 0; i < T.length; i++) T[i].v = reply(T[i].m, T[i].o, true); T.sort(function (a, b) { return b.v - a.v; }); } } } }

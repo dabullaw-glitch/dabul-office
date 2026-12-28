@@ -39,17 +39,23 @@ eye:{n:'עין השער',i:2,hp:140,atk:20,sp:5,ar:10,t:'שואבת לכם קי�
 guard:{n:'שומר המסדרון',i:3,hp:190,atk:32,sp:4,ar:35,t:'משוריין'},
 vault:{n:'הכספת המהלכת',i:4,hp:430,atk:38,sp:1,ar:80,t:'שריון כבד, מכה איטית'},
 spider:{n:'אורגת הגלגלים',i:5,hp:380,atk:21,sp:6,ar:20,t:'פוגעת בכל המכונות'},
-king:{n:'אדון המגדל',i:6,hp:900,atk:44,sp:3,ar:50,t:'השומר האחרון'}};
-S.FLOORS=[['hound'],['hound','eye'],['guard','hound'],['hound','eye','hound'],['vault','eye'],['guard','guard'],['eye','spider'],['vault','guard'],['spider','guard','eye'],['king','eye']];
+vboss:{n:'שומר הכספת',i:4,boss:'v',hp:760,atk:40,sp:2,ar:110,t:'כשהדלת נפתחת השריון נעלם. זה הרגע למכת קיטור'},
+king:{n:'אדון המגדל',i:6,boss:'k',hp:900,atk:44,sp:3,ar:50,t:'קורא לכלבים, ומכה בכולם יחד'}};
+S.FLOORS=[['hound'],['hound','eye'],['guard','hound'],['hound','eye','hound'],['vboss','eye'],['guard','guard'],['eye','spider'],['vault','guard'],['spider','guard','eye'],['king','eye']];
 S.FNAME=['שער הברזל','מסדרון הצינורות','חדר הזקיפים','אולם השעונים','הכספת','גשר השרשראות','קן הגלגלים','חדר הלחץ','הגלריה הכחולה','ראש המגדל'];
-S.STEAM={max:10,start:4,gain:2,hit:4,wall:3,weld:5};
+S.STEAM={max:10,start:4,gain:2,hit:4,wall:3,weld:5,stop:3};
+// what a good tap on the ring gives. [miss, good, exact]
+S.TAP={atk:[1,1.15,1.35],def:[1,.75,.5]};
 // ---- choices between floors
 S.BOOST={fix:['ריתוך זריז','מחזיר לכל המכונות 35% מהחיים'],atk:['פחם משובח','עוד 18% להתקפה עד סוף הטיפוס'],arm:['לוחות נוספים','14% פחות נזק עד סוף הטיפוס'],stm:['שסתום פתוח','עוד נקודת קיטור בכל סיבוב'],loot:['ארגז נעול','עוד 25% לשלל של הטיפוס'],rev:['חלקי חילוף','מחזיר לחיים מכונה אחת בחצי חיים']};
 // ---- state
-function fresh(){return{v:2,t:S.now(),born:S.now(),coins:40,cores:0,res:{coal:60,ore:60,steel:0,parts:0},lv:{coal:1,ore:1,steel:1,parts:0,works:0,store:1,port:0},men:{},mach:[],mid:1,jobs:[],offers:[],deals:[],offT:0,rep:0,tower:{best:0,run:null},step:0,q:null,ach:{},n:{pour:0,perfect:0,soldSteel:0,earned:0,up:0,deals:0,late:0,built:0,floors:0,crates:0,fights:0,days:1},streak:0,heat:0,auto:false,legacy:0,city:1,crate:0,snd:false,away:null,lastDay:''};}
+function fresh(){return{v:2,t:S.now(),born:S.now(),coins:40,cores:0,res:{coal:60,ore:60,steel:0,parts:0},lv:{coal:1,ore:1,steel:1,parts:0,works:0,store:1,port:0},men:{},mach:[],mid:1,jobs:[],offers:[],deals:[],offT:0,rep:0,tower:{best:0,run:null},step:0,q:null,ach:{},n:{pour:0,perfect:0,soldSteel:0,earned:0,up:0,deals:0,late:0,built:0,floors:0,crates:0,fights:0,days:1,forge:0,forge4:0,ship:0,tap:0,weld:0},streak:0,heat:0,left:0,auto:false,legacy:0,city:1,crate:0,snd:false,away:null,lastDay:'',sv:1,fheat:0,ship:0,weld:0};}
 S.fresh=fresh;
-S.load=function(){var s=W.store&&store.get('steel',null);S.s=s&&s.v===2?Object.assign(fresh(),s):fresh();return S.s;};
-S.save=function(){if(W.store)store.set('steel',S.s);if(S.onsave)S.onsave();};
+// saves from before the places were rebuilt: two steps were added to the path
+function old(s){var sv=s.sv,n=Object.assign(fresh().n,s.n);if(!sv){if(s.step>=7)s.step+=2;else if(s.step>=5)s.step+=1;}s=Object.assign(fresh(),s);s.n=n;s.sv=1;return s;}
+var lastT=0; // the time in the save that this page wrote or read. a later one in the store came from elsewhere, and it wins
+S.load=function(){var s=W.store&&store.get('steel',null);S.s=s&&s.v===2?old(s):fresh();lastT=S.s.t;return S.s;};
+S.save=function(){if(!W.store)return;var o=store.get('steel',null);if(o&&o.v===2&&o.t>lastT){S.load();if(S.onload)S.onload();return;}store.set('steel',S.s);lastT=S.s.t;};
 // ---- numbers
 S.mult=function(l){return Math.pow(1.3,Math.floor(l/5));}; // jump at every fifth level
 S.tier=function(k,l){l=l===undefined?S.s.lv[k]:l;return l>=15?3:l>=5?2:1;};
@@ -86,7 +92,7 @@ if(s.auto){for(var x in {steel:1,parts:1})if(s.res[x]>C[x]){var o=s.res[x]-C[x];
 if(sold>0)earn(sold);return{got:got,sold:sold};}
 S.AWAY=16*HOUR;
 S.sync=function(){var s=S.s,n=S.now(),dt=(n-s.t)/1000;if(dt<0){s.t=n;day();return null;}if(dt<.05){if(!s.q)day();return null;}var away=dt>150,r=run(Math.min(dt,S.AWAY/1000),away);s.t=n;
-s.jobs=s.jobs.filter(function(j){if(j.end>n)return true;s.mach.push({id:s.mid++,k:j.k,mk:1,hp:1,no:s.mach.filter(function(m){return m.k===j.k;}).length+1});s.n.built++;q('build',1);return false;});
+s.jobs=s.jobs.filter(function(j){if(j.end>n)return true;s.mach.push({id:j.id||s.mid++,k:j.k,mk:1,hp:1,q:j.q||0,no:s.mach.filter(function(m){return m.k===j.k;}).length+1});s.n.built++;q('build',1);return false;});
 var rep=dt/(S.repair());s.mach.forEach(function(m){if(m.hp<1&&!S.busy(m.id))m.hp=Math.min(1,m.hp+rep);});
 s.deals=s.deals.filter(function(d){if(d.end>n)return true;if(d.g!=='mach'){var a=Math.floor(Math.min(d.n-d.done,s.res[d.g]));s.res[d.g]-=a;d.done+=a;}if(d.done>=d.n){paid(d);s.news={k:'sent',c:d.pay,who:d.who};return false;}var c=Math.round(d.pay*d.done/d.n*.5);if(c)earn(c);s.n.late++;s.rep=Math.max(0,s.rep-1);s.news={k:'late',c:c,who:d.who};return false;});
 offers(n);day();
@@ -97,12 +103,19 @@ S.repair=function(){return 1500/(S.man('works')==='itai'?1+.6*S.mp('itai'):1);};
 // ---- upgrades
 S.locked=function(k){var t=S.total();return k==='works'&&S.s.lv.parts<3?'נפתח כשבית המלאכה ברמה 3':k==='port'&&S.s.lv.parts<1?'נפתח אחרי בית המלאכה':'';};
 S.up=function(k){var s=S.s,c=S.cost(k);if(S.locked(k)||s.coins<c)return false;s.coins-=c;s.lv[k]++;s.n.up++;q('up',1);return true;};
-// ---- the pour: the marker runs on the bar, stop it in the orange
-S.POUR=18000;
-S.zone=function(){var s=S.s,w=.2;if(S.man('steel')==='sima')w=.28;var c=.5+.38*hash(s.n.pour*13+5);return{a:c-w/2,b:c+w/2,pa:c-w*.17,pb:c+w*.17};};
-S.pourAt=function(ms){var x=(ms/1500)%2;return x<1?x:2-x;};
-S.ready=function(){return S.now()>=S.s.heat;};
-S.pour=function(x){var s=S.s,z=S.zone();if(!S.ready())return null;var r=x>=z.pa&&x<=z.pb?2:x>=z.a&&x<=z.b?1:0;s.streak=r===2?Math.min(5,s.streak+1):r?s.streak:0;var rs=S.rate('steel'),n=Math.max([4,14,26][r],rs*[3,11,22][r]);if(r===2)n*=1+.1*(s.streak-1);if(S.man('steel')==='sima')n*=1+.4*S.mp('sima');n=Math.round(n);var a=Math.min(n,Math.max(0,S.cap('steel')-s.res.steel));s.res.steel+=a;s.n.pour++;if(r===2)s.n.perfect++;s.heat=S.now()+S.POUR;q('pour',1);if(r===2)q('perfect',1);return{r:r,n:Math.round(a),full:a<n};};
+// ---- the pour: every heat fills three moulds. the player stops the metal at a line. level 0 to 1
+S.POUR=26000;
+S.ready=function(){return S.s.left>0||S.now()>=S.s.heat;};
+S.mold=function(){var s=S.s;if(!S.ready())return null;if(!(s.left>0))s.left=3;var w=S.man('steel')==='sima'?.21:.155,c=.6+.27*hash(s.n.pour*13+5);if(s.n.pour<1)c=.66;return{a:c-w/2,b:c+w/2,pa:c-w*.23,pb:c+w*.23,v:s.n.pour<3?.5:.6+.03*Math.min(5,s.streak)};};
+S.pour=function(x){var s=S.s,z=S.mold();if(!z)return null;var r=x>=z.pa&&x<=z.pb?2:x>=z.a&&x<=z.b?1:0;s.streak=r===2?Math.min(9,s.streak+1):r?s.streak:0;var rs=S.rate('steel'),n=Math.max([3,9,16][r],rs*[2,7,14][r]);if(r===2)n*=1+.05*(s.streak-1);if(S.man('steel')==='sima')n*=1+.4*S.mp('sima');n=Math.round(n);var a=Math.min(n,Math.max(0,S.cap('steel')-s.res.steel));s.res.steel+=a;s.n.pour++;if(r===2)s.n.perfect++;s.left--;if(s.left<=0){s.left=0;s.heat=S.now()+S.POUR;}q('pour',1);if(r===2)q('perfect',1);return{r:r,b:z.b,n:Math.round(a),full:a<n};};
+// ---- the steam hammer: four blows make a gear. r is 0 to 2 for each blow
+S.FORGE=32000;S.canForge=function(){return S.s.lv.parts>0&&S.now()>=(S.s.fheat||0);};
+S.forge=function(l){var s=S.s,m=l.reduce(function(a,x){return a+x;},0),pr=S.rate('parts'),n=Math.max(1+Math.floor(m/2.6),Math.round(pr*(2+m*3.5)*(m===8?1.15:1))),a=Math.min(n,Math.max(0,Math.floor(S.cap('parts')-s.res.parts)));s.res.parts+=a;s.n.forge++;if(m===8)s.n.forge4++;s.fheat=S.now()+S.FORGE;q('forge',1);return{n:a,full:a<n,m:m};};
+// ---- a shipment loaded by hand. r is -1 (in the water) to 2 for each of four loads
+S.SHIP=45000;S.canShip=function(){return S.s.lv.port>0&&S.now()>=(S.s.ship||0);};
+S.shipN=function(g){return Math.floor(Math.min(S.s.res[g],Math.max(g==='steel'?40:8,S.cap(g)*.25)));};
+S.shipK=function(l){return l.reduce(function(a,x){return a+(x===2?.08:x===1?.04:x<0?-.12:0);},1);};
+S.shipIt=function(g,n,l){var s=S.s,k=S.shipK(l),c=S.sell(g,Math.min(n,s.res[g]),k);s.ship=S.now()+S.SHIP;s.n.ship++;q('ship',1);return{c:c,k:k};};
 // ---- the crate on the crane
 S.crateIn=function(){return S.s.n.crates<1?45000:150000+S.rnd()*150000;};
 S.crate=function(){var s=S.s,x=S.rnd();s.n.crates++;s.crate=0;q('crate',1);if(x<.18&&s.n.crates>1){s.cores++;return{core:1};}var c=Math.round(S.inc()*(50+S.rnd()*50)+20);earn(c);return{c:c};};
@@ -124,15 +137,20 @@ var r=k==='steel'?Math.max(f.steel,f.made*.35):f.parts;n=Math.max(k==='steel'?20
 function offers(n){var s=S.s;if(!s.lv.port)return;for(var i=0;i<3;i++)if(!s.offers[i]||s.offers[i].till<n){s.offers[i]=offer(i);if(!s.n.deals&&!s.deals.length&&i===0)s.offers[0]=Object.assign(s.offers[0],{g:'steel',n:40,pay:320,cores:1,mins:15,who:'רכבת ההר',till:n+HOUR});}}
 S.reroll=function(){var s=S.s,n=S.now();if(n<s.offT)return false;s.offT=n+10*MIN;for(var i=0;i<3;i++)s.offers[i]=offer(i);return true;};
 S.take=function(i){var s=S.s,o=s.offers[i];if(!o||s.deals.length>=S.slots())return false;o.end=S.now()+o.mins*MIN;s.deals.push(o);s.offers[i]=offer(i);return true;};
-S.give=function(id,mid){var s=S.s,d=s.deals.filter(function(x){return x.id===id;})[0];if(!d)return null;var a;if(d.g==='mach'){var j=-1;s.mach.forEach(function(m,x){if(m.k===d.m&&!S.busy(m.id)&&(mid?m.id===mid:true)&&(j<0||m.mk<s.mach[j].mk))j=x;});if(j<0)return{a:0};s.mach.splice(j,1);a=1;}else{a=Math.floor(Math.min(d.n-d.done,s.res[d.g]));s.res[d.g]-=a;}d.done+=a;if(d.done>=d.n){var c=paid(d);s.deals.splice(s.deals.indexOf(d),1);return{a:a,c:c,cores:d.cores};}return{a:a};};
+S.give=function(id,mid,k){var s=S.s,d=s.deals.filter(function(x){return x.id===id;})[0];if(!d)return null;var a;if(d.g==='mach'){var j=-1;s.mach.forEach(function(m,x){if(m.k===d.m&&!S.busy(m.id)&&(mid?m.id===mid:true)&&(j<0||m.mk<s.mach[j].mk))j=x;});if(j<0)return{a:0};s.mach.splice(j,1);a=1;}else{a=Math.floor(Math.min(d.n-d.done,s.res[d.g]));s.res[d.g]-=a;}d.done+=a;if(d.done>=d.n){if(k){d.pay=Math.round(d.pay*k);s.n.ship++;s.ship=S.now()+S.SHIP;q('ship',1);}var c=paid(d);s.deals.splice(s.deals.indexOf(d),1);return{a:a,c:c,cores:d.cores};}return{a:a};};
 function paid(d){var s=S.s,c=Math.round(d.pay*S.sellk());earn(c);s.cores+=d.cores;s.n.deals++;s.rep++;q('deal',1);return c;}
 // ---- machines
 S.garage=function(){return 3+Math.min(6,Math.floor(S.s.lv.works/2));};
 S.queue=function(){return 1+(S.s.lv.works>=5?1:0)+(S.s.lv.works>=10?1:0);};
 S.secs=function(k){return S.s.n.built+S.s.jobs.length===0?12:Math.round(S.M[k].sec/(1+.06*(S.s.lv.works-1))/(S.man('works')==='itai'?1+.6*S.mp('itai'):1));};
 S.canBuild=function(k){var s=S.s,m=S.M[k];return m.lv>s.lv.works?'נפתח באולם ברמה '+m.lv:s.jobs.length>=S.queue()?'האולם עסוק':s.mach.length+s.jobs.length>=S.garage()?'אין מקום במוסך':s.res.steel<m.steel||s.res.parts<m.parts?'חסר חומר':'';};
-S.build=function(k){if(S.canBuild(k))return false;var s=S.s,m=S.M[k];s.res.steel-=m.steel;s.res.parts-=m.parts;var last=s.jobs.length?s.jobs[s.jobs.length-1].end:0;s.jobs.push({k:k,at:S.now(),end:S.now()+S.secs(k)*1000});return true;};
-S.mstat=function(m){var b=S.M[m.k],f=Math.pow(1.24,m.mk-1)*(S.man('works')==='itai'?1+.1*S.mp('itai'):1);return{hp:Math.round(b.hp*f),atk:Math.round(b.atk*f)};};
+S.build=function(k){if(S.canBuild(k))return false;var s=S.s,m=S.M[k];s.res.steel-=m.steel;s.res.parts-=m.parts;var last=s.jobs.length?s.jobs[s.jobs.length-1].end:0;var id=s.mid++;s.jobs.push({id:id,k:k,q:0,at:S.now(),end:S.now()+S.secs(k)*1000});return id;};
+// one part fitted by hand. a good hand saves time and makes a stronger machine for good
+S.fit=function(id,r){var s=S.s,j=s.jobs.filter(function(x){return x.id===id;})[0],m=j||mach(id);if(!m)return;m.q=(m.q||0)+r;if(j&&r)j.end-=(j.end-j.at)*(r===2?.16:.08);};
+// closing leaks by hand
+S.WELD=60000;S.canWeld=function(m){return m.hp<.995&&!S.busy(m.id)&&S.now()>=(S.s.weld||0);};
+S.leak=function(m,ok){if(ok)m.hp=Math.min(1,m.hp+.11);};S.welded=function(){S.s.weld=S.now()+S.WELD;S.s.n.weld++;};
+S.mstat=function(m){var b=S.M[m.k],f=Math.pow(1.24,m.mk-1)*(S.man('works')==='itai'?1+.1*S.mp('itai'):1)*(1+.0125*(m.q||0));return{hp:Math.round(b.hp*f),atk:Math.round(b.atk*f)};};
 S.mcost=function(m){var b=S.M[m.k],f=Math.pow(2.05,m.mk-1);return m.mk>=15?null:{coins:Math.round((b.steel*4+b.parts*21)*.7*f/10)*10,parts:Math.round(b.parts*.6*f),cores:Math.ceil(m.mk*.7)};};
 S.mup=function(m){var c=S.mcost(m),s=S.s;if(!c||s.coins<c.coins||s.res.parts<c.parts||s.cores<c.cores)return false;s.coins-=c.coins;s.res.parts-=c.parts;s.cores-=c.cores;m.mk++;return true;};
 S.fixCost=function(m){return Math.max(1,Math.ceil((1-m.hp)*S.M[m.k].parts*.4*Math.pow(1.5,m.mk-1)));};
@@ -141,7 +159,7 @@ S.scrap=function(m){var b=S.M[m.k];S.s.mach.splice(S.s.mach.indexOf(m),1);S.s.re
 S.power=function(l){return l.reduce(function(a,m){var x=S.mstat(m);return a+Math.sqrt(x.hp*m.hp*x.atk);},0);};
 // ---- the tower
 S.fscale=function(f){return Math.pow(1.34,f-1)*Math.pow(1.15,Math.max(0,f-5))*Math.pow(1.7,S.s.city-1);};
-S.foes=function(f){var k=S.fscale(f),a=Math.pow(k,.88);return S.FLOORS[f-1].map(function(g,i){var b=S.G[g];return{g:g,side:1,i:i,n:b.n,max:Math.round(b.hp*k),hp:Math.round(b.hp*k),atk:b.atk*a,sp:b.sp,ar:b.ar,ch:0};});};
+S.foes=function(f){var k=S.fscale(f),a=Math.pow(k,.88);return S.FLOORS[f-1].map(function(g,i){var b=S.G[g];return{g:g,side:1,i:i,n:b.n,boss:b.boss||'',max:Math.round(b.hp*k),hp:Math.round(b.hp*k),atk:b.atk*a,sp:b.sp,ar:b.ar,ch:0};});};
 S.loot=function(f){return{coins:Math.round((60+S.inc()*(26+f*9))*(f===10?3:f===5?2:1)),cores:f<=S.s.tower.best?(f===10?3:f===5?1:0):(f===10?12:f===5?5:1+Math.floor(f/3))};};
 S.startRun=function(ids,from){var s=S.s,sq=ids.map(function(id){return s.mach.filter(function(m){return m.id===id;})[0];}).filter(Boolean);if(!sq.length)return null;s.tower.run={f:from||1,ids:ids,coins:0,cores:0,b:{},won:0};return s.tower.run;};
 S.boosts=function(){var s=S.s,run=s.tower.run,dead=run.ids.some(function(id){var m=mach(id);return m&&m.hp<=0;}),l=Object.keys(S.BOOST).filter(function(k){return k!=='rev'||dead;}),o=[];while(o.length<3){var k=l.splice(Math.floor(S.rnd()*l.length),1)[0];o.push(k);}if(dead&&o.indexOf('rev')<0)o[2]='rev';return o;};
@@ -153,46 +171,58 @@ S.endRun=function(lost){var s=S.s,r=s.tower.run;if(!r)return null;var k=lost?.5:
 S.fight=function(run){var F={r:1,steam:S.STEAM.start,over:0,focus:-1,foes:S.foes(run.f)},b=run.b||{},rnd=S.rnd;
 F.us=run.ids.map(function(id,i){var m=mach(id),x=m&&S.mstat(m);return m&&{id:id,k:m.k,side:0,i:i,n:S.M[m.k].n,mk:m.mk,max:x.hp,hp:Math.round(x.hp*m.hp),atk:x.atk*(1+.18*(b.atk||0)),sp:S.M[m.k].sp,ar:m.k==='anvil'?45:12,cnt:0};}).filter(Boolean);
 function live(l){return l.filter(function(u){return u.hp>0;});}
-function plan(){F.foes.forEach(function(e){e.ch=e.hp>0&&(e.g==='hound'?0:(F.r+e.i)%3===0)?1:0;});}
+function foe(g,i){var k=S.fscale(run.f),b=S.G[g];return{g:g,side:1,i:i,n:b.n,boss:b.boss||'',max:Math.round(b.hp*k),hp:Math.round(b.hp*k),atk:b.atk*Math.pow(k,.88),sp:b.sp,ar:b.ar,ch:0};}
+// who winds up a heavy blow in the coming round. bosses do it more often when hurt
+function plan(){F.foes.forEach(function(e){var ev=e.boss&&e.hp<e.max*.5?2:3;e.stun=0;e.ch=e.hp>0&&(e.g==='hound'?0:(F.r+e.i)%ev===0)?1:0;});}
 plan();
 F.can=function(c){return!F.over&&F.steam>=S.STEAM[c];};
-F.round=function(cmd){var ev=[];if(F.over)return ev;var hit=1,wall=1;if(cmd&&F.can(cmd)){F.steam-=S.STEAM[cmd];ev.push({t:'cmd',c:cmd});if(cmd==='hit')hit=1.65;if(cmd==='wall')wall=.35;if(cmd==='weld')live(F.us).forEach(function(u){var h=Math.min(u.max-u.hp,Math.round(u.max*.26));u.hp+=h;ev.push({t:'heal',u:u,n:h,hp:u.hp});});}
-function dmg(a,d,k,pierce){var x=a.atk*(.88+rnd()*.24)*k,cr=rnd()<.08;if(cr)x*=1.6;if(!pierce)x*=100/(100+d.ar);if(d.side===0)x*=wall*Math.pow(.86,b.arm||0);else x*=hit;x=Math.max(1,Math.round(x));d.hp=Math.max(0,d.hp-x);return{d:d,n:x,cr:cr,hp:d.hp,dead:d.hp<=0};}
-live(F.us).concat(live(F.foes)).sort(function(x,y){return y.sp-x.sp||x.side-y.side;}).forEach(function(u){if(u.hp<=0||F.over)return;var foes=live(u.side?F.us:F.foes);if(!foes.length)return;var tg,h=[];
-if(u.side===0){tg=F.foes[F.focus]&&F.foes[F.focus].hp>0?F.foes[F.focus]:foes.reduce(function(a,x){return x.hp<a.hp?x:a;});u.cnt++;
-if(u.k==='mortar')foes.forEach(function(e){h.push(dmg(u,e,.85));});else h.push(dmg(u,tg,u.k==='hammer'&&u.cnt%3===0?2:u.k==='loco'?1+.16*(u.cnt-1):1,u.k==='drill'));ev.push({t:'atk',u:u,h:h,big:u.k==='hammer'&&u.cnt%3===0});
+F.stopAt=function(){var l=live(F.foes),f=F.foes[F.focus];return f&&f.hp>0?f:l.filter(function(e){return e.ch&&!e.boss;})[0]||l.filter(function(e){return e.ch;})[0]||l.slice().sort(function(a,b){return b.atk-a.atk;})[0];};
+var hit=1,wall=1,line=[],cur=null;
+// a round in small steps, so that the screen can play it and the player can act inside it
+F.begin=function(cmd){var ev=[];hit=1;wall=1;line=[];if(F.over)return ev;if(cmd&&F.can(cmd)){F.steam-=S.STEAM[cmd];ev.push({t:'cmd',c:cmd});if(cmd==='hit')hit=1.65;if(cmd==='wall')wall=.35;if(cmd==='stop'){var e=F.stopAt();if(e){if(e.boss)e.stun=2;else{e.stun=1;e.ch=0;}ev.push({t:'stop',u:e});}}if(cmd==='weld')live(F.us).forEach(function(u){var h=Math.min(u.max-u.hp,Math.round(u.max*.26));u.hp+=h;ev.push({t:'heal',u:u,n:h,hp:u.hp});});}
+line=live(F.us).concat(live(F.foes)).sort(function(x,y){return y.sp-x.sp||x.side-y.side;});return ev;};
+function dmg(a,d,k,pierce){var x=a.atk*(.88+rnd()*.24)*k,cr=rnd()<.08,ar=d.g==='vboss'&&d.ch?0:d.ar;if(cr)x*=1.6;if(!pierce)x*=100/(100+ar);if(d.side===0)x*=wall*Math.pow(.86,b.arm||0);else x*=hit;x=Math.max(1,Math.round(x));d.hp=Math.max(0,d.hp-x);return{d:d,n:x,cr:cr,hp:d.hp,dead:d.hp<=0};}
+// the next one to act and whom it goes for. null when the round is done
+F.peek=function(){while(line.length&&!F.over){var u=line[0];if(u.hp<=0||u.stun===1){line.shift();continue;}var l=live(u.side?F.us:F.foes);if(!l.length)return null;var all=u.side?u.g==='spider'||(u.g==='king'&&u.ch):u.k==='mortar',tg;
+if(!u.side)tg=F.foes[F.focus]&&F.foes[F.focus].hp>0?F.foes[F.focus]:l.reduce(function(a,x){return x.hp<a.hp?x:a;});else{var tank=l.filter(function(x){return x.k==='anvil';})[0];tg=tank&&rnd()<.7?tank:l[Math.floor(rnd()*l.length)];}
+return cur={u:u,h:all?l:[tg],big:u.side?u.ch:(u.k==='hammer'&&(u.cnt+1)%3===0)||hit>1};}return null;};
+// the blow itself. mod multiplies the damage (the player's timing)
+F.act=function(mod){var ev=[],c=cur,h=[];if(!c)return ev;line.shift();cur=null;mod=mod||1;var u=c.u;
+if(u.side===0){u.cnt++;c.h.forEach(function(e){h.push(dmg(u,e,mod*(u.k==='mortar'?.85:u.k==='hammer'&&u.cnt%3===0?2:u.k==='loco'?1+.16*(u.cnt-1):1),u.k==='drill'));});ev.push({t:'atk',u:u,h:h,big:c.big});
 if(u.k==='fixer'){var w=live(F.us).sort(function(x,y){return x.hp/x.max-y.hp/y.max;})[0],n=Math.min(w.max-w.hp,Math.round(u.max*.17));if(n>0){w.hp+=n;ev.push({t:'heal',u:w,by:u,n:n,hp:w.hp});}}}
-else{var tank=foes.filter(function(x){return x.k==='anvil';})[0];tg=tank&&rnd()<.7?tank:foes[Math.floor(rnd()*foes.length)];var k=u.ch?2.1:1;
-if(u.g==='spider'||(u.g==='king'&&u.ch))foes.forEach(function(e){h.push(dmg(u,e,u.g==='king'?.62*k:k));});else if(u.g==='hound'){h.push(dmg(u,tg,.65));if(tg.hp>0)h.push(dmg(u,tg,.65));}else h.push(dmg(u,tg,k));
-ev.push({t:'atk',u:u,h:h,big:u.ch});if(u.g==='eye'&&F.steam>0){F.steam--;ev.push({t:'drain',u:u});}}
-if(!live(F.foes).length)F.over=1;else if(!live(F.us).length)F.over=2;});
-F.us.forEach(function(u){var m=mach(u.id);if(m)m.hp=u.hp/u.max;});
-F.r++;F.steam=Math.min(S.STEAM.max,F.steam+S.STEAM.gain+(b.stm||0));plan();if(!F.over&&F.r>40)F.over=2;if(F.over)S.s.n.fights++;return ev;};
+else{var k=(u.ch?2.1:1)*(u.stun===2?.5:1)*mod;c.h.forEach(function(e){h.push(dmg(u,e,u.g==='king'&&u.ch?.62*k:u.g==='hound'?.65*k:k));if(u.g==='hound'&&e.hp>0)h.push(dmg(u,e,.65*k));});ev.push({t:'atk',u:u,h:h,big:u.ch});if(u.g==='eye'&&F.steam>0){F.steam--;ev.push({t:'drain',u:u});}}
+if(!live(F.foes).length)F.over=1;else if(!live(F.us).length)F.over=2;return ev;};
+F.end=function(){var ev=[];F.us.forEach(function(u){var m=mach(u.id);if(m)m.hp=u.hp/u.max;});if(F.done)return ev;
+var K=F.foes[0];if(!F.over&&K&&K.g==='king'&&K.hp>0&&(F.call||0)<2&&K.hp<K.max*(F.call?.3:.62)&&live(F.foes).length<3){F.call=(F.call||0)+1;var e=foe('hound',F.foes.length);F.foes.push(e);ev.push({t:'call',u:K,e:e});}
+F.r++;F.steam=Math.min(S.STEAM.max,F.steam+S.STEAM.gain+(b.stm||0));plan();if(!F.over&&F.r>40)F.over=2;if(F.over){F.done=1;S.s.n.fights++;}return ev;};
+F.round=function(cmd,ma,md){var ev=F.begin(cmd),c;while((c=F.peek()))ev=ev.concat(F.act(c.u.side?md:ma));return ev.concat(F.end());};
 return F;};
 // a simple commander, for the odds line and for the balance run
-S.autoCmd=function(F){var heavy=F.foes.some(function(e){return e.hp>0&&e.ch;}),low=F.us.reduce(function(a,u){return a+Math.max(0,u.hp);},0)/F.us.reduce(function(a,u){return a+u.max;},0);return low<.5&&F.can('weld')?'weld':heavy&&F.can('wall')?'wall':F.steam>=7?'hit':null;};
+S.autoCmd=function(F){var open=F.foes.some(function(e){return e.hp>0&&e.g==='vboss'&&e.ch;}),heavy=F.foes.some(function(e){return e.hp>0&&e.ch;}),low=F.us.reduce(function(a,u){return a+Math.max(0,u.hp);},0)/F.us.reduce(function(a,u){return a+u.max;},0);return open&&F.steam>=7?'hit':low<.5&&F.can('weld')?'weld':heavy&&F.can('wall')?'wall':F.steam>=7?'hit':null;};
 S.odds=function(ids,f,N){var s=S.s,keep=s.mach.map(function(m){return m.hp;}),fg=s.n.fights,w=0;N=N||60;for(var i=0;i<N;i++){s.mach.forEach(function(m,j){m.hp=keep[j];});var F=S.fight({f:f,ids:ids,b:s.tower.run?s.tower.run.b:{}});while(!F.over)F.round(null);if(F.over===1)w++;}s.mach.forEach(function(m,j){m.hp=keep[j];});s.n.fights=fg;return Math.round(w/N*100);};
 // ---- goals of the day
-S.QT={pour:['לצקת 8 פעמים',8],perfect:['שלוש יציקות מדויקות',3],up:['לשדרג 5 פעמים',5],sell:['למכור סחורה בשווי ',0],deal:['להשלים חוזה',1],floor:['לנצח ב 3 קומות במגדל',3],crate:['לתפוס 2 ארגזים מהמנוף',2],build:['לבנות מכונה',1]};
-function day(){var s=S.s,d=W.ilToday(new Date(S.now())).key;if(s.q&&s.q.d===d)return;var l=['pour','up','sell','crate','perfect'];if(s.lv.port)l.push('deal');if(s.mach.length)l.push('floor','build');var r=W.dailyRnd('steel'),p=[];while(p.length<3)p.push(l.splice(Math.floor(r()*l.length),1)[0]);var inc=S.inc();if(s.q)s.n.days++;s.q={d:d,p:p,c:{},got:{},all:false,sell:Math.max(300,Math.round(inc*900/100)*100),pay:Math.max(150,Math.round(inc*420/10)*10)};}
+S.QT={pour:['למלא 12 תבניות',12],perfect:['חמש יציקות מדויקות',5],up:['לשדרג 5 פעמים',5],sell:['למכור סחורה בשווי ',0],deal:['להשלים חוזה',1],floor:['לנצח ב 3 קומות במגדל',3],crate:['לתפוס 2 ארגזים מהמנוף',2],build:['לבנות מכונה',1],forge:['לחשל 3 גלגלי שיניים',3],ship:['להעמיס 2 משלוחים ביד',2]};
+function day(){var s=S.s,d=W.ilToday(new Date(S.now())).key;if(s.q&&s.q.d===d)return;var l=['pour','up','sell','crate','perfect'];if(s.lv.parts)l.push('forge');if(s.lv.port)l.push('deal','ship');if(s.mach.length)l.push('floor','build');var r=W.dailyRnd('steel'),p=[];while(p.length<3)p.push(l.splice(Math.floor(r()*l.length),1)[0]);var inc=S.inc();if(s.q)s.n.days++;s.q={d:d,p:p,c:{},got:{},all:false,sell:Math.max(300,Math.round(inc*900/100)*100),pay:Math.max(150,Math.round(inc*420/10)*10)};}
 function q(k,n){var s=S.s;if(s.q)s.q.c[k]=(s.q.c[k]||0)+n;}
 S.goals=function(){var Q=S.s.q;return Q?Q.p.map(function(k){var n=k==='sell'?Q.sell:S.QT[k][1],c=Math.min(n,Q.c[k]||0);return{k:k,t:k==='sell'?S.QT.sell[0]+S.fmt(n):S.QT[k][0],n:n,c:c,done:c>=n,got:!!Q.got[k]};}):[];};
 S.claim=function(k){var Q=S.s.q,g=S.goals().filter(function(x){return x.k===k;})[0];if(!g||!g.done||g.got)return null;Q.got[k]=1;earn(Q.pay);S.s.cores++;var all=S.goals().every(function(x){return x.got;});if(all&&!Q.all){Q.all=true;S.s.cores+=3;}return{c:Q.pay,all:all};};
 // ---- achievements
-S.ACH=[['a1','יציקה ראשונה','לצקת פעם אחת',function(s){return s.n.pour>=1;},1],['a2','יד בטוחה','10 יציקות מדויקות',function(s){return s.n.perfect>=10;},2],['a3','רצף לוהט','חמש יציקות מדויקות ברצף',function(s){return s.streak>=5;},3],['a4','קיטור בצינורות','כבשן ברמה 5',function(s){return s.lv.steel>=5;},1],['a5','לב העיר','כבשן ברמה 15',function(s){return s.lv.steel>=15;},3],['a6','שמש של פלדה','כבשן ברמה 30',function(s){return s.lv.steel>=30;},6],['a7','מילה זו מילה','להשלים 5 חוזים',function(s){return s.n.deals>=5;},2],['a8','שותפים ותיקים','להשלים 30 חוזים',function(s){return s.n.deals>=30;},5],['a9','מכונה ראשונה','לבנות מכונה',function(s){return s.n.built>=1;},1],['a10','מוסך מלא','שש מכונות במוסך',function(s){return s.mach.length>=6;},4],['a11','מעבר לשער','לנצח בקומה 1',function(s){return s.tower.best>=1;},1],['a12','הכספת נפרצה','לנצח בקומה 5',function(s){return s.tower.best>=5;},4],['a13','ראש המגדל','לנצח בקומה 10',function(s){return s.tower.best>=10;},10],['a14','צוות מלא','להעסיק את כל ששת האחראים',function(s){return Object.keys(s.men).length>=6;},5],['a15','עין על המנוף','לתפוס 15 ארגזים',function(s){return s.n.crates>=15;},3],['a16','מיליון ראשון','להרוויח מיליון מטבעות בעיר אחת',function(s){return s.n.earned>=1e6;},4],['a17','מטרופולין','עיר ברמה 150',function(s){return S.total()>=150;},6],['a18','מייסדים','לייסד עיר חדשה',function(s){return s.city>=2;},10]];
+S.ACH=[['a1','יציקה ראשונה','לצקת פעם אחת',function(s){return s.n.pour>=1;},1],['a2','יד בטוחה','20 יציקות מדויקות',function(s){return s.n.perfect>=20;},2],['a3','רצף לוהט','חמש יציקות מדויקות ברצף',function(s){return s.streak>=5;},3],['a4','קיטור בצינורות','כבשן ברמה 5',function(s){return s.lv.steel>=5;},1],['a5','לב העיר','כבשן ברמה 15',function(s){return s.lv.steel>=15;},3],['a6','שמש של פלדה','כבשן ברמה 30',function(s){return s.lv.steel>=30;},6],['a7','מילה זו מילה','להשלים 5 חוזים',function(s){return s.n.deals>=5;},2],['a8','שותפים ותיקים','להשלים 30 חוזים',function(s){return s.n.deals>=30;},5],['a9','מכונה ראשונה','לבנות מכונה',function(s){return s.n.built>=1;},1],['a10','מוסך מלא','שש מכונות במוסך',function(s){return s.mach.length>=6;},4],['a11','מעבר לשער','לנצח בקומה 1',function(s){return s.tower.best>=1;},1],['a12','הכספת נפרצה','לנצח בקומה 5',function(s){return s.tower.best>=5;},4],['a13','ראש המגדל','לנצח בקומה 10',function(s){return s.tower.best>=10;},10],['a14','צוות מלא','להעסיק את כל ששת האחראים',function(s){return Object.keys(s.men).length>=6;},5],['a15','עין על המנוף','לתפוס 15 ארגזים',function(s){return s.n.crates>=15;},3],['a16','מיליון ראשון','להרוויח מיליון מטבעות בעיר אחת',function(s){return s.n.earned>=1e6;},4],['a17','מטרופולין','עיר ברמה 150',function(s){return S.total()>=150;},6],['a19','ארבע מתוך ארבע','לחשל גלגל שיניים בארבע מכות מדויקות',function(s){return s.n.forge4>=1;},2],['a20','יד על המנוף','להעמיס 10 משלוחים ביד',function(s){return s.n.ship>=10;},3],['a21','תזמון של שען','100 לחיצות מדויקות בקרב',function(s){return s.n.tap>=100;},4],['a18','מייסדים','לייסד עיר חדשה',function(s){return s.city>=2;},10]];
 S.newAch=function(){var s=S.s,o=[];S.ACH.forEach(function(a){if(!s.ach[a[0]]&&a[3](s)){s.ach[a[0]]=S.now();s.cores+=a[4];o.push(a);}});return o;};
 // ---- the path: one clear next step. [text, where, what to light up, test, coins, cores]
 S.STEPS=[
-['הכבשן חם. לחצו "לצקת" כשהסמן בתחום הכתום','steel/','#pour',function(s){return s.n.pour>=1;},20,0],
+['הכבשן חם. נכנסים אליו, מחזיקים כדי לצקת, ועוזבים כשהפלדה מגיעה לקו','steel/','#pour',function(s){return s.n.pour>=1;},20,0],
 ['מכרו את הפלדה שיצקתם','steel/','#sell-steel',function(s){return s.n.soldSteel>=1;},20,0],
 ['שדרגו את כבשן הפלדה לרמה 2','steel/','#b-steel',function(s){return s.lv.steel>=2;},30,0],
 ['כבשן רעב צריך פחם ועפרה. שדרגו את שניהם לרמה 2','steel/','#b-coal',function(s){return s.lv.coal>=2&&s.lv.ore>=2;},60,0],
 ['פתחו את בית המלאכה. חלק אחד שווה יותר מחמש יחידות פלדה','steel/','#b-parts',function(s){return s.lv.parts>=1;},120,0],
+['היכנסו לבית המלאכה וחשלו גלגל שיניים בפטיש הקיטור','steel/','#forge',function(s){return s.n.forge>=1;},80,0],
 ['פתחו את הנמל, ושם מחכה החוזה הראשון','steel/','#b-port',function(s){return s.lv.port>=1;},60,0],
-['בשוק: קבלו את החוזה של רכבת ההר ומסרו 40 פלדה','steel/market/','#offers',function(s){return s.n.deals>=1;},100,1],
+['בנמל: קבלו את החוזה של רכבת ההר ומסרו 40 פלדה','steel/market/','#offers',function(s){return s.n.deals>=1;},100,1],
+['העמיסו משלוח אחד ביד על האונייה, והוא יימכר ביוקר','steel/market/','#load',function(s){return s.n.ship>=1;},120,0],
 ['העלו את בית המלאכה לרמה 3','steel/','#b-parts',function(s){return s.lv.parts>=3;},120,0],
 ['פתחו את אולם ההרכבה','steel/','#b-works',function(s){return s.lv.works>=1;},100,0],
-['בנו את המכונה הראשונה: פטיש','steel/workshop/','#make',function(s){return s.n.built>=1;},100,1],
+['בנו את המכונה הראשונה, פטיש. כל חלק מורידים מהמנוף ביד','steel/workshop/','#make',function(s){return s.n.built>=1;},100,1],
 ['שלחו את הפטיש לקומה הראשונה במגדל','steel/raid/','#go',function(s){return s.tower.best>=1;},200,2],
 ['העסיקו את נועה והציבו אותה בכבשן','steel/','#men',function(s){return s.men.noa&&s.men.noa.at;},150,0],
 ['כבשן ברמה 5. בכל רמה חמישית הקצב קופץ והבניין גדל','steel/','#b-steel',function(s){return s.lv.steel>=5;},300,1],
@@ -212,7 +242,7 @@ S.next=function(){var x=S.step();if(!x||!x[3](S.s))return null;S.s.step++;S.s.co
 // ---- a new city
 S.canFound=function(){return S.s.tower.best>=10;};
 S.gain=function(){return 1+Math.floor(Math.max(0,Math.log(S.s.n.earned/2e6)/Math.log(6)))+(S.s.lv.steel>=40?1:0);};
-S.found=function(){if(!S.canFound())return false;var o=S.s,g=S.gain(),n=fresh();n.legacy=o.legacy+Math.max(1,g);n.city=o.city+1;n.men=o.men;for(var k in n.men)n.men[k].at=null;n.ach=o.ach;n.cores=o.cores;n.q=o.q;n.auto=o.auto;n.snd=o.snd;n.coins=500*n.city;n.step=11;n.n.pour=o.n.pour;n.n.perfect=o.n.perfect;n.n.crates=o.n.crates;n.n.deals=o.n.deals;n.n.days=o.n.days;n.n.built=o.n.built;n.stepCity=1;S.s=n;return true;};
+S.found=function(){if(!S.canFound())return false;var o=S.s,g=S.gain(),n=fresh();n.legacy=o.legacy+Math.max(1,g);n.city=o.city+1;n.men=o.men;for(var k in n.men)n.men[k].at=null;n.ach=o.ach;n.cores=o.cores;n.q=o.q;n.auto=o.auto;n.snd=o.snd;n.coins=500*n.city;n.step=13;n.n.pour=o.n.pour;n.n.perfect=o.n.perfect;n.n.crates=o.n.crates;n.n.deals=o.n.deals;n.n.days=o.n.days;n.n.built=o.n.built;n.stepCity=1;S.s=n;return true;};
 // ---- words
 S.fmt=function(n){n=Math.floor(n);return n<10000?n.toLocaleString('en'):n<1e6?(n/1e3).toFixed(n<1e5?1:0).replace('.0','')+'K':n<1e9?(n/1e6).toFixed(n<1e7?2:1).replace(/\.?0+$/,'')+'M':(n/1e9).toFixed(2)+'B';};
 S.time=function(x){x=Math.max(0,Math.ceil(x));if(x<60)return x===1?'שנייה':x+' שניות';var m=Math.floor(x/60);if(m<60)return m+':'+('0'+x%60).slice(-2)+' דק\'';var h=Math.floor(m/60);m%=60;return h+':'+('0'+m).slice(-2)+' שעות';};

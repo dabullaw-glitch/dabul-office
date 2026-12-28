@@ -10,7 +10,7 @@ var sb=$('#cws');function sbtn(){sb.setAttribute('aria-pressed',snd);sb.setAttri
 function dateOf(a){return new Date(utc-a*864e5);}
 function dtxt(a,o){return new Intl.DateTimeFormat('he-IL',Object.assign({timeZone:'UTC'},o)).format(dateOf(a));}
 function id(a){return'cw.'+(num-a);}
-function pz(a){return CW[(((num-a)%N)+N)%N];}
+function pz(a){return window.CWX&&CWX[num-a]||CW[(((num-a)%N)+N)%N];}
 /* entries of a grid, in reading order, with their numbers */
 function entries(g){var L={a:[],d:[]},n=0;for(var i=0;i<81;i++){if(g[i]==='#')continue;var r=i/9|0,c=i%9,s=[];[['a',1,c],['d',9,r]].forEach(function(x){var st=x[1],k=x[2];if(k>0&&g[i-st]!=='#')return;var l=[],j=i,m=k;while(m<9&&g[j]!=='#'){l.push(j);j+=st;m++;}if(l.length>1)s.push([x[0],l]);});if(s.length){n++;s.forEach(function(x){L[x[0]].push({n:n,d:x[0],c:x[1]});});}}return L;}
 function open(a,focus){ago=a;var p=pz(a);G=p.g;E=entries(G);['a','d'].forEach(function(d){E[d].forEach(function(e,i){e.t=p[d][i];e.i=i;});});E.all=E.a.concat(E.d);at={a:{},d:{}};E.all.forEach(function(e){e.c.forEach(function(i){at[e.d][i]=e;});});

@@ -1,0 +1,22 @@
+// "Rock and fire": all sounds are made here, none are files. They play only when the player turned sound on (Shell.sound)
+(function(){
+var ac=null,nb,amb=null;function on(){return!!(window.Shell&&Shell.sound);}
+function au(){if(!on())return null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();var l=ac.sampleRate*2;nb=ac.createBuffer(1,l,ac.sampleRate);var d=nb.getChannelData(0);for(var i=0;i<l;i++)d[i]=Math.random()*2-1;}catch(e){return null;}}if(ac.state==='suspended')ac.resume();return ac;}
+function noise(t,len,f0,f1,q,v,type){var c=au();if(!c)return;var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;f.type=type||'bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random()*.9,len+.05);}
+function tone(t,len,f0,f1,v,type,lp){var c=au();if(!c)return;var o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);f.type='lowpass';f.frequency.value=lp||8000;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);o.stop(t+len+.05);}
+function at(fn){return function(d){var c=au();if(c)fn(c.currentTime+(d||0));};}
+var P={drum:at(function(t){tone(t,.38,120,44,.55,'sine');noise(t,.09,500,160,.8,.18);}),arrow:at(function(t){noise(t,.28,2600,700,2.500,.12);}),
+clash:at(function(t){var f=1500+Math.random()*1500;noise(t,.12,f*1.600,f,3,.2);tone(t,.3,f,f*.98,.03,'square',5200);tone(t,.24,f*1.530,f*1.500,.02,'square',6000);}),
+thud:at(function(t){tone(t,.3,85,36,.5,'triangle');noise(t,.22,320,90,.7,.35,'lowpass');}),fall:at(function(t){noise(t,1.200,700,60,.6,.6,'lowpass');tone(t,.8,70,28,.6,'sine');}),
+horn:at(function(t){[[0,146.8,.5],[.42,220,1]].forEach(function(n){tone(t+n[0],n[2],n[1],n[1]*1.005,.16,'sawtooth',900);tone(t+n[0],n[2],n[1]*1.500,n[1]*1.505,.06,'sawtooth',1200);});}),
+win:at(function(t){[196,246.9,293.7,392].forEach(function(f,i){tone(t+i*.15,.5+(i===3?.6:0),f,f*1.002,.13,'sawtooth',1500);});}),lose:at(function(t){[220,196,164.8].forEach(function(f,i){tone(t+i*.3,.6,f,f*.99,.12,'sawtooth',700);});}),
+shout:function(v){var c=au();if(!c)return;var t=c.currentTime;for(var i=0;i<4;i++){var f=[430,620,900,1250][i];noise(t+Math.random()*.08,.7+Math.random()*.5,f*(.85+Math.random()*.2),f*1.12,5,.11*(v||1));}for(i=0;i<3;i++)tone(t+Math.random()*.1,.8,150+i*37+Math.random()*20,175+i*40,.022*(v||1),'sawtooth',1100);},
+tap:at(function(t){noise(t,.05,1800,900,1.500,.12);}),hammer:at(function(t){tone(t,.25,900,860,.07,'square',3000);noise(t,.06,2400,1200,2,.16);tone(t+.24,.25,980,930,.06,'square',3000);noise(t+.24,.06,2400,1200,2,.14);}),
+coin:at(function(t){tone(t,.12,1240,1240,.08,'triangle');tone(t+.07,.3,1660,1660,.08,'triangle');}),done:at(function(t){[293.7,370,440,587].forEach(function(f,i){tone(t+i*.08,.6,f,f,.09,'triangle');});}),march:at(function(t){for(var i=0;i<6;i++)noise(t+i*.26,.1,260,120,1,.2,'lowpass');})};
+/** wind and a far fire, for the camp and the valley */
+P.ambient=function(yes){if(!yes||!on()){if(amb){try{amb.g.gain.linearRampToValueAtTime(0,ac.currentTime+.4);var o=amb;setTimeout(function(){o.s.stop();},600);}catch(e){}clearInterval(amb.i);amb=null;}return;}var c=au();if(!c||amb)return;var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();s.buffer=nb;s.loop=true;f.type='lowpass';f.frequency.value=360;g.gain.value=0;g.gain.linearRampToValueAtTime(.05,c.currentTime+2);l.frequency.value=.09;lg.gain.value=160;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(c.destination);s.start();l.start();
+amb={s:s,g:g,i:setInterval(function(){if(document.hidden)return;var t=c.currentTime;for(var i=0;i<3;i++)noise(t+Math.random(),.03,3200,1400,2,.03);if(Math.random()<.22)P.hammer(Math.random());},1100)};};
+window.AS=P;
+if(window.Shell){Shell.on('sound',function(v){P.ambient(v&&P.wantAmb);});Shell.on('pause',function(){P.ambient(false);});Shell.on('resume',function(){P.ambient(P.wantAmb);});}
+document.addEventListener('pointerdown',function(){if(on()&&P.wantAmb)P.ambient(true);});
+})();

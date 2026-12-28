@@ -1,0 +1,2 @@
+// all quick games page: under every game that was played, its stars and its best
+(function(){$$('.arc-list .card').forEach(function(a){var k=(a.getAttribute('href').match(/arcade\/([a-z]+)\/?$/)||a.getAttribute('href').match(/([a-z]+)\/?$/)||[])[1],v=k&&store.get('arc.'+k,null);if(!v||typeof v!=='object')return;var n=Array.isArray(v.d)?v.d.filter(Boolean).length:0,l=[];if(n)l.push(n===1?'כוכב אחד':n+' כוכבים');if(typeof v.best==='number')l.push('שיא '+v.best.toLocaleString('he-IL'));if(l.length)a.append(el('em',{class:'arc-me',text:l.join(', ')}));});})();

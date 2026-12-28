@@ -1,6 +1,6 @@
 // Courtyard basket. The ball lives in real space (x side, y up, z away): rim, board, wall and floor are true surfaces
 (function(){
-var SHB=null,F=2314,DZ=5.71,ZH=2,RM=.25,RB=.132,ZB=2.36,ZW=2.55,GV=7,T0=.95,S,mode=store.get('arc.bas.mode','time');
+var SHB=null,F=2314,DZ=5.71,ZH=2,RM=.25,RB=.132,ZB=2.36,ZW=2.55,GV=7,T0=.95,S,mode='time';
 function sc(z){return F/(z+DZ);}
 function lay(G){var tall=G.h>G.w;S.hy=G.h*(tall?.345:.36);S.sy=G.h-(tall?128:96);S.hz=S.hy-180;S.Y=(S.sy-S.hy+18)/405;S.cam=S.Y+.6;S.B=.165;S.tall=tall;}
 function px(x,z){return S.w/2+x*sc(z);}
@@ -16,12 +16,12 @@ function throwBall(G,sx,sy,sp){var b=S.held;if(!b||b.t<.12||S.fin)return;var X0=
  var help=S.made<6?.42:S.made<15?.26:.14;if(Math.abs(tx-h.x)<.34)tx+=(h.x-tx)*help;
  var vy=(S.Y+.03-S.B+.5*GV*T0*T0)/T0;S.balls.push({x:b.x,y:S.B,z:0,vx:(tx-b.x)/T0,vy:vy*(1+(f-1)*.55),vz:dz/T0*f,r:0,vr:-7-sx/sp*4,t:0,touch:0,done:0,hot:S.run>=3,tr:[]});S.shots++;S.held=null;S.kb=0;G.sfx('whoosh',.9);G.after(S.mode==='time'?.42:.6,function(){if(!S.fin)ready(G);});}
 function hitNet(vx,p){S.net.forEach(function(r,j){r.forEach(function(k,i){var a=i/12*6.283;k.vx+=(Math.cos(a)*90+vx*70)*p*(j/3);k.vy+=(j*38)*p*(1+Math.random()*.3);});});}
-function score(G,b){if(G.state!=='play'){b.done=1;hitNet(b.vx,1.3);return;}var clean=!b.touch,pt=clean?3:2,m=S.run>=3?2:1;S.run++;S.made++;b.done=1;pt*=m;G.add(pt);var X=px(S.h.x,ZH),Y=py(S.h.y,ZH);G.pop(X+(S.tall?70:120),Y-30,'+'+pt,{size:clean?46:36,color:clean?'#F3D488':'#fff',life:1});hitNet(b.vx,clean?1.5:1.1);
+function score(G,b){if(G.state!=='play'){b.done=1;hitNet(b.vx,1.3);return;}var clean=!b.touch,pt=clean?3:2,m=S.run>=3?2:1;S.run++;S.made++;G.count('made');G.reach('run',S.run);if(clean)G.count('clean');else if(b.board)G.count('board');b.done=1;pt*=m;G.add(pt);var X=px(S.h.x,ZH),Y=py(S.h.y,ZH);G.pop(X+(S.tall?60:120),Y-30,(clean?'נקי ':b.board?'מהקרש ':'')+'+'+pt,{size:clean?38:32,color:clean?'#F3D488':'#fff',life:1});hitNet(b.vx,clean?1.5:1.1);
  G.noise({d:.26,f:2600,f2:900,q:1.2,v:clean?.26:.18});G.sfx('pick',1+Math.min(.8,S.run*.07));
- if(clean){S.slow=.3;G.burst(X,Y+60,{n:14,kind:'spark',color:['#F3D488','#fff'],speed:260,size:4,life:.5,grav:260,ang:1.57,spread:2.4});G.say(S.run>=6?'אש':S.run>=3?'נקי ובוער':'נקי',.8);}else if(b.board)G.say('מהקרש',.8);
- if(S.run===3){G.say('שלוש ברצף, נקודות כפולות',1.3);G.sfx('gem');}else if(S.run===4&&!clean)G.say('כפול',.6);
- if(S.mode==='time'&&S.run%5===0){S.time=Math.min(60,S.time+4);G.pop(G.w/2,G.h*.16,'+4 שניות',{size:32,life:1.2});}
- if(S.mode!=='time'&&S.run%5===0&&S.lives<3){S.lives++;G.pop(G.w/2,G.h*.16,'חזר ניסיון',{size:32,life:1.2});}
+ if(clean){S.slow=.3;G.burst(X,Y+60,{n:14,kind:'spark',color:['#F3D488','#fff'],speed:260,size:4,life:.5,grav:260,ang:1.57,spread:2.4});if(S.run===6||S.run===10)G.say(S.run+' ברצף, איזו יד',1.1);}
+ if(S.run===3){G.say('שלוש ברצף, נקודות כפולות',1.3);G.sfx('gem');}
+ if(S.mode==='time'&&S.run%5===0){S.time=Math.min(60,S.time+4);G.pop(G.w/2,G.h*.6,'+4 שניות',{size:32,life:1.2});}
+ if(S.mode!=='time'&&S.run%5===0&&S.lives<3){S.lives++;G.pop(G.w/2,G.h*.6,'חזר ניסיון',{size:32,life:1.2});}
  var l=S.lvl;S.lvl=S.made<4?0:1+Math.floor((S.made-4)/3);if(S.lvl!==l&&l===0)G.say('הסל מתחיל לזוז',1.3);if(S.lvl===3&&l===2)G.say('יש רוח',1.2);
  if(S.lvl>=3&&S.lvl!==l){S.ws=G.pick([-1,1])*Math.min(.85,.25+S.lvl*.05)*G.rnd(.6,1);G.sfx('whoosh',.5);}}
 function missed(G,b){if(b.done||G.state!=='play')return;b.done=2;S.run=0;if(S.mode!=='time'){S.lives--;G.pop(px(b.x,b.z),py(b.y,b.z)-50,'פספוס',{size:28,color:'#fff'});if(S.lives<=0&&!S.fin)S.fin=.9;}}
@@ -48,17 +48,19 @@ function update(G,dt0){var dt,i,b;S.w=G.w;S.slow=G.damp(S.slow,1,2.6,dt0);dt=dt0
  else G.hud((S.lives===1?'ניסיון אחרון':'ניסיונות '+Math.max(0,S.lives))+(S.run>=3?', כפול':''));
  if(S.fin){S.fin-=dt0;if(S.fin<=0)finish(G);}}
 function finish(G){S.fin=9e9;var o={title:S.mode==='time'?'נגמר הזמן':'נגמרו הניסיונות',line:!S.made?'הפעם בלי קליעות. מכוונים לטבעת ומחליקים חזק יותר.':S.made===1?'קליעה אחת.':S.made+' קליעות מתוך '+S.shots+' זריקות.',win:G.score>=40,wait:.3,share:'קלעתי '+S.made+' סלים בחצר, '+G.score+' נקודות. מי קולע יותר?'};
- if(S.mode!=='time'){o.save=false;var k=store.get('arc.bas.free',null);if(G.score>(k||0)){store.set('arc.bas.free',G.score);G.best=G.score;o.line+=' שיא חדש במשחק חופשי.';}}G.over(o);}
+ G.over(o);}
 /* ---------- drawing ---------- */
 /* paint something heavy once, at the exact size of the screen */
 var BAKE=null,BKEY='';
-function bake(G,w,h,fn){var k=G.canvas.width/G.w,W=Math.ceil(w*k),H=Math.ceil(h*k),key=W+'x'+H+'x'+G.w.toFixed(1);if(key!==BKEY){BKEY=key;BAKE=document.createElement('canvas');BAKE.width=W;BAKE.height=H;var c=BAKE.getContext('2d',{alpha:false});c.imageSmoothingQuality='high';c.scale(k,k);fn(c);}return BAKE;}
+function bake(G,w,h,fn){var k=G.canvas.width/G.w,W=Math.ceil(w*k),H=Math.ceil(h*k),key=W+'x'+H+'x'+G.w.toFixed(1)+court(G);if(key!==BKEY){BKEY=key;BAKE=document.createElement('canvas');BAKE.width=W;BAKE.height=H;var c=BAKE.getContext('2d',{alpha:false});c.imageSmoothingQuality='high';c.scale(k,k);fn(c);}return BAKE;}
+/* the free game is played in the evening */
+function court(G){return mode!=='time'&&G.img.bg2?'bg2':'bg';}
 function shade(c,x,y,r,k,a){c.save();c.translate(x,y);c.scale(1,k);var g=c.createRadialGradient(0,0,r*.1,0,0,r);g.addColorStop(0,'rgba(40,20,6,'+a+')');g.addColorStop(1,'rgba(40,20,6,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,6.3);c.fill();c.restore();}
 function rope(c,x,y,back){var i,j,a,b,e;c.lineCap='round';[[back?3.6:4.6,'rgba(70,48,28,.55)'],[back?2.2:3,back?'#cdbfa6':'#f6eedd']].forEach(function(st){c.lineWidth=st[0];c.strokeStyle=st[1];c.beginPath();for(j=0;j<5;j++)for(i=0;i<12;i++){a=knot(i,j);b=knot(j%2?(i+1)%12:i,j+1);e=knot(j%2?i:(i+11)%12,j+1);if(a.back===back){c.moveTo(x+a.x,y+a.y);c.lineTo(x+b.x,y+b.y);c.moveTo(x+a.x,y+a.y);c.lineTo(x+e.x,y+e.y);}}c.stroke();});if(!back){c.fillStyle='#fffaf0';for(j=1;j<6;j++)for(i=0;i<12;i++){a=knot(i,j);if(!a.back){c.beginPath();c.arc(x+a.x,y+a.y,2.5,0,6.3);c.fill();}}}}
 function ballAt(G,c,x,y,z,r,o){var s=sc(z),X=px(x,z),Y=py(y,z),d=RB*2*s,f=G.frames.s.ball;c.save();c.translate(X,Y);if(o)c.scale(o,2-o);c.rotate(r);c.drawImage(G.img.s,f[0],f[1],f[2],f[3],-d/2,-d/2,d,d);c.restore();
  /* light stays in its place while the ball turns */var g=c.createRadialGradient(X-d*.2,Y-d*.22,d*.05,X,Y,d*.52);g.addColorStop(0,'rgba(255,236,190,.38)');g.addColorStop(.45,'rgba(255,220,160,0)');g.addColorStop(1,'rgba(40,10,0,.5)');c.fillStyle=g;c.beginPath();c.arc(X,Y,d*.495,0,6.3);c.fill();}
-function draw(G,c){S.w=G.w;var s=Math.max(G.w/1088,G.h/1920),fy=S.hz+S.cam*sc(ZW+.05),y0=G.clamp(fy-1385*s,G.h-1920*s,0),f=G.frames.s,h=S.h,X=px(h.x,ZH),Y=py(h.y,ZH);
- c.drawImage(bake(G,G.w,G.h,function(q){q.drawImage(G.img.bg,(G.w-1088*s)/2,y0,1088*s,1920*s);}),0,0,G.w,G.h);
+function draw(G,c){S.w=G.w;var s=Math.max(G.w/1088,G.h/1920),fy=S.hz+S.cam*sc(ZW+.05),y0=G.clamp(fy-(court(G)==='bg2'?1355:1385)*s,G.h-1920*s,0),f=G.frames.s,h=S.h,X=px(h.x,ZH),Y=py(h.y,ZH);
+ c.drawImage(bake(G,G.w,G.h,function(q){q.drawImage(G.img[court(G)],(G.w-1088*s)/2,y0,1088*s,1920*s);}),0,0,G.w,G.h);
  var bz=sc(ZB),bw=.96*bz,bh=bw*f.board[3]/f.board[2],BX=px(h.x,ZB),BY=py(h.y-.075,ZB),sh=Math.sin(G.t*60)*(S.bs||0)*3;
  /* soft shadow of the board on the wall, painted once */if(!SHB){SHB=document.createElement('canvas');SHB.width=220;SHB.height=150;var q=SHB.getContext('2d');q.shadowColor='rgba(58,26,8,.95)';q.shadowBlur=13;q.shadowOffsetX=400;q.fillStyle='#000';q.fillRect(-375,25,170,100);}c.globalAlpha=.62;c.drawImage(SHB,BX-bw/2+24-bw*25/170,BY-bh+24-bh*.25,bw*220/170,bh*1.5);c.globalAlpha=1;
  S.balls.forEach(function(b){var hh=Math.max(0,b.y);shade(c,px(b.x,b.z),py(0,b.z),RB*sc(b.z)*(1.15+hh*.35),.26,Math.max(.08,.5-hh*.26));});
@@ -75,21 +77,20 @@ function draw(G,c){S.w=G.w;var s=Math.max(G.w/1088,G.h/1920),fy=S.hz+S.cam*sc(ZW
  layer(3);
  var b=S.held;if(b){var e=Math.min(1,b.t*5),q=1-Math.pow(1-e,3),by=S.B+(1-q)*.0,drag=S.pull||0;ballAt(G,c,b.x,by-(1-q)*.35-drag,0,b.x*3,1);
   if(S.kb||G.state==='play'&&!S.shots){var tx=S.kb?px(S.aim,ZH):X,x0=px(b.x,0),i;c.fillStyle='#fff';for(i=1;i<9;i++){var u=i/9,m=(u+G.t*.35)%1;c.globalAlpha=.85*(1-m)*Math.min(1,m*6);c.beginPath();c.arc(x0+(tx-x0)*m,S.sy-70+(S.hy+90-S.sy+70)*m,4.4-m*1.8,0,6.3);c.fill();}c.globalAlpha=1;}}
- if(S.wind&&Math.abs(S.wind)>.06){var ww=Math.abs(S.wind)*70,wx=G.w/2,wy=S.tall?86:34,d=S.wind>0?1:-1;c.lineWidth=5;c.lineCap='round';[['rgba(20,12,6,.55)',7],['#fff',3]].forEach(function(p){c.strokeStyle=p[0];c.lineWidth=p[1];c.beginPath();c.moveTo(wx-d*ww,wy);c.lineTo(wx+d*ww,wy);c.moveTo(wx+d*(ww-9),wy-8);c.lineTo(wx+d*ww,wy);c.lineTo(wx+d*(ww-9),wy+8);c.stroke();});G.text(c,'רוח',wx,wy+20,{size:16,weight:600,stroke:1});}}
+ if(S.wind&&Math.abs(S.wind)>.06){var ww=Math.abs(S.wind)*70,wx=G.w/2,wy=S.tall?S.hy+250:34,d=S.wind>0?1:-1;c.lineWidth=5;c.lineCap='round';[['rgba(20,12,6,.55)',7],['#fff',3]].forEach(function(p){c.strokeStyle=p[0];c.lineWidth=p[1];c.beginPath();c.moveTo(wx-d*ww,wy);c.lineTo(wx+d*ww,wy);c.moveTo(wx+d*(ww-9),wy-8);c.lineTo(wx+d*ww,wy);c.lineTo(wx+d*(ww-9),wy+8);c.stroke();});G.text(c,'רוח',wx,wy+20,{size:16,weight:600,stroke:1});}}
 /* ---------- input ---------- */
 var tr=[];
 function down(G,p){tr=[{x:p.x,y:p.y,t:G.t}];}
 function move(G,p){if(!p.down)return;tr.push({x:p.x,y:p.y,t:G.t});while(tr.length>2&&G.t-tr[0].t>.16)tr.shift();S.pull=0;var a=tr[0],dy=a.y-p.y,dt=Math.max(.012,G.t-a.t);if(S.held&&dy>150&&dy/dt>700){throwBall(G,p.x-a.x,-(dy),Math.hypot(p.x-a.x,dy)/dt);tr=[];}}
 function up(G,p){if(!tr.length)return;var a=tr[0],dx=p.x-a.x,dy=p.y-a.y,dt=Math.max(.016,G.t-a.t);tr=[];if(dy>-26||Math.abs(dx)>-dy*2.2){if(Math.hypot(p.dx,p.dy)<12&&!S.shots)G.say('מחליקים למעלה, אל הסל',1.4);return;}throwBall(G,dx,dy,Math.hypot(dx,dy)/dt);}
-function menu(G){var d=el('div',{class:'arc-menu'}),l=[['time','60 שניות'],['free','חופשי, 3 פספוסים']],bs=l.map(function(o){return el('button',{type:'button','aria-pressed':mode===o[0]?'true':'false',text:o[1],onclick:function(){mode=o[0];store.set('arc.bas.mode',mode);bests(G);bs.forEach(function(b,i){b.setAttribute('aria-pressed',l[i][0]===mode?'true':'false');});}});});bs.forEach(function(b){d.append(b);});return d;}
-function bests(G){G.best=mode==='time'?store.get('arc.basket',null):store.get('arc.bas.free',null);var b=$('.arc-bs',G.el),s=$('.arc-st small',G.el);if(b)b.textContent=G.best===null?'':'שיא '+G.best;if(s)s.textContent=G.best===null?'':'השיא שלך: '+G.best;}
-var GAME=Arc.game({key:'basket',title:'קליעה לסל',line:'מחליקים את הכדור למעלה, ישר אל הסל.',fit:[400,720],menu:menu,
- images:{bg:'ab_court.jpg',s:{src:'ab_hoop.webp',frames:{board:[2,2,784,501],ball:[2,507,320,320],back:[326,507,564,71],front:[2,831,564,95]}}},
+function menu(G){var d=el('div',{class:'arc-menu'}),l=[['time','60 שניות'],['free','חופשי, 3 פספוסים']],bs=l.map(function(o){return el('button',{type:'button','aria-pressed':mode===o[0]?'true':'false',text:o[1],onclick:function(){mode=o[0];G.save.mode=mode;G.keep();G.rebest();bs.forEach(function(b,i){b.setAttribute('aria-pressed',l[i][0]===mode?'true':'false');});}});});bs.forEach(function(b){d.append(b);});return d;}
+var GAME=Arc.game({key:'basket',title:'קליעה לסל',line:'מחליקים את הכדור למעלה, ישר אל הסל.',fit:[400,720],
+ goals:[['made',6,'לקלוע 6 סלים'],['clean',3,'3 קליעות נקיות'],['run',3,'3 קליעות ברצף'],['board',2,'לקלוע פעמיים מהקרש'],['run',7,'7 קליעות ברצף'],['score',50,'לצבור 50 נקודות'],['made',20,'לקלוע 20 סלים'],['clean',12,'12 קליעות נקיות'],['score',110,'לצבור 110 נקודות']],menu:menu,
+ later:{bg2:'ab_court2.jpg'},images:{bg:'ab_court.jpg',s:{src:'ab_hoop.webp',frames:{board:[2,2,784,501],ball:[2,507,320,320],back:[326,507,564,71],front:[2,831,564,95]}}},
  music:{bpm:104,root:196,lead:[0,null,null,3,5,null,7,null,null,5,null,3,null,0,null,null],bass:[0,null,0,null,null,null,-5,null,-2,null,-2,null,null,null,-5,null]},
- init:function(G){bests(G);},
+ say:'56%',slot:function(){return mode==='time'?'best':'free';},synced:function(G){mode=G.save.mode==='free'?'free':'time';G.rebest();},
  start:function(G){S=G.st=fresh();S.w=G.w;S.mode=mode;lay(G);S.h={x:0,y:S.Y};ready(G);if(G.el.classList.contains('arc-on'))G.say(mode==='time'?'60 שניות':'משחק חופשי',1);},
  idle:function(G,dt){G.t+=dt;S.idle=(S.idle||0)+dt;if(S.idle>1.5&&S.held){S.idle=0;throwBall(G,px(0,ZH)-px(S.held.x,0),S.hy-S.sy,1200);}else if(S.idle>.9&&!S.held)ready(G);S.lvl=0;S.ws=0;update(G,dt);},
  resize:function(G){S.w=G.w;lay(G);},update:update,draw:draw,down:down,move:move,up:up});
-/* 'key' is also the name the score is kept under, so the keyboard handler goes in after the start */
-if(GAME)GAME.cfg.key=function(G,k,on){if(!on)return false;if((k==='space'||k==='up'||k==='enter')&&S.held){var tx=S.kb?S.aim:0;throwBall(G,px(tx,ZH)-px(S.held.x,0),S.hy-S.sy,1200);return true;}return k==='left'||k==='right';};
+if(GAME)GAME.cfg.keys=function(G,k,on){if(!on)return false;if((k==='space'||k==='up'||k==='enter')&&S.held){var tx=S.kb?S.aim:0;throwBall(G,px(tx,ZH)-px(S.held.x,0),S.hy-S.sy,1200);return true;}return k==='left'||k==='right';};
 })();

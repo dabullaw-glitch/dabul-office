@@ -36,7 +36,7 @@ var RIV=[{n:'גדי',camp:'מחנה הבאר',x:'רועה חולם. אף פעם 
 {n:'איריס',camp:'מחנה התנורים',x:'נפחית קפדנית. שריון כבד לכולם',pos:[86.5,57],pic:6,n0:33,up:.49,mix:[2,1,7,2],w:3,ag:2,dist:4,rich:'stone',say:'השריון נסדק. אני לא.'},
 {n:'צל',camp:'נקיק הצללים',x:'אוהב להפתיע. המחסן שלו מלא במה שלקח',pos:[89,27.5],pic:7,n0:38,up:.5,mix:[4,5,1,1],w:2,ag:4,dist:5,rich:'gold',say:'יפה. לא שמעתי אתכם מגיעים.'},
 {n:'רעם הזקן',camp:'מבצר האש האדומה',x:'המפקד החזק בעמק. ממעט לדבר',pos:[57,20],pic:8,n0:46,up:.55,mix:[4,3,5,3],w:5,ag:3,dist:6,rich:'gold',say:'סוף סוף יריב.'}];
-var GUIDE=[{t:'שני עובדים פנויים. שלחו אותם לעבודה',go:'army/#work',b:'לעובדים'},{t:'שדרגו את חורשת השיטה, כדי שיהיה יותר עץ',go:'army/build/#b-wood',b:'לבנייה'},{t:'אמנו 8 נושאי רומח. השמונה הראשונים במתנה',go:'army/build/#train',b:'לאימון'},{t:'שלחו סיירים אל מחנה הבאר, לראות מי שם',go:'army/attack/?r=0',b:'לסיור'},{t:'צאו לקרב הראשון נגד מחנה הבאר',go:'army/attack/?r=0',b:'לקרב'},{t:'שדרגו את החומה. בסוף ההגנה למתחילים יבואו אליכם',go:'army/build/#b-wall',b:'לחומה'}];
+var GUIDE=[{t:'שני עובדים פנויים. שלחו אותם לעבודה',go:'army/#work',b:'לעובדים'},{t:'שדרגו את חורשת השיטה, כדי שיהיה יותר עץ',go:'army/#b-wood',b:'לבנייה'},{t:'אמנו 8 נושאי רומח. השמונה הראשונים במתנה',go:'army/#train',b:'לאימון'},{t:'שלחו סיירים אל מחנה הבאר, לראות מי שם',go:'army/#r0',b:'לסיור'},{t:'צאו לקרב הראשון נגד מחנה הבאר',go:'army/#r0',b:'לקרב'},{t:'שדרגו את החומה. בסוף ההגנה למתחילים יבואו אליכם',go:'army/#b-wall',b:'לחומה'}];
 var GOALS=[['build',2,'לסיים 2 שדרוגים'],['train',12,'לאמן 12 לוחמים'],['win',1,'לנצח בקרב אחד'],['scout',2,'לשלוח סיירים פעמיים'],['win',2,'לנצח בשני קרבות'],['train',25,'לאמן 25 לוחמים'],['gather',600,'לאסוף 600 משאבים']];
 // one small story a day. two choices, the outcome is written on the button. amounts are times the level of the main tent
 var TALES=[{t:'שיירה עצרה ליד השער',x:'הסוחרים מחפשים מזון לדרך ומשלמים בזהב.',a:['למכור מזון',{food:-60,gold:45}],b:['לארח אותם בחינם',{pts:8}]},
@@ -125,18 +125,33 @@ function mult(i,j){if(i==4)return .8;if(j==4)return 1.1;return U[i].beats==j?1.7
 function wallMax(l,bonus){return Math.round(150*Math.pow(l,1.35)*(bonus||1));}
 function side(n,at,hp,front){var o={n:{},at:at,hp:hp,front:front||0,p:0,n0:{}};for(var k=1;k<5;k++){o.n[k]=o.n0[k]=n[k]||0;}o.p0=life(o);return o;}
 function life(x){var p=0;for(var k=1;k<5;k++)p+=x.n[k]*U[k].h;return p;}
-function battle(A,D,wl,wb){return{A:A,D:D,wl:wl,w:wallMax(wl,wb),w0:wallMax(wl,wb),turn:0,done:''};}
-function blow(X,Y,cut,arrows){var tot=0,w={},out={1:0,2:0,3:0,4:0};for(var j=1;j<5;j++){w[j]=Y.n[j]*U[j].h*(Y.front==j?2.4:1);tot+=w[j];}if(!tot)return out;
-for(var i=1;i<5;i++){if(X.n[i]<=0)continue;var pow=X.n[i]*U[i].a*X.at*.5*(arrows?(i==2?1.25:.35):1),t2=0,q={};for(j=1;j<5;j++){q[j]=w[j]*(U[i].beats==j?1.7:1);t2+=q[j];}for(j=1;j<5;j++)out[j]+=pow*q[j]/t2*mult(i,j)*cut/(U[j].h*Y.hp);}
+function battle(A,D,wl,wb){return{A:A,D:D,wl:wl,w:wallMax(wl,wb),w0:wallMax(wl,wb),turn:0,done:'',la:1,ld:1};}
+var STEP=.16;
+function blow(X,Y,cut,arrows,aim){var tot=0,w={},out={1:0,2:0,3:0,4:0};for(var j=1;j<5;j++){w[j]=Y.n[j]*U[j].h*(Y.front==j?2.4:1)*(aim==j?3.2:1);tot+=w[j];}if(!tot)return out;
+for(var i=1;i<5;i++){if(X.n[i]<=0)continue;var pow=X.n[i]*U[i].a*X.at*STEP*(arrows?(i==2?1.25:.35):1),t2=0,q={};for(j=1;j<5;j++){q[j]=w[j]*(U[i].beats==j?1.7:1);t2+=q[j];}for(j=1;j<5;j++)out[j]+=pow*q[j]/t2*mult(i,j)*cut/(U[j].h*Y.hp);}
 return out;}
-/** one wave. call: 1 attacker, 2 defender gets the war call. returns what happened */
-function wave(b,R,call){if(!b.turn){b.ma=.84+R()*.32;b.md=.84+R()*.32;}b.turn++;var arrows=b.turn===1,ra=b.ma*(.85+R()*.3),rd=b.md*(.85+R()*.3),part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
-var toD=blow(b.A,b.D,ra*cover*(call===1?1.4:1),arrows),toA=blow(b.D,b.A,rd*(call===2?1.4:1),arrows),w1=b.w;
-if(b.w>0&&!arrows){var hit=0;for(var k=1;k<5;k++)hit+=b.A.n[k]*(k===4?30:3);b.w=Math.max(0,b.w-hit*ra+Math.min(b.w0*.07,b.D.n[4]*8));}
+/* orders in a battle. the other side shows what it is about to do and changes its mind every few waves. three orders, each is right against one of these.
+   a battle without any orders is exactly the battle that the estimate plays, so good orders can only raise the chance */
+var STANCE={bows:{t:'הם מותחים קשתות',good:'charge'},rush:{t:'הם מסתערים',good:'hold'},pack:{t:'הם מצטופפים מאחורי המגינים',good:'fire'}},HOLDS=4;
+// [what we deal, what we take] for every order against every stance
+var FX={bows:{charge:[1.18,.88],hold:[.9,1.06],fire:[1,1]},rush:{charge:[.98,1.12],hold:[1.08,.8],fire:[.92,1.05]},pack:{charge:[.9,1.08],hold:[.9,.98],fire:[1.26,.95]}};
+var ORD={charge:{n:'הסתערות',x:'טוב כשהם מותחים קשתות',u:[1,2,3,4]},hold:{n:'להחזיק שורה',x:'טוב כשהם מסתערים',u:[1,3]},fire:{n:'חצי אש',x:'טוב כשהם מצטופפים',u:[2]}},OLEN=3,OWAIT=6;
+/** what the other side is doing in this wave. fixed by the seed, so a reopened battle is the same battle */
+function stance(f,turn){var m=RIV[f.r].mix,q=Math.floor((turn+1)/HOLDS),last='',x='';for(var i=0;i<=q;i++){var w={bows:m[1]?m[1]+2:0,rush:m[0]+m[3]*.5+2,pack:m[2]+2};if(last)w[last]=0;var t=w.bows+w.rush+w.pack,z=rng(f.seed+91+i*17)()*t;x=z<w.bows?'bows':z<w.bows+w.rush?'rush':'pack';last=x;}return x;}
+/** the order that works in this wave, or null */
+function active(f,turn){var l=f.ord||[],x=l[l.length-1];return x&&turn>=x.t&&turn<x.t+OLEN?x:null;}
+/** why an order cannot be given now: '' when it can, a number = waves to wait */
+function orderBlock(f,b,k){var n=f.kind==='att'?b.A.n:b.D.n,h=0;if(b.done)return'הקרב נגמר';ORD[k].u.forEach(function(u){h+=n[u];});if(h<1)return k==='fire'?'אין קשתות':'אין מי שיבצע';var l=(f.ord||[]).filter(function(x){return x.k===k;}).pop();if(l&&b.turn<l.t+OWAIT)return l.t+OWAIT-b.turn;return'';}
+function order(f,b,k){if(orderBlock(f,b,k)!=='')return false;f.ord=(f.ord||[]).filter(function(x){return ORD[x.k];});f.ord.push({t:b.turn,k:k});return true;}
+function orderFx(f,turn){var o={out:1,inn:1,wall:1,k:'',good:false};if(!f)return o;var x=null;(f.ord||[]).forEach(function(y){if(ORD[y.k]&&turn>=y.t&&turn<y.t+OLEN)x=y;});if(!x)return o;var st=stance(f,turn),e=FX[st][x.k],n=f.kind==='att'?f.A0:f.D0,h=0;ORD[x.k].u.forEach(function(u){h+=n[u]||0;});var q=Math.min(1,h/(sum(n)*.25||1)),z=STANCE[st].good===x.k?.4+.6*q:1;o.k=x.k;o.good=STANCE[st].good===x.k;o.out=1+(e[0]-1)*z;o.inn=1+(e[1]-1)*z;if(x.k==='charge')o.wall=1.5;if(x.k==='fire')o.wall=1.25;return o;}
+/** one wave. f: the saved battle with the orders of the player. returns what happened */
+function wave(b,R,f){var O=orderFx(f,b.turn),me=f&&f.kind==='def'?'D':'A',oA=me==='A'?O.out:O.inn,oD=me==='A'?O.inn:O.out;if(!b.turn){b.ma=.78+R()*.44;b.md=.78+R()*.44;}b.turn++;var arrows=b.turn<=3,ra=b.ma*(.85+R()*.3),rd=b.md*(.85+R()*.3),part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
+var toD=blow(b.A,b.D,ra*cover*oA,arrows,0),toA=blow(b.D,b.A,rd*oD,arrows,0),w1=b.w;
+if(b.w>0&&!arrows){var hit=0;for(var k=1;k<5;k++)hit+=b.A.n[k]*(k===4?30:3);b.w=Math.max(0,b.w-hit*.34*ra*(me==='A'?O.wall:1)+Math.min(b.w0*.024,b.D.n[4]*2.7));}
 var la={},ld={};for(k=1;k<5;k++){la[k]=Math.min(b.A.n[k],toA[k]);ld[k]=Math.min(b.D.n[k],toD[k]);b.A.n[k]-=la[k];b.D.n[k]-=ld[k];if(b.A.n[k]<.3)b.A.n[k]=0;if(b.D.n[k]<.3)b.D.n[k]=0;}
 var a=life(b.A)/(b.A.p0||1),d=life(b.D)/(b.D.p0||1);if(!b.D.p0)d=0;if(!b.A.p0)a=0;
-if(a<.32||d<.32)b.done=d<=a?'A':'D';else if(b.turn>=12)b.done='D';
-return{turn:b.turn,arrows:arrows,la:la,ld:ld,wall:w1-b.w,fell:w1>0&&b.w<=0,call:call||0,a:a,d:d,done:b.done};}
+if(a<.32||d<.32)b.done=d<=a?'A':'D';else if(b.turn>=32)b.done='D';b.la=a;b.ld=d;
+return{turn:b.turn,arrows:arrows,la:la,ld:ld,wall:w1-b.w,fell:w1>0&&b.w<=0,call:O.k,good:O.good,a:a,d:d,done:b.done};}
 function mySide(s,n,front){return side(n,(1+(has(s,'blades')?.1:0)+(has(s,'flame')?.1:0)),1+(has(s,'armor')?.1:0),front);}
 function best(n){var b=0,k,m=0;for(k=1;k<5;k++)if(n[k]>m){m=n[k];b=k;}return b;}
 function theirSide(n,sk){return side(n,sk,sk,n[3]>0&&n[3]>=n[1]*.5?3:best(n));}
@@ -148,9 +163,9 @@ function marchCost(n){return{food:sum(n)*2};}
 function attackBlock(s,i,n,now){if(s.over)return'העונה הסתיימה';if(s.fight)return'יש כבר קרב';if(s.riv[i].cool>now)return'המחנה מתאושש';if(!sum(n))return'בחרו לוחמים';if(!can(s,marchCost(n)))return'חסר מזון לדרך';return'';}
 /** the army leaves the camp. the battle is saved, so a closed page never loses it */
 function startAttack(s,i,n,front,now){if(attackBlock(s,i,n,now))return null;for(var k=1;k<5;k++){n[k]=Math.min(s.army[k],Math.max(0,Math.floor(n[k]||0)));}if(!sum(n))return null;pay(s,marchCost(n));for(k=1;k<5;k++)s.army[k]-=n[k];
-var e=rivArmy(s,i,now);s.fight={kind:'att',r:i,A0:clone(n),D0:e,front:front||0,sk:rivSkill(s,now),wl:Math.round(rivWall(s,i,now)),seed:(s.seed+now)%2147483647,call:0,t:now,est:(chance(s,i,n,front,now)||{}).p,loot:rivLoot(s,i,now)};s.fight.k=0;return s.fight;}
+var e=rivArmy(s,i,now);s.fight={kind:'att',r:i,A0:clone(n),D0:e,front:front||0,sk:rivSkill(s,now),wl:Math.round(rivWall(s,i,now)),seed:(s.seed+now)%2147483647,t:now,est:(chance(s,i,n,front,now)||{}).p,loot:rivLoot(s,i,now)};s.fight.k=0;return s.fight;}
 /** replays the saved battle up to where it stopped */
-function openFight(s){var f=s.fight,R=rng(f.seed),b=f.kind==='att'?battle(mySide(s,f.A0,f.front),theirSide(f.D0,f.sk),f.wl,1):battle(theirSide(f.A0,f.sk),mySide(s,f.D0,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);var log=[];for(var i=0;i<f.k&&!b.done;i++)log.push(wave(b,R,f.call===i+1?(f.kind==='att'?1:2):0));return{b:b,R:R,log:log};}
+function openFight(s){var f=s.fight,R=rng(f.seed),b=f.kind==='att'?battle(mySide(s,f.A0,f.front),theirSide(f.D0,f.sk),f.wl,1):battle(theirSide(f.A0,f.sk),mySide(s,f.D0,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);var log=[];for(var i=0;i<f.k&&!b.done;i++)log.push(wave(b,R,f));return{b:b,R:R,log:log};}
 function split(dead,h){var o={dead:{},back:{}};for(var k=1;k<5;k++){var d=Math.round(dead[k]||0),r=Math.round(d*h);o.back[k]=r;o.dead[k]=d-r;}return o;}
 function int(n){var o={};for(var k=1;k<5;k++)o[k]=Math.round(n[k]);return o;}
 function addRep(s,r){r.id=s.rid++;s.rep.unshift(r);if(s.rep.length>24)s.rep.length=24;s.unread++;return r;}
@@ -164,14 +179,18 @@ if(me){V.cur=Math.max(.35,V.cur*(1-.7*sum(hl)/(big||1)));if(win){var c=sum(mine)
 else{V.lost++;V.bonus+=fled?2:5;r.pts=0;s.stat.lose++;}}
 else{V.cur=Math.max(.4,V.cur-.15);if(win){r.pts=Math.round(8+big*.3);r.got=gainRes(s,{wood:big*9,stone:big*6,gold:big*4},1);s.stat.def++;V.bonus-=4;}else{var h=hidden(s);RES.forEach(function(x){var v=Math.round(Math.max(0,s.res[x]-h)*.2);s.res[x]-=v;r.took[x]=v;});V.bonus+=8;}}
 s.pts+=r.pts;s.fight=null;return addRep(s,r);}
-function autoFight(s,now){var O=openFight(s);while(!O.b.done)O.log.push(wave(O.b,O.R,0));return endFight(s,O,now);}
+function autoFight(s,now){var O=openFight(s);while(!O.b.done)O.log.push(wave(O.b,O.R,s.fight));return endFight(s,O,now);}
 
 /* attacks on the player are only planned while the player is here, so nobody is hit without having had the chance to see the warning */
 function plan(s,now){if(s.over||s.inc||s.fight||now<protectedUntil(s)||now-s.lastInc<10*H||s.guide<GUIDE.length)return false;var R=rng(s.seed+Math.floor(now/M)),t=0,i;if(R()>.5){s.lastInc=now-9.6*H;return false;}
 var w=RIV.map(function(r,i){var v=s.riv[i].cool>now?0:r.ag*(1+.4*Math.min(4,s.riv[i].beat));t+=v;return v;}),x=R()*t;for(i=0;i<w.length;i++){x-=w[i];if(x<0)break;}i=Math.min(i,7);if(!w[i])return false;
 var full=sum(rivArmy(s,i,now)),want=Math.min(full*.7,armyCap(s)*(.32+R()*.45)),d=(50+R()*130)*M;s.inc={r:i,at:now+d,seenAt:now,army:rivArmy(s,i,now,want/(full||1)),told:0};return true;}
-function strike(s,now){var c=s.inc;s.inc=null;s.lastInc=now;s.fight={kind:'def',r:c.r,A0:c.army,D0:clone(s.army),sk:rivSkill(s,now),wl:s.b.wall,seed:(s.seed+now)%2147483647,call:0,t:now,k:0};}
+function strike(s,now){var c=s.inc;s.inc=null;s.lastInc=now;s.fight={kind:'def',r:c.r,A0:c.army,D0:clone(s.army),sk:rivSkill(s,now),wl:s.b.wall,seed:(s.seed+now)%2147483647,t:now,k:0};}
 
+/* something small to find in the camp picture, only while the player is here */
+var FIND=22*M;
+function findAt(s,now){if(s.over||s.guide<3)return null;if(!s.find||(s.find.done&&now-s.find.t>=FIND))s.find={t:now,p:Math.floor(rng(s.seed+Math.floor(now/M))()*5),r:RES[Math.floor(rng(s.seed+Math.floor(now/M)+3)()*4)],done:0};return s.find.done?null:s.find;}
+function takeFind(s,now){var f=findAt(s,now);if(!f)return null;var g={};g[f.r]=Math.round((25+18*s.b.hq)*(f.r==='gold'?.5:1));f.done=1;f.t=now;return gainRes(s,g,1);}
 function goal(s,k,n){if(s.day)s.day.n[k]=(s.day.n[k]||0)+n;}
 /** new calendar day: three goals and one small story. rnd: random of the day, equal for everybody */
 function newDay(s,key,rnd){if(s.day&&s.day.key===key)return;var p=GOALS.slice(),o=[],k={};while(o.length<3){var g=p.splice(Math.floor(rnd()*p.length),1)[0];if(k[g[0]])continue;k[g[0]]=1;o.push(GOALS.indexOf(g));}s.day={key:key,g:o,n:{},got:{},tale:Math.floor(rnd()*TALES.length),told:0};}
@@ -199,22 +218,22 @@ guideStep(s);return ev;}
 function guideStep(s){var g=s.guide,ok=[idle(s)<=0,s.b.wood>1,s.stat.trained>=8,!!s.riv[0].seen||s.stat.scout>0,s.stat.win>0,s.b.wall>1];while(g<ok.length&&ok[g]){g++;}if(g!==s.guide&&s.guide<ok.length){for(var i=s.guide;i<g;i++)gainRes(s,i===5?{wood:200,stone:200,food:200,gold:80}:i===4?{wood:110,stone:130,food:60}:{wood:50,stone:50,food:60,gold:15},1);s.guide=g;}}
 function names(l){return l.map(function(k){return B[k].n;}).join(', ');}
 /** what is useful right now, best first. never empty for long: this is also what the simulation measures */
-function advice(s,now){var o=[],n;if(s.over)return[{k:'over',t:'העונה הסתיימה. אפשר לפתוח עונה חדשה',go:'army/reports/',b:'לסיכום'}];if(s.fight)return[{k:'fight',t:'הצבא באמצע קרב',go:'army/attack/',b:'לקרב'}];
+function advice(s,now){var o=[],n;if(s.over)return[{k:'over',t:'העונה הסתיימה. אפשר לפתוח עונה חדשה',go:'army/#log',b:'לסיכום'}];if(s.fight)return[{k:'fight',t:'הצבא באמצע קרב',go:'army/#fight',b:'לקרב'}];
 if(s.guide<GUIDE.length){var g=GUIDE[s.guide];return[{k:'guide',t:g.t,go:g.go,b:g.b,n:s.guide+1}];}
 if(s.day&&goalState(s).some(function(g){return g.done&&!g.got;}))o.push({k:'goal',t:'משימה הושלמה. הפרס מחכה',go:'army/#goals',b:'לפרס'});
 if((n=idle(s))>0&&RES.some(function(r){return s.work[r]<slots(s,r);}))o.push({k:'idle',t:n===1?'עובד אחד פנוי':n+' עובדים פנויים',go:'army/#work',b:'לעובדים'});
-if(s.build.length<builders(s)){var l=BK.filter(function(k){return!buildBlock(s,k);});if(l.length){l.sort(function(a,b){return want(s,b)-want(s,a);});o.push({k:'build',v:l[0],t:'הבונים פנויים. כדאי לשדרג: '+B[l[0]].n,go:'army/build/#b-'+l[0],b:'לבנייה'});}}
-if(!s.study&&s.b.lab){var q=LK.filter(function(k){return!studyBlock(s,k);});if(q.length)o.push({k:'study',v:q[0],t:'אפשר ללמוד: '+LAB[q[0]].n,go:'army/build/#lab',b:'למחקר'});}
+if(s.build.length<builders(s)){var l=BK.filter(function(k){return!buildBlock(s,k);});if(l.length){l.sort(function(a,b){return want(s,b)-want(s,a);});o.push({k:'build',v:l[0],t:'הבונים פנויים. כדאי לשדרג: '+B[l[0]].n,go:'army/#b-'+l[0],b:'לבנייה'});}}
+if(!s.study&&s.b.lab){var q=LK.filter(function(k){return!studyBlock(s,k);});if(q.length)o.push({k:'study',v:q[0],t:'אפשר ללמוד: '+LAB[q[0]].n,go:'army/#lab',b:'למחקר'});}
 var goodT=null,sc=null;for(var i=7;i>=0;i--){if(s.riv[i].cool>now)continue;var x=seen(s,i,now);if(x){if(goodT===null&&sum(s.army)){var c=chance(s,i,clone(s.army),0,now,40);if(c&&c.p>=60)goodT=i;}}else if(sum(s.army)>=.8*rivSize(s,i,now)&&sc===null)sc=i;}
-if(goodT!==null)o.push({k:'attack',v:goodT,t:'יש סיכוי טוב מול '+RIV[goodT].camp,go:'army/attack/?r='+goodT,b:'לקרב'});
-if(room(s)>=5&&s.train.length<3&&[1,2,3,4].some(function(u){return canTrain(s,u)>=5;}))o.push({k:'train',t:'יש מקום לעוד '+room(s)+' לוחמים',go:'army/build/#train',b:'לאימון'});
-if(!s.scout&&sc!==null&&goodT===null)o.push({k:'scout',v:sc,t:'כדאי לשלוח סיירים אל '+RIV[sc].camp,go:'army/attack/?r='+sc,b:'לסיור'});
+if(goodT!==null)o.push({k:'attack',v:goodT,t:'יש סיכוי טוב מול '+RIV[goodT].camp,go:'army/#r'+goodT,b:'לקרב'});
+if(room(s)>=5&&s.train.length<3&&[1,2,3,4].some(function(u){return canTrain(s,u)>=5;}))o.push({k:'train',t:'יש מקום לעוד '+room(s)+' לוחמים',go:'army/#train',b:'לאימון'});
+if(!s.scout&&sc!==null&&goodT===null)o.push({k:'scout',v:sc,t:'כדאי לשלוח סיירים אל '+RIV[sc].camp,go:'army/#r'+sc,b:'לסיור'});
 if(!s.trip&&!s.inc&&sum(s.army)>=5)o.push({k:'trip',t:'משלחת יכולה לצאת ולהביא משאבים',go:'army/#trip',b:'למשלחת'});
-if(!s.scout&&!o.some(function(x){return x.k==='scout';})&&sum(s.army)>7){for(i=7;i>=0;i--)if(s.riv[i].cool<=now&&!seen(s,i,now)&&sum(s.army)>=.45*rivSize(s,i,now)){o.push({k:'scout',v:i,t:'מה קורה אצל '+RIV[i].n+'? סיירים יכולים לבדוק',go:'army/attack/?r='+i,b:'לסיור'});break;}}
+if(!s.scout&&!o.some(function(x){return x.k==='scout';})&&sum(s.army)>7){for(i=7;i>=0;i--)if(s.riv[i].cool<=now&&!seen(s,i,now)&&sum(s.army)>=.45*rivSize(s,i,now)){o.push({k:'scout',v:i,t:'מה קורה אצל '+RIV[i].n+'? סיירים יכולים לבדוק',go:'army/#r'+i,b:'לסיור'});break;}}
 if(s.day&&!s.day.told)o.push({k:'tale',t:TALES[s.day.tale].t,go:'army/#tale',b:'לראות'});
 return o;}
 function want(s,k){var l=s.b[k],w={hq:3.2,wood:2.2,stone:2.1,food:2.2,gold:2,store:2,train:2.6,wall:1.6,homes:2.6,tower:1.2,lab:2,heal:1.4}[k];return w-l*.55+(k==='hq'?l*.12:0)+(k==='store'&&RES.some(function(r){return s.res[r]>cap(s)*.85;})?2:0);}
 
-var E={H:H,M:M,DAY:DAY,DAYS:DAYS,RES:RES,RN:RN,U:U,B:B,BK:BK,MAXL:MAXL,LAB:LAB,LK:LK,RIV:RIV,GUIDE:GUIDE,TALES:TALES,fresh:fresh,sum:sum,clone:clone,rng:rng,has:has,protectedUntil:protectedUntil,dayNo:dayNo,workers:workers,idle:idle,slots:slots,perWorker:perWorker,rate:rate,cap:cap,hidden:hidden,armyCap:armyCap,inTraining:inTraining,room:room,builders:builders,buildCost:buildCost,buildTime:buildTime,buildBlock:buildBlock,build:build,trainEach:trainEach,canTrain:canTrain,gift:gift,train:train,studyCost:studyCost,studyTime:studyTime,studyBlock:studyBlock,study:study,trade:trade,can:can,rivArmy:rivArmy,rivSize:rivSize,rivWall:rivWall,rivLoot:rivLoot,rivSkill:rivSkill,score:score,table:table,place:place,seen:seen,scout:scout,scoutTime:scoutTime,scoutCost:scoutCost,TRIPS:TRIPS,tripMax:tripMax,tripGain:tripGain,trip:trip,away:away,FRESH:FRESH,chance:chance,defChance:defChance,healed:healed,marchCost:marchCost,attackBlock:attackBlock,startAttack:startAttack,openFight:openFight,wave:wave,endFight:endFight,autoFight:autoFight,life:life,plan:plan,newDay:newDay,goalPay:goalPay,goalState:goalState,claim:claim,taleFx:taleFx,tale:tale,sync:sync,guideStep:guideStep,advice:advice,best:best,want:want};
+var E={H:H,M:M,DAY:DAY,DAYS:DAYS,RES:RES,RN:RN,U:U,B:B,BK:BK,MAXL:MAXL,LAB:LAB,LK:LK,RIV:RIV,GUIDE:GUIDE,TALES:TALES,fresh:fresh,sum:sum,clone:clone,rng:rng,has:has,protectedUntil:protectedUntil,dayNo:dayNo,workers:workers,idle:idle,slots:slots,perWorker:perWorker,rate:rate,cap:cap,hidden:hidden,armyCap:armyCap,inTraining:inTraining,room:room,builders:builders,buildCost:buildCost,buildTime:buildTime,buildBlock:buildBlock,build:build,trainEach:trainEach,canTrain:canTrain,gift:gift,train:train,studyCost:studyCost,studyTime:studyTime,studyBlock:studyBlock,study:study,trade:trade,can:can,rivArmy:rivArmy,rivSize:rivSize,rivWall:rivWall,rivLoot:rivLoot,rivSkill:rivSkill,score:score,table:table,place:place,seen:seen,scout:scout,scoutTime:scoutTime,scoutCost:scoutCost,TRIPS:TRIPS,tripMax:tripMax,tripGain:tripGain,trip:trip,away:away,FRESH:FRESH,chance:chance,defChance:defChance,healed:healed,marchCost:marchCost,attackBlock:attackBlock,startAttack:startAttack,openFight:openFight,wave:wave,STANCE:STANCE,ORD:ORD,FX:FX,stance:stance,orderBlock:orderBlock,order:order,orderFx:orderFx,OLEN:OLEN,OWAIT:OWAIT,findAt:findAt,takeFind:takeFind,taleOf:function(s){return TALES[s.day.tale];},endFight:endFight,autoFight:autoFight,life:life,plan:plan,newDay:newDay,goalPay:goalPay,goalState:goalState,claim:claim,taleFx:taleFx,tale:tale,sync:sync,guideStep:guideStep,advice:advice,best:best,want:want};
 if(typeof module!=='undefined'&&module.exports)module.exports=E;else root.AE=E;
 })(typeof window!=='undefined'?window:this);
