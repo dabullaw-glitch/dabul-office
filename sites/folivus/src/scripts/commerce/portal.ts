@@ -215,15 +215,26 @@ function firmPanel(x: any): HTMLElement {
       if (r.status !== 200) return say(msg, errText(r), 'bad');
       say(msg, r.issues.length ? 'הטיוטה נשמרה. לפני פרסום צריך לתקן: ' + r.issues.join(' ') : 'הטיוטה נשמרה ועוברת את הבדיקות.', r.issues.length ? 'bad' : 'ok'); dirty('הטיוטה נשמרה, ועוד לא פורסמה');
     });
-    $('[data-submit]', pane).addEventListener('click', async () => {
-      const r = await api('profile_submit', { firm: f.id, data: collect() }, true);
-      if (r.status !== 200) return say(msg, errText(r), 'bad');
-      say(msg, r.published ? 'הפרופיל עבר את הבדיקות ופורסם. הוא יופיע באתר בעדכון הקרוב.' : 'הפרופיל לא פורסם: ' + r.issues.join(' '), r.published ? 'ok' : 'bad');
+    // 28.12.2026 (owner): a press that got no answer yet looked like nothing happened, and one office pressed 18 times and got 18
+    // mails. Now one press = one request: the button waits, and the same details are not sent again after they were published.
+    let sent = x.draft?.status === 'published' ? JSON.stringify(collect()) : '';
+    const SOON = 'השינוי יופיע בעמוד המשרד תוך כחצי שעה.';
+    $('[data-submit]', pane).addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement; if (btn.disabled) return;
+      const now = JSON.stringify(collect());
+      if (now === sent) { say(msg, 'אין שינויים חדשים לפרסם. השינוי האחרון כבר נשמר ופורסם, והוא מופיע בעמוד המשרד תוך כחצי שעה מהשמירה.', 'ok'); dirty('הכול כבר נשמר'); return; }
+      btn.disabled = true; btn.textContent = 'מפרסמים...'; dirty('שומרים את השינויים...');
+      const r = await api('profile_submit', { firm: f.id, data: JSON.parse(now) }, true);
+      btn.disabled = false; btn.textContent = 'שמירה ופרסום';
+      if (r.status !== 200) { dirty('השינויים לא נשמרו. אפשר לנסות שוב'); return say(msg, errText(r), 'bad'); }
+      say(msg, r.published ? 'השינויים נשמרו ופורסמו. ' + SOON : 'הפרופיל לא פורסם: ' + r.issues.join(' '), r.published ? 'ok' : 'bad');
+      if (!r.published) dirty('השינויים עוד לא פורסמו');
+      else sent = now;
       if (!r.published) return;
       // what was published is what the home screen counts now
-      const c: any = collect(); Object.assign(f, { phone: c.base.phone, address: c.base.address, city_slug: c.base.city_slug, website: c.base.website, areas: c.base.areas, branches: c.base.branches });
+      const c: any = JSON.parse(now); Object.assign(f, { phone: c.base.phone, address: c.base.address, city_slug: c.base.city_slug, website: c.base.website, areas: c.base.areas, branches: c.base.branches });
       if (open) f.extended = { ...(f.extended || {}), logo: c.logo, whatsapp: c.whatsapp }; x.draft = { data: c, status: 'published', issues: [] };
-      $('[data-htag]', pane).innerHTML = tagOf(!!hoursOf(x)); dirty('הכול נשמר ופורסם'); home(); openPlans = plansView($('[data-pickbox]', el), x, ui);
+      $('[data-htag]', pane).innerHTML = tagOf(!!hoursOf(x)); dirty('נשמר ופורסם. ' + SOON); home(); openPlans = plansView($('[data-pickbox]', el), x, ui);
     });
   }
   lawyersPane($('[data-pane="lawyers"]', el), x, f, msg);
