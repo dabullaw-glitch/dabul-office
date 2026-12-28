@@ -1,6 +1,6 @@
 // Melon tower. The tower is a chain of joints: every joint feels the real weight above it, springs back, and slips when the weight passes its support
 (function(){
-var GR=900,KEEP=8,KIND={oval:{w:138,h:107,m:1.15},long:{w:146,h:92,m:1.05},half:{w:134,h:84,m:.7,top:.78},small:{w:86,h:92,m:.55}};
+var GR=900,KEEP=7,KIND={oval:{w:138,h:107,m:1.15},long:{w:146,h:92,m:1.05},half:{w:134,h:84,m:.7,top:.78},small:{w:86,h:92,m:.55}};
 Object.keys(KIND).forEach(function(k){var d=KIND[k];d.e=d.h*(d.top||.94);});
 var JUICE=['#E8344A','#F2566A','#C81F38','#FF8A93'],SEED='#1B1210',WORD=['יפה','מדויק','מושלם','איזה דיוק','בלתי נתפס'];
 var S;
@@ -12,7 +12,7 @@ function pose(){var x=0,y=0,a=0,i,m,d;for(i=0;i<S.T.length;i++){m=S.T[i];d=KIND[
 function wobble(G,dt){var T=S.T,n=T.length,b=Math.max(1,n-KEEP),M=0,MX=0,i,j,m,cut=0;
  for(i=n-1;i>=b;i--){m=T[i];M+=KIND[m.k].m;MX+=KIND[m.k].m*m.x;var I=0,Y=0;for(j=i;j<n;j++){var o=T[j],mm=KIND[o.k].m,rx=o.x-m.px,ry=o.y-m.py;I+=mm*(rx*rx+ry*ry);Y+=mm*Math.abs(ry);}
   var up=n-1-i,X=MX/M-m.px,k=GR*Y*(3.4+up*1.5),damp=I*(1.7+.12*up);
-  m.w+=((GR*M*X+S.wind*M*Math.abs(Y/M)*.42-k*m.a)-damp*m.w)/I*dt;
+  m.w+=((GR*M*X+S.wind*M*Math.abs(Y/M)*.24-k*m.a)-damp*m.w)/I*dt;
   var half=.47*Math.min(KIND[m.k].w,KIND[T[i-1].k].w*1.05);if(Math.abs(X)>half||Math.abs(m.a)>.62)cut=i;m.load=Math.abs(X)/half;}
  for(i=b;i<n;i++)T[i].a+=T[i].w*dt;
  for(i=0;i<n;i++){m=T[i];if(m.sq)m.sq=Math.abs(m.sq)<.002&&Math.abs(m.sv)<.02?0:(m.sv+=(-420*m.sq-13*m.sv)*dt,m.sq+m.sv*dt);}
@@ -56,7 +56,7 @@ function back(G,c){var s=sc(G),low=-(G.h-base(G)),up=Math.max(0,low-S.cy),lim=23
  x=G.clamp(x,G.w-iw,0);
  if(y>-2){var g=c.createLinearGradient(0,0,0,Math.max(1,Math.min(G.h,y)));g.addColorStop(0,sky(y));g.addColorStop(1,sky(Math.max(0,y-G.h)));c.fillStyle=g;c.fillRect(0,0,G.w,Math.min(G.h,y)+1);
   if(y>2600){c.fillStyle='#fff';for(var i=0;i<60;i++){var sy=((i*197.3+up*.12)%G.h),a=Math.min(1,(y-2600)/2600)*(.35+.6*Math.abs(Math.sin(i*7+G.t*(.5+i%3*.3))));c.globalAlpha=a;c.fillRect((i*331.7)%G.w,sy,1.6+i%3*.7,1.6+i%3*.7);}c.globalAlpha=1;}}
- if(y<G.h){c.drawImage(G.img.bg,x,y,iw,1920*s);}
+ if(y<G.h){c.drawImage(G.img.bg,x,y,iw,1920*s);if(y>-300){var b=c.createLinearGradient(0,y,0,y+300);b.addColorStop(0,'rgb(54,105,188)');b.addColorStop(1,'rgba(54,105,188,0)');c.fillStyle=b;c.fillRect(0,y-1,G.w,301);}}
  CL.forEach(function(q){var yy=G.h-q.y+up*.8;if(yy<-260||yy>G.h+260)return;var w=G.w+700,xx=((q.x*w+(G.t+20)*q.v)%w)-400;c.globalAlpha=.85;var r=G.frames.cl[q.f];c.drawImage(G.img.cl,r[0],r[1],r[2],r[3],xx,yy,r[2]*q.s,r[3]*q.s);c.globalAlpha=1;});}
 function melon(G,c,k,x,y,r,o){o=o||{};var d=KIND[k],s=o.s||1;G.sprite(c,'m',k,x,y,{w:(d?d.w:120)*s,rot:r,flip:o.flip,sx:1+(o.sq||0)*.6,sy:1-(o.sq||0)});}
 function draw(G,c){back(G,c);G.world(c,function(){var i,m,d;

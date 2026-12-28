@@ -108,7 +108,7 @@ function rivArmy(s,i,now,frac){var r=RIV[i],n=rivSize(s,i,now)*s.riv[i].cur*(fra
 function rivWall(s,i,now){return Math.min(12,Math.round((RIV[i].w+(RIV[i].w?.42:.12)*days(s,now))*10)/10);}
 function rivSkill(s,now){return 1+.016*days(s,now);}
 function rivLoot(s,i,now){var r=RIV[i],n=rivSize(s,i,now),k=(13*n+150)*s.riv[i].loot,o={};RES.forEach(function(x){o[x]=Math.round(k*(x==='gold'?.45:.8)*(x===r.rich?1.7:1)/5)*5;});return o;}
-function rivScore(s,i,now){var d=days(s,now),r=RIV[i],w=Math.sin(d*1.9+i*2.1)*.035+1;return Math.max(10,Math.round((60+r.n0*9+d*(24+r.n0*2.9))*w+s.riv[i].bonus));}
+function rivScore(s,i,now){var d=days(s,now),r=RIV[i],w=Math.sin(d*1.9+i*2.1)*.035+1;return Math.max(10,Math.round((50+r.n0*13+d*(22+r.n0*3))*w+s.riv[i].bonus));}
 function score(s){var lv=0;BK.forEach(function(k){lv+=s.b[k];});return Math.round(lv*6+(sum(s.army)+outside(s)+away(s))*1.1+Object.keys(s.lab).length*12+s.pts);}
 function table(s,now){var l=RIV.map(function(r,i){return{i:i,n:r.n,camp:r.camp,p:rivScore(s,i,now)};});l.push({i:-1,n:'המחנה שלכם',camp:'סלע ואש',p:score(s)});l.sort(function(a,b){return b.p-a.p||a.i-b.i;});return l;}
 function place(s,now){return table(s,now).findIndex(function(x){return x.i<0;})+1;}
@@ -160,7 +160,7 @@ var m0=me?f.A0:f.D0,h0=me?f.D0:f.A0;for(k=1;k<5;k++){mine[k]=Math.min(m0[k],mine
 var sp=split(lost,healed(s));for(k=1;k<5;k++)s.army[k]=(me?s.army[k]:0)+mine[k]+sp.back[k];
 var r={t:now,kind:f.kind,r:f.r,win:win,fled:!!fled,m0:clone(m0),dead:sp.dead,back:sp.back,h0:clone(h0),hl:hl,wall0:b.wl,wall:b.w0?Math.round(b.w/b.w0*100):0,log:O.log.map(function(w){return{a:Math.round((me?w.a:w.d)*100),d:Math.round((me?w.d:w.a)*100),fell:w.fell,arrows:w.arrows,call:w.call};}),est:f.est,got:{},took:{},pts:0};
 var V=s.riv[f.r],big=sum(h0);
-if(me){V.cur=Math.max(.35,V.cur*(1-.7*sum(hl)/(big||1)));if(win){var c=sum(mine)*60*(has(s,'carts')?1.2:1),L=f.loot,t=sum(L),q=Math.min(1,c/t),g={};each(L,function(x,v){g[x]=Math.round(v*q);});r.got=gainRes(s,g,1);r.full=q<1;V.loot=.08;V.beat++;V.cool=now+8*H;r.pts=Math.round((7+Math.min(70,big*.24))*Math.max(.2,1-.15*(V.beat-1)));V.bonus-=Math.round(r.pts*.6);s.stat.win++;s.stat.loot+=sum(r.got);goal(s,'win',1);}
+if(me){V.cur=Math.max(.35,V.cur*(1-.7*sum(hl)/(big||1)));if(win){var c=sum(mine)*60*(has(s,'carts')?1.2:1),L=f.loot,t=sum(L),q=Math.min(1,c/t),g={};each(L,function(x,v){g[x]=Math.round(v*q);});r.got=gainRes(s,g,1);r.full=q<1;V.loot=.08;V.beat++;V.cool=now+8*H;r.pts=Math.round((5+Math.min(70,big*.24))*Math.max(.2,1-.15*(V.beat-1)));V.bonus-=Math.round(r.pts*.6);s.stat.win++;s.stat.loot+=sum(r.got);goal(s,'win',1);}
 else{V.lost++;V.bonus+=fled?2:5;r.pts=0;s.stat.lose++;}}
 else{V.cur=Math.max(.4,V.cur-.15);if(win){r.pts=Math.round(8+big*.3);r.got=gainRes(s,{wood:big*9,stone:big*6,gold:big*4},1);s.stat.def++;V.bonus-=4;}else{var h=hidden(s);RES.forEach(function(x){var v=Math.round(Math.max(0,s.res[x]-h)*.2);s.res[x]-=v;r.took[x]=v;});V.bonus+=8;}}
 s.pts+=r.pts;s.fight=null;return addRep(s,r);}
@@ -185,7 +185,7 @@ function tale(s,c){if(s.day.told)return null;var f=taleFx(s,c),need={};each(f,fu
 function sync(s,now){var ev=[],guard=0;if(now<s.t){var back=s.t-now;s.t=now;[].concat(s.build,s.study||[],s.scout||[],s.trip||[]).forEach(function(q){q.end=Math.min(q.end,now+q.dur);});if(s.train[0])s.train[0].next=Math.min(s.train[0].next,now+s.train[0].each);if(s.inc)s.inc.at-=back;s.lastInc=Math.min(s.lastInc,now);s.start=Math.min(s.start,now);}
 var stop=Math.min(now,s.start+DAYS*DAY);
 while(!s.over&&guard++<5000){var t=stop,what=null;s.build.forEach(function(q){if(q.end<=t){t=q.end;what=q;}});if(s.study&&s.study.end<=t){t=s.study.end;what='study';}if(s.scout&&s.scout.end<=t){t=s.scout.end;what='scout';}if(s.trip&&s.trip.end<=t){t=s.trip.end;what='trip';}if(s.train[0]&&s.train[0].next<=t){t=s.train[0].next;what='train';}if(s.inc&&s.inc.at<=t){t=s.inc.at;what='inc';}
-t=Math.max(t,s.t);var dt=(t-s.t)/H;if(dt>0){var C=cap(s);RES.forEach(function(r){var b=s.res[r];if(b<C){s.res[r]=Math.min(C,b+rate(s,r)*dt);goal(s,'gather',s.res[r]-b);}});s.riv.forEach(function(v){v.cur=Math.min(1,v.cur+dt/11);v.loot=Math.min(1,v.loot+dt/26);});s.t=t;}
+t=Math.max(t,s.t);var dt=(t-s.t)/H;if(dt>0){var C=cap(s);RES.forEach(function(r){var b=s.res[r];if(b<C){s.res[r]=Math.min(C,b+rate(s,r)*dt);goal(s,'gather',s.res[r]-b);}});s.riv.forEach(function(v){v.cur=Math.min(1,v.cur+dt/11);v.loot=Math.min(1,v.loot+dt/26);});if(s.guide>=GUIDE.length){var me=score(s);for(var z=3;z<8;z++){var gap=me-rivScore(s,z,t);if(gap>0)s.riv[z].bonus+=gap*Math.min(.5,dt/24*(.16+.06*(z-3)));}}s.t=t;}
 if(!what)break;
 if(what==='study'){s.lab[s.study.k]=1;ev.push({k:'study',v:s.study.k});s.study=null;}
 else if(what==='scout'){var i=s.scout.r;s.riv[i].seen=lookAt(s,i,t);s.scout=null;s.stat.scout++;goal(s,'scout',1);ev.push({k:'scout',v:i});}

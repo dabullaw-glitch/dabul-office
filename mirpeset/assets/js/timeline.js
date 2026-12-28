@@ -13,7 +13,7 @@ function top_(){if(innerWidth<761)st.scrollIntoView({block:'start',behavior:'aut
 function home(focus){S=null;mode(false);today=DAY.now();var r=DAY.rec(G,today),k=DAY.streak(G),ch=challengeBox(G,begin);
  if(r&&!r.pr){result({n:today,rec:r,old:true});if(ch)box.prepend(ch);return;}
  var go=el('button',{type:'button',class:'btn big',text:'להתחיל',onclick:function(){begin(today);}});
- put(ch,el('p',{class:'da-day',text:'יום '+today+', '+DAY.long(today)}),el('h2',{text:'שבעה אירועים, שלושה ניסיונות'}),el('p',{class:'da-how',text:'גוררים כל אירוע למקום שלו, או מזיזים בחצים. מה שקרה קודם עומד למעלה. אחרי כל בדיקה האירועים שבמקום ננעלים, והשנה שלהם מתגלה.'}),el('div',{class:'btns da-go'},[go]),k?el('p',{class:'da-st',text:'הרצף שלך: '+DAY.days(k)}):null);if(focus)go.focus();}
+ put(ch,el('p',{class:'da-day',text:'יום '+today+', '+DAY.long(today)}),el('h2',{text:'מה קדם למה?'}),el('p',{class:'da-how',text:'שבעה אירועים, שלושה ניסיונות. מסדרים לפי הזמן: מה שקרה קודם עומד למעלה. גוררים, או מזיזים בחצים.'}),el('div',{class:'btns da-go'},[go]),k?el('p',{class:'da-st',text:'הרצף שלך: '+DAY.days(k)}):null);if(focus)go.focus();}
 function begin(n){S={n:n,e:events(n),o:start(n),lock:[0,0,0,0,0,0,0],t:1,real:n===DAY.now(),rows:[],hist:[]};mode(true);board();top_();}
 /* ---- the board. rows sit on fixed steps and slide between them ---- */
 function board(){var l=S.ul=el('ol',{class:'tl-l','aria-label':'האירועים, מהמוקדם אל המאוחר'});

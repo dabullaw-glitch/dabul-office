@@ -1,0 +1,10 @@
+(function(){
+var bd=$('#bd'),q=$('#q'),p=store.get('kids.msize',3),open=[],left=0,busy=false,t1=0;
+function seg(){$$('#lv button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.v===p);});}
+function fit(){var n=p*2,g=10,r=.86,w=bd.clientWidth,h=bd.clientHeight,b=[0,1];for(var c=2;c<=n/2;c++){if(n%c)continue;var row=n/c,s=Math.min((w-g*(c-1))/c,(h-g*(row-1))/row*r);if(s>b[0])b=[s,c];}var s=Math.min(b[0],190);bd.style.gridTemplateColumns='repeat('+b[1]+','+s+'px)';bd.style.setProperty('--s',s+'px');bd.style.setProperty('--h',s/r+'px');}
+function face(b,v){b.classList.toggle('up',v);b.setAttribute('aria-label',v?KD.W[b.dataset.k][0]:'קלף '+b.dataset.n);}
+function start(){clearTimeout(t1);seg();busy=false;open=[];left=p;q.textContent='מוצאים זוגות';bd.textContent='';var k=KD.mix(KD.KEYS).slice(0,p);fit();KD.mix(k.concat(k)).forEach(function(x,i){var b=el('button',{type:'button','data-k':x,'data-n':i+1,'aria-label':'קלף '+(i+1)},[el('span',{class:'bk'},[el('img',{src:BASE+'img/kids_star.webp',alt:''})]),el('span',{class:'fr'},[el('img',{src:KD.pic(x),alt:''})])]);b.onclick=function(){flip(b);};bd.append(b);});}
+function flip(b){if(busy||b.classList.contains('up'))return;face(b,true);KD.fx('flip');open.push(b);var w=KD.W[b.dataset.k][0];if(open.length===1){KD.say(w);return;}busy=true;var a=open[0];open=[];if(a.dataset.k===b.dataset.k){setTimeout(function(){a.classList.add('ok');b.classList.add('ok');[a,b].forEach(function(x){var m=KD.mid(x);KD.burst(m[0],m[1]);});KD.fx('good');KD.say('זוג! '+w);left--;busy=false;q.textContent=left?KD.W[a.dataset.k][0]+' ו'+w:'מצאת את כל הזוגות!';if(!left)win();},430);}else{KD.say(w);t1=setTimeout(function(){face(a,false);face(b,false);KD.fx('soft');busy=false;},1250);}}
+function win(){t1=setTimeout(function(){KD.say('כל הכבוד! מצאת את כל הזוגות');KD.sticker();},900);}
+$$('#lv button').forEach(function(b){b.onclick=function(){p=+b.dataset.v;store.set('kids.msize',p);KD.fx('tap');start();};});$('#ag').onclick=function(){KD.fx('tap');start();};addEventListener('resize',fit);window.MM={left:function(){return left;},busy:function(){return busy;}};seg();KD.gate(start);
+})();

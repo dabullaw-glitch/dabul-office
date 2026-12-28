@@ -5,7 +5,7 @@ function pic(k){return U.img('s_m_'+S.M[k].i+'.webp');}
 function bar(l,v,m,t){return el('div',{class:'bar'},[el('span',{text:l}),el('i',{},[el('u',{style:'background:var(--hot);width:'+Math.min(100,v/m*100)+'%'})]),el('em',{text:String(t===undefined?v:t)})]);}
 function ln(a,b,no){return el('div',{class:'ln'+(no?' no':'')},[el('span',{class:'muted',text:a}),el('span',{style:'font-weight:600',text:b})]);}
 function spec(){var k=pick,m=S.M[k],x=s(),shut=m.lv>x.lv.works,o=$('#spec'),i=$('#mc'),src=pic(k);if(i.getAttribute('src')!==src){i.src=src;i.classList.remove('in2');void i.offsetWidth;i.classList.add('in2');}i.alt=m.n;i.classList.toggle('shut',shut);var f=document.activeElement===R.go&&R.go;o.textContent='';
-o.append(el('div',{},[el('h2',{text:m.n}),el('p',{class:'muted',text:m.t})]),bar('חיים',m.hp,400),bar('התקפה',m.atk,50),bar('מהירות',m.sp,6,m.sp+' מתוך 6'));
+o.append(el('div',{},[el('h2',{text:m.n}),el('p',{class:'muted',text:m.t})]),bar('חיים',m.hp,400),bar('התקפה',m.atk,50),bar('מהירות',m.sp,6));
 R.st=ln('פלדה','');R.pa=ln('חלקים','');o.append(R.st,R.pa,ln('זמן בנייה',S.time(S.secs(k))));
 R.jobs=el('div',{style:'display:grid;gap:8px'});o.append(R.jobs);x.jobs.forEach(function(j){var u,t;R.jobs.append(el('div',{class:'ln'},[el('span',{text:'בהרכבה: '+S.M[j.k].n}),t=el('span',{class:'muted'})]),el('i',{class:'st-b','aria-hidden':'true'},[u=el('u')]));j._u=null;UJ.push([j,u,t]);});
 R.go=el('button',{type:'button',class:'btn full',onclick:function(){if(S.build(pick)){U.snd('big');U.toast(S.M[pick].n+' בהרכבה');U.act();}}});o.append(R.go);if(!x.lv.works){R.go.hidden=true;o.append(el('a',{class:'btn full',href:BASE+'steel/#b-works',text:x.lv.parts<3?'קודם בית מלאכה ברמה 3':'לפתוח את האולם בעיר'}));}if(f)R.go.focus({preventScroll:true});}

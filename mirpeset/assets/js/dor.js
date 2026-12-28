@@ -11,9 +11,9 @@ function mode(p){st.classList.toggle('on',p);document.body.classList.toggle('da-
 /* ---- first screen ---- */
 function home(focus){stop();S=null;mode(false);today=DAY.now();var r=DAY.rec(G,today),k=DAY.streak(G),ch=challengeBox(G,begin);
  if(r&&!r.pr){result({n:today,rec:r,old:true});if(ch)box.prepend(ch);return;}
- var how=el('p',{class:'da-how'});function say(){how.textContent=opt.mode==='solo'?'חמש שאלות קלות לצעירים וחמש קלות למבוגרים. נקודה על כל תשובה נכונה.':'הטלפון עובר בין שתי קבוצות. שאלה מהעולם שלכם שווה נקודה, שאלה מהעולם של האחרים שווה שתיים.';}say();
+ var how=el('p',{class:'da-how'});function say(){how.textContent=opt.mode==='solo'?'עשר שאלות, אותן שאלות לכולם. חמש קלות לצעירים וחמש קלות למבוגרים.':'עשר שאלות, והטלפון עובר בין שתי קבוצות. שאלה מהעולם שלכם שווה נקודה, שאלה מהעולם של האחרים שווה שתיים.';}say();
  var go=el('button',{type:'button',class:'btn big',text:'להתחיל',onclick:function(){begin(today);}});
- put(ch,el('p',{class:'da-day',text:'יום '+today+', '+DAY.long(today)}),el('h2',{text:'עשר שאלות, אותן שאלות לכולם'}),how,
+ put(ch,el('p',{class:'da-day',text:'יום '+today+', '+DAY.long(today)}),el('h2',{text:'דור מול דור'}),how,
   chips('מי משחק?',[['solo','לבד'],['teams','שתי קבוצות']],opt.mode,function(v){opt.mode=v;store.set('dor.opt',opt);say();}),
   chips('שעון',[[true,'עם שעון'],[false,'בלי שעון']],opt.clock,function(v){opt.clock=v;store.set('dor.opt',opt);}),
   el('div',{class:'btns da-go'},[go]),k?el('p',{class:'da-st',text:'הרצף שלך: '+DAY.days(k)}):null);if(focus)go.focus();}
@@ -59,7 +59,7 @@ function result(o){var r=o.rec,n=o.n,t=r.k==='t'&&r.p,c=CH.read(),w=t?(r.p[0]===
  var k=DAY.streak(G),v=el('div',{class:'da-r'},[el('p',{class:'da-day',text:'יום '+n+', '+DAY.long(n)+(r.pr?', אימון':'')}),el('h2',{class:'da-big',tabindex:'-1',text:w}),el('p',{class:'da-how',text:t?TEAM[0]+' '+r.p[0]+', '+TEAM[1]+' '+r.p[1]:word(r.s)+'. זמן: '+time(r.t)}),marks(r.m,r.s+' תשובות נכונות מתוך 10')]);
  if(!o.old&&c&&c.g===G&&c.d===n&&!t)v.append(el('p',{class:'da-vs',text:r.s>c.s?'ניצחת את '+c.n+', '+r.s+' מול '+c.s:r.s===c.s?'תיקו עם '+c.n:c.n+' עדיין בראש, '+c.s+' מול '+r.s}));
  if(!t)v.append(nameField());
- v.append(el('div',{class:'btns'},[el('button',{type:'button',class:'btn',text:t?'לשתף את התוצאה':'לשלוח אתגר',onclick:function(){shareText(txt(),url());}}),el('button',{type:'button',class:'btn line',text:'להעתיק',onclick:function(){copyText(txt()+'\n'+url());}})]));
+ v.append(el('div',{class:'btns'},[el('button',{type:'button',class:'btn',text:t?'לשתף':'לשלוח אתגר',onclick:function(){shareText(txt(),url());}}),el('button',{type:'button',class:'btn line',text:'להעתיק',onclick:function(){copyText(txt()+'\n'+url());}})]));
  var lg=!t&&n>DAY.now()-7&&leagueRow(n,G,r.s);if(lg)v.append(lg);
  v.append(el('p',{class:'da-st',text:(k?'הרצף שלך: '+DAY.days(k)+'. ':'')+'שאלות חדשות מחכות כאן אחרי חצות.'}));
  v.append(el('div',{class:'da-ln'},[el('button',{type:'button',text:'לשחק שוב',onclick:function(){var m=$('.da-ag',v);if(m)return m.remove();v.append(el('div',{class:'da-ag btns'},[['solo','לבד'],['teams','שתי קבוצות']].map(function(x){return el('button',{type:'button',class:'btn line',text:x[1],onclick:function(){opt.mode=x[0];store.set('dor.opt',opt);begin(n);}});})));}}),el('button',{type:'button',text:'לראות את התשובות',onclick:function(){load(n).then(function(q){list($('#ansb'),q);$('#anst').textContent='התשובות של יום '+n;$('#ans').scrollIntoView();$('#anst').focus({preventScroll:true});});}})]));

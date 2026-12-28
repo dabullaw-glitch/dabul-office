@@ -16,14 +16,16 @@ var fbm=noise(11),NM=null;
 // ready made noise pictures (tile without a seam), read many times. Much faster on phones
 function grain(u,v,f,big){if(!NM)NM=[0,1].map(function(k){var a=new Float32Array(65536);for(var y=0;y<256;y++)for(var x=0;x<256;x++)a[y*256+x]=fbm(x/256+k*.37,y/256,k?16:4,k?4:6);return a;});
  var a=NM[big?0:1],x=u*f*256,y=v*f*256,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;i&=255;j&=255;var i2=(i+1)&255,j2=(j+1)&255;return(a[j*256+i]*(1-fx)+a[j*256+i2]*fx)*(1-fy)+(a[j2*256+i]*(1-fx)+a[j2*256+i2]*fx)*fy;}
-function canvas(w,h,draw){var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c;}
-function heightOf(c){var w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Float32Array(w*h);for(var i=0;i<o.length;i++)o[i]=d[i*4]/255;return o;}
+function canvas(w,h,draw){var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h);return c;}
+function heightOf(c){var w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,o=new Float32Array(w*h);for(var i=0;i<o.length;i++)o[i]=d[i*4]/255;
+ // soft edges for the carving
+ for(var k=0,n=w>600?2:1;k<n;k++){var p=o.slice();for(var y=0;y<h;y++)for(var x=0,l=((y+h-1)%h)*w,q=y*w,b=((y+1)%h)*w;x<w;x++){var a=(x+w-1)%w,z=(x+1)%w;o[q+x]=(p[l+a]+p[l+z]+p[b+a]+p[b+z]+2*(p[l+x]+p[b+x]+p[q+a]+p[q+z])+4*p[q+x])/16;}}return o;}
 function normalTex(H,w,h,k){var d=new Uint8Array(w*h*4);for(var y=0;y<h;y++)for(var x=0;x<w;x++){var l=H[y*w+(x+w-1)%w],r=H[y*w+(x+1)%w],u=H[((y+h-1)%h)*w+x],b=H[((y+1)%h)*w+x],nx=(l-r)*k,ny=(u-b)*k,q=1/Math.sqrt(nx*nx+ny*ny+1),i=(y*w+x)*4;d[i]=(nx*q*.5+.5)*255;d[i+1]=(-ny*q*.5+.5)*255;d[i+2]=(q*.5+.5)*255;d[i+3]=255;}
  var t=new THREE.DataTexture(d,w,h);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=1006;t.anisotropy=8;t.flipY=true;t.needsUpdate=true;return t;}
 function colorTex(w,h,f){var c=canvas(w,h,function(g){var im=g.createImageData(w,h),d=im.data;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var p=f(x/w,y/h,y*w+x),i=(y*w+x)*4;d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=255;}g.putImageData(im,0,0);});
  var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;}
 // carving drawn in grey: white is high, black is deep. Then weathered
-function surface(w,h,draw,o){var c=canvas(w,h,function(g){g.fillStyle='#c0c0c0';g.fillRect(0,0,w,h);if(draw){g.filter='blur('+(w/420)+'px)';draw(g,w,h);g.filter='none';}}),H=heightOf(c),A=new Float32Array(H.length),f=o.f||6;
+function surface(w,h,draw,o){var c=canvas(w,h,function(g){g.fillStyle='#c0c0c0';g.fillRect(0,0,w,h);if(draw)draw(g,w,h);}),H=heightOf(c),A=new Float32Array(H.length),f=o.f||6;
  var ar=h/w,F=o.f||1;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var i=y*w+x,u=x/w,v=y/w,n=grain(u,v,F,1),m=grain(u+.11,v+.31,F,0),m2=grain(u+.5,v+.2,F*2,0),pit=ss(.6,.72,m2)*.6,vein=ss(.022,0,abs(grain(u+.3,v+.7,F,1)-.5))*(o.vein||0);A[i]=H[i];H[i]=H[i]+(n-.5)*(o.r||.35)+(m-.5)*.34*(o.g||1)+(m2-.5)*.2*(o.g||1)-pit*.22-vein*.3;A[i]=cl((A[i]-.75)*(o.dirt||1)+.75+(H[i]-A[i])*.9,0,1.25);}
  var a=o.a,b=o.b;return{n:normalTex(H,w,h,o.k||3),c:colorTex(w,h,function(u,v,i){var t=cl(A[i]*1.05-.05,0,1),n=grain(u+.5,v*ar+.4,F,1),s=.86+n*.3;return[mix(b[0],a[0],t)*s,mix(b[1],a[1],t)*s*(1+(n-.5)*.07),mix(b[2],a[2],t)*s*(1-(n-.5)*.12)];})};}
 
@@ -64,7 +66,7 @@ function shade(P,N,C,M){var G=52,sz=1.7/G,V=new Uint8Array(G*G*G),n=P.length/3,i
   else if(m<.03&&C[o]<1){t=ss(.55,.2,ao)*ss(.45,.62,f)*.55*ss(1,.2,yy);C[o]=mix(C[o],.17,t);C[o+1]=mix(C[o+1],.2,t);C[o+2]=mix(C[o+2],.07,t);}
   C[o]*=mul;C[o+1]*=mul*mix(.95,1,ao);C[o+2]*=mul*mix(.88,1,ao);}}
 
-var STONE='#d2b27c',STONE2='#b8935c',BRONZE='#b9803f',BRONZE2='#8f5f2e',GOLD='#eebb55',RED='#9c2a1f';
+var STONE='#e6d0a6',STONE2='#d2b888',BRONZE='#b9803f',BRONZE2='#8f5f2e',GOLD='#eebb55',RED='#9c2a1f';
 var hood=function(a){return ss(1.75,2.05,abs(a));}; // 1 on the back side, where the cloak is
 function arch(w,h,b){var s=new THREE.Shape();s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,h);s.absarc(0,h,w,0,PI,false);s.lineTo(-w,0);return s;}
 function ext(s,d,b,n){return new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:n||10});}
@@ -83,7 +85,7 @@ function stoneGuard(seg,king){var B=Build(seg),S=B.S,y=plinth(B,king,STONE2,0),h
  B.lathe([[.16,.33],[.196,.335],[.202,.35],[.202,.375],[.19,.385],[.18,.4],[.2,.46],[.236,.53],[.246,.58],[.222,.63],[.14,.665],[.08,.68]].map(function(p){return[p[0],Y(p[1])];}),48,{c:STONE},function(a,yy,r){var t=(yy-y)/h,f=1-ss(.6,1.3,abs(a));return r*(1-.17*abs(cos(a)))+f*(.02*ss(.46,.53,t)*ss(.65,.58,t)*(1-.9*ss(.18,0,abs(a)))+.006*cos(t*66)*ss(.39,.42,t)*ss(.5,.46,t));});
  B.add(new THREE.TorusGeometry(.194,.013,6,S(34)),{c:G,m:gm,p:[0,Y(.362),0],r:[PI/2,0,0],s:[1,.87,1]});B.add(new THREE.CylinderGeometry(.042,.042,.03,S(16)),{c:G,m:gm,p:[0,Y(.362),.172],r:[PI/2,0,0]});
  B.add(new THREE.TorusGeometry(.125,.015,6,S(28),PI),{c:G,m:gm,p:[0,Y(.62),.095],r:[-.35,0,PI]});
- cloak(B,Y,y,h,[[.11,.69],[.2,.665],[.262,.59],[.268,.46],[.28,.32],[.3,.17],[.318,.05],[.322,.01]],STONE2,'#6b5232',11,.085);
+ cloak(B,Y,y,h,[[.11,.69],[.2,.665],[.262,.59],[.268,.46],[.28,.32],[.3,.17],[.318,.05],[.322,.01]],STONE2,'#a08a66',11,.085);
  B.add(new THREE.TorusGeometry(.19,.032,S(8),S(30),PI*1.15),{c:STONE2,p:[0,Y(.655),-.01],r:[PI/2+.12,0,PI*.925],s:[1,.8,1]});
  // shoulder plates: three stone leaves with a raised rim
  [-1,1].forEach(function(x){for(i=0;i<3;i++){B.add(new THREE.SphereGeometry(.122-i*.012,S(22),S(9),0,PI*2,0,PI*.5),{c:i===0?STONE:STONE2,p:[x*(.232+i*.03),Y(.615-i*.05),0],r:[0,0,-x*(.42+i*.26)],s:[1,.78,1.12]});B.add(new THREE.TorusGeometry(.12-i*.012,.0085,6,S(24)),{c:i?STONE:G,m:i?0:gm,p:[x*(.232+i*.03),Y(.615-i*.05),0],r:[PI/2,x*(.42+i*.26),0],s:[1,1.12,1]});}});
@@ -161,7 +163,7 @@ window.CKScene=function(host,opt){
  // light around: dusk sky, low sun, torches. Used for reflections on bronze
  (function(){var s=new X.Scene(),dome=new X.Mesh(new X.SphereGeometry(20,32,20),new X.ShaderMaterial({side:X.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(.9,.42,.2),vec3(.3,.22,.38),smoothstep(0.,.5,h));c=mix(c,vec3(.12,.12,.24),smoothstep(.4,1.,h));vec2 d=normalize(p.xz);float s=max(0.,dot(d,normalize(vec2(.62,-.78))));c+=vec3(3.4,1.7,.7)*pow(s,14.)*smoothstep(.42,.05,abs(h-.12));c*=mix(.5,1.,smoothstep(-.9,.6,s-p.z*.3));float f=smoothstep(.02,-.12,h);c=mix(c,vec3(.07,.05,.045),f);gl_FragColor=vec4(c,1.);}'}));s.add(dome);
   [[-7,3.5,-6,9],[8,3.5,6,5],[-8,6,8,5]].forEach(function(l){var m=new X.Mesh(new X.SphereGeometry(1.1,10,8),new X.MeshBasicMaterial({color:new X.Color(l[3]*1.6,l[3]*.95,l[3]*.45)}));m.position.set(l[0],l[1],l[2]);s.add(m);});
-  var g=new X.PMREMGenerator(R);scene.environment=g.fromScene(s,.03).texture;scene.environmentIntensity=.5;g.dispose();})();
+  var g=new X.PMREMGenerator(R);scene.environment=g.fromScene(s,.03).texture;scene.environmentIntensity=.68;g.dispose();})();
  var sun=new X.DirectionalLight('#ffb878',3.2);sun.position.set(7.5,10,-6.5);sun.castShadow=true;var sc=sun.shadow.camera;sc.left=-7.6;sc.right=7.6;sc.top=7.6;sc.bottom=-7.6;sc.near=2;sc.far=26;sun.shadow.bias=-.0006;sun.shadow.normalBias=.022;sun.shadow.radius=3.2;scene.add(sun);
  var fill=new X.DirectionalLight('#c3b8e0',.8);fill.position.set(-5,8,10);scene.add(fill);scene.add(new X.HemisphereLight('#8f86b8','#4a3222',.32));
  var fires=[-1,1].map(function(s){var l=new X.PointLight('#ff8a3c',26,11,1.9);l.position.set(s*6,2.2,-5.6);scene.add(l);return l;});
@@ -183,7 +185,7 @@ window.CKScene=function(host,opt){
  // one material for all figures: metal and roughness come with each point
  var figMat=std({normalMap:Tx.stone.n,map:Tx.stone.c,vertexColors:true,metalness:1,roughness:1});figMat.normalScale.set(1.25,1.25);
  figMat.onBeforeCompile=function(s){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mt;varying float vMt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMt=mt;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMt;').replace('#include <map_fragment>','vec3 tx=texture2D(map,vMapUv).rgb;diffuseColor.rgb*=mix(tx*tx*1.75,vec3(1.),smoothstep(.02,.3,vMt));').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.86,vMt>.93?.24:.36,smoothstep(.1,.8,vMt));').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMt;');};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMt;').replace('#include <map_fragment>','vec3 tx=texture2D(map,vMapUv).rgb;diffuseColor.rgb*=mix(min(tx*1.75-.06,vec3(1.15)),vec3(1.),smoothstep(.02,.3,vMt));').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.86,vMt>.93?.24:.36,smoothstep(.1,.8,vMt));').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMt;');};
  var matStone=std({map:Tx.stone.c,normalMap:Tx.stone.n,roughness:.86,color:'#d6c09a'}),matDais=std({map:Tx.dais.c,normalMap:Tx.dais.n,roughness:.8,color:'#a89a8c'}),matBr=std({color:'#c08a45',metalness:1,roughness:.34,normalMap:Tx.stone.n}),matKey=std({map:Tx.key.c,normalMap:Tx.key.n,roughness:.84});matBr.normalScale.set(.4,.4);
 
  /* board: rows run from the camera (stone home) to the back */
@@ -256,7 +258,7 @@ window.CKScene=function(host,opt){
  /* figures on the board */
  function figures(){for(var k in geo)geo[k].dispose();geo={'1':stoneGuard(q.seg,0),'2':stoneGuard(q.seg,1),'-1':bronzeGuard(q.seg,0),'-2':bronzeGuard(q.seg,1)};for(k in pieces)pieces[k].children[0].geometry=geo[pieces[k].userData.p];}
  // near figures show their side and shield, far figures look at the player
- var turned=0,pose=function(p){return p>0?(turned?.35-PI:-1.95):(turned?.55:.35);};
+ var turned=0,pose=function(p){return p>0?(turned?.35-PI:1.95):(turned?.55:.35);};
  function make(p,s){var g=new X.Group(),m=new X.Mesh(geo[p],figMat),f=new X.Mesh(flat,MT.foot);m.castShadow=true;m.receiveShadow=true;f.position.y=.009;f.scale.setScalar(1.12);f.renderOrder=1;var j=((s*37)%11/11-.5)*.16;m.userData.j=j;m.rotation.y=m.userData.y=pose(p)+j;g.add(m,f);g.userData.p=p;g.position.set(bx(s),0,bz(s));board.add(g);return g;}
  self.sync=function(b){for(var s in pieces){board.remove(pieces[s]);}pieces={};b.forEach(function(p,i){if(p)pieces[i]=make(p,i);});kick();};
  var wp=function(o){return o.getWorldPosition(new X.Vector3());},home=function(v){return world.worldToLocal(v);};
@@ -278,7 +280,7 @@ window.CKScene=function(host,opt){
 
  /* camera: always frames the whole board between the panels, whatever the screen */
  var view={yaw:0,yawTo:0,tilt:0,zoom:1,lx:0,lz:0,lw:0,in:0,orbit:0},shake=0,base={d:20,p:.8,ox:0,oy:0};
- function place(){var port=W/H<.8,p=cl((port?.9:.67)+view.tilt,.3,1.35);cam.fov=port?36:34;cam.clearViewOffset();cam.aspect=W/H;cam.updateProjectionMatrix();
+ function place(){var port=W/H<.8,p=cl((port?.86:.62)+view.tilt,.3,1.35);cam.fov=port?36:34;cam.clearViewOffset();cam.aspect=W/H;cam.updateProjectionMatrix();
   var cor=[],a,b;for(a=-1;a<2;a+=2)for(b=-1;b<2;b+=2){cor.push([a*4.95,0,b*4.95]);cor.push([a*3.9,1.35,b*3.9]);}
   var w=max(60,W-ins.l-ins.r),h=max(60,H-ins.t-ins.b),lo=6,hi=70,bb;
   for(var i=0;i<22;i++){var d=(lo+hi)/2;cam.position.set(0,sin(p)*d,cos(p)*d);cam.lookAt(0,0,0);cam.updateMatrixWorld();bb=[9,-9,9,-9];cor.forEach(function(c){tV.set(c[0],c[1],c[2]).project(cam);bb[0]=min(bb[0],tV.x);bb[1]=max(bb[1],tV.x);bb[2]=min(bb[2],tV.y);bb[3]=max(bb[3],tV.y);});if((bb[1]-bb[0])/2*W>w||(bb[3]-bb[2])/2*H>h)lo=d;else hi=d;}
