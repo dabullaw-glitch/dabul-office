@@ -50,10 +50,11 @@ set:function(){var n={},b=0;for(var k in s.wear){var t=D.tier(s.wear[k].i);n[t]=
 // contracts
 ev:function(k,x,n){var c=s.con;if(!c)return;c.l.forEach(function(q){if(q.k===k&&(k!=='foe'||q.f===x)&&q.h<q.n){q.h=Math.min(q.n,q.h+(n||1));if(q.h===q.n)K.condone=q;}});},
 newCon:function(){var u=s.con.l.map(function(q){return q.k+(q.f||'');}),x,o,i=0;do{x=pick(D.CON);if(x[0]==='deep'&&s.lvl<4)continue;var sz=wpick([45,35,20]);o={k:x[0],n:x[2][sz],h:0,z:sz,w:x[3]*(1+sz*.7)};if(x[0]==='foe'){var f=K.court().filter(function(c){return c.open&&!D.FOES[c.id].boss;}).slice(-6);o.f=pick(f).id;}}while((!o||u.indexOf(o.k+(o.f||''))>=0)&&i++<40);return o;},
-cons:function(){if(!s.con)s.con={l:[],d:0};while(s.con.l.length<3)s.con.l.push(K.newCon());return s.con.l;},
+conFix:function(){var c=s.con;if(c&&c.l)c.l=c.l.map(function(q){return q||{k:'win',n:3,h:3,z:1,w:1.2};});},
+cons:function(){if(!s.con)s.con={l:[],d:0};K.conFix();while(s.con.l.length<3)s.con.l.push(K.newCon());return s.con.l;},
 conText:function(q){return D.CON.filter(function(x){return x[0]===q.k;})[0][1].replace('#',q.n).replace('@',q.f?D.FOES[q.f].n:'');},
 conGold:function(q){return Math.round(K.unit()*2.2*q.w/5)*5;},conIron:function(q){return 1+q.z*2+Math.floor(s.lvl/8);},
-conDone:function(q){var i=s.con.l.indexOf(q);if(i<0||q.h<q.n)return null;var o={gold:K.conGold(q),iron:K.conIron(q)};s.con.l[i]=null;s.con.l.splice(i,1,K.newCon());s.con.d++;s.iron+=o.iron;o.up=K.gain(K.xunit()*1.5*q.w,o.gold);if(s.con.d%5===0){o.item=K.make({min:s.con.d%20===0?3:s.con.d%10===0?2:1});K.put(o.item);}K.save();return o;},
+conDone:function(q){var i=s.con.l.indexOf(q);if(i<0||q.h<q.n)return null;var o={gold:K.conGold(q),iron:K.conIron(q)};s.con.l.splice(i,1);s.con.l.splice(i,0,K.newCon());s.con.d++;s.iron+=o.iron;o.up=K.gain(K.xunit()*1.5*q.w,o.gold);if(s.con.d%5===0){o.item=K.make({min:s.con.d%20===0?3:s.con.d%10===0?2:1});K.put(o.item);}K.save();return o;},
 // the book of gear
 colN:function(){return Object.keys(s.col).length;},
 colGift:function(){var n=s.colg||0,g=D.COL[n];return g&&K.colN()>=g[0]?g:null;},
