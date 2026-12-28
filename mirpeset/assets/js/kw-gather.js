@@ -6,8 +6,8 @@ for(var ik in IC)W.IC['g_'+ik]=IC[ik];
 var LAND={kw_g_glade:['kw_g_glade.jpg',900],kw_g_fish:['kw_g_fish.jpg',980],kw_g_mine:['kw_g_mine.jpg',960]};
 // ---- the way in: buttons on the sheet of a place, a ride if needed
 W.gatherBtns=function(id){var g=D.GP[id];if(!g||s.lvl<2&&s.c.wins<2)return null;return el('div',{class:'w-two'},Object.keys(g).map(function(t){var a=K.sup(id,t),q=D.TR[t],b=W.btn(q.v,function(){goto(id,t);},{sub:a.n?(a.n===1?'נשארה פעם אחת':'נשארו '+a.n+' פעמים'):'עוד '+(a.t<=1?'דקה':a.t+' דקות'),dis:!a.n,id:'wg_'+t});b.classList.add('gt');b.prepend(W.ico('g_'+t,26));return b;}));};
-async function goto(id,t){W.shut(1);var M=W.map,p=M.byId[id],f=M.byId[s.at]||M.byId.city;if(s.at!==id){var P=M.route(f,p);s.at=id;K.save();if(P&&P.len>30)await M.go(P);}W.gather(id,t);}
-W.gather=function(id,t){if(!K.supUse(id,t))return W.toMap(id);var p=W.map.byId[id];return G.go(A.init(id,t,p),{title:D.TR[t].n,sub:p.n});};
+async function goto(id,t){W.shut(1);if(W.map.byId[id].isl){if(s.is.at!==id&&W.isGo)await W.isGo(id);W.gather(id,t);return;}var M=W.map,p=M.byId[id],f=M.byId[s.at]||M.byId.city;if(s.at!==id){var P=M.route(f,p);s.at=id;K.save();if(P&&P.len>30)await M.go(P);}W.gather(id,t);}
+W.gather=function(id,t){if(!K.supUse(id,t))return W.map.byId[id].isl?W.toIsles(id):W.toMap(id);var p=W.map.byId[id];return G.go(A.init(id,t,p),{title:D.TR[t].n,sub:p.n});};
 // ---- the stage they share
 var A={id:'gather'},g,H;
 A.init=function(id,t,p){A.live=0;A.pid=id;A.t=t;A.p=p;A.q=D.GP[id][t];A.got={};A.end=0;A.on=0;A.x2=0;A.tl=s.tl[D.TR[t].tl];A.bg={fish:'kw_g_fish',mine:'kw_g_mine',herb:'kw_g_glade'}[t];g=GAME[t];return A;};
@@ -30,7 +30,7 @@ function finish(q){if(A.end)return;A.end=1;A.on=0;msg('');var l=Object.keys(A.go
 if(l.length){if(A.t==='herb'){l.push(['x1',1+K.rnd(2)]);}if(Math.random()<.07+.02*A.q){var am=l.filter(function(z){return z[0]==='x3';})[0];if(am)am[1]++;else l.push(['x3',1]);}}
 var r=K.gather(A.t,l),lv=K.plv(A.t),a=K.sup(A.pid,A.t),up=0;if(l.length)up=K.gain(Math.round(K.xunit()*.25*Math.min(5,r.x/4)),0);W.hud();if(r.up||up)G.snd('up');else G.snd(l.length?'win':'tick');
 W.sheet({t:l.length?'זה מה שהבאת':'הפעם בידיים ריקות',sub:A.p.n,lock:1,quiet:1,cls:'low end gth',body:[l.length?W.gotm(l):el('p',{text:'קורה גם לטובים. המקום לא בורח.'}),el('div',{class:'w-tool'},[el('div',{class:'w-hd'},[el('b',{text:D.TR[A.t].n+', דרגה '+lv.l}),r.up?el('em',{text:'עלית דרגה!'}):el('small',{text:lv.l<20?lv.x+' מתוך '+lv.n:''})]),el('i',{class:'w-bar'},[el('u',{style:'width:'+(lv.l<20?lv.x/lv.n*100:100)+'%'})])]),A.best?el('p',{class:'w-mem',text:A.best}):'',UI.level(up)],
-foot:[W.btn(a.n?'עוד פעם':'המקום נח, עוד '+(a.t<=1?'דקה':a.t+' דקות'),function(){W.shut(1);W.gather(A.pid,A.t);},{cls:'gold',dis:!a.n,sub:a.n?(a.n===1?'נשארה פעם אחת':'נשארו '+a.n+' פעמים'):null,id:'wagain'}),el('div',{class:'w-two'},[W.btn('למפה',function(){W.shut(1);W.toMap();},{id:'wend'}),W.btn('לסדנה',function(){W.shut(1);W.room('work');})])]});A.best='';}
+foot:[W.btn(a.n?'עוד פעם':'המקום נח, עוד '+(a.t<=1?'דקה':a.t+' דקות'),function(){W.shut(1);W.gather(A.pid,A.t);},{cls:'gold',dis:!a.n,sub:a.n?(a.n===1?'נשארה פעם אחת':'נשארו '+a.n+' פעמים'):null,id:'wagain'}),el('div',{class:'w-two'},[W.btn('למפה',function(){W.shut(1);A.p.isl?W.toIsles():W.toMap();},{id:'wend'}),W.btn('לסדנה',function(){W.shut(1);W.room('work');})])]});A.best='';}
 A.finish=finish;
 A.draw=function(dt){var im=G.img(LAND[A.bg][0]);cx.fillStyle='#0E0B09';cx.fillRect(0,0,G.W,G.H);if(im.ok)cx.drawImage(im,A.ox,A.oy,IW*A.k,IH*A.k);if(!A.live)return;g.draw(dt);flies(dt);
 var t=cx.createLinearGradient(0,0,0,150);t.addColorStop(0,'rgba(10,8,6,.8)');t.addColorStop(1,'rgba(10,8,6,0)');cx.fillStyle=t;cx.fillRect(0,0,G.W,150);t=cx.createLinearGradient(0,G.H-150,0,G.H);t.addColorStop(0,'rgba(10,8,6,0)');t.addColorStop(1,'rgba(10,8,6,.85)');cx.fillStyle=t;cx.fillRect(0,G.H-150,G.W,150);};

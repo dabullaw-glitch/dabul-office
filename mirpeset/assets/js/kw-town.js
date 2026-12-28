@@ -10,7 +10,7 @@ T.base=function(){return Math.max(G.W/IW,G.H/IH);};
 T.size=function(){clamp();};
 function clamp(){var k=T.base()*T.cam.z,w=G.W/k/2,h=G.H/k/2;T.cam.x=Math.max(w,Math.min((G.up?1330:IW)-w,T.cam.x));if(T.cam.x<w)T.cam.x=w;T.cam.y=Math.max(h,Math.min(IH-h,T.cam.y));}
 T.enter=function(){s.at='city';K.save();var L=$('#wlab');L.textContent='';T.cam.z=1.16;T.cam.x=G.up?430:760;T.cam.y=560;T.lab=SP.map(function(p){var b=el('button',{type:'button',class:'w-sp','data-sp':p[0],onclick:function(){T.into(p);}},[el('b',{text:p[2]}),el('small',{text:p[3]})]);L.append(b);return b;});T.n=D.FLAMES.filter(function(f){return f[2](s);}).length;if(s.fl===undefined)s.fl=0;T.lit=Math.min(s.fl,T.n);W.noq=false;W.hud();G.to(T.cam,{z:1},1500,G.E.o);};
-T.opened=function(){W.check();if(T.n>T.lit)light();else if(!W.workHint()&&!W.homeHint())W.pathHint();};
+T.opened=function(){W.check();if(T.n>T.lit)light();else if(!W.workHint()&&!W.homeHint()&&!W.pathHint())W.weekHint();};
 async function light(){W.busy=1;while(T.lit<T.n){var p=TOP[T.lit];await G.to(T.cam,{x:p[0]+40,y:p[1]+140,z:1.55},1100);T.lit++;T.pop=1;G.snd('bell');var q=scr(p[0],p[1]);G.spark(q.x,q.y,60,['#FFE9A8','#FF9A3D','#FFD27A'],{v:420,up:160,s:3.4,life:1.1,add:1});G.fx({k:'ring',x:q.x,y:q.y,r:260,w:9,c:'#FFD27A',d:.8});G.shake(7);W.ban('הלהבה '+['הראשונה','השנייה','השלישית','הרביעית','החמישית','השישית','השביעית'][T.lit-1]+' דולקת',D.FLAMES.filter(function(f){return f[2](s);})[T.lit-1][0],T.lit===7?'כל העיר מוארת. בזכותך':'עוד '+(7-T.lit)+' מגדלים מחכים לאור');await G.wait(2600);}
 s.fl=T.n;K.save();await G.to(T.cam,{z:1},900);W.busy=0;}
 T.leave=function(){$('#wlab').textContent='';T.lab=null;};
