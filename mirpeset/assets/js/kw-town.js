@@ -10,20 +10,21 @@ T.base=function(){return Math.max(G.W/IW,G.H/IH);};
 T.size=function(){clamp();};
 function clamp(){var k=T.base()*T.cam.z,w=G.W/k/2,h=G.H/k/2;T.cam.x=Math.max(w,Math.min((G.up?1330:IW)-w,T.cam.x));if(T.cam.x<w)T.cam.x=w;T.cam.y=Math.max(h,Math.min(IH-h,T.cam.y));}
 T.enter=function(){s.at='city';K.save();var L=$('#wlab');L.textContent='';T.cam.z=1.16;T.cam.x=G.up?430:760;T.cam.y=560;T.lab=SP.map(function(p){var b=el('button',{type:'button',class:'w-sp','data-sp':p[0],onclick:function(){T.into(p);}},[el('b',{text:p[2]}),el('small',{text:p[3]})]);L.append(b);return b;});T.n=D.FLAMES.filter(function(f){return f[2](s);}).length;if(s.fl===undefined)s.fl=0;T.lit=Math.min(s.fl,T.n);W.noq=false;W.hud();G.to(T.cam,{z:1},1500,G.E.o);};
-T.opened=function(){W.check();if(T.n>T.lit)light();else if(!W.workHint())W.homeHint();};
+T.opened=function(){W.check();if(T.n>T.lit)light();else if(!W.workHint()&&!W.homeHint())W.pathHint();};
 async function light(){W.busy=1;while(T.lit<T.n){var p=TOP[T.lit];await G.to(T.cam,{x:p[0]+40,y:p[1]+140,z:1.55},1100);T.lit++;T.pop=1;G.snd('bell');var q=scr(p[0],p[1]);G.spark(q.x,q.y,60,['#FFE9A8','#FF9A3D','#FFD27A'],{v:420,up:160,s:3.4,life:1.1,add:1});G.fx({k:'ring',x:q.x,y:q.y,r:260,w:9,c:'#FFD27A',d:.8});G.shake(7);W.ban('הלהבה '+['הראשונה','השנייה','השלישית','הרביעית','החמישית','השישית','השביעית'][T.lit-1]+' דולקת',D.FLAMES.filter(function(f){return f[2](s);})[T.lit-1][0],T.lit===7?'כל העיר מוארת. בזכותך':'עוד '+(7-T.lit)+' מגדלים מחכים לאור');await G.wait(2600);}
 s.fl=T.n;K.save();await G.to(T.cam,{z:1},900);W.busy=0;}
 T.leave=function(){$('#wlab').textContent='';T.lab=null;};
+T.scr=function(x,y){return scr(x,y);};
 function scr(x,y){var k=T.base()*T.cam.z;return{x:G.W/2+(x-T.cam.x)*k,y:G.H/2+(y-T.cam.y)*k,k:k};}
 T.drag=function(dx,dy){if(W.busy)return;var k=T.base()*T.cam.z;T.cam.x-=dx/k;T.cam.y-=dy/k;T.v=-dx/k;clamp();};
 T.into=async function(p){if(W.busy||G.going)return;W.shut(1);W.busy=1;G.snd('open');T.lab.forEach(function(b){b.classList.add('off');});var k=scr(0,0);await G.to(T.cam,{x:p[1][0],y:p[1][1],z:G.up?2.1:2.6},620,G.E.i);W.busy=0;if(p[0]==='gate')W.toMap();else if(p[0]==='clan'&&s.lvl<2){window.T('בית השבטים נפתח מרמה 2');G.to(T.cam,{z:1},500);T.lab.forEach(function(b){b.classList.remove('off');});}else W.room(p[0]);};
 T.tap=function(x,y){var b=null,bd=90;SP.forEach(function(p){var q=scr(p[1][0],p[1][1]),d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=p;}});if(b)T.into(b);};
 T.draw=function(dt){clamp();if(Math.abs(T.v)>.1&&!W.busy){T.cam.x+=T.v*.4;T.v*=Math.pow(.02,dt);clamp();}
-var im=G.img('k_key.jpg'),k=T.base()*T.cam.z,c=T.cam,sw=Math.sin(G.t*.18)*4;cx.fillStyle='#14110E';cx.fillRect(0,0,G.W,G.H);if(im.ok)cx.drawImage(im,G.W/2-c.x*k,G.H/2-c.y*k,IW*k,IH*k);
+var im=G.img(T.pic||'k_key.jpg'),pt=W.part?W.part():'eve',k=T.base()*T.cam.z,c=T.cam,sw=Math.sin(G.t*.18)*4;cx.fillStyle='#14110E';cx.fillRect(0,0,G.W,G.H);if(im.ok)cx.drawImage(im,G.W/2-c.x*k,G.H/2-c.y*k,IW*k,IH*k);
 // clouds of light, sea glitter, birds
-var q=scr(990,205);G.glow(q.x,q.y,(330+sw*6)*q.k,'255,190,110',.3+.05*Math.sin(G.t*.7));
-for(var i=0;i<16;i++){var a=Math.sin(G.t*(1.2+i*.13)+i*2.1);if(a>.3){q=scr(1000+(i*97%330),470+(i*53%180));G.glow(q.x,q.y,9*q.k,'255,215,150',(a-.3)*.8);}}
-[[285,655],[477,655],[236,380],[378,706],[420,700]].forEach(function(f,i){q=scr(f[0],f[1]);G.glow(q.x,q.y,(i<2?74:34)*q.k*(1+.12*Math.sin(G.t*9+i*3)+.07*Math.sin(G.t*23+i)),'255,150,60',.5);});
+var q=pt==='night'?scr(1507,187):pt==='day'?scr(1810,410):scr(990,205);G.glow(q.x,q.y,(pt==='night'?210:330+sw*6)*q.k,pt==='night'?'170,200,255':'255,190,110',.3+.05*Math.sin(G.t*.7));if(pt==='night')for(var z=0;z<26;z++){var tw=Math.sin(G.t*(.8+z%5*.4)+z*2.3);if(tw<.2)continue;q=scr(520+(z*211)%1300,20+(z*97)%260);G.glow(q.x,q.y,5*q.k,'255,255,255',(tw-.2));}
+for(var i=0;i<16;i++){var a=Math.sin(G.t*(1.2+i*.13)+i*2.1);if(a>.3){q=pt==='night'?scr(1430+(i*97%170),475+(i*53%230)):scr(1000+(i*97%330),470+(i*53%180));G.glow(q.x,q.y,9*q.k,pt==='eve'?'255,215,150':'235,245,255',(a-.3)*.8);}}
+if(pt!=='day')[[285,655],[477,655],[236,380],[378,706],[420,700]].forEach(function(f,i){q=scr(f[0],f[1]);G.glow(q.x,q.y,(i<2?74:34)*q.k*(1+.12*Math.sin(G.t*9+i*3)+.07*Math.sin(G.t*23+i)),'255,150,60',.5);});
 birds.forEach(function(b){b.x+=dt*.012*b.z*2;if(b.x>1.1){b.x=-.1;b.y=.08+Math.random()*.3;}q=scr(b.x*IW,b.y*IH+Math.sin(G.t+b.p)*8);var w=Math.sin(G.t*7*(.7+b.z*.4)+b.p),r=11*b.z*q.k;cx.strokeStyle='rgba(30,22,26,.8)';cx.lineWidth=Math.max(1.2,2*b.z);cx.beginPath();cx.moveTo(q.x-r,q.y-w*r*.7);cx.quadraticCurveTo(q.x-r*.4,q.y-r*.25,q.x,q.y);cx.quadraticCurveTo(q.x+r*.4,q.y-r*.25,q.x+r,q.y-w*r*.7);cx.stroke();});
 // flames of the towers
 for(i=0;i<7;i++){q=scr(TOP[i][0],TOP[i][1]);if(i<T.lit)flame(q.x,q.y,q.k*(i===2?34:26),i);else{cx.globalAlpha=.55;cx.fillStyle='#2a2320';cx.beginPath();cx.ellipse(q.x,q.y+3*q.k,9*q.k,3.6*q.k,0,0,6.283);cx.fill();cx.globalAlpha=1;}}

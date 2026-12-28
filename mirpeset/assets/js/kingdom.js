@@ -174,7 +174,7 @@ F.hp=Math.max(0,F.hp);s.hp=Math.max(0,s.hp);F.lg=G;F.ls=S;F.cd=p?2:Math.max(0,F.
 if(!F.hp)F.over=1;else if(!s.hp)F.over=2;else F.plan();K.save();return ev;};
 // closes the battle. returns the loot
 F.end=function(){var w=F.over===1,o={win:w},L=F.lvl,first=!!f.boss&&!!(s.pend&&s.pend.boss);
-s.pend=null;if(w){o.xp=Math.round((26+L*8)*f.rw*(first||!f.boss?1:.55));o.gold=Math.round((18+L*7)*f.rw*(first||!f.boss?1:.5)*(.9+R()*.2)*(1+(s.cup&&s.cup.gold||0)/100)*(s.hm&&s.hm.cup?1.05:1));s.c.wins++;if(K.petWin)o.pet=K.petWin(!!f.boss);s.q.win++;K.ev('win');K.ev('foe',id);
+s.pend=null;if(w){o.xp=Math.round((26+L*8)*f.rw*(first||!f.boss?1:.55));o.gold=Math.round((18+L*7)*f.rw*(first||!f.boss?1:.5)*(.9+R()*.2)*(1+(s.cup&&s.cup.gold||0)/100)*(s.hm&&s.hm.cup?1.05:1));s.c.wins++;if(K.skv){o.xp=Math.round(o.xp*(1+K.skv('a2')*.1));o.gold=Math.round(o.gold*(1+K.skv('a3')*.06));}if(K.petWin)o.pet=K.petWin(!!f.boss);s.q.win++;K.ev('win');K.ev('foe',id);
 if(f.boss){s.c['b_'+id]=(s.c['b_'+id]||0)+1;}s.on.forEach(function(m){s.mates[m].w++;});
 var t=K.stats();if(s.c.wins===1)o.item=K.make({i:'head2',r:0});else if(first)o.item=K.make({min:2});else if(R()*100<13+t.luck*.4)o.item=K.make({});
 if(o.item)K.put(o.item);else if(R()<.2){o.pot=1;s.pot++;}if(K.drop)o.mt=K.drop(id);
