@@ -137,22 +137,22 @@ var STANCE={bows:{t:'הם מותחים קשתות',good:'charge'},rush:{t:'הם 
 var FX={bows:{charge:[1.18,.88],hold:[.9,1.06],fire:[1,1]},rush:{charge:[.98,1.12],hold:[1.08,.8],fire:[.92,1.05]},pack:{charge:[.9,1.08],hold:[.9,.98],fire:[1.26,.95]}};
 var ORD={charge:{n:'הסתערות',x:'טוב כשהם מותחים קשתות',u:[1,2,3,4]},hold:{n:'להחזיק שורה',x:'טוב כשהם מסתערים',u:[1,3]},fire:{n:'חצי אש',x:'טוב כשהם מצטופפים',u:[2]}},OLEN=3,OWAIT=6;
 /** what the other side is doing in this wave. fixed by the seed, so a reopened battle is the same battle */
-function stance(f,turn){var m=RIV[f.r].mix,q=Math.floor((turn+1)/HOLDS),last='',x='';for(var i=0;i<=q;i++){var w={bows:m[1]?m[1]+2:0,rush:m[0]+m[3]*.5+2,pack:m[2]+2};if(last)w[last]=0;var t=w.bows+w.rush+w.pack,z=rng(f.seed+91+i*17)()*t;x=z<w.bows?'bows':z<w.bows+w.rush?'rush':'pack';last=x;}return x;}
+function stance(f,turn){var m=f.bs!==undefined?BOSS[f.bs].mix:f.mx||RIV[f.r].mix,q=Math.floor((turn+1)/(f.rule&&f.rule.quick||HOLDS)),last='',x='';for(var i=0;i<=q;i++){var w={bows:m[1]?m[1]+2:0,rush:m[0]+m[3]*.5+2,pack:m[2]+2};if(last)w[last]=0;var t=w.bows+w.rush+w.pack,z=rng(f.seed+91+i*17)()*t;x=z<w.bows?'bows':z<w.bows+w.rush?'rush':'pack';last=x;}return x;}
 /** the order that works in this wave, or null */
 function active(f,turn){var l=f.ord||[],x=l[l.length-1];return x&&turn>=x.t&&turn<x.t+OLEN?x:null;}
 /** why an order cannot be given now: '' when it can, a number = waves to wait */
-function orderBlock(f,b,k){var n=f.kind==='att'?b.A.n:b.D.n,h=0;if(b.done)return'הקרב נגמר';ORD[k].u.forEach(function(u){h+=n[u];});if(h<1)return k==='fire'?'אין קשתות':'אין מי שיבצע';var l=(f.ord||[]).filter(function(x){return x.k===k;}).pop();if(l&&b.turn<l.t+OWAIT)return l.t+OWAIT-b.turn;return'';}
+function orderBlock(f,b,k){var n=f.kind==='att'?b.A.n:b.D.n,h=0;if(b.done)return'הקרב נגמר';ORD[k].u.forEach(function(u){h+=n[u];});if(h<1)return k==='fire'?'אין קשתות':'אין מי שיבצע';if(f.rule&&f.rule.ords&&(f.ord||[]).length>=f.rule.ords)return'נגמרו הפקודות';var l=(f.ord||[]).filter(function(x){return x.k===k;}).pop();if(l&&b.turn<l.t+OWAIT)return l.t+OWAIT-b.turn;return'';}
 function order(f,b,k){if(orderBlock(f,b,k)!=='')return false;f.ord=(f.ord||[]).filter(function(x){return ORD[x.k];});f.ord.push({t:b.turn,k:k});return true;}
 function orderFx(f,turn){var o={out:1,inn:1,wall:1,k:'',good:false};if(!f)return o;var x=null;(f.ord||[]).forEach(function(y){if(ORD[y.k]&&turn>=y.t&&turn<y.t+OLEN)x=y;});if(!x)return o;var st=stance(f,turn),e=FX[st][x.k],n=f.kind==='att'?f.A0:f.D0,h=0;ORD[x.k].u.forEach(function(u){h+=n[u]||0;});var q=Math.min(1,h/(sum(n)*.25||1)),z=STANCE[st].good===x.k?.4+.6*q:1;o.k=x.k;o.good=STANCE[st].good===x.k;o.out=1+(e[0]-1)*z;o.inn=1+(e[1]-1)*z;if(x.k==='charge')o.wall=1.5;if(x.k==='fire')o.wall=1.25;return o;}
 /** one wave. f: the saved battle with the orders of the player. returns what happened */
-function wave(b,R,f){var O=orderFx(f,b.turn),me=f&&f.kind==='def'?'D':'A',oA=me==='A'?O.out:O.inn,oD=me==='A'?O.inn:O.out;if(!b.turn){b.ma=.78+R()*.44;b.md=.78+R()*.44;}b.turn++;var arrows=b.turn<=3,ra=b.ma*(.85+R()*.3),rd=b.md*(.85+R()*.3),part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
+function wave(b,R,f){if(f&&f.bs!==undefined)return bossWave(b,R,f);var O=orderFx(f,b.turn),me=f&&f.kind==='def'?'D':'A',oA=me==='A'?O.out:O.inn,oD=me==='A'?O.inn:O.out;if(!b.turn){b.ma=.78+R()*.44;b.md=.78+R()*.44;}b.turn++;var arrows=b.turn<=3,ra=b.ma*(.85+R()*.3),rd=b.md*(.85+R()*.3),part=b.w0?b.w/b.w0:0,cover=1-Math.min(.5,.12+.04*b.wl)*part*(b.wl>0?1:0);
 var toD=blow(b.A,b.D,ra*cover*oA,arrows,0),toA=blow(b.D,b.A,rd*oD,arrows,0),w1=b.w;
 if(b.w>0&&!arrows){var hit=0;for(var k=1;k<5;k++)hit+=b.A.n[k]*(k===4?30:3);b.w=Math.max(0,b.w-hit*.34*ra*(me==='A'?O.wall:1)+Math.min(b.w0*.024,b.D.n[4]*2.7));}
 var la={},ld={};for(k=1;k<5;k++){la[k]=Math.min(b.A.n[k],toA[k]);ld[k]=Math.min(b.D.n[k],toD[k]);b.A.n[k]-=la[k];b.D.n[k]-=ld[k];if(b.A.n[k]<.3)b.A.n[k]=0;if(b.D.n[k]<.3)b.D.n[k]=0;}
 var a=life(b.A)/(b.A.p0||1),d=life(b.D)/(b.D.p0||1);if(!b.D.p0)d=0;if(!b.A.p0)a=0;
-if(a<.32||d<.32)b.done=d<=a?'A':'D';else if(b.turn>=32)b.done='D';b.la=a;b.ld=d;
+if(a<.32||d<.32)b.done=d<=a?'A':'D';else if(b.turn>=32)b.done='D';b.la=a;b.ld=d;if(f&&f.rule){var u=f.rule;if(u.hold&&!b.done&&b.turn>=u.hold)b.done='A';if(u.lim&&b.done!=='A'&&b.turn>=u.lim)b.done='D';if(u.keep&&a<u.keep)b.done='D';if(u.brk){if(b.w<=0)b.done='A';else if(b.turn>=u.brk)b.done='D';}}
 return{turn:b.turn,arrows:arrows,la:la,ld:ld,wall:w1-b.w,fell:w1>0&&b.w<=0,call:O.k,good:O.good,a:a,d:d,done:b.done};}
-function mySide(s,n,front){return side(n,(1+(has(s,'blades')?.1:0)+(has(s,'flame')?.1:0)),1+(has(s,'armor')?.1:0),front);}
+function mySide(s,n,front){return side(n,(1+(has(s,'blades')?.1:0)+(has(s,'flame')?.1:0)+.03*Math.min(4,s.tro||0)),1+(has(s,'armor')?.1:0),front);}
 function best(n){var b=0,k,m=0;for(k=1;k<5;k++)if(n[k]>m){m=n[k];b=k;}return b;}
 function theirSide(n,sk){return side(n,sk,sk,n[3]>0&&n[3]>=n[1]*.5?3:best(n));}
 /** honest chance: the same battle, played many times with everything the scouts are not sure of */
@@ -165,12 +165,12 @@ function attackBlock(s,i,n,now){if(s.over)return'העונה הסתיימה';if(s
 function startAttack(s,i,n,front,now){if(attackBlock(s,i,n,now))return null;for(var k=1;k<5;k++){n[k]=Math.min(s.army[k],Math.max(0,Math.floor(n[k]||0)));}if(!sum(n))return null;pay(s,marchCost(n));for(k=1;k<5;k++)s.army[k]-=n[k];
 var e=rivArmy(s,i,now);s.fight={kind:'att',r:i,A0:clone(n),D0:e,front:front||0,sk:rivSkill(s,now),wl:Math.round(rivWall(s,i,now)),seed:(s.seed+now)%2147483647,t:now,est:(chance(s,i,n,front,now)||{}).p,loot:rivLoot(s,i,now)};s.fight.k=0;return s.fight;}
 /** replays the saved battle up to where it stopped */
-function openFight(s){var f=s.fight,R=rng(f.seed),b=f.kind==='att'?battle(mySide(s,f.A0,f.front),theirSide(f.D0,f.sk),f.wl,1):battle(theirSide(f.A0,f.sk),mySide(s,f.D0,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);var log=[];for(var i=0;i<f.k&&!b.done;i++)log.push(wave(b,R,f));return{b:b,R:R,log:log};}
+function openFight(s){var f=s.fight,R=rng(f.seed),b=f.bs!==undefined?bossBattle(s,f):f.ms!==undefined?battle(side(f.A0,1,1,f.front),theirSide(f.D0,f.sk),f.wl,1):f.kind==='att'?battle(mySide(s,f.A0,f.front),theirSide(f.D0,f.sk),f.wl,1):battle(theirSide(f.A0,f.sk),mySide(s,f.D0,s.front||0),s.b.wall,has(s,'mortar')?1.25:1);var log=[];for(var i=0;i<f.k&&!b.done;i++)log.push(wave(b,R,f));return{b:b,R:R,log:log};}
 function split(dead,h){var o={dead:{},back:{}};for(var k=1;k<5;k++){var d=Math.round(dead[k]||0),r=Math.round(d*h);o.back[k]=r;o.dead[k]=d-r;}return o;}
 function int(n){var o={};for(var k=1;k<5;k++)o[k]=Math.round(n[k]);return o;}
 function addRep(s,r){r.id=s.rid++;s.rep.unshift(r);if(s.rep.length>24)s.rep.length=24;s.unread++;return r;}
 /** closes the battle. fled: the player called the army back */
-function endFight(s,O,now,fled){var f=s.fight,b=O.b,me=f.kind==='att',win=me?(b.done==='A'&&!fled):b.done==='D',X=me?b.A:b.D,Y=me?b.D:b.A,mine=int(X.n),his=int(Y.n),lost={},hl={},k;
+function endFight(s,O,now,fled){if(s.fight.ms!==undefined)return endMission(s,O,now,fled);if(s.fight.bs!==undefined)return endBoss(s,O,now,fled);var f=s.fight,b=O.b,me=f.kind==='att',win=me?(b.done==='A'&&!fled):b.done==='D',X=me?b.A:b.D,Y=me?b.D:b.A,mine=int(X.n),his=int(Y.n),lost={},hl={},k;
 var m0=me?f.A0:f.D0,h0=me?f.D0:f.A0;for(k=1;k<5;k++){mine[k]=Math.min(m0[k],mine[k]);lost[k]=m0[k]-mine[k];hl[k]=Math.max(0,h0[k]-his[k]);}
 var sp=split(lost,healed(s));for(k=1;k<5;k++)s.army[k]=(me?s.army[k]:0)+mine[k]+sp.back[k];
 var r={t:now,kind:f.kind,r:f.r,win:win,fled:!!fled,m0:clone(m0),dead:sp.dead,back:sp.back,h0:clone(h0),hl:hl,wall0:b.wl,wall:b.w0?Math.round(b.w/b.w0*100):0,log:O.log.map(function(w){return{a:Math.round((me?w.a:w.d)*100),d:Math.round((me?w.d:w.a)*100),fell:w.fell,arrows:w.arrows,call:w.call};}),est:f.est,got:{},took:{},pts:0};
@@ -230,10 +230,68 @@ if(room(s)>=5&&s.train.length<3&&[1,2,3,4].some(function(u){return canTrain(s,u)
 if(!s.scout&&sc!==null&&goodT===null)o.push({k:'scout',v:sc,t:'כדאי לשלוח סיירים אל '+RIV[sc].camp,go:'army/#r'+sc,b:'לסיור'});
 if(!s.trip&&!s.inc&&sum(s.army)>=5)o.push({k:'trip',t:'משלחת יכולה לצאת ולהביא משאבים',go:'army/#trip',b:'למשלחת'});
 if(!s.scout&&!o.some(function(x){return x.k==='scout';})&&sum(s.army)>7){for(i=7;i>=0;i--)if(s.riv[i].cool<=now&&!seen(s,i,now)&&sum(s.army)>=.45*rivSize(s,i,now)){o.push({k:'scout',v:i,t:'מה קורה אצל '+RIV[i].n+'? סיירים יכולים לבדוק',go:'army/#r'+i,b:'לסיור'});break;}}
+var bz=bossNow(s,now);if(bz&&!bz.dead&&now>=bz.cool&&sum(s.army)>=.5*armyCap(s))o.push({k:'boss',t:BOSS[bz.i].n+' מחכה בנקיק. הוא נשאר עד שבת',go:'army/#boss',b:'לראות'});
+if(s.guide>=GUIDE.length){var nm=missNext(s);if(nm<MISS.length)o.push({k:'miss',t:'משימת המפקד: '+MISS[nm].n,go:'army/#m'+nm,b:'למשימה'});}
 if(s.day&&!s.day.told)o.push({k:'tale',t:TALES[s.day.tale].t,go:'army/#tale',b:'לראות'});
 return o;}
 function want(s,k){var l=s.b[k],w={hq:3.2,wood:2.2,stone:2.1,food:2.2,gold:2,store:2,train:2.6,wall:1.6,homes:2.6,tower:1.2,lab:2,heal:1.4}[k];return w-l*.55+(k==='hq'?l*.12:0)+(k==='store'&&RES.some(function(r){return s.res[r]>cap(s)*.85;})?2:0);}
 
-var E={H:H,M:M,DAY:DAY,DAYS:DAYS,RES:RES,RN:RN,U:U,B:B,BK:BK,MAXL:MAXL,LAB:LAB,LK:LK,RIV:RIV,GUIDE:GUIDE,TALES:TALES,fresh:fresh,sum:sum,clone:clone,rng:rng,has:has,protectedUntil:protectedUntil,dayNo:dayNo,workers:workers,idle:idle,slots:slots,perWorker:perWorker,rate:rate,cap:cap,hidden:hidden,armyCap:armyCap,inTraining:inTraining,room:room,builders:builders,buildCost:buildCost,buildTime:buildTime,buildBlock:buildBlock,build:build,trainEach:trainEach,canTrain:canTrain,gift:gift,train:train,studyCost:studyCost,studyTime:studyTime,studyBlock:studyBlock,study:study,trade:trade,can:can,rivArmy:rivArmy,rivSize:rivSize,rivWall:rivWall,rivLoot:rivLoot,rivSkill:rivSkill,score:score,table:table,place:place,seen:seen,scout:scout,scoutTime:scoutTime,scoutCost:scoutCost,TRIPS:TRIPS,tripMax:tripMax,tripGain:tripGain,trip:trip,away:away,FRESH:FRESH,chance:chance,defChance:defChance,healed:healed,marchCost:marchCost,attackBlock:attackBlock,startAttack:startAttack,openFight:openFight,wave:wave,STANCE:STANCE,ORD:ORD,FX:FX,stance:stance,orderBlock:orderBlock,order:order,orderFx:orderFx,OLEN:OLEN,OWAIT:OWAIT,findAt:findAt,takeFind:takeFind,taleOf:function(s){return TALES[s.day.tale];},endFight:endFight,autoFight:autoFight,life:life,plan:plan,newDay:newDay,goalPay:goalPay,goalState:goalState,claim:claim,taleFx:taleFx,tale:tale,sync:sync,guideStep:guideStep,advice:advice,best:best,want:want};
+/* ten missions of the commander: a battle that is set up in advance. the soldiers are lent for the mission, so nothing is lost. choose who goes for a number of points, then command.
+   D: them. bud: points for our side. no: kinds that may not go. rule: hold = stand for so many waves, lim = win before that wave, keep = share that must stay, ords = number of orders, quick = they change their mind faster */
+var MCOST={1:2,2:3,3:3,4:3};
+var MISS=[
+{n:'המעבר הצר',r:1,D:{1:2,2:20,3:2,4:0},bud:56,sk:1,wl:0,x:'קשתות תפסו את שני הצדדים של המעבר. מי נתקע להם בחצים?'},
+{n:'הגבעה החשופה',r:2,D:{1:26,2:2,3:3,4:0},bud:60,sk:1,wl:0,x:'שורה ארוכה של רומחים יורדת מהגבעה, ואין איפה להסתתר.'},
+{n:'קיר המגינים',r:0,D:{1:3,2:6,3:20,4:0},bud:66,sk:1,wl:0,x:'הם עומדים צמודים, מגן ליד מגן, וקשתות מסתתרות מאחור.'},
+{n:'השער הסגור',r:3,D:{1:16,2:8,3:16,4:2},bud:84,sk:1,wl:4,rule:{brk:10},x:'השער חייב ליפול מהר, לפני שתגיע אליהם תגבורת.'},
+{n:'השיירה בדרך',r:6,D:{1:16,2:18,3:10,4:0},bud:88,sk:1,wl:0,rule:{hold:13},x:'הם רבים מכם. לא צריך לנצח אותם, רק לעמוד עד שהשיירה עוברת.'},
+{n:'קול אחד',r:4,D:{1:5,2:22,3:8,4:0},bud:95,sk:1,wl:0,rule:{ords:2},x:'הרוח חזקה, והלוחמים ישמעו רק שתי פקודות. בוחרים את הרגע.'},
+{n:'בלי קשתות',r:5,D:{1:18,2:8,3:8,4:0},bud:83,sk:1,wl:0,no:[2],x:'המיתרים נרטבו בגשם. יוצאים בלי קשתות.'},
+{n:'ראש קר',r:6,D:{1:12,2:14,3:10,4:0},bud:99,sk:1,wl:0,rule:{quick:2},x:'צל מחליף תוכנית כל רגע. להסתכל עליהם, ולא על הכפתורים.'},
+{n:'כולם חוזרים',r:4,D:{1:8,2:14,3:6,4:0},bud:93,sk:1,wl:0,rule:{keep:.6},x:'הבטחתם למשפחות. אם יותר מדי לוחמים נופלים, יוצאים משם.'},
+{n:'האש האדומה',r:7,D:{1:14,2:12,3:16,4:6},bud:142,sk:1.05,wl:5,rule:{lim:22},x:'המבצר של רעם. חומה גבוהה, צבא מנוסה, וכל מה שלמדתם.'}];
+function missNext(s){var i=0;while(i<MISS.length&&s.ms&&s.ms[i])i++;return i;}
+function missOpen(s,i){return s.guide>=GUIDE.length&&!s.over&&i<=missNext(s);}
+function missPts(A){var t=0;for(var k=1;k<5;k++)t+=(A[k]||0)*MCOST[k];return t;}
+function missRule(m){var u=m.rule||{},o=[];if(m.wl)o.push('יש חומה ברמה '+m.wl);if(u.hold)o.push('לעמוד '+u.hold+' גלים. לא צריך להביס אותם');if(u.lim)o.push('לנצח לפני גל '+u.lim);if(u.brk)o.push('להפיל את החומה לפני גל '+u.brk);if(u.keep)o.push('לפחות '+Math.round(u.keep*100)+'% מהכוח נשאר עומד');if(u.ords)o.push('רק '+(u.ords===2?'שתי':u.ords)+' פקודות בכל הקרב');if(u.quick)o.push('הם מחליפים תוכנית כל שני גלים');if(m.no)o.push('בלי '+m.no.map(function(k){return U[k].n;}).join(' ובלי '));if(!o.length)o.push('לנצח');return o;}
+function missFight(i,A,front,seed){var m=MISS[i];return{kind:'att',ms:i,r:m.r,A0:clone(A),D0:clone(m.D),front:front||0,sk:m.sk,wl:m.wl,seed:seed,rule:m.rule,mx:[m.D[1],m.D[2],m.D[3],m.D[4]],k:0};}
+function missBlock(s,i,A){var p=missPts(A);if(s.over)return'העונה הסתיימה';if(s.fight)return'יש כבר קרב';if(!missOpen(s,i))return'קודם המשימה הקודמת';if(!sum(A))return'בחרו לוחמים';if(p>MISS[i].bud)return'יותר מדי נקודות';return'';}
+function startMission(s,i,A,front,now){if(missBlock(s,i,A))return null;s.fight=missFight(i,A,front,(s.seed+now)%2147483647);s.fight.t=now;return s.fight;}
+function missPay(s,i){var n=Math.round((60+30*i)*(1+.55*(s.b.hq-1))/5)*5;return{wood:n,stone:n,food:n,gold:Math.round(n*.5/5)*5};}
+function endMission(s,O,now,fled){var f=s.fight,b=O.b,win=b.done==='A'&&!fled,a=life(b.A)/(b.A.p0||1),kp=MISS[f.ms].rule&&MISS[f.ms].rule.keep,st=win?a>=(kp?.74:.52)?3:a>=(kp?.67:.4)?2:1:0,old=s.ms&&s.ms[f.ms]||0,mine=int(b.A.n),lost={},hl={},his=int(b.D.n);for(var k=1;k<5;k++){lost[k]=Math.max(0,f.A0[k]-mine[k]);hl[k]=Math.max(0,f.D0[k]-his[k]);}
+var r={t:now,kind:'att',ms:f.ms,r:f.r,win:win,fled:!!fled,stars:st,m0:clone(f.A0),dead:lost,back:{1:0,2:0,3:0,4:0},h0:clone(f.D0),hl:hl,wall0:b.wl,wall:b.w0?Math.round(b.w/b.w0*100):0,log:O.log.map(function(w){return{a:Math.round(w.a*100),d:Math.round(w.d*100),fell:w.fell,arrows:w.arrows,call:w.call};}),got:{},took:{},pts:0};
+if(win){if(!s.ms)s.ms={};if(!old){r.got=gainRes(s,missPay(s,f.ms),1);r.pts=6+f.ms*2;}else if(st>old){var g=missPay(s,f.ms);each(g,function(x){g[x]=Math.round(g[x]*.3/5)*5;});r.got=gainRes(s,g,1);r.pts=3;}s.ms[f.ms]=Math.max(old,st);goal(s,'win',1);}
+s.pts+=r.pts;s.fight=null;return addRep(s,r);}
+/* a giant comes to the canyon every week and stays until Saturday. what he lost stays lost, so several battles bring him down */
+var BOSS=[{n:'גולם הצוק',x:'סלע שהתעורר. לאט, אבל כל מכה מפילה שורה שלמה',mix:[7,2,5,0],h:1.12,a:1.15,say:{rush:'הוא מרים את האגרופים',bows:'הוא נעצר לרגע',pack:'הסדקים שלו נסגרים'}},
+{n:'עקרב הברונזה',x:'השריון שלו חלק. צריך לחכות לרגע שהזנב למעלה',mix:[6,4,6,0],h:.96,a:1.05,say:{rush:'הזנב עולה לעקיצה',bows:'הצבתות נפתחות',pack:'הוא נסגר בתוך השריון'}},
+{n:'שור הגחלים',x:'דוהר ישר, ולא אוהב שעומדים מולו',mix:[10,4,2,0],h:.92,a:1.2,say:{rush:'הוא מוריד את הקרניים',bows:'הוא נושם אש ומתנשף',pack:'הוא מסתובב בתוך העשן'}},
+{n:'נחש המדבר',x:'נעלם בחול וחוזר. הקשתות רואות אותו ראשונות',mix:[5,3,8,0],h:.9,a:1.1,say:{rush:'הוא מתכווץ לזינוק',bows:'הוא מזדקף ומביט',pack:'הוא צולל לתוך החול'}}];
+var W0=Date.UTC(2026,11,26,22);// Sunday 27.12.2026, midnight in Israel
+function weekNo(now){return Math.floor((now-W0)/(7*DAY));}
+/** the giant of this week, or null in the first steps. he is as strong as our training ground allows, so he fits every camp */
+function bossNow(s,now){if(s.over||s.guide<GUIDE.length||s.b.hq<2)return null;var w=weekNo(now);if(!s.bs||s.bs.w!==w)s.bs={w:w,i:((w%4)+4)%4,max:Math.round(Math.max(45,armyCap(s))*350*BOSS[((w%4)+4)%4].h),hp:1,got:0,cool:0,dead:0,n:0};return s.bs;}
+function bossEnd(now){return W0+(weekNo(now)+1)*7*DAY;}
+var BWAVES=15;
+function bossBattle(s,f){var b=battle(mySide(s,f.A0,f.front),side({},1,1,0),1,1);b.w0=f.max;b.w=f.max*f.hp;b.boss=1;return b;}
+function bossWave(b,R,f){var O=orderFx(f,b.turn),st=stance(f,b.turn);if(!b.turn)b.ma=.88+R()*.24;b.turn++;var arrows=b.turn<=2,ra=b.ma*(.88+R()*.24),hit=0,w1=b.w,k,la={},a;for(k=1;k<5;k++)hit+=b.A.n[k]*(k===4?17:k===2?(arrows?9:7.5):arrows?0:k===1?8.5:6.5);
+hit*=ra*b.A.at*O.out*(st==='pack'&&O.k!=='fire'?.55:1);b.w=Math.max(0,b.w-hit);
+// his blow: one heavy blow in every threat, little between them. holding the line takes most of it
+var q=(b.turn+1)%HOLDS,heavy=!arrows&&st==='rush'&&q===1,pw=arrows?0:(heavy?.15:.022)*BOSS[f.bs].a*(.9+R()*.2)*(heavy&&O.k==='hold'?.3:heavy&&O.k==='charge'?1.25:1)/b.A.hp;
+for(k=1;k<5;k++){la[k]=Math.min(b.A.n[k],b.A.n[k]*pw*(k===3?.75:k===4?1.1:1));b.A.n[k]-=la[k];if(b.A.n[k]<.3)b.A.n[k]=0;}
+a=life(b.A)/(b.A.p0||1);b.la=a;b.ld=b.w/b.w0;if(b.w<=0)b.done='A';else if(a<.3)b.done='D';else if(b.turn>=BWAVES)b.done='T';
+return{turn:b.turn,arrows:arrows,la:la,ld:{1:0,2:0,3:0,4:0},wall:w1-b.w,fell:b.w<=0,heavy:heavy,call:O.k,good:O.good,a:a,d:b.w/b.w0,done:b.done};}
+function bossBlock(s,n,now){var z=bossNow(s,now);if(!z)return'עוד לא';if(z.dead)return'הענק הובס';if(s.fight)return'יש כבר קרב';if(z.cool>now)return'הצבא נח';if(sum(n)<5)return'לפחות 5 לוחמים';if(!can(s,marchCost(n)))return'חסר מזון לדרך';return'';}
+function startBoss(s,n,front,now){for(var k=1;k<5;k++)n[k]=Math.min(s.army[k],Math.max(0,Math.floor(n[k]||0)));if(bossBlock(s,n,now))return null;var z=s.bs;pay(s,marchCost(n));for(k=1;k<5;k++)s.army[k]-=n[k];s.fight={kind:'att',bs:z.i,r:7,A0:clone(n),D0:{1:0,2:0,3:0,4:0},front:front||0,sk:1,wl:1,max:z.max,hp:z.hp,seed:(s.seed+now)%2147483647,t:now,k:0};return s.fight;}
+function bossPay(s,j){var n=Math.round([90,130,180,420][j]*(1+.6*(s.b.hq-1))/10)*10;return{wood:n,stone:n,food:n,gold:Math.round(n*.6/10)*10};}
+var BSTEP=[.75,.5,.25,0];
+function endBoss(s,O,now,fled){var f=s.fight,b=O.b,mine=int(b.A.n),lost={},k;for(k=1;k<5;k++){mine[k]=Math.min(f.A0[k],mine[k]);lost[k]=f.A0[k]-mine[k];}var sp=split(lost,Math.min(.92,healed(s)+.2));for(k=1;k<5;k++)s.army[k]+=mine[k]+sp.back[k];
+var z=s.bs,h0=f.hp,h1=b.w/b.w0,r={t:now,kind:'att',bs:f.bs,r:f.r,win:h1<=0,fled:!!fled,m0:clone(f.A0),dead:sp.dead,back:sp.back,h0:{1:0,2:0,3:0,4:0},hl:{1:0,2:0,3:0,4:0},from:Math.round(h0*100),wall0:1,wall:Math.max(h1>0?1:0,Math.round(h1*100)),log:O.log.map(function(w){return{a:Math.round(w.a*100),d:Math.round(w.d*100),call:w.call};}),got:{},took:{},pts:0,steps:0};
+if(z&&z.w===weekNo(f.t)){z.hp=h1;z.n++;z.cool=now+3*H;while(z.got<4&&h1<=BSTEP[z.got]){each(gainRes(s,bossPay(s,z.got),1),function(x,v){r.got[x]=(r.got[x]||0)+v;});r.pts+=[6,8,10,40][z.got];z.got++;r.steps++;}if(h1<=0){z.dead=1;s.tro=(s.tro||0)+1;s.stat.boss=(s.stat.boss||0)+1;goal(s,'win',1);}}
+s.pts+=r.pts;s.fight=null;return addRep(s,r);}
+
+var E={MISS:MISS,MCOST:MCOST,missNext:missNext,missOpen:missOpen,missPts:missPts,missRule:missRule,missFight:missFight,missBlock:missBlock,startMission:startMission,missPay:missPay,BOSS:BOSS,BWAVES:BWAVES,BSTEP:BSTEP,bossNow:bossNow,bossEnd:bossEnd,bossBlock:bossBlock,startBoss:startBoss,bossPay:bossPay,battle:battle,side:side,theirSide:theirSide,
+/** what stands on a mission or a giant: name, picture, words */
+foeOf:function(f){return f.bs!==undefined?BOSS[f.bs]:RIV[f.r];},stanceT:function(f,q){return f.bs!==undefined?BOSS[f.bs].say[q]:STANCE[q].t;},H:H,M:M,DAY:DAY,DAYS:DAYS,RES:RES,RN:RN,U:U,B:B,BK:BK,MAXL:MAXL,LAB:LAB,LK:LK,RIV:RIV,GUIDE:GUIDE,TALES:TALES,fresh:fresh,sum:sum,clone:clone,rng:rng,has:has,protectedUntil:protectedUntil,dayNo:dayNo,workers:workers,idle:idle,slots:slots,perWorker:perWorker,rate:rate,cap:cap,hidden:hidden,armyCap:armyCap,inTraining:inTraining,room:room,builders:builders,buildCost:buildCost,buildTime:buildTime,buildBlock:buildBlock,build:build,trainEach:trainEach,canTrain:canTrain,gift:gift,train:train,studyCost:studyCost,studyTime:studyTime,studyBlock:studyBlock,study:study,trade:trade,can:can,rivArmy:rivArmy,rivSize:rivSize,rivWall:rivWall,rivLoot:rivLoot,rivSkill:rivSkill,score:score,table:table,place:place,seen:seen,scout:scout,scoutTime:scoutTime,scoutCost:scoutCost,TRIPS:TRIPS,tripMax:tripMax,tripGain:tripGain,trip:trip,away:away,FRESH:FRESH,chance:chance,defChance:defChance,healed:healed,marchCost:marchCost,attackBlock:attackBlock,startAttack:startAttack,openFight:openFight,wave:wave,STANCE:STANCE,ORD:ORD,FX:FX,stance:stance,orderBlock:orderBlock,order:order,orderFx:orderFx,OLEN:OLEN,OWAIT:OWAIT,findAt:findAt,takeFind:takeFind,taleOf:function(s){return TALES[s.day.tale];},endFight:endFight,autoFight:autoFight,life:life,plan:plan,newDay:newDay,goalPay:goalPay,goalState:goalState,claim:claim,taleFx:taleFx,tale:tale,sync:sync,guideStep:guideStep,advice:advice,best:best,want:want};
 if(typeof module!=='undefined'&&module.exports)module.exports=E;else root.AE=E;
 })(typeof window!=='undefined'?window:this);

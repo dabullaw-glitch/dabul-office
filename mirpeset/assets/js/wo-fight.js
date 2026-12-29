@@ -2,12 +2,12 @@
 (function(){
 var C=window.CR,s=C.s,W=window.KW,cx=G.cx,P={id:'battle'},b=null,opp=null,tok=0,busy=false,A=null,D=null,HPX=null,ring=null,look=null;W.arenaP=P;
 function kteam(k){var again=s.bad.indexOf(k.i)>=0,l=again&&s.bad.length>=10?20:k.l;return k.team.map(function(id){return{id:id,l:l,st:l>=13?2:l>=6?1:0,cl:0};});}
-function three(r,not){var p=[];while(p.length<3){var x=1+Math.floor(r()*24);if(p.indexOf(x)<0&&(!not||not.indexOf(x)<0))p.push(x);}return p;}
+function three(r,not){var p=[];while(p.length<3){var x=1+Math.floor(r()*C.A.length);if(p.indexOf(x)<0&&(!not||not.indexOf(x)<0))p.push(x);}return p;}
 function mk(l){return function(id){return{id:id,l:l,st:l>=13?2:l>=6?1:0,cl:0};};}
 W.guest=function(){var r=dailyRnd('guest'),p=three(r),l=Math.max(2,Math.min(20,Math.round(C.avg())+1)),h=C.HAB[Math.floor(r()*5)];return{guest:1,name:['אורי','שירה','דניאל','מיכל','עידו','נועה','איתי'][Math.floor(r()*7)],role:'אורח היום',skill:.6,style:['bold','calm','change'][Math.floor(r()*3)],hab:h.id,hi:'שלום! באתי רק להיום. משחק אחד?',win:'שווה היה לבוא. תודה!',lose:'היה כיף. מחר מגיע אורח אחר.',t:p.map(mk(l)),l:l};};
 W.friendly=function(){var l=Math.max(1,Math.min(20,Math.round(C.avg())));return{prac:1,name:'חיות העמק',role:'משחק אימון',skill:.45,style:'bold',hab:s.hab,hi:'',win:'',lose:'',t:three(Math.random,s.team).map(mk(l)),l:l};};
 var RK=['שתיל','ענף','עץ צעיר','עץ זקן','חורש','יער','יער עתיק'];W.rank=function(n){return RK[Math.min(RK.length-1,Math.floor(n/5))];};
-W.league=function(){var n=s.lg;return{lig:1,name:'ליגת העמק',role:'משחק '+(n+1),skill:Math.min(1,.7+n*.01),style:['bold','calm','change','trick'][n%4],hab:C.HAB[n%5].id,hi:'כל ניצחון מעלה את הכוח של היריבים.',win:'עליתם עוד מדרגה.',lose:'המדרגה שלכם נשמרת. אפשר לנסות שוב.',t:three(Math.random).map(mk(20)),l:20,k:1+Math.min(.6,n*.02)};};
+W.league=function(){var n=s.lg;return{lig:1,name:'ליגת העמק',role:'משחק '+(n+1),skill:Math.min(1,.7+n*.01),style:['bold','calm','change','trick'][n%4],hab:C.HAB[n%6].id,hi:'כל ניצחון מעלה את הכוח של היריבים.',win:'עליתם עוד מדרגה.',lose:'המדרגה שלכם נשמרת. אפשר לנסות שוב.',t:three(Math.random).map(mk(20)),l:20,k:1+Math.min(.6,n*.02)};};
 function boost(k){return k.k||(k.i>=5?1.14:k.i>=2?1.07:1);}
 // ---- who to meet: next keeper, guest, training, league
 W.arena=function(){var ok=s.team.length===3,k=C.K[Math.min(9,s.bad.length)],all=s.bad.length>=10,g=W.guest();if(document.body.dataset.place!=='town')return W.toCamp().then(W.arena);

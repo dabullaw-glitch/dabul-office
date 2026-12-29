@@ -2,24 +2,24 @@
 (function(){
 var C=window.CR,s=C.s,W=window.KW,cx=G.cx,S=W.scene('wo_camp.jpg',1920,1088),A=[],F=null,GI=[],HR=36e5;
 var T0={id:'town',S:S};W.camp=T0;
-var LIGHT=[[1165,70],[1240,130],[1190,190],[1300,60],[1330,150],[1290,215],[1390,95],[1420,190],[1470,50],[1500,130],[1540,215],[1580,70],[1620,150],[1660,45],[1690,205],[1730,110],[1770,40],[1790,175],[1830,90],[1860,215],[1880,140],[1450,255],[1600,265],[1750,250]];
+var LIGHT=[[1165,70],[1240,130],[1190,190],[1300,60],[1330,150],[1290,215],[1390,95],[1420,190],[1470,50],[1500,130],[1540,215],[1580,70],[1620,150],[1660,45],[1690,205],[1730,110],[1770,40],[1790,175],[1830,90],[1860,215],[1880,140],[1450,255],[1600,265],[1750,250],[1215,40],[1265,205],[1360,40],[1560,20],[1720,250],[1895,60]];
 W.toCamp=function(o){return G.go(T0,o||{title:'המחנה',sub:C.now().pn+', '+C.now().sn});};
 T0.ready=function(){var l=['wo_camp.jpg','wo_things.webp'];who().slice(0,5).forEach(function(i){l.push(W.sp(i)+'.webp');});return G.load(l);};
 T0.size=function(){(W.LB||[]).forEach(function(q){q.w=q.h=0;});};
-function who(){var r=Object.keys(s.own).map(Number).filter(function(i){return s.team.indexOf(i)<0&&!W.away(i);}),h=Math.floor(Date.now()/HR);r.sort(function(a,b){return(a*7+h)%24-(b*7+h)%24;});return s.team.concat(r).slice(0,14);}
+function who(){var r=Object.keys(s.own).map(Number).filter(function(i){return s.team.indexOf(i)<0&&!W.away(i);}),h=Math.floor(Date.now()/HR);r.sort(function(a,b){return(a*7+h)%C.A.length-(b*7+h)%C.A.length;});return s.team.concat(r).slice(0,14);}
 function spot(){for(var i=0;i<30;i++){var x=260+Math.random()*1400,y=610+Math.random()*380;if(x>1370&&y<720||x<620&&y<650||Math.abs(x-940)<130&&y<640)continue;return[x,y];}return[900,800];}
 function asleep(id,ph){var a=C.an(id).act;return a==='night'?ph==='day':a==='day'?ph==='night':false;}
 function fill(){var ph=C.now().ph,ids=who();A=A.filter(function(a){return ids.indexOf(a.id)>=0;});ids.forEach(function(id){if(A.some(function(a){return a.id===id;}))return;var p=spot();G.img(W.sp(id)+'.webp');A.push({id:id,x:p[0],y:p[1],tx:p[0],ty:p[1],m:'rest',t:Math.random()*5,fl:Math.random()<.5,hop:0,ph:Math.random()*9});});A.forEach(function(a){a.sl=asleep(a.id,ph);});T0.ph=ph;T0.sea=C.now().se;}
 function sign(t,sub,x,y,f,hide){var n=el('button',{type:'button',class:'w-sp',onclick:f},[el('b',{text:t}),el('small',{text:sub})]);return{n:n,x:x,y:y,hide:function(){return!!F||hide&&hide();}};}
 T0.enter=function(){W.noq=false;S.z=1;S.lift=0;F=null;S.cx=T0.lx||900;S.cy=700;fill();W.LB=[];signs();gifts();W.hud();$('#wq').hidden=!W.step();};
-function signs(){W.labels([sign('הבקתה','החבורה שלי',350,300,W.team),sign('המדורה','תחרויות ושומרים',940,470,W.arena,function(){return s.team.length<1;}),sign('עץ האורות',C.count()+' מתוך 24 דולקים',1560,335,W.album)]);}
+function signs(){W.labels([sign('הבקתה','החבורה שלי',350,300,W.team),sign('המדורה','תחרויות ושומרים',940,470,W.arena,function(){return s.team.length<1;}),sign('עץ האורות',C.count()+' מתוך '+C.A.length+' דולקים',1560,335,W.album)]);}
 T0.opened=function(){if(back())return;if(!s.j.camp){s.j.camp=1;C.save();}W.check();};
 T0.leave=function(){T0.lx=S.cx;W.labels([]);W.shut(1);F=null;};
 // ---- gifts: the animals find something every three hours, up to three wait
 function gifts(){var n=Math.min(3,Math.floor((Date.now()-s.gf)/(3*HR))),P=[[720,690],[1180,820],[540,900]];GI=[];if(C.count()<1)return;for(var i=0;i<n;i++)GI.push({x:P[i][0],y:P[i][1],b:Math.random()*6});}
 function take(g){GI.splice(GI.indexOf(g),1);s.gf=Date.now()-GI.length*3*HR;var f=pickFood(null,2),c=4+Math.floor(Math.random()*4);s.car+=c;f.forEach(function(q){W.addFood(q,1);});C.save();G.snd('coin');var p=S.p(g.x,g.y);G.spark(p[0],p[1]-30,26,['#FFD27A','#fff','#93BB6C'],{v:260,add:1});W.pop(p[0],p[1]-60,'+'+c+' חרובים');T('מתנה מהחיות: '+f.map(W.foodName).join(' וגם ')+', '+c+' חרובים');W.hud();}
 W.pop=function(x,y,t,c){G.text(x,y,t,c||'#FFE9A8',G.W<500?22:28);};
-var HF={valley:['leaves','roots','flowers','bugs'],coast:['fish','snails','grass','bugs'],grove:['figs','bugs','fish','flowers'],desert:['roots','leaves','bugs'],cliffs:['leaves','flowers','bugs','snails']};W.HF=HF;
+var HF={valley:['leaves','roots','flowers','bugs'],coast:['fish','snails','grass','bugs'],grove:['figs','bugs','fish','flowers'],desert:['roots','leaves','bugs'],cliffs:['leaves','flowers','bugs','snails'],lake:['fish','bugs','roots','flowers']};W.HF=HF;
 function pickFood(h,n){var l=h?HF[h]:['leaves','roots','flowers','bugs','figs','fish','snails'],o=[];for(var i=0;i<n;i++)o.push(l[Math.floor(Math.random()*l.length)]);return o;}W.pickFood=pickFood;
 // ---- life of the camp
 function live(a,dt){a.t-=dt;if(a.sl||a===F){a.m=a.sl?'sleep':'rest';if(a!==F||a.sl)return;}
@@ -32,15 +32,15 @@ W.beast(a.id,st,a.sl?'sleep':a.pose||'idle',p[0],p[1]-bob-a.hop*S.k(),k,{flip:a.
 var o=s.own[a.id];if(o&&!s.care[a.id]&&!F&&o.cl<5&&!a.sl)heart(p[0],p[1]-W.half(a.id,st,k,big)[1]-14-Math.sin(G.t*2+a.ph)*3,G.W<500?7:9,'#F0A0B4');if(a.sl&&!G.calm&&Math.random()<.006)G.fx({k:'txt',x:p[0]+20,y:p[1]-W.half(a.id,st,k,big)[1]*.6,t:'ז',c:'#DCE6FF',s:16,vy:-26,vx:8,g:0,d:.5});}
 function heart(x,y,r,c){cx.save();cx.translate(x,y);cx.scale(r/10,r/10);cx.beginPath();cx.moveTo(0,8);cx.bezierCurveTo(-14,-2,-8,-12,0,-5);cx.bezierCurveTo(8,-12,14,-2,0,8);cx.fillStyle=c;cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=6;cx.fill();cx.restore();}W.heart=heart;
 T0.draw=function(dt){S.glide(dt);S.back();var ph=T0.ph,k=S.k();A.forEach(function(a){live(a,dt);});
-var L=A.concat(GI.map(function(g){return{g:g,y:g.y};})).sort(function(a,b){return a.y-b.y;});if(ph!=='night')L.forEach(one);else{W.light(ph);cx.save();L.forEach(one);cx.restore();cx.save();cx.globalCompositeOperation='multiply';cx.fillStyle='rgba(170,180,225,.4)';cx.fillRect(0,0,G.W,G.H);cx.restore();}
+var L=A.concat(GI.map(function(g){return{g:g,y:g.y};}),W.souv()).sort(function(a,b){return a.y-b.y;});if(ph!=='night')L.forEach(one);else{W.light(ph);cx.save();L.forEach(one);cx.restore();cx.save();cx.globalCompositeOperation='multiply';cx.fillStyle='rgba(170,180,225,.4)';cx.fillRect(0,0,G.W,G.H);cx.restore();}
 if(ph==='dusk'||ph==='dawn')W.light(ph);var q=S.p(940,500),fl=.75+.25*Math.sin(G.t*9)*Math.sin(G.t*5.3),n=ph==='night';G.glow(q[0],q[1],(n?330:170)*k*(1+fl*.06),'255,150,60',(n?.75:.4)*fl);if(!G.calm&&Math.random()<.3)G.spark(q[0],q[1]-10*k,1,['#FFB54A','#FF7A2C'],{v:40,up:90,g:-60,life:1,s:2,add:1});
 [[285,345],[530,330]].forEach(function(l){var p=S.p(l[0],l[1]);G.glow(p[0],p[1],(n?150:70)*k,'255,190,100',n?.7:.4);});
 LIGHT.forEach(function(l,i){if(!s.own[i+1])return;var p=S.p(l[0],l[1]);G.glow(p[0],p[1],(n?46:34)*k*(1+.15*Math.sin(G.t*2+i)),W.rgb[C.an(i+1).el],n?1:.85);cx.fillStyle='#FFF8E2';cx.beginPath();cx.arc(p[0],p[1],3.4*k+.6,0,6.283);cx.fill();});
 if(n)G.weather('fire',dt,16);else G.weather(T0.sea==='spring'?'petal':'leaf',dt,9);W.place(S);};
-function one(a){if(a.g){var g=a.g,p=S.p(g.x,g.y),k=S.k();G.shadow(p[0],p[1],70*k,.5);G.glow(p[0],p[1]-50*k,120*k,'255,214,120',.4+.2*Math.sin(G.t*3+g.b));W.thing('basket',p[0],p[1]-Math.abs(Math.sin(G.t*2.4+g.b))*6*k,.42*k);}else draw1(a);}
+function one(a){if(a.sv){var o=S.p(a.x,a.y),z=S.k()*a.z;G.shadow(o[0],o[1],a.w*z*.45,.45);if(a.lit)G.glow(o[0],o[1]-a.lit*z,120*z,'255,196,110',.4+.12*Math.sin(G.t*5+a.x));W.beastSouv(a.sv,o[0],o[1],z);return;}if(a.g){var g=a.g,p=S.p(g.x,g.y),k=S.k();G.shadow(p[0],p[1],70*k,.5);G.glow(p[0],p[1]-50*k,120*k,'255,214,120',.4+.2*Math.sin(G.t*3+g.b));W.thing('basket',p[0],p[1]-Math.abs(Math.sin(G.t*2.4+g.b))*6*k,.42*k);}else draw1(a);}
 T0.drag=function(x,y){if(F)return;S.drag(x,y);S.hold=1;};T0.drop=T0.up=function(){S.hold=0;};
 T0.tap=function(x,y){if(W.cur){if(!W.cur.o.lock)W.shut();return;}for(var i=0;i<GI.length;i++){var p=S.p(GI[i].x,GI[i].y);if(Math.hypot(p[0]-x,p[1]-30*S.k()-y)<Math.max(36,60*S.k()))return take(GI[i]);}
-var b=null,bd=1e9;A.forEach(function(a){var p=S.p(a.x,a.y),k=S.k()*ks(a),h=W.half(a.id,s.own[a.id].st,k,1.4),d=Math.hypot(p[0]-x,p[1]-h[1]*.5-y);if(d<Math.max(34,h[0]*.62)&&d<bd){bd=d;b=a;}});if(b)W.care(b.id);};
+var b=null,bd=1e9;A.forEach(function(a){var p=S.p(a.x,a.y),k=S.k()*ks(a),h=W.half(a.id,s.own[a.id].st,k,1.4),d=Math.hypot(p[0]-x,p[1]-h[1]*.5-y);if(d<Math.max(34,h[0]*.62)&&d<bd){bd=d;b=a;}});if(b)W.care(b.id);else W.souv().forEach(function(a){var p=S.p(a.x,a.y),z=S.k()*a.z;if(Math.abs(p[0]-x)<Math.max(26,a.w*z*.5)&&y<p[1]+10&&y>p[1]-Math.max(52,a.h*z)&&!W.cur)W.rareCard(a.sv);});};
 // ---- one animal, near: petting, feeding, growing
 W.care=function(id){if(document.body.dataset.place!=='town'){return W.toCamp().then(function(){W.care(id);});}
 var a=A.filter(function(q){return q.id===id;})[0];if(!a){if(W.away(id))return T(C.an(id).name+' בסיור');var p=spot();a={id:id,x:p[0],y:p[1],tx:0,ty:0,m:'rest',t:9,fl:false,hop:0,ph:0};G.img(W.sp(id)+'.webp');A.push(a);}

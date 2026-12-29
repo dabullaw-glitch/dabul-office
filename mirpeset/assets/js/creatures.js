@@ -34,9 +34,15 @@ var A=[
 [21,'נשר העננים','נשר','m','wind',[12,12,9,7],'song',['cliffs','desert'],'day','','shield','big','צל העננים','הדיפת כנף',['rest'],'צל גדול חולף על הסלע','הוא אוסף עננים קטנים בצווארון ומשחרר אותם מעל הרים.','מוטת הכנפיים של הנשר מגיעה ליותר משני מטרים וחצי. הוא דואה שעות כמעט בלי לנפנף.'],
 [22,'חסידת הרוח','חסידה לבנה','f','wind',[11,10,9,11],'song',['coast','grove'],'day','migrate','heal','team','רוח של מסע','צעד ארוך',['fish','bugs'],'נקישות מקור מרחוק','היא נושאת בכנפיים רוח מכל ארץ שעברה בה.','המוני חסידות עוברות מעל ישראל באביב ובסתיו, וחלק נשארות לחורף. הן מדברות בנקישות מקור.'],
 [23,'צב הגבישים','צב יבשה','m','stone',[14,8,14,4],'food',['valley','coast'],'day','nowinter','cheer','team','לב הגביש','הדיפת שריון',['leaves','flowers'],'שביל איטי בין העשבים','מתחת לשריון שלו צומחים גבישים, אחד לכל עשר שנים.','השריון של הצב הוא חלק מהשלד שלו. עמוד השדרה והצלעות מחוברים אליו, ולכן הוא לא יכול לצאת ממנו.'],
-[24,'סרטן הצור','סרטן נחלים','m','stone',[11,13,12,6],'song',['grove'],'night','','shield','double','צבת הצור','צביטה',['snails','leaves'],'נקישת אבן ליד המים','הוא מלטש את הצבתות על אבני הנחל עד שהן מבריקות.','הצאצאים של סרטן הנחלים בוקעים מהביצה כסרטנים קטנים ושלמים. סרטני ים רבים בוקעים קודם כזחלים.']
+[24,'סרטן הצור','סרטן נחלים','m','stone',[11,13,12,6],'song',['grove'],'night','','shield','double','צבת הצור','צביטה',['snails','leaves'],'נקישת אבן ליד המים','הוא מלטש את הצבתות על אבני הנחל עד שהן מבריקות.','הצאצאים של סרטן הנחלים בוקעים מהביצה כסרטנים קטנים ושלמים. סרטני ים רבים בוקעים קודם כזחלים.'],
+[25,'שקנאי האגם','שקנאי לבן','m','water',[12,11,9,8],'still',['lake','coast'],'day','migrate','shield','big','מפל מהמקור','טפיחת כנף',['fish'],'אדוות רחבות על המים','בכיס שמתחת למקור שלו הוא נושא אגם קטן, וכשחם הוא משקה את הפרחים.','לשקנאי יש כיס עור גדול מתחת למקור. הוא דג איתו כמו ברשת, ומרוקן את המים לפני שהוא בולע.'],
+[26,'שרקרק השמש','שרקרק','m','sun',[8,12,8,13],'food',['valley','lake'],'day','summer','focus','double','צלילת זהב','ניקור מהיר',['bugs'],'שריקה מתגלגלת בשמיים','הוא אוסף קרני שמש בנוצות ומפזר אותן כשהוא צולל.','לפני שהשרקרק בולע דבורה הוא משפשף אותה בענף, וכך העוקץ יוצא. הוא מקנן במחילה שהוא חופר בקיר של אדמה.'],
+[27,'חתול הקנים','חתול ביצות','m','night',[10,12,8,11],'still',['lake'],'night','','cheer','drain','צל בין הקנים','כף רכה',['meat'],'עיניים צהובות בין הקנים','בלילה הכוכבים יורדים לשתות מהאגם, וחלק מהם נשארים לו בפרווה.','חתול הביצות גר ליד מים, בין קנים וצמחים גבוהים. הוא יודע לשחות, ויש לו רגליים ארוכות וזנב קצר יחסית.'],
+[28,'עגור השיירה','עגור אפור','m','wind',[11,11,9,10],'song',['lake','valley'],'day','winter','heal','first','מחול הרוח','צעד ריקוד',['roots','bugs'],'קריאת חצוצרה מהשמיים','הוא מכיר את הדרך של כל הרוחות, ורוקד עם מי שמקשיב.','עשרות אלפי עגורים חורפים בעמק החולה. הם ישנים בעמידה במים רדודים, ושם קל להם לשמוע אם מישהו מתקרב.'],
+[29,'אילנית הנרקיסים','אילנית מצויה','f','leaf',[9,11,9,12],'song',['lake','grove'],'night','','focus','team','מקהלת הביצה','קפיצה ארוכה',['bugs'],'קרקור קטן מתוך עלה','על הגב שלה צומח נרקיס אחד, והוא נפתח כשהיא שרה.','לאילנית יש כריות נדבקות בקצות האצבעות, ולכן היא מטפסת על עלים וקנים. היא יכולה להחליף גוון מירוק לחום.'],
+[30,'תאו הבוץ','תאו מים','m','stone',[15,10,12,4],'food',['lake'],'day','','heal','guard','שריון הבוץ','נגיחת קרן',['leaves','roots'],'טביעות פרסה עמוקות בבוץ','הבוץ התייבש עליו שכבה אחרי שכבה, והפך לשריון של אבן.','התאו אוהב לשכב במים ובבוץ. כך הוא מתקרר ונפטר מחרקים. עדר של תאואים חי בשמורת החולה.']
 ].map(function(r){return{id:r[0],name:r[1],real:r[2],g:r[3],el:r[4],s:r[5],game:r[6],hab:r[7],act:r[8],sea:r[9],sup:r[10],sig:r[11],sigN:r[12],bas:r[13],food:r[14],trace:r[15],story:r[16],fact:r[17]};});
-function an(id){return A[id-1];}
+var RARE=[];function an(id){return id>100?RARE[id-101]:A[id-1];}
 function pic(id){return'c_'+(id<10?'0':'')+id;}
 var MAXL=20,GROW=[6,13],GCOST=[40,100],STAGE=['צעיר','בוגר','זוהר'],STAGEF=['צעירה','בוגרת','זוהרת'];
 function need(l){return 18+l*6;}
@@ -93,11 +99,11 @@ var K=[
 ['ד״ר מרווה','חוקרת הפלאים','מכירה כל חולשה של כל חיה',[11,23,5],16,.94,'change','desert','קראתי עליכם במחברת שלי. בואו נבדוק אם צדקתי.','אצטרך לכתוב את העמוד הזה מחדש.','בדיוק כמו שרשמתי. נסו להפתיע אותי.'],
 ['אביגיל','שומרת העמק','ותיקה ושקטה, חברה של כל החיות',[17,12,18],18,1,'trick','valley','חיכיתי לכם. החיות סיפרו לי עליכם דברים טובים.','העמק בידיים טובות. עכשיו גם אתם שומרים עליו.','אתם קרובים מאוד. אני אחכה.']
 ].map(function(k,i){return{i:i,name:k[0],role:k[1],line:k[2],team:k[3],l:k[4],skill:k[5],style:k[6],hab:k[7],hi:k[8],win:k[9],lose:k[10]};});
-var HAB=[['valley','העמק','c_key.jpg','פתוח תמיד'],['coast','החוף','c_coast.webp','צריך שלושה חברים',3,0],['grove','החורש','c_grove.webp','צריך שישה חברים',6,0],['desert','המדבר','c_desert.webp','צריך תשעה חברים ושני תגים',9,2],['cliffs','המצוקים','c_cliffs.webp','צריך שלושה עשר חברים וארבעה תגים',13,4]].map(function(h){return{id:h[0],name:h[1],pic:h[2],how:h[3],n:h[4]||0,b:h[5]||0};});
+var HAB=[['valley','העמק','c_key.jpg','פתוח תמיד'],['coast','החוף','c_coast.webp','צריך שלושה חברים',3,0],['grove','החורש','c_grove.webp','צריך שישה חברים',6,0],['desert','המדבר','c_desert.webp','צריך תשעה חברים ושני תגים',9,2],['cliffs','המצוקים','c_cliffs.webp','צריך שלושה עשר חברים וארבעה תגים',13,4],['lake','האגם','c_lake.webp','צריך שבעה עשר חברים וחמישה תגים',17,5]].map(function(h){return{id:h[0],name:h[1],pic:h[2],how:h[3],n:h[4]||0,b:h[5]||0};});
 // weight of meeting an animal now. t={ph,se}
 function chance(a,t,cave){var act=a.act,p;if(cave)p=act==='night'?1.4:0;else if(act==='any')p=.8;else if(act==='night')p=t.ph==='night'?1.3:t.ph==='day'?.04:.6;else if(act==='day')p=t.ph==='day'?1:t.ph==='night'?.15:.8;else p=t.ph==='dawn'||t.ph==='dusk'?1.5:t.ph==='day'?.5:.45;
  var s=a.sea;if(s==='migrate')p*=t.se==='spring'||t.se==='autumn'?2:t.se==='winter'?.7:.35;else if(s==='nowinter')p*=t.se==='winter'?.45:1.1;else if(s)p*=s===t.se?2:.5;return p;}
-G.CR={EL:EL,WHEEL:WHEEL,FX:FX,STRIKE:STRIKE,SUP:SUP,SIG:SIG,A:A,an:an,pic:pic,K:K,HAB:HAB,MAXL:MAXL,GROW:GROW,GCOST:GCOST,need:need,calc:calc,beats:beats,eff:eff,battle:battle,copy:copy,round:round,act:act,moves:moves,hitv:hitv,ai:ai,nextIn:nextIn,chance:chance,stage:function(id,st){return(an(id).g==='f'?STAGEF:STAGE)[st];}};
+G.CR={RARE:RARE,EL:EL,WHEEL:WHEEL,FX:FX,STRIKE:STRIKE,SUP:SUP,SIG:SIG,A:A,an:an,pic:pic,K:K,HAB:HAB,MAXL:MAXL,GROW:GROW,GCOST:GCOST,need:need,calc:calc,beats:beats,eff:eff,battle:battle,copy:copy,round:round,act:act,moves:moves,hitv:hitv,ai:ai,nextIn:nextIn,chance:chance,stage:function(id,st){return(an(id).g==='f'?STAGEF:STAGE)[st];}};
 })(typeof window==='undefined'?globalThis:window);
 
 // ---- page part: saved state, clock, sound, small shared pieces
@@ -109,7 +115,7 @@ if(!s.q||s.q.d!==day)s.q={d:day,meet:0,win:0,train:0,got:{}};
 C.s=s;C.FOOD={leaves:['עלים ועשב',1],figs:['תאנים',2],roots:['פקעות ושורשים',3],bugs:['חרקים',4],fish:['דגים קטנים',5],flowers:['פרחים וצוף',6],snails:['חלזונות',7],grass:['עשב ים',8],meat:['בעלי חיים קטנים',0],rest:['פגרים',0]};
 C.save=function(){store.set('creatures',s);C.head();};
 C.count=function(){return Object.keys(s.own).length;};
-C.head=function(){$$('[data-car]').forEach(function(e){e.textContent=s.car;});$$('[data-friends]').forEach(function(e){e.textContent=C.count()+'/24';});};
+C.head=function(){$$('[data-car]').forEach(function(e){e.textContent=s.car;});$$('[data-friends]').forEach(function(e){e.textContent=C.count()+'/'+C.A.length;});};
 C.avg=function(){var t=s.team;return t.length?t.reduce(function(a,i){return a+s.own[i].l;},0)/t.length:1;};
 C.mine=function(id){var o=s.own[id];return{id:+id,l:o.l,st:o.st,cl:o.cl};};
 C.open=function(h){return C.count()>=h.n&&s.bad.length>=h.b;};
@@ -126,7 +132,7 @@ C.grow=function(id){var o=s.own[id];if(!C.canGrow(id)||s.car<C.GCOST[o.st])retur
 C.join=function(id){var n=!s.own[id];s.seen[id]=1;if(n){s.own[id]={l:Math.max(1,Math.round(C.avg())-(s.team.length>2?1:0)),x:0,st:0,cl:0};var o=s.own[id];if(s.team.length<3)s.team.push(id);}return n;};
 C.TASKS=[['meet',2,'לפגוש שתי חיות',20],['win',1,'לנצח בתחרות אחת',25],['train',1,'להתאמן פעם אחת',10]];
 C.claim=function(i){var q=C.TASKS[i];if(s.q[q[0]]>=q[1]&&!s.q.got[q[0]]){s.q.got[q[0]]=1;s.car+=q[3];C.save();return true;}return false;};
-C.src=function(id,big){var n=(id<10?'0':'')+id;return BASE+'img/'+(big?'cr_':'cs_')+n+'.webp';};
+C.src=function(id,big){var n=(id<10?'0':'')+id;if(id>100)return BASE+'img/'+(big?'wo_g'+(id-100):'cs_g'+(id-100))+'.webp';return BASE+'img/'+(big?'cr_':'cs_')+n+'.webp';};
 C.dir=function(id){return[4,5,8].indexOf(id)>=0?-1:1;};
 // framed picture. frame and glow show the stage
 C.por=function(id,st,o){o=o||{};var i=el('img',{src:C.src(id,o.big),alt:o.alt===undefined?C.an(id).name:o.alt,loading:o.eager?null:'lazy',decoding:'async'});return el('span',{class:'cr-por e-'+C.an(id).el+' st'+(st||0)+(o.cls?' '+o.cls:''),},[i]);};

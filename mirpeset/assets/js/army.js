@@ -21,7 +21,7 @@ step:function(o){// - value + : o.get, o.set, o.max, o.label
 var v=el('output',{class:'a-n'}),mi=el('button',{type:'button',class:'a-sb','aria-label':'פחות '+o.label,text:'−',onclick:function(){o.set(o.get()-(o.by?o.by():1));up();}}),pl=el('button',{type:'button',class:'a-sb','aria-label':'עוד '+o.label,text:'+',onclick:function(){o.set(o.get()+(o.by?o.by():1));up();}});
 function up(){var x=o.get();v.textContent=x;mi.disabled=x<=0;pl.disabled=x>=o.max();}var n=el('span',{class:'a-step'},[mi,v,pl]);n.up=up;up();return n;},
 bar:function(p,cls){return el('i',{class:'a-bar '+(cls||'')},[el('u',{style:'width:'+Math.max(0,Math.min(100,p*100)).toFixed(1)+'%'})]);},
-unit:function(u){return BASE+'img/a_unit_'+u+'.jpg';},lead:function(i){return BASE+'img/a_lead_'+E.RIV[i].pic+'.jpg';},
+unit:function(u){return BASE+'img/a_unit_'+u+'.jpg';},leadOf:function(f){return f.bs!==undefined?BASE+'img/a_lead_b'+(f.bs+1)+'.jpg':A.lead(f.r);},repName:function(r){return r.ms!==undefined?'משימה '+(r.ms+1)+', '+E.MISS[r.ms].n:r.bs!==undefined?E.BOSS[r.bs].n:r.kind==='att'?'תקפתם את '+E.RIV[r.r].camp:E.RIV[r.r].n+' תקף אתכם';},lead:function(i){return BASE+'img/a_lead_'+E.RIV[i].pic+'.jpg';},
 beats:function(u){var b=E.U[u].beats;return b?'חזק מול '+E.U[b].n:'חזק מול חומה';},
 reset:function(old){s=A.s=E.fresh(Date.now(),old?s:null);day();A.save();},
 tick:tick,redraw:function(){subs.forEach(function(f){f([],true);});head();}};

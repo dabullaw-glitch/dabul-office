@@ -1,7 +1,7 @@
 // meeting an animal, inside the scene. four small games: song, patience, food, hide and seek. nothing is caught, the animal decides to come
 (function(){
 var C=window.CR,s=C.s,W=window.KW,cx=G.cx,P={id:'meet'},R=null,pn=$('#wom');
-W.meet=function(id,hab,done){R={id:id,a:C.an(id),hab:hab,done:done,old:!!s.own[id],st:s.own[id]?s.own[id].st:0,pose:'idle',k:1,fl:true,hop:0,rot:0,x:0,al:1};s.seen[id]=1;return G.go(P,{title:R.old?R.a.name:R.a.trace,sub:R.old?C.EL[R.a.el][0]+', '+R.a.real:''});};
+W.meet=function(id,hab,done){R={id:id,a:C.an(id),hab:hab,done:done,old:!!s.own[id],st:id>100?1:s.own[id]?s.own[id].st:0,gr:0,rare:id>100,pose:'idle',k:1,fl:true,hop:0,rot:0,x:0,al:1};if(id<=100)s.seen[id]=1;return G.go(P,{title:R.rare?'אורח נדיר':R.old?R.a.name:R.a.trace,sub:R.rare?'שתי פגישות קצרות, זו אחר זו':R.old?C.EL[R.a.el][0]+', '+R.a.real:''});};
 P.ready=function(){return G.load([W.bg(R.hab),W.sp(R.id)+'.webp','wo_things.webp'].concat([1,2,3,4,5,6,7,8].map(function(i){return'cf_'+i+'.webp';})));};
 P.enter=function(){W.noq=true;W.hud();pn.hidden=false;pn.textContent='';P.ph=C.now().ph;$('#wox').hidden=false;};
 P.leave=function(){pn.hidden=true;pn.textContent='';$('#wox').hidden=true;W.shut(1);if(R)R.over=1;g=null;};
@@ -13,11 +13,11 @@ function box(){var b=G.up?G.H*.6:G.H<560?G.H*.62:G.H*.66,l=R&&R.lf||0,k=G.up?Mat
 function mid(){var b=box(),h=W.half(R.id,R.st,b.k*R.k*W.SZ[R.id]*.85,1.7);return[b.x+R.x,b.y-h[1]*.5-R.hop,h];}
 function meter(label,need){var u=el('u'),i=el('i',{style:'--need:'+(need*100)+'%'},[u]);return{n:el('div',{class:'cr-met'+(need>=1?' all':'')},[el('span',{text:label}),i]),set:function(v){u.style.width=Math.max(0,Math.min(1,v))*100+'%';}};}
 function intro(t,x,go){pn.textContent='';pn.append(el('h3',{text:t}),el('p',{text:x}),W.btn('להתחיל',function(){G.snd('tick');go();},{cls:'gold big',id:'womgo'}));}
-function begin(){R.pose='idle';R.x=0;R.k=1;R.al=1;R.rot=0;var k=R.a.game;if(R.old){var l=['song','still','food','hide'];k=l[(R.id+(s.meets||0))%4];}if(P.force){k=P.force;}R.g=k;({song:song,still:still,food:food,hide:hide})[k]();}
+function begin(){R.pose='idle';R.x=0;R.k=1;R.al=1;R.rot=0;var k=R.rare&&R.gr?R.a.game2:R.a.game;if(R.old){var l=['song','still','food','hide'];k=l[(R.id+(s.meets||0))%4];}if(P.force){k=P.force;}R.g=k;({song:song,still:still,food:food,hide:hide})[k]();}
 W.mt=P;P.begin=begin;P.R=function(){return R;};P.g=function(){return g;};
 function jump(h){return G.tw(420,function(e,l){R.hop=Math.sin(l*3.1416)*(h||50);},G.E.l);}
 function burst(n,c){var m=mid();G.spark(m[0],m[1],n,c||W.EC[R.a.el],{v:320,add:1,s:3.5});}
-function won(q){if(R.over)return;R.over=1;g=null;G.snd('win');jump(70);burst(40,['#FFD27A','#FFF3C4']);burst(24);G.wait(1000).then(function(){R.over=0;joined(q);});}
+function won(q){if(R.over)return;R.over=1;g=null;G.snd('win');jump(70);burst(40,['#FFD27A','#FFF3C4']);burst(24);G.wait(1000).then(function(){R.over=0;if(R.rare){if(!R.gr){R.gr=1;T('יפה. עוד פגישה אחת, ו'+C.g(R.id,'הוא יתקרב','היא תתקרב')+' עד אליכם');begin();}else{G.to(R,{lf:1,k:.62},500);W.rareDone(R.id,pn,end);}return;}joined(q);});}
 function lost(why){if(R.over)return;g=null;R.over=1;G.snd('lose');G.to(R,{al:0,x:(R.fl?-1:1)*G.W*.4},700).then(function(){R.over=0;pn.textContent='';pn.append(el('h3',{text:'הפעם לא'}),el('p',{text:why}),el('div',{class:'w-two'},[W.btn('לנסות שוב',function(){begin();},{cls:'gold',id:'womre'}),W.btn('לחזור',function(){end('away');})]));});}
 function joined(q){G.to(R,{lf:1},500);var id=R.id,a=R.a,n;s.meets++;s.q.meet++;n=C.join(id);var o=s.own[id],up=0,cl=0;R.st=o.st;if(n)s.car+=8;else{s.car+=5;up=C.gain(id,18+o.l*3+(q>.9?8:0));cl=W.close(id,2);}C.save();W.hud();pn.textContent='';
 W.sheet({t:a.name,sub:n?C.g(id,'הצטרף','הצטרפה')+' לחבורה!':C.g(id,'שמח','שמחה')+' לראות אתכם שוב.'+(cl?' הקרבה גדלה.':'')+(up?' עלייה לרמה '+o.l+'!':''),cls:'end',lock:1,quiet:1,body:[el('div',{class:'wo-line'},[C.tag(a.el),el('span',{text:'רמה '+o.l}),C.hearts(o.cl)]),n?el('p',{class:'big',text:a.story}):null,el('p',{},[el('b',{text:'באמת: '}),a.fact]),el('p',{class:'w-m',text:'קיבלתם '+(n?8:5)+' חרובים.'+(n?' אור חדש נדלק בעץ האורות.':'')})],foot:[W.btn('להמשיך',function(){W.shut(1);end(n?'friend':'again');},{cls:'gold big',id:'womok'})]});}
