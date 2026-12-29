@@ -45,7 +45,7 @@ h1,h2,h3{margin:0;line-height:1.22;letter-spacing:-.3px;text-wrap:balance}h1{fon
 /* columns with a side ad */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
 /* forms */
-label{font-weight:600}.in{width:100%;min-height:50px;border:1px solid #B9C0CB;border-radius:6px;background:#fff;padding:0 14px;color:var(--ink)}textarea.in{padding:12px 14px}
+label{font-weight:600}input.in,select.in,textarea.in{width:100%;min-height:50px;border:1px solid #B9C0CB;border-radius:6px;background:#fff;padding:0 14px;color:var(--ink)}textarea.in{padding:12px 14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 16px;border:1px solid #C9CED6;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;font-weight:600;font-size:16px}.chip[aria-pressed=true],.chip[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* ads */
 .ad{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-inline:auto;background:#ECEEF2;border:1px solid var(--line);color:var(--ink2);font-size:13px;line-height:1.5;max-width:100%}
