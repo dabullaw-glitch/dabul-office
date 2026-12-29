@@ -1,7 +1,7 @@
 /* one account for the whole site. Plays without signing in work as always and stay in the browser. After signing in, the saves are copied to the account and come back on every device.
  ACCT.on = accounts are open. ACCT.user = {id,name,avatar} or null. ACCT.call(rpc,args) = a league or score question to the server. */
 (function(){'use strict';
-var CFG={url:'',key:''};/*CFG*/
+var CFG={url:'https://dnpexlcticcwnzlbqimq.supabase.co',key:'sb_publishable_-_bCfYfYdZSjgNTvl6bp3g_uPd8JzYv'};/*CFG*/
 var LOCAL=/^(info\.card|sound|ksnd|kids\.snd|bd\.sound|arc\.sound|armysound|tl\.rates|steelspeed|ck\.autoq|rc\.filter|td\.w|gym.*|acct.*|_.*)$/;
 var A=window.ACCT={on:!!CFG.url,user:null},ses=null,times={},timer=0,busy=false;
 function raw(k,d){try{var v=localStorage.getItem('mrp.'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
