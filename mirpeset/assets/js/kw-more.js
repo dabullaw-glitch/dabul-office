@@ -1,16 +1,12 @@
 // the weapon house, the deep tower, contracts, the book of gear
 (function(){
 var W=KW,s=K.s,D=K.D,M=W.more,ST={tab:'w',fam:'sword',arm:'head',pick:[]};
-function chips(l,v,f){return el('div',{class:'w-chips',role:'group'},l.map(function(x){return el('button',{type:'button','aria-pressed':String(x[0]===v),onclick:function(){G.snd('tick');f(x[0]);}},[x[2]?el('img',{src:G.IMG+x[2],alt:''}):'',el('span',{text:x[1]})]);}));}
 function tabs(l,v,f){return el('div',{class:'w-tabs',role:'group'},l.map(function(x){return el('button',{type:'button','aria-pressed':String(x[0]===v),text:x[1],onclick:function(){G.snd('tick');f(x[0]);}});}));}
 // ---- weapon house
-M.armory=function(){if(W.R_().tab)ST.tab=W.R_().tab;var o=W.R_(),c=o.sheet({t:'בית הנשק',sub:o.said(),cls:'tall',body:[],foot:[o.back()]});
+M.armory=function(){if(W.R_().tab)ST.tab=W.R_().tab;if(W.toRack){var tk=W.toRack;W.toRack=null;ST.tab=tk==='weapon'?'w':'a';if(tk==='weapon')ST.fam=K.fam();else ST.arm=tk;}else if(!ST.on){ST.on=1;ST.fam=K.fam()||'sword';}var o=W.R_(),c=o.sheet({t:'בית הנשק',sub:o.said(),cls:'tall',body:[],foot:[o.back()]});
 function draw(){var b=c.b,y=b.scrollTop;b.textContent='';b.append(tabs([['w','נשקים'],['a','שריון'],['f','מיזוג'],['b','הספר'],['l','אגדות']],ST.tab,function(t){ST.tab=t;ST.pick=[];draw();b.scrollTop=0;}));
-if(ST.tab==='w'){b.append(chips(Object.keys(D.FAM).map(function(f){return[f,D.FAM[f][0],'kwi_'+f+'_03.webp'];}),ST.fam,function(f){ST.fam=f;draw();}),el('p',{class:'w-m',text:D.FAM[ST.fam][0]+': '+D.FAM[ST.fam][1]+'.'}));list(ST.fam);}
-else if(ST.tab==='a'){b.append(chips(Object.keys(D.ARM).map(function(f){return[f,D.SLOTS[f][0],'kwi_'+f+'_03.webp'];}),ST.arm,function(f){ST.arm=f;draw();}));list(ST.arm);}
+var of=$('.w-ft',c.n);if(of)of.remove();var rk=ST.tab==='w'||ST.tab==='a';c.n.classList.toggle('rk',rk);if(rk){c.n.append(W.rack(c,ST.tab==='w'?ST.fam:ST.arm,ST.tab,function(f){if(ST.tab==='w')ST.fam=f;else ST.arm=f;draw();},draw));}
 else if(ST.tab==='f')fuse();else if(ST.tab==='l')W.legTab(b,draw);else book();
-function list(f){var ord=D.TIER.map(function(t,i){return i;}),up=ord.filter(function(i){return K.canBuy(f+(i+1));}).reverse(),nx=ord.slice(up.length),on=s.wear[D.ITEMS[f+'1'][0]];b.append(el('p',{class:'w-on'},['עליך עכשיו: ',el('b',{text:UI.nameOf(on)}),', '+UI.stat(on)]),el('div',{class:'w-shop'},up.slice(0,3).concat(nx,up.slice(3)).map(function(i){var t=D.TIER[i];var id=f+(i+1),w={i:id,r:0},p=K.price(w),ok=K.canBuy(id),df=K.better(w),own=s.wear[D.ITEMS[id][0]].i===id;
-return el('article',{class:ok?'':'lock'},[el('img',{src:G.IMG+D.ITEMS[id][2],alt:'',loading:'lazy'}),el('div',{},[el('b',{text:D.ITEMS[id][1]}),el('small',{text:UI.stat(w)}),own?el('em',{class:'k-eq',text:'זה מה שעליך'}):UI.cmp(w),t[3]&&D.WF[id]?el('small',{class:'fx',text:t[4]}):'']),ok?W.btn(own?'עליך':p.toLocaleString('en')+' זהב',function(){var n=K.buyNew(id);if(!n)return;G.snd('coin');W.hud();draw();UI.open(n,function(){draw();W.check();W.hud();});},{cls:'s'+(df>0&&s.gold>=p?' gold':''),dis:s.gold<p||own}):el('em',{text:'רמה '+t[1]})]);})));}
 // three into one
 function fuse(){b.append(el('p',{class:'w-m',text:'שלושה פריטים מאותו סוג ומאותה נדירות הופכים לאחד נדיר יותר, לפי החזק שבהם.'}));
 var g={};s.bag.forEach(function(w){if(w.r>2)return;var k=D.ITEMS[w.i][0]+w.r;(g[k]=g[k]||[]).push(w);});var ks=Object.keys(g).filter(function(k){return g[k].length>=3;});
