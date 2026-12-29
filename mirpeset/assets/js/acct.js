@@ -14,15 +14,34 @@ function req(p,o){o=o||{};var h={apikey:CFG.key,'content-type':'application/json
 function keep(s){ses=s&&s.access_token?{access_token:s.access_token,refresh_token:s.refresh_token,exp:Date.now()+(s.expires_in||3600)*1000,id:s.user?s.user.id:ses&&ses.id}:null;put('acct.s',ses);}
 var fresh=null;function token(){if(!ses)return Promise.reject(new Error('sign'));if(ses.exp-Date.now()>60000)return Promise.resolve();if(!fresh)fresh=req('/auth/v1/token?grant_type=refresh_token',{auth:false,b:{refresh_token:ses.refresh_token}}).then(function(s){keep(s);fresh=null;},function(e){fresh=null;if(e.status===400||e.status===401||e.status===403){keep(null);A.user=null;put('acct.u',null);paint();}throw e;});return fresh;}
 A.call=function(n,a){return token().then(function(){return req('/rest/v1/rpc/'+n,{b:a||{}});});};
-function fn(b){return req('/functions/v1/account',{b:b,h:{authorization:'Bearer '+(ses&&b.do==='delete'?ses.access_token:CFG.key)},auth:false}).then(function(r){if(r&&r.e){var e=new Error(r.e);throw e;}return r;});}
 function signin(mail,pass){return req('/auth/v1/token?grant_type=password',{auth:false,b:{email:mail,password:pass}}).then(function(s){keep(s);return me();});}
-function me(){return req('/rest/v1/profiles?select=id,username,avatar',{m:'GET'}).then(function(r){if(!r||!r[0])throw new Error('sign');A.user={id:r[0].id,name:r[0].username,avatar:r[0].avatar};put('acct.u',A.user);paint();return A.user;});}
-A.join=function(user,pass,av){return fn({do:'new',user:user,pass:pass,avatar:av}).then(function(r){return signin(r.email,pass).then(function(){put('acct.last',0);A.keys().forEach(function(k){times[k]=times[k]||Date.now();});put('_t',times);return push(true).then(function(){return r.code;});});});};
-A.enter=function(user,pass){return fn({do:'who',user:user}).then(function(r){return signin(r.email,pass);});};
-A.reset=function(user,code,pass){return fn({do:'reset',user:user,code:code,pass:pass}).then(function(r){return signin(r.email,pass).then(function(){return r.code;});});};
+function me(){return req('/rest/v1/profiles?select=id,username,avatar',{m:'GET'}).then(function(r){if(!r||!r[0]){A.need=true;throw new Error('need');}A.need=false;A.user={id:r[0].id,name:r[0].username,avatar:r[0].avatar};put('acct.u',A.user);paint();return A.user;});}
+/* the page that mails and Google bring people back to */
+function home(){return location.origin+new URL(BASE+'account/',location.href).pathname;}
+function b64(b){return btoa(String.fromCharCode.apply(0,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+A.join=function(mail,pass){return req('/auth/v1/signup?redirect_to='+encodeURIComponent(home()),{auth:false,b:{email:mail,password:pass}}).then(function(r){var u=r&&(r.user||r);if(r&&r.access_token){keep(r);return me();}if(u&&u.identities&&!u.identities.length)throw new Error('exists');throw new Error('mail');});};
+A.enter=signin;
+A.again=function(mail){return req('/auth/v1/resend?redirect_to='+encodeURIComponent(home()),{auth:false,b:{type:'signup',email:mail}});};
+A.forgot=function(mail){return req('/auth/v1/recover?redirect_to='+encodeURIComponent(home()),{auth:false,b:{email:mail}});};
+A.pass=function(p){return token().then(function(){return req('/auth/v1/user',{m:'PUT',b:{password:p}});});};
+A.pick=function(name,av){return A.call('me_new',{p_name:name,p_av:av}).then(function(r){if(r&&r.e)throw new Error(r.e);return me();}).then(first);};
+function first(){put('acct.last',0);A.keys().forEach(function(k){times[k]=times[k]||Date.now();});put('_t',times);return push(true);}
+A.with=function(p){var a=new Uint8Array(48);crypto.getRandomValues(a);var v=b64(a);put('acct.pk',v);return crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){location.href=CFG.url+'/auth/v1/authorize?provider='+p+'&redirect_to='+encodeURIComponent(home())+'&code_challenge='+b64(h)+'&code_challenge_method=s256';});};
+// which buttons to show: only what is connected on the server
+A.ways=function(){return req('/auth/v1/settings',{m:'GET',auth:false}).then(function(r){return r&&r.external||{};});};
+// back from a mail or from Google. gives 'none', 'in', 'pass' (choose a new password), or an error
+A.back=function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),g=function(k){return q.get(k)||h.get(k);},type=g('type'),p;
+ if(g('error')||g('error_code')){p=Promise.reject(new Error(/access_denied/.test(g('error'))&&!g('error_code')?'left':'old'));}
+ else if(q.get('t')&&type)p=req('/auth/v1/verify',{auth:false,b:{type:type,token_hash:q.get('t')}});
+ else if(q.get('code')&&raw('acct.pk',null)){var v=raw('acct.pk',null);put('acct.pk',null);p=req('/auth/v1/token?grant_type=pkce',{auth:false,b:{auth_code:q.get('code'),code_verifier:v}});}
+ else if(h.get('access_token'))p=Promise.resolve({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});
+ else return Promise.resolve('none');
+ history.replaceState(null,'',location.pathname);
+ return p.then(function(s){keep(s);return me().catch(function(e){if(!A.need)throw e;});},function(e){throw e.message==='left'||e.message==='old'?e:new Error(e.status?'old':'net');}).then(function(){return type==='recovery'?'pass':'in';});};
+A.half=function(){return !!ses&&!A.user;};A.finish=function(){return token().then(me);};A.drop=function(){keep(null);A.need=false;A.user=null;put('acct.u',null);paint();};
 A.avatar=function(n){return token().then(function(){return req('/rest/v1/profiles?id=eq.'+A.user.id,{m:'PATCH',b:{avatar:n},h:{prefer:'return=minimal'}});}).then(function(){A.user.avatar=n;put('acct.u',A.user);paint();});};
 A.out=function(){return push(true).catch(function(){}).then(function(){var s=ses;if(s)req('/auth/v1/logout?scope=local',{b:{}}).catch(function(){});A.keys().forEach(function(k){put(k,null);});put('_t',null);put('acct.last',null);times={};keep(null);A.user=null;put('acct.u',null);paint();});};
-A.remove=function(){return token().then(function(){return fn({do:'delete'});}).then(function(){keep(null);A.user=null;put('acct.u',null);paint();});};
+A.remove=function(){return A.call('me_delete').then(function(){keep(null);A.user=null;put('acct.u',null);paint();});};
 /* ---------- saves. the later change wins, game by game ---------- */
 function mark(k){if(!mine(k)||busy)return;times[k]=Date.now();put('_t',times);if(A.user){clearTimeout(timer);timer=setTimeout(function(){push();},5000);}}
 if(window.store){var set=store.set;store.set=function(k,v){var r=set(k,v);if(r&&k!=='_t'&&!/^acct/.test(k))mark(k);return r;};}
