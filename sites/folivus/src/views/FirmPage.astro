@@ -16,7 +16,6 @@ import { P, u } from '../config/routes';
 import { firms, areaBySlug, cityBySlug, cities, hasExtended, isPaid, fmtDate, DAYS, rankFor, sealFirms, firmLawyers, sealYearNow, articles, layer3 } from '../lib/data';
 import { breadcrumbs, firm as firmLd } from '../lib/schema';
 import { scoreOf, ratingWord } from '../lib/ui';
-import { SETTINGS, PLACES_KEY } from '../config/brand';
 const { path, firm } = Astro.props as any;
 const all = await firms();
 const f = all.find((x) => x.slug === firm)!;
@@ -32,8 +31,6 @@ const readAreas = ars.slice(0, 3).map((a) => {
 });
 const { score, count } = scoreOf(f);
 // 14.12.2026 (owner): Google rating kept in our data and refreshed by a daily check; no read per visit when we have it
-const gStored = !!f.google.placeId && f.google.rating != null && Number(f.google.count) > 0;
-const gUri = 'https://www.google.com/maps/place/?q=place_id:' + f.google.placeId;
 const tel = f.phone.replace(/[^0-9+]/g, '');
 const wa = ext?.whatsapp ? 'https://wa.me/972' + String(ext.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '') : '';
 const site = /^https?:\/\/[^\s"<>]+$/i.test(f.website || '') ? f.website : ''; // only a real web address becomes a link (never javascript: or data:)
@@ -100,7 +97,6 @@ const brief = [
   `${f.name}${c && !f.name.includes(c.name) ? `, ${c.name}` : ''}. ${ars.length === 1 ? 'תחום העיסוק' : 'תחומי העיסוק'}: ${ars.slice(0, 5).map((a) => a.name).join(', ')}.`,
   f.address ? `כתובת המשרד: ${withCity(f.address, c?.name)}.${branches.length ? ` כתובת נוספת: ${branches.map((b) => b.text).join('; ')}.` : ''}` : '',
   f.phone ? `טלפון: ${f.phone}.` : '',
-  gStored ? `בגוגל יש למשרד ${Number(f.google.count) === 1 ? 'ביקורת אחת' : Number(f.google.count).toLocaleString('he-IL') + ' ביקורות'}, בדירוג ${Number(f.google.rating).toFixed(1)}.` : '',
 ].filter(Boolean).join(' ');
 // directions to the office (plain links, no embedded map: the site's CSP blocks frames)
 const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' + c.name : '') : '';
@@ -124,7 +120,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
               <Rating score={score} count={count} />
               <span class="facts">{ext?.founded && <span>פועל משנת {ext.founded}</span>}{ext?.languages?.length > 0 && <span>שפות: {ext.languages.join(', ')}</span>}
                 </span>
-              {gStored ? <span class="g-rate">דירוג בגוגל: <a class="lnk" href={gUri} target="_blank" rel="noopener nofollow">★ {Number(f.google.rating).toFixed(1)} · {Number(f.google.count).toLocaleString('he-IL')} ביקורות</a></span> : f.google.placeId && PLACES_KEY && <span class="g-rate" data-gplace={f.google.placeId} hidden></span>}
             </div>
             {(f.phone || site || wa) && (
               <div class="no-print" style="display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-4)">
@@ -210,7 +205,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
             ))}</div>
           </>
         ) : <div class="rv-empty"><span>עדיין אין ביקורות מאומתות על המשרד. לקוחות של המשרד יכולים להיות הראשונים לכתוב.</span><a class="btn btn-p" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>}
-        {gStored ? <p class="g-rate g-rate-rv">גם בגוגל: <a class="lnk" href={gUri} target="_blank" rel="noopener nofollow">{Number(f.google.count).toLocaleString('he-IL')} ביקורות, דירוג ★ {Number(f.google.rating).toFixed(1)}</a></p> : f.google.placeId && PLACES_KEY && <p class="g-rate g-rate-rv" data-gplace={f.google.placeId} data-gplace-label="גם ב" hidden></p>}
         {count > 0 && <div class="flex"><a class="btn btn-s" href={u(P.page('review')) + '?firm=' + f.slug} rel="nofollow">כתיבת ביקורת</a></div>}
         <p class="cap">הלקוח מאמת את עצמו בקוד חד פעמי, והביקורת עוברת בדיקה לפני פרסום. מוצגות גם ביקורות שליליות.</p>
       </section>
@@ -230,7 +224,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
           {c && <div><dt>עיר</dt><dd>{c.name}</dd></div>}
           {branches.map((b) => <div><dt>{b.city ? `סניף ${b.city}` : 'כתובת נוספת'}</dt><dd>{b.text} <a class="lnk no-print" href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(b.text)} target="_blank" rel="noopener">ניווט</a></dd></div>)}
         </dl>
-        {!hours && f.google.placeId && PLACES_KEY && <div class="g-hours" data-ghours hidden></div>}
         {hours && <table class="hours" style="margin-top:var(--sp-8)"><caption class="sr">שעות פעילות</caption><tbody>{DAYS.map(([k, he]) => <tr><td>יום {he}</td><td>{hours[k] || 'סגור'}</td></tr>)}</tbody></table>}
       </section>
 
@@ -286,7 +279,6 @@ const navTo = f.address ? f.address + (c && !f.address.includes(c.name) ? ', ' +
   </div>
   {/* 14.12.2026 (owner): no sticky call bar on phones, the buttons at the top of the page are enough */}
   <FirmTrack slug={f.slug} />
-  <script>import '../scripts/google-rating';</script>
   <script>
     // 14.12.2026: photo carousel (scroll snap; the buttons move one photo, the counter follows the scroll)
     document.querySelectorAll<HTMLElement>('[data-fgal]').forEach((g) => {

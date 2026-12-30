@@ -849,7 +849,6 @@ async function userDialog(slug = ''): Promise<boolean> {
 // ---------- settings: plain fields with Hebrew names instead of raw code ----------
 const SET: Record<string, [string, Record<string, string>]> = {
   test_mode: ['מצב בדיקה', { '': 'מצב בדיקה פעיל (בלי חיובים אמיתיים, מיילים רק לכתובות הבדיקה)' }],
-  show_google_ratings: ['דירוג מגוגל', { '': 'להציג באתר את הדירוג של המשרדים בגוגל' }],
   notify: ['התראות', { telegram: 'לשלוח התראות גם בטלגרם' }],
   sales: ['מכירות', { whatsapp: 'מספר וואטסאפ לשאלות לפני קנייה (ריק = לא מוצג)' }],
   limits: ['כמה מקומות בתשלום יש באתר', { home_slots: 'משרדים ממומנים בעמוד הבית', listing_per_page: 'משרדים ממומנים בכל עמוד תחום', court_firms: 'משרדים בכל עמוד בית משפט', court_providers: 'נותני שירות בכל עמוד בית משפט', tool_sponsors: 'נותני חסות לכל כלי' }],

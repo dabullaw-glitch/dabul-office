@@ -125,7 +125,7 @@ const description = BRAND.description;
     <div class="hx-fgrid">{cards.map(({ f, ad }) => {
       const paid = ad && !f.isSample && isPaid(f);
       const ars = f.areas.slice(0, 3).map(an).filter(Boolean);
-      const gR = f.google?.rating != null ? Number(f.google.rating) : 0; const gC = Number(f.google?.count) || 0; const own = f.reviewCount || f.reviews.length || 0;
+      const own = f.reviewCount || f.reviews.length || 0;
       const site = /^https?:\/\//.test(f.website || '') && !/example\.com/.test(f.website) ? f.website : '';
       const tel = f.phone ? 'tel:' + f.phone.replace(/[^0-9+]/g, '') : ''; const wa = waOf(f.phone); const hl = hoursLine(f.hours);
       const href = f.isSample ? u(P.page('join')) : u(P.firm(f.slug));
@@ -134,7 +134,7 @@ const description = BRAND.description;
         <div class="hx-fin">
           <div class="hx-flogo"><FirmTile f={f} lg /></div>
           <div class="hx-ftitle"><h3><a href={href}>{f.name}</a>{f.claimed && <span class="hx-vfy" title="פרופיל מאומת" set:html={si('check', 11)} />}</h3><span class="hx-m">{f.claimed ? 'פרופיל מאומת · ' : ''}{cityBySlug(f.city)?.name}</span></div>
-          {(gC > 0 || own > 0) && <div class="hx-frate">{gC > 0 && <><span class="hx-big num">{gR.toFixed(1)}</span><span class="hx-stars" set:html={stars(gR)} /></>}<small>{gC > 0 && <><span class="hx-gm">גוגל</span> {gC.toLocaleString('he-IL')} ביקורות</>}{gC > 0 && own > 0 && ' · '}{own > 0 && `${own} חוות דעת באתר`}</small></div>}
+          {own > 0 && <div class="hx-frate"><small>{`${own} חוות דעת באתר`}</small></div>}
           {ars.length > 0 && <div class="hx-fchips">{ars.map((a) => <span>{a}</span>)}</div>}
           <div class="hx-finfo">
             {f.address && <div><Fragment set:html={si('pin')} /><span>{f.address}</span></div>}

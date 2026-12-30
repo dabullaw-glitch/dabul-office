@@ -25,20 +25,10 @@ export const BRAND = {
 // Site address comes from the build (SITE_URL + BASE in astro.config.mjs), never from here.
 export const PREVIEW = process.env.PREVIEW !== '0';
 
-// Site switches. show_google_ratings: shows the Google rating and review count on firm cards and profiles (with
-// "דירוג מגוגל" attribution). OFF by default: no Google API calls or billing until the owner approves the cost.
-// Turn on with FOL_SHOW_GOOGLE=1 in the build once the fields are filled.
-export const SETTINGS = {
-  show_google_ratings: process.env.FOL_SHOW_GOOGLE === '1',
-};
 
 // Supabase (shared project). Public key only; tables are protected by row level security and writes go through
 // the database function fol_submit. FORMS_LIVE stays false until the fol_ migration is applied and approved.
-// Google rating on firm pages (owner decision 9.12.2026). Google's terms let us store only the place ID; the rating is
-// read live from Google in the visitor's browser and shown with Google's attribution, never stored. This is a browser key:
-// public by design, restricted in Google Cloud (project lawmap-ratings) to https://lawmap.co.il/* and to Places API (New),
-// with a daily cap of 30 rating reads (inside Google's free monthly allowance), so it cannot cost money.
-export const PLACES_KEY = 'AIzaSyBOFoqAzGxwMLjWaTPVMywqzdD25JrhoTM';
+// 30.12.2026 (owner): Google Maps Platform is not used on this site. Its terms do not allow a directory.
 
 export const DB = {
   url: 'https://mgjmnvpnovkewvqevjmz.supabase.co',

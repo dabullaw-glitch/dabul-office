@@ -6,7 +6,7 @@ import { sealYear } from './seal';
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { DB, BRAND, PREVIEW, SETTINGS } from '../config/brand';
+import { DB, BRAND, PREVIEW } from '../config/brand';
 // @ts-ignore plain JS module shared with scripts/check.mjs
 import { broken } from '../../scripts/guard-rules.mjs';
 import intros from '../data/area-intros.json';
@@ -116,7 +116,6 @@ export type Firm = {
   reviewAvg?: number | null; reviewCount?: number; rankScore?: number | null; hideOthers?: boolean;
   // trust facts (6.12.2026): languages, Zoom meetings, accessible office, license year checked against the Bar register, photo
   languages?: string[]; zoom?: boolean | null; accessible?: boolean | null; licenseYear?: number | null; licenseChecked?: boolean; photo?: string;
-  google: { rating: number | null; count: number | null; placeId: string; checkedAt: string }; // shown only if SETTINGS.show_google_ratings
   reviews: Review[];
 };
 export type Review = { rating: number; title: string; body: string; author: string; area: string; method: string; date: string; reply: string; isSample: boolean };
@@ -177,7 +176,7 @@ export async function firms(): Promise<Firm[]> {
   if (_firms) return _firms;
   if (process.env.FOL_DB === '1') {
     try {
-      const cols = 'id,slug,name,city_slug,address,branches,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,google_rating,google_reviews_count,google_place_id,google_checked_at,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
+      const cols = 'id,slug,name,city_slug,address,branches,phone,website,areas,hours,source,source_url,collected_at,is_sample,claimed,plan,featured_areas,featured_cities,extended,extended_enabled,featured_slots,review_avg,review_count,rank_score,hide_others,languages,zoom,accessible,license_year,license_checked_at,photo_url';
       const fx = process.env.FOL_L3_FIXTURE ? JSON.parse(fs.readFileSync(process.env.FOL_L3_FIXTURE, 'utf8')).fol_firms : null; // local check only
       const r = fx ? { ok: true, status: 200, rows: fx as any[] } : await restAll(DB.url, DB.key, `fol_firms?select=${cols}&order=name`); // all pages (15.12.2026)
       if (r.ok) {
@@ -190,7 +189,7 @@ export async function firms(): Promise<Firm[]> {
           featuredCities: f.featured_cities || [], extended: cardOf(!!f.extended_enabled, f.extended), featuredSlots: f.featured_slots || null, extendedEnabled: !!f.extended_enabled,
           reviewAvg: f.review_avg === null ? null : Number(f.review_avg), reviewCount: f.review_count || 0, rankScore: f.rank_score === null ? null : Number(f.rank_score), hideOthers: !!f.hide_others,
           languages: f.languages || [], zoom: f.zoom, accessible: f.accessible, licenseYear: f.license_year, licenseChecked: !!f.license_checked_at, photo: f.photo_url || '',
-          google: { rating: f.google_rating, count: f.google_reviews_count, placeId: f.google_place_id || '', checkedAt: f.google_checked_at || '' }, reviews: [],
+          reviews: [],
         })).map(guardFirm);
         return _firms;
       }
@@ -209,7 +208,7 @@ export function sampleFirms(): Firm[] {
     id: f.slug, slug: f.slug, name: f.name, city: f.city, address: f.address, phone: f.phone, website: f.website, areas: f.areas,
     hours: f.hours, plan: f.plan, claimed: f.claimed, isSample: true, source: 'sample', sourceUrl: '', collectedAt: '2026-11-25',
     featuredAreas: f.featured_areas, featuredCities: f.featured_cities, extended: f.extended || {},
-    google: { rating: f.google_rating ?? null, count: f.google_reviews_count ?? null, placeId: '', checkedAt: '' }, reviews: SAMPLE_REVIEWS[f.slug] || [],
+    reviews: SAMPLE_REVIEWS[f.slug] || [],
   }));
 }
 /** firms with a paid card for this area (or for the home page when no area): real paid placements first; in the
@@ -239,18 +238,12 @@ const featuredHere = (f: Firm, area?: string, city?: string) => {
   if (f.featuredSlots && f.featuredSlots.length) return f.featuredSlots.some((s) => s.area === area && (s.city || undefined) === (city || undefined));
   return !!((area && f.featuredAreas.includes(area)) || (city && f.featuredCities.includes(city)) || f.plan === 'senior');
 };
-// the published order (shiitat ha-dirug): 1. fit to the area (main area first), 2. rating from verified reviews
-// (plus the Google rating only when SETTINGS.show_google_ratings is on), 3. distance from the chosen city. Payment is not an input.
+// the published order (shiitat ha-dirug): 1. fit to the area (main area first), 2. rating from verified reviews, 3. distance from the chosen city. Payment is not an input.
 const fit = (f: Firm, area?: string) => (!area ? 0 : f.areas[0] === area ? 2 : f.areas.includes(area) ? 1 : 0);
-const score = (f: Firm) => {
-  const own = f.rankScore ?? (f.reviewAvg ?? (f.reviews.length ? f.reviews.reduce((s, r) => s + r.rating, 0) / f.reviews.length : 0));
-  return SETTINGS.show_google_ratings && f.google.rating != null ? Math.max(own, 0) * 0.7 + Number(f.google.rating) * 0.3 : own;
-};
-// 14.12.2026 (owner): after the paid places, the order is by the number of verified reviews on the site; when none
-// of them has any, by the number of Google reviews (kept in fol_firms by gplaces-rating, refreshed daily in turns);
+const score = (f: Firm) => f.rankScore ?? (f.reviewAvg ?? (f.reviews.length ? f.reviews.reduce((s, r) => s + r.rating, 0) / f.reviews.length : 0));
+// 14.12.2026 (owner): after the paid places, the order is by the number of verified reviews on the site;
 // then the old order (fit to the area, review score, distance, name) breaks ties
 const siteN = (f: Firm) => f.reviewCount || f.reviews.length || 0;
-const gN = (f: Firm) => Number(f.google?.count) || 0;
 const dist = (f: Firm, city?: string) => { if (!city) return 0; const k = cityKm(cityBySlug(f.city), cityBySlug(city)); return k == null ? 999 : k; };
 /** the firms of one area page (nationwide, or one city): those that belong to it, and the paid places bought for exactly this
  *  page (22.12.2026). A package is sold for any area and city, so a firm from Netanya that bought Haifa stands on the Haifa page,
@@ -263,7 +256,7 @@ export function rankFor(list: Firm[], area?: string, city?: string) {
   const feat = (f: Firm) => featuredHere(f, area, city);
   return {
     featured: list.filter(feat).sort((a, b) => rot(a.slug) - rot(b.slug)),
-    rest: list.filter((f) => !feat(f)).sort((a, b) => siteN(b) - siteN(a) || gN(b) - gN(a) || fit(b, area) - fit(a, area) || score(b) - score(a) || dist(a, city) - dist(b, city) || a.name.localeCompare(b.name, 'he')),
+    rest: list.filter((f) => !feat(f)).sort((a, b) => siteN(b) - siteN(a) || fit(b, area) - fit(a, area) || score(b) - score(a) || dist(a, city) - dist(b, city) || a.name.localeCompare(b.name, 'he')),
   };
 }
 /** the home page block: national packages (plus the legacy sample plan), in daily rotation */
@@ -278,7 +271,7 @@ export async function homeCards(n = 8): Promise<{ f: Firm; ad: boolean }[]> {
   const out: { f: Firm; ad: boolean }[] = paid.map((f) => ({ f, ad: true }));
   const pin = fs.find((f) => f.slug === HOME_PIN && !f.isSample);
   if (pin && !paid.includes(pin)) out.push({ f: pin, ad: isPaid(pin) });
-  const pool = fs.filter((f) => !f.isSample && !out.some((o) => o.f === f) && f.phone && f.areas.length).sort((a, b) => siteN(b) - siteN(a) || gN(b) - gN(a) || rot(a.slug) - rot(b.slug)); // 14.12.2026 (owner): most verified reviews first, then daily rotation
+  const pool = fs.filter((f) => !f.isSample && !out.some((o) => o.f === f) && f.phone && f.areas.length).sort((a, b) => siteN(b) - siteN(a) || rot(a.slug) - rot(b.slug)); // 14.12.2026 (owner): most verified reviews first, then daily rotation
   for (const f of pool) { if (out.length >= n) break; out.push({ f, ad: false }); }
   return out.slice(0, n);
 }

@@ -43,7 +43,7 @@ const topIdx = COLS.findIndex((x) => x.top);
 // the mockup of a promoted card: the real card component with a sample firm (never a real firm, no real phone)
 const SAMPLE: Firm = { id: 'join-sample', slug: 'join-sample', name: 'המשרד שלכם', city: 'netanya', address: '', phone: '09-0000000', website: '', areas: ['real-estate', 'urban-renewal', 'inheritance-wills'],
   hours: null, plan: 'local', claimed: true, isSample: true, source: 'sample', sourceUrl: '', collectedAt: '', featuredAreas: [], featuredCities: [], extended: {},
-  google: { rating: null, count: null, placeId: '', checkedAt: '' }, reviews: [] };
+  reviews: [] };
 const ADDONS = [
   { id: 'court-page', t: 'מקום בולט', n: 'דף בית משפט', d: '3 מקומות למשרדים בכל דף בית משפט, ליד המידע שאנשים מחפשים לפני דיון.', p: num(M ? priceMonth('court-page') : priceYear('court-page')), unit: M ? `לחודש, או ${num(priceYear('court-page'))} ₪ לשנה. לכל דף, לפני מע״מ` : 'לשנה, לכל דף, לפני מע״מ' },
   { id: 'tool-sponsor', t: 'בחסות', n: 'חסות על כלי', d: 'נותן חסות אחד לכל כלי, כמו מחשבון מס רכישה. החישוב לא משתנה.', p: num(M ? priceMonth('tool-sponsor') : priceYear('tool-sponsor')), unit: M ? `לחודש, או ${num(priceYear('tool-sponsor'))} ₪ לשנה. לכל כלי, לפני מע״מ` : 'לשנה, לכל כלי, לפני מע״מ' },
