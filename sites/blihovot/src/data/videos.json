@@ -166,5 +166,19 @@
   "date": "2026-12-23",
   "guide": "saf-hovot",
   "lesson": "6-hadlut"
+ },
+ {
+  "id": "hashvaat-3-maslulim",
+  "title": "הסדר, איחוד תיקים או חדלות פירעון?",
+  "description": "שלושה מסלולים לטיפול בחובות: למי כל אחד מתאים, כמה משלמים, כמה זמן זה לוקח ואילו שאלות עוזרות לבחור.",
+  "src": "video/hashvaat-3-maslulim.mp4",
+  "poster": "video/hashvaat-3-maslulim.jpg",
+  "captions": "video/hashvaat-3-maslulim.vtt",
+  "w": 1080,
+  "h": 1920,
+  "duration": "PT42S",
+  "date": "2026-12-30",
+  "guide": "hashvaat-maslulim",
+  "lesson": "hesder/5-heskem"
  }
 ]

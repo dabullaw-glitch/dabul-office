@@ -5,6 +5,7 @@ description: "שלוש הדרכים העיקריות לצאת מחובות בי�
 hub: hesder-hov
 published: 2026-10-08
 updated: 2026-11-30
+video: hashvaat-3-maslulim
 order: 0
 tool: eize-halich
 summary:
