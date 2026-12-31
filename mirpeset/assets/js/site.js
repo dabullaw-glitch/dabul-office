@@ -1,6 +1,7 @@
 // shared helpers. store: safe per browser memory. T: toast. Heb: Hebrew date. sunTimes: sunset by place
 (function(){
 document.addEventListener('click',function(e){var o=e.target.closest('[data-open]');if(o){document.getElementById(o.dataset.open).showModal();return;}var c=e.target.closest('[data-close]');if(c)c.closest('dialog').close();else if(e.target.tagName==='DIALOG'&&e.target.classList.contains('drawer'))e.target.close();});
+var nv=document.querySelector('.nv .wrap'),na=nv&&nv.querySelector('[aria-current]');if(na&&nv.scrollWidth>nv.clientWidth){var nr=nv.getBoundingClientRect(),ar=na.getBoundingClientRect();nv.scrollLeft+=ar.left+ar.width/2-nr.left-nr.width/2;}
 window.store={get:function(k,d){try{var v=localStorage.getItem('mrp.'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set:function(k,v){try{localStorage.setItem('mrp.'+k,JSON.stringify(v));return true;}catch(e){return false;}}};
 window.$=function(s,r){return(r||document).querySelector(s);};window.$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 window.el=function(t,a,k){var n=document.createElement(t);for(var p in a||{}){if(p==='text')n.textContent=a[p];else if(p.slice(0,2)==='on')n.addEventListener(p.slice(2),a[p]);else if(a[p]!==null&&a[p]!==undefined&&a[p]!==false)n.setAttribute(p,a[p]);}(k||[]).forEach(function(c){n.append(c);});return n;};
