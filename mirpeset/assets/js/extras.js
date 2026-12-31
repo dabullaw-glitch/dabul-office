@@ -35,7 +35,7 @@ function keep(o){P=P||{};for(var k in o||{})P[k]=o[k];P.v=V;P.at=new Date().toIS
 D.addEventListener('DOMContentLoaded',function(){
 if(!window.el||!window.$)return;
 if(S.z)sheets();
-var site=SITE(),low=0,bar=null,up=null;
+var site=SITE(),low=0,bar=null,ac,up=null;
 function svg(p,s,w){var t=D.createElement('span');t.innerHTML='<svg aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';return t.firstChild;}
 var X='<path d="M6 6l12 12M18 6L6 18"/>',MAN='<circle cx="12" cy="12" r="9.600"/><circle cx="12" cy="7.200" r="1.100" fill="currentColor"/><path d="M7.500 10.200c1.500.5 3 .8 4.500.8s3-.3 4.500-.8M12 11v3.200M9.800 18l2.200-3.800 2.200 3.800"/>';
 /* one kind of window for both */
@@ -79,15 +79,14 @@ function shut(){keep();if(bar)bar.remove();bar=null;R.style.removeProperty('--xb
 if(site&&!/(^| )(da-dor|da-timeline)( |$)/.test(D.body.className)&&!(P&&P.v>=V)){bar=el('section',{class:'xb','aria-label':'מה האתר שומר'},[el('div',{class:'wrap'},[el('p',{text:'האתר שומר בדפדפן את ההתקדמות, ההגדרות והכניסה לחשבון. אין כאן עוגיות מעקב ואין פרסומות.'}),el('div',{class:'btns'},[el('button',{type:'button',class:'btn',text:'הבנתי',onclick:shut}),el('button',{type:'button',class:'btn line',text:'מה נשמר ואיך מוחקים',onclick:privacy})])])]);var sk=$('.skip');if(sk)sk.after(bar);else D.body.prepend(bar);if(S.z)sheets();}
 /* ---------- 3 back to the top, and the place of what stands at the bottom ---------- */
 if(site&&!/(^| )(da-dor|da-timeline)( |$)/.test(D.body.className)){up=el('button',{type:'button',class:'xu','aria-label':'חזרה לתחילת העמוד',title:'חזרה למעלה',onclick:function(){scrollTo({top:0,behavior:calm()?'auto':'smooth'});var m=$('#main');if(m){m.tabIndex=-1;m.focus({preventScroll:true});}}},[svg('<path d="M12 19.500V5M5.500 11L12 4.500 18.500 11"/>',24,2.400)]);var ma=$('#main');if(ma)ma.after(up);else D.body.append(up);}
+if(up){ac=el('button',{type:'button',class:'xu xa on','aria-haspopup':'dialog','aria-label':'תצוגה ונגישות',title:'תצוגה ונגישות',onclick:access},[svg(MAN,28,1.900)]);up.after(ac);}
 var ft=$('.ft'),tick=0;
 function place(){tick=0;low=0;$$('.tabbar,.rc-tm,.gy-rest').forEach(function(e){var b=e.getBoundingClientRect(),c=getComputedStyle(e);if(b.height&&c.position==='fixed'&&c.visibility!=='hidden'&&b.top<innerHeight)low=Math.max(low,innerHeight-b.top);});
  if(bar){bar.style.bottom=low+'px';var h=bar.offsetHeight;R.style.setProperty('--xb',h+'px');low+=h;}
  if(!up)return;var a=D.activeElement,ty=a&&a.matches&&a.matches('textarea,select,[contenteditable=true],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])'),on=scrollY>innerHeight*1.5&&!ty;
- up.classList.toggle('on',on);var f=ft?ft.getBoundingClientRect().top:1e9;up.style.bottom=Math.max(low,f<innerHeight?Math.min(innerHeight-f,innerHeight-150):0)+16+'px';}
+ up.classList.toggle('on',on);ac.classList.toggle('on',!ty);var f=ft?ft.getBoundingClientRect().top:1e9;ac.style.bottom=up.style.bottom=Math.max(low,f<innerHeight?Math.min(innerHeight-f,innerHeight-150):0)+16+'px';}
 function soon(){if(!tick)tick=requestAnimationFrame(place);}
 if(bar||up){addEventListener('scroll',soon,{passive:true});addEventListener('resize',soon);D.addEventListener('focusin',soon);D.addEventListener('focusout',function(){setTimeout(soon,60);});place();addEventListener('load',soon);if(D.fonts&&D.fonts.ready)D.fonts.ready.then(soon);}
-/* ---- the button in the head of site pages */
-var h=site&&$('.hd-t .wrap');if(h){var b=el('button',{type:'button',class:'xa','aria-haspopup':'dialog',title:'תצוגה ונגישות'},[svg(MAN,24,1.800),el('span',{text:'נגישות'})]);b.onclick=access;h.insertBefore(b,h.querySelector('.hd-q')||h.querySelector('.acb'));}
 /* ---- links that open the windows */
 function open(x){var m=$('dialog.drawer[open]');if(m)m.close();x==='p'?privacy():access();}
 function which(u){var m=/(accessibility|privacy)\/(index\.html)?#settings$/.exec(u||'');return m?m[1]==='privacy'?'p':'a':'';}
