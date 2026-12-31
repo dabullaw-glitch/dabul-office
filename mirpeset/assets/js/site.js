@@ -27,3 +27,10 @@ window.wcode=function(c){return c===0?'בהיר':c<=2?'מעונן חלקית':c=
 // small seeded random, the same for everyone on the same day
 window.dailyRnd=function(salt){var s=ilToday().key+salt,h=1779033703;for(var i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296;};};
 })();
+// back: to the page that was open before, and when this is the first page, one step up
+(function(){var K='mrp.way',w=[],me=location.pathname;try{w=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
+if(w[w.length-1]!==me){if(w[w.length-2]===me)w.pop();else w.push(me);}if(w.length>30)w=w.slice(-30);function keep(){try{sessionStorage.setItem(K,JSON.stringify(w));}catch(e){}}keep();
+addEventListener('pageshow',function(e){if(e.persisted){try{w=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(x){}var i=w.lastIndexOf(me);if(i>=0)w=w.slice(0,i+1);else w.push(me);keep();}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-back]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();e.stopPropagation();if(w.length>1&&history.length>1){history.back();return;}w.pop();keep();location.replace(a.href);},true);
+var hd=document.querySelector('.site .hd'),b=hd&&hd.querySelector('.bk');if(b&&window.IntersectionObserver){var f=b.cloneNode(true);f.className='bkf';f.hidden=true;document.body.append(f);new IntersectionObserver(function(x){f.hidden=x[0].isIntersecting;}).observe(b);}
+})();

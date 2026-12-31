@@ -1,6 +1,7 @@
 // how many people open the site: only a page and where from, no address, no person, no device. server/005_stats.sql, privacy/ tells about it
 (function(){'use strict';
 if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.|\[::1)/.test(location.hostname)||navigator.webdriver||navigator.doNotTrack==='1'||navigator.globalPrivacyControl)return;
+if(!window.CONSENT||!CONSENT.count)return; // only who agreed in the privacy settings, extras.js
 var A=window.ACCT;if(!A||!A.cfg)return;
 try{
  var home=new URL(BASE,location.href).pathname,p=location.pathname.replace(/index\.html$/,'');if(p.indexOf(home)!==0)return;p=p.slice(home.length);

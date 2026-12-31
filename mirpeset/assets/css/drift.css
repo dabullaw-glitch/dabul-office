@@ -71,3 +71,4 @@
 @media(max-height:520px){.dr-toast{top:50px}.dr.touch .dr-tip{top:88px}}
 .dr-gar::before{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(9,9,12,.72),rgba(9,9,12,0))}.dr-gside{scrollbar-width:thin;scrollbar-color:rgba(227,178,85,.5) transparent}
 .dr-toast{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:5px 18px;background:rgba(12,12,14,.62);text-shadow:none}.dr-toast:empty{display:none}.dr-big{text-shadow:0 2px 10px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.6)}
+.dr-x.dr-bk{width:auto;display:flex;align-items:center;gap:4px;padding:0 14px 0 10px;font:600 17px/1 var(--t)}
