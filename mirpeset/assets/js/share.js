@@ -1,7 +1,7 @@
 /* Share.open({title,day,big,line,cta,url,pic,rows,dots,shape,best}): a result as a picture and as text.
  rows of codes, never answers: 1 lit, 2 moon, 0 shut, A B C D tables. dots = own text line. shape 'sq' = squares. pic = name in img/ or address. After dor-common.js it replaces shareText */
 (function(){'use strict';
-var S=window.Share={},PIC=S.PIC={dor:'d_dor.jpg',timeline:'d_time.jpg',map:'d_map.jpg',crossword:'d_cross.jpg',word:'d_word.jpg',groups:'d_groups.jpg',sudoku:'d_sudoku.jpg'};
+var S=window.Share={},PIC=S.PIC={dor:'d_dor.jpg',timeline:'d_time.jpg',map:'d_map.jpg',crossword:'d_cross.jpg',word:'d_word.jpg',groups:'d_groups.jpg',sudoku:'d_sudoku.jpg',challenge:'home_house_night.jpg'};
 var COL={A:'#E8C75F',B:'#7FAFC6',C:'#D98A5F',D:'#B07A97'},FR='"Frank Ruhl Libre",serif',HE='Heebo,Arial,sans-serif',N=1080,NIGHT='14,16,22';
 var CSS='.shr{border:1px solid rgba(217,164,65,.5);background:#14110E;color:#F2EADA;padding:16px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto}.shr::backdrop{background:rgba(8,8,8,.78)}.shr[open]{animation:dp .22s ease-out}.shr h2{font:700 24px/1.2 '+FR+';color:#F3D488;outline:0}.shr .hd_{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.shr .x_{width:44px;height:44px;margin:-6px 0 -6px -10px;background:none;border:0;color:#F2EADA;font-size:28px;line-height:1;cursor:pointer}.shr img{display:block;width:100%;aspect-ratio:1;max-height:58dvh;object-fit:contain;background:#0E1016}.shr .b_{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.shr .btn{padding:0 8px}.shr .w_{grid-column:1/-1}';
 function css(){if(!$('#shrcss'))document.head.append(el('style',{id:'shrcss',text:CSS}));}

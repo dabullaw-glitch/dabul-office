@@ -2,8 +2,8 @@
  ACCT.on = accounts are open. ACCT.user = {id,name,avatar} or null. ACCT.call(rpc,args) = a league or score question to the server. */
 (function(){'use strict';
 var CFG={url:'https://dnpexlcticcwnzlbqimq.supabase.co',key:'sb_publishable_-_bCfYfYdZSjgNTvl6bp3g_uPd8JzYv'};/*CFG*/
-var LOCAL=/^(info\.card|sound|ksnd|kids\.snd|bd\.sound|arc\.sound|armysound|tl\.rates|steelspeed|ck\.autoq|rc\.filter|td\.w|gym.*|acct.*|_.*)$/;
-var A=window.ACCT={on:!!CFG.url,user:null},ses=null,times={},timer=0,busy=false;
+var LOCAL=/^(info\.card|sound|ksnd|kids\.snd|bd\.sound|arc\.sound|armysound|tl\.rates|steelspeed|ck\.autoq|rc\.filter|td\.w|gym.*|print\..*|acct.*|_.*)$/;
+var A=window.ACCT={on:!!CFG.url,user:null,cfg:CFG},ses=null,times={},timer=0,busy=false;
 function raw(k,d){try{var v=localStorage.getItem('mrp.'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
 function put(k,v){try{if(v===null)localStorage.removeItem('mrp.'+k);else localStorage.setItem('mrp.'+k,JSON.stringify(v));}catch(e){}}
 A.gym=function(v){if(v===undefined)return !!raw('acct.gym',false);put('acct.gym',v);if(v)mark('gym');};

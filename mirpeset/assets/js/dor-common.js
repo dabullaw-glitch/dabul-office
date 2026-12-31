@@ -1,7 +1,7 @@
 // shared by the daily games and the family league. DAY: day number by Israel time, records, streak. LEAGUE: the family table kept on this phone. CH: a result carried inside a link
 (function(){'use strict';
 var EPOCH=Date.UTC(2026,11,21),CYCLE=60,MS=864e5; // day 1 = 21.12.2026
-var NAMES={dor:'דור מול דור',timeline:'מה קדם למה?',map:'איפה זה בארץ?',crossword:'התשחץ היומי',word:'חלונות',groups:'ארבעה שולחנות',sudoku:'סודוקו יומי',level:'השלב היומי',english:'אנגלית בסיפורים'};
+var NAMES={dor:'דור מול דור',timeline:'מה קדם למה?',map:'איפה זה בארץ?',crossword:'התשחץ היומי',word:'חלונות',groups:'ארבעה שולחנות',sudoku:'סודוקו יומי',level:'השלב היומי',english:'אנגלית בסיפורים',challenge:'האתגר היומי'};
 var D=window.DAY={
  now:function(t){var k=ilToday(t);return Math.round((Date.UTC(k.y,k.m-1,k.d)-EPOCH)/MS)+1;},
  date:function(n){return new Date(EPOCH+(n-1)*MS+432e5);},
@@ -36,10 +36,10 @@ var L=window.LEAGUE={KEY:'family.v1',
  table:function(w){var f=L.get();if(!f)return[];return f.members.map(function(m){var r={id:m.id,n:m.n,g:{},t:0,c:0};f.log.forEach(function(x){if(x.p===m.id&&x.d>=w&&x.d<w+7){r.g[x.g]=(r.g[x.g]||0)+x.s;r.t+=x.s;r.c++;}});return r;}).sort(function(a,b){return b.t-a.t||a.c-b.c;});}
 };
 /* ---- a result inside a link: ...#e=<base64url of game~day~score~name> ---- */
-var PATH={dor:'games/dor/',timeline:'games/timeline/',word:'games/word/',groups:'games/groups/',sudoku:'games/sudoku/'};
+var PATH={dor:'games/dor/',timeline:'games/timeline/',word:'games/word/',groups:'games/groups/',sudoku:'games/sudoku/',challenge:'challenge/'},MAX={challenge:100}; // MAX: the top score, 10 when not written
 window.CH={
  make:function(g,d,s,name){var b=new TextEncoder().encode([g,d,s,L.clean(name)].join('~')),t='';b.forEach(function(c){t+=String.fromCharCode(c);});return new URL(BASE+PATH[g],location.href.split('#')[0].split('?')[0]).href.replace(/index\.html$/,'')+'#e='+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},
- read:function(h){var m=/[#&]e=([\w-]{4,200})/.exec(h===undefined?location.hash:h);if(!m)return null;try{var t=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);var p=new TextDecoder('utf-8',{fatal:true}).decode(a).split('~');var d=+p[1],s=+p[2];if(!PATH[p[0]]||p.length!==4||!/^\d{1,5}$/.test(p[1])||!/^\d{1,2}$/.test(p[2])||d<1||d>D.now()||s>10)return null;return{g:p[0],d:d,s:s,n:L.clean(p[3])||'מי ששלח לך'};}catch(e){return null;}}
+ read:function(h){var m=/[#&]e=([\w-]{4,200})/.exec(h===undefined?location.hash:h);if(!m)return null;try{var t=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);var p=new TextDecoder('utf-8',{fatal:true}).decode(a).split('~');var d=+p[1],s=+p[2];if(!PATH[p[0]]||p.length!==4||!/^\d{1,5}$/.test(p[1])||!/^\d{1,3}$/.test(p[2])||d<1||d>D.now()||s>(MAX[p[0]]||10))return null;return{g:p[0],d:d,s:s,n:L.clean(p[3])||'מי ששלח לך'};}catch(e){return null;}}
 };
 /* ---- sharing: the share sheet of the phone, or copy ---- */
 window.copyText=function(t){function old(){var a=el('textarea',{readonly:'','aria-hidden':'true',style:'position:fixed;top:0;opacity:0'});a.value=t;document.body.append(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;}
