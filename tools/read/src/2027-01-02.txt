@@ -1,0 +1,40 @@
+topic: success
+level: 1
+en: The Farmer Who Did Not Stop
+he: החקלאי שלא עצר
+d: קליף יאנג, בן 61, מול הרצים הטובים באוסטרליה
+src: ויקיפדיה | https://en.wikipedia.org/wiki/Cliff_Young_(athlete)
+src: פוטי אלמנק, אוסטרליה | https://www.footyalmanac.com.au/almanac-ultramarathons-cliff-young-the-legend-from-the-otways/
+src: אדוונצ׳ר ג׳ורנל | https://www.adventure-journal.com/2021/07/61-year-old-shepherd-shuffled-way-unlikely-ultra-win
+src: מנטל פלוס | https://www.mentalfloss.com/article/58193/secret-helped-untrained-runner-win-ultramarathon
+---
+In April 1983 a group of runners stood outside a shopping centre near Sydney. They were strong, serious men in running clothes. Next to them stood a farmer of 61. His long trousers had holes that he had cut to let the air in. He ran without his false teeth.
+= באפריל 1983 קבוצת רצים עמדה מחוץ למרכז קניות ליד סידני. הם היו גברים חזקים ורציניים בבגדי ריצה. לידם עמד חקלאי בן 61. במכנסיים הארוכים שלו היו חורים שהוא גזר כדי להכניס אוויר. הוא רץ בלי השיניים התותבות שלו.
+His name was Cliff Young, and he grew potatoes. The race was 875 kilometres long, all the way to Melbourne.
+= קראו לו קליף יאנג, והוא גידל תפוחי אדמה. המרוץ היה באורך 875 קילומטרים, כל הדרך עד מלבורן.
+Nobody thought that he could keep up with the others. Cliff did not even run like them. He moved with small, low steps, almost without lifting his feet.
+= אף אחד לא חשב שהוא יוכל לעמוד בקצב של האחרים. קליף אפילו לא רץ כמוהם. הוא התקדם בצעדים קטנים ונמוכים, כמעט בלי להרים את הרגליים.
+Everybody knew how to run such a race. You run about 18 hours a day and sleep about six. On the first night the runners went to bed.
+= כולם ידעו איך רצים מרוץ כזה. רצים בערך 18 שעות ביום וישנים בערך שש. בלילה הראשון הרצים הלכו לישון.
+Cliff slept too, but he woke up by mistake at two in the morning. It was dark, and he simply started to run. When the others opened their eyes, the old farmer was in front.
+= גם קליף ישן, אבל הוא התעורר בטעות בשתיים בלילה. היה חושך, והוא פשוט התחיל לרוץ. כשהאחרים פקחו את העיניים, החקלאי הזקן היה מקדימה.
+From then on he almost did not sleep. Some say that he did not sleep at all, and others say that he took short naps. Like every good legend, the story changes a little each time.
+= מאז הוא כמעט לא ישן. יש אומרים שהוא לא ישן בכלל, ואחרים אומרים שהוא נמנם קצת. כמו בכל אגדה טובה, הסיפור משתנה קצת בכל פעם.
+The result is not a legend. He finished in 5 days, 15 hours and 4 minutes, about ten hours before the second man. The old record was almost two days slower.
+= התוצאה היא לא אגדה. הוא סיים אחרי 5 ימים, 15 שעות ו-4 דקות, בערך עשר שעות לפני השני. השיא הישן היה איטי יותר בכמעט יומיים.
+The prize was ten thousand dollars. Cliff said that he had not known about it. The others had worked as hard as he had, so he gave most of the money to them.
+= הפרס היה עשרת אלפים דולר. קליף אמר שהוא לא ידע עליו. האחרים עבדו קשה בדיוק כמוהו, אז הוא נתן להם את רוב הכסף.
+Cliff was not the fastest man on the road. He was the man who kept moving. Where in your life can small steps win, if you simply do not stop?
+= קליף לא היה האיש המהיר ביותר על הכביש. הוא היה האיש שהמשיך לזוז. איפה בחיים שלך צעדים קטנים יכולים לנצח, אם פשוט לא תעצור?
+---
+farmer = חקלאי
+trousers = מכנסיים
+false = מזויף; (false teeth) שיניים תותבות
+potatoes = תפוחי אדמה
+steps = צעדים
+naps = תנומות קצרות
+legend = אגדה
+record = שיא
+prize = פרס
+kilometres = קילומטרים
+shopping = קניות; (shopping centre) מרכז קניות

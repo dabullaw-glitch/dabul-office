@@ -1,0 +1,39 @@
+topic: investing
+level: 1
+en: The Magic of Seventy Two
+he: הקסם של שבעים ושתיים
+d: חישוב פשוט בראש שמראה מתי הכסף מכפיל את עצמו
+src: צ׳אנס, מגזין של האגודה האמריקאית לסטטיסטיקה | https://chance.amstat.org/?p=7792
+src: נאסדק | https://www.nasdaq.com/articles/the-rule-of-72-explained:-how-long-will-it-take-to-double-your-savings
+---
+More than five hundred years ago, in 1494, an Italian named Luca Pacioli wrote a big book about numbers. In it he described a small trick. He did not explain why it worked. People still use it today, and you need no computer.
+= לפני יותר מחמש מאות שנה, בשנת 1494, איטלקי בשם לוקה פצ׳ולי כתב ספר גדול על מספרים. הוא תיאר בו טריק קטן. הוא לא הסביר למה זה עובד. אנשים עדיין משתמשים בו היום, ואתה לא צריך מחשב.
+The question is simple. If my money grows by the same percent every year, when will it double?
+= השאלה פשוטה. אם הכסף שלי גדל באותו אחוז בכל שנה, מתי הוא יכפיל את עצמו?
+Take the number 72 and divide it by the percent. At six percent, 72 divided by six is 12. So your money doubles in about 12 years. At eight percent it takes about nine years.
+= קח את המספר 72 וחלק אותו באחוז. בשישה אחוזים, 72 חלקי שש הם 12. כלומר הכסף שלך מכפיל את עצמו בתוך כ-12 שנים. בשמונה אחוזים זה לוקח בערך תשע שנים.
+Two percent looks like a small difference. Let us see. Dana and Yossi each put in one hundred thousand and wait 36 years. Dana gets eight percent a year. Yossi gets six.
+= שני אחוזים נראים כמו הבדל קטן. בוא נראה. דנה ויוסי שמים כל אחד מאה אלף ומחכים 36 שנים. דנה מקבלת שמונה אחוזים בשנה. יוסי מקבל שישה.
+The money of Yossi doubles every 12 years, so it doubles three times. One hundred becomes two hundred, then four hundred, then about eight hundred thousand.
+= הכסף של יוסי מכפיל את עצמו כל 12 שנים, כלומר שלוש פעמים. מאה הופך למאתיים, אחר כך לארבע מאות, ואחר כך לבערך שמונה מאות אלף.
+The money of Dana doubles every nine years, so it doubles four times. She finishes with about one million and six hundred thousand. The small difference gave her twice as much.
+= הכסף של דנה מכפיל את עצמו כל תשע שנים, כלומר ארבע פעמים. היא מסיימת עם בערך מיליון ושש מאות אלף. ההבדל הקטן נתן לה פי שניים.
+The trick also works against you. If prices rise by three percent a year, 72 divided by three is 24. In about 24 years the money under your bed will buy only half. An unpaid debt at 12 percent doubles in about six years.
+= הטריק עובד גם נגדך. אם המחירים עולים בשלושה אחוזים בשנה, 72 חלקי שלוש הם 24. בתוך כ-24 שנים הכסף שמתחת למיטה שלך יקנה רק חצי. חוב שלא משלמים, בריבית של 12 אחוזים, מכפיל את עצמו בתוך כשש שנים.
+Remember that this is only an estimate. In real life nobody promises the same percent every year, and some years are negative.
+= זכור שזו רק הערכה. בחיים האמיתיים אף אחד לא מבטיח אותו אחוז בכל שנה, ויש שנים שליליות.
+Try it now with one number from your own life. How many years does it need to double?
+= נסה את זה עכשיו עם מספר אחד מהחיים שלך. כמה שנים הוא צריך כדי להכפיל את עצמו?
+This story explains an idea. It is not personal advice.
+= הסיפור הזה מסביר רעיון. הוא לא ייעוץ אישי.
+---
+trick = טריק, תחבולה קטנה
+double = להכפיל את עצמו
+doubles = מכפיל את עצמו
+divide = לחלק
+divided = (divided by) חלקי
+percent = אחוז
+debt = חוב
+unpaid = שלא שולם
+estimate = הערכה
+negative = שלילי

@@ -1,0 +1,35 @@
+topic: economy
+level: 1
+en: Fifty Billion Dollars Is Not Enough
+he: חמישים מיליארד דולר זה לא מספיק
+d: למה משקיעים מהססים לפני ההנפקה הגדולה של החברה שיצרה את צ׳אט ג׳י פי טי
+src: סיליקון אנגל, 28.12.2026 | https://siliconangle.com/2026/12/28/stalled-growth-and-soaring-costs-reportedly-threaten-openais-1t-ipo-plan/
+src: דיגיטל טודיי, 30.12.2026 | https://www.digitaltoday.co.kr/en/view/144927/openai-1-trillion-dollar-ipo-plan-investors-hesitate-revenue-stagnation
+---
+Imagine a shop that sells more than almost any shop in the world. The door never closes, and everybody knows its name. Would you buy a part of it? This week many investors asked that question about OpenAI, the company behind ChatGPT.
+= דמיין חנות שמוכרת יותר כמעט מכל חנות בעולם. הדלת אף פעם לא נסגרת, וכולם מכירים את השם שלה. היית קונה חלק ממנה? השבוע משקיעים רבים שאלו את השאלה הזאת על אופן איי איי, החברה שמאחורי צ׳אט ג׳י פי טי.
+OpenAI wants to sell its shares to the public. It hopes to be worth more than one trillion dollars. That is a thousand billions.
+= אופן איי איי רוצה למכור את המניות שלה לציבור. היא מקווה להיות שווה יותר מטריליון דולר. זה אלף מיליארדים.
+On Monday the Financial Times reported that some investors are not sure. The first problem is growth. The company brings in money at a rate of about fifty billion dollars a year. That is a huge number. But in November it was almost the same as in September.
+= ביום שני הפייננשל טיימס דיווח שחלק מהמשקיעים לא בטוחים. הבעיה הראשונה היא הצמיחה. החברה מכניסה כסף בקצב של כחמישים מיליארד דולר בשנה. זה מספר עצום. אבל בנובמבר הוא היה כמעט זהה לספטמבר.
+The second problem is cost. In the last quarter the company spent 13.5 billion dollars. Four quarters like that make 54 billion. So more money goes out than comes in.
+= הבעיה השנייה היא העלות. ברבעון האחרון החברה הוציאה 13.5 מיליארד דולר. ארבעה רבעונים כאלה הם 54 מיליארד. כלומר, יוצא יותר כסף ממה שנכנס.
+It is not alone. Its rival Anthropic is growing faster, but it also lost billions in the same period. Building artificial intelligence is very expensive for everyone.
+= היא לא לבד. המתחרה שלה, אנתרופיק, גדלה מהר יותר, אבל גם היא הפסידה מיליארדים באותה תקופה. לבנות בינה מלאכותית זה יקר מאוד לכולם.
+OpenAI first wanted to reach the stock market in 2026. Now the plan is the first half of 2027. Until then it wants to earn more from advertising, from its own chips and from special products for companies.
+= בהתחלה אופן איי איי רצתה להגיע לבורסה בשנת 2026. עכשיו התוכנית היא המחצית הראשונה של 2027. עד אז היא רוצה להרוויח יותר מפרסום, משבבים משלה וממוצרים מיוחדים לחברות.
+Nobody knows how this story will end. Some famous companies lost money for years before they succeeded. Others never did.
+= אף אחד לא יודע איך הסיפור הזה ייגמר. יש חברות מפורסמות שהפסידו כסף במשך שנים לפני שהצליחו. אחרות אף פעם לא הצליחו.
+But the lesson is true for a small office too. The money that comes in is only half of the picture. The other half is what goes out.
+= אבל הלקח נכון גם למשרד קטן. הכסף שנכנס הוא רק חצי מהתמונה. החצי השני הוא מה שיוצא.
+You probably know how much your business brought in this month. Do you also know how much it kept?
+= אתה בטח יודע כמה העסק שלך הכניס החודש. האם אתה יודע גם כמה נשאר בו?
+---
+shares = מניות
+growth = צמיחה
+rate = קצב
+quarter = רבעון, שלושה חודשים
+rival = מתחרה
+artificial = מלאכותי; (artificial intelligence) בינה מלאכותית
+chips = שבבים
+trillion = טריליון, אלף מיליארדים
