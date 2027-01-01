@@ -1,9 +1,10 @@
-// The request helpers. Facts come from kolzchut.org.il pages listed on each helper page (checked 2026-10-08).
+// The request helpers. Facts come from kolzchut.org.il pages listed on each helper page (checked 2027-01-01).
 import type { Helper, Vals, Field, Step } from './bakashaEngine';
 import type { Block } from './hebrewPdf';
 import { num, ils, nf, fmtDate, addDays } from './bakashaEngine';
+import { FACTS } from '../data/site';
 
-const THRESHOLD = 176923.12; // 2026, see src/data/site.ts FACTS
+const THRESHOLD = FACTS.threshold.value;
 
 // ---------- shared steps ----------
 const filesField: Field = { id: 'files', label: 'התיקים בהוצאה לפועל', type: 'rows', help: 'את המספרים והיתרות רואים באזור האישי באתר רשות האכיפה והגבייה.', cols: [
@@ -238,7 +239,8 @@ const hadlut: Helper = {
     const special = debts.filter((d: Vals) => ['מזונות', 'קנס'].includes(d.kind));
     const blocks: Block[] = [
       { h: 'הכנה לבקשה לחדלות פירעון' },
-      { kv: [['סך החובות', ils(total)], ['הסף (2026)', ils(THRESHOLD)], ['לאן מגישים', above ? 'לממונה על הליכי חדלות פירעון (מעל הסף)' : 'ללשכת ההוצאה לפועל (עד הסף)'], ['מי יחליט על התוכנית וההפטר', above ? 'בית המשפט' : 'רשם ההוצאה לפועל'], ['מספר נושים', String(debts.length)]] },
+      { kv: [['סך החובות', ils(total)], [`הסף (${FACTS.threshold.asOf})`, ils(THRESHOLD)], ['לאן מגישים', above ? 'לממונה על הליכי חדלות פירעון (מעל הסף)' : 'ללשכת ההוצאה לפועל (עד הסף)'], ['מי יחליט על התוכנית וההפטר', above ? 'בית המשפט' : 'רשם ההוצאה לפועל'], ['מספר נושים', String(debts.length)]] },
+      ...(FACTS.threshold.pending && Math.abs(total - THRESHOLD) < 15000 ? [{ box: FACTS.threshold.pending } as Block] : []),
       { h2: 'רשימת הנושים' },
       { table: { head: ['נושה', 'סוג', 'יתרה', 'תיק'], rows: debts.map((d: Vals) => [d.who || '-', d.kind || '-', ils(num(d.sum)), d.file || '-']) } },
       ...(special.length ? [{ box: 'שימו לב: חובות מזונות שנפסקו בפסק דין וקנסות או עיצומים בדרך כלל לא נמחקים בהפטר, אלא אם הוחלט אחרת במקרים חריגים.' } as Block] : []),
