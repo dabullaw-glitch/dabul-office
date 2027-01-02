@@ -1,0 +1,1 @@
+const e=document;e._cp||(e._cp=!0,e.addEventListener("click",c=>{const t=c.target.closest("[data-copy]");t&&navigator.clipboard?.writeText(t.dataset.copy||"").then(()=>{(t.querySelector("[data-copy-l]")||t).textContent="הקישור הועתק"}).catch(()=>{})}));
