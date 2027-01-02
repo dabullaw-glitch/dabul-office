@@ -1,0 +1,39 @@
+name: reels link
+# 2.1.2027 (approved by Yakir in chat, 22:23): the publishing copy of a finished office video that lies in the library of the
+# video service (HeyGen), the same idea as reels-pub.yml for files in Drive. Input: media/reels-pub/links.txt, lines
+# "<name> <link>" (only files2.heygen.ai; the links live one hour). Output: media/reels-pub/<name>.mp4 (kept small for phones)
+# and three stills in media/reels-pub/check/. Nothing is published from here.
+on:
+  push:
+    branches: [main]
+    paths: ['media/reels-pub/links.txt']
+permissions:
+  contents: write
+concurrency: { group: reels-link, cancel-in-progress: false }
+jobs:
+  pub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: command -v ffmpeg || { sudo apt-get update -q && sudo apt-get install -yq ffmpeg; }
+      - name: Download and compress
+        run: |
+          set -u
+          mkdir -p media/reels-pub/check
+          while read -r name url; do
+            [ -z "${name:-}" ] && continue
+            echo "$name" | grep -Eq '^[a-z0-9-]+$' || { echo "bad name"; continue; }
+            case "$url" in https://files2.heygen.ai/*) ;; *) echo "bad host"; continue;; esac
+            out="media/reels-pub/$name.mp4"; [ -f "$out" ] && continue
+            curl -fsSL --retry 3 -o /tmp/src.mp4 "$url" || { echo "download failed $(date -u +%FT%TZ)" > "media/reels-pub/$name.error.txt"; continue; }
+            ffmpeg -nostdin -y -v error -i /tmp/src.mp4 -map 0:v:0 -map 0:a:0 -c:v libx264 -preset medium -crf 23 -profile:v high -level 4.1 -pix_fmt yuv420p -r 30 -c:a aac -b:a 160k -ar 48000 -movflags +faststart "$out"
+            for t in 1 20 45; do ffmpeg -nostdin -y -v error -ss $t -i "$out" -frames:v 1 -vf scale=540:-2 -q:v 4 "media/reels-pub/check/$name-$t.jpg"; done
+          done < media/reels-pub/links.txt
+          : > media/reels-pub/links.txt
+      - name: Commit
+        run: |
+          git config user.name "site-bot"; git config user.email "site-bot@users.noreply.github.com"
+          git add media/reels-pub && git commit -qm "reels link: publishing copy" || { echo nothing; exit 0; }
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 6; done
