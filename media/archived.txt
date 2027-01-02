@@ -3258,3 +3258,7 @@ tools/visual/s2-videos/phone-b-18.png
 tools/visual/s2-videos/phone-b-panel-en.png
 tools/visual/s2-videos/phone-b-panel-lang.png
 tools/visual/s2-videos/phone-b-panel.png
+media/hgv/vr-pod-ep07-clip.cover.jpg
+media/hgv/vr-pod-ep08-clip.cover.jpg
+media/reels-pub/hg-vr-pod-ep07-clip.mp4
+media/reels-pub/hg-vr-pod-ep08-clip.mp4
